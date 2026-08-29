@@ -46,7 +46,7 @@ const encoder = new TextEncoder();
 
 /**
  * Perform a request through one of the generated client operations, then
- * write the successful payload to stdout: JSON responses as one line of JSON,
+ * write the successful payload to stdout: JSON responses as formatted JSON,
  * binary responses (e.g. Mapbox vector tiles) as raw bytes.
  */
 export async function callAndEmit(
@@ -62,7 +62,7 @@ export async function callAndEmit(
     return;
   }
   await context.stdout.write(
-    encoder.encode(JSON.stringify(response.data) + "\n"),
+    encoder.encode(JSON.stringify(response.data, null, 2) + "\n"),
   );
 }
 

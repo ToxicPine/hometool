@@ -7,8 +7,7 @@ export default defineConfig({
     },
     output: {
       target: "./generated/client.ts",
-      // Deno requires explicit file extensions on relative imports; this
-      // makes orval emit `.ts` specifiers in the generated modules.
+      clean: true,
       tsconfig: {
         compilerOptions: {
           allowImportingTsExtensions: true,
@@ -21,9 +20,6 @@ export default defineConfig({
       indexFiles: false,
       client: "fetch",
       override: {
-        fetch: {
-          runtimeValidation: true,
-        },
         mutator: {
           path: "./fetch.ts",
           name: "crystalRoofFetch",

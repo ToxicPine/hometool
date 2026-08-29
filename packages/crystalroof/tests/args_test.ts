@@ -1,4 +1,4 @@
-import { assert, assertEquals, assertMatch } from "./asserts.ts";
+import { assert, assertEquals, assertMatch } from "@std/assert";
 import { z } from "zod";
 import type { RawArgs } from "@hometool/cli/command";
 import { commands } from "../registry.ts";

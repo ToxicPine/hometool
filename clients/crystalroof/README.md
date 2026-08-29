@@ -37,6 +37,8 @@ Notes on the configuration:
   explicit `.ts` import specifiers, which Deno requires.
 - `indexFiles: false` avoids extensionless directory imports of the schema
   barrel for the same reason.
+- `clean: true` removes stale generated files when operations or schemas are
+  renamed or deleted.
 - `override.mutator` routes every generated operation through
   `fetch.ts`, which is where base URL joining and `api_key` authentication
   happen.

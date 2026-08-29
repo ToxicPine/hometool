@@ -5,7 +5,7 @@ import {
   assertNotMatch,
   assertRejects,
   assertStringIncludes,
-} from "./asserts.ts";
+} from "@std/assert";
 import { crystalRoofFetch } from "@crystalroof-client/fetch.ts";
 import { commands } from "../registry.ts";
 import { raw, runCommand, testEnv } from "./helpers.ts";
@@ -85,7 +85,7 @@ Deno.test("the abort signal is passed through to fetch", async () => {
   );
 });
 
-Deno.test("successful responses print one line of JSON on stdout", async () => {
+Deno.test("successful responses print formatted JSON on stdout", async () => {
   const { stdoutText } = await runCommand(
     commands["broadband"],
     raw(["W60WW"]),
@@ -97,6 +97,7 @@ Deno.test("successful responses print one line of JSON on stdout", async () => {
     },
   );
   assert(stdoutText.endsWith("\n"));
+  assertStringIncludes(stdoutText, '\n  "data"');
   assertEquals(JSON.parse(stdoutText), { data: { maxSpeed: 900 } });
 });
 

@@ -5,6 +5,7 @@
     "codegen:crystalroof": "deno run -A npm:orval@8.26.0 --config clients/crystalroof/orval.config.ts"
   },
   "imports": {
+    "@std/assert": "jsr:@std/assert@1.0.14",
     "geojson": "npm:@types/geojson@^7946.0.16",
     "zod": "npm:zod@^4",
     "zod-geojson": "npm:zod-geojson@^1.7.1"

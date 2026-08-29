@@ -37,9 +37,9 @@ method has its own command, so the CLI covers the entire API.
 
 ## Output
 
-Successful responses are written to stdout as a single line of JSON, ready for
-`jq` and friends. The one exception is `planning-tile --format mvt`, which
-writes the binary Mapbox vector tile verbatim. Diagnostics go to stderr.
+Successful responses are written to stdout as formatted JSON, ready for `jq` and
+friends. The one exception is `planning-tile --format mvt`, which writes the
+binary Mapbox vector tile verbatim. Diagnostics go to stderr.
 
 ## Environment
 

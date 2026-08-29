@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "./asserts.ts";
+import { assert, assertEquals } from "@std/assert";
 import type { RawArgs } from "@hometool/cli/command";
 import { commands } from "../registry.ts";
 import { censusDatasets } from "../commands/census.ts";

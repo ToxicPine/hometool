@@ -1,12 +1,25 @@
 {
   "version": "5",
   "specifiers": {
+    "jsr:@std/assert@1.0.14": "1.0.14",
+    "jsr:@std/internal@^1.0.10": "1.0.14",
     "npm:@turf/union@^7.4.0": "7.4.0",
     "npm:@types/geojson@^7946.0.16": "7946.0.16",
     "npm:orval@8.26.0": "8.26.0_typescript@6.0.3",
     "npm:osmtogeojson@^3.0.0-beta.5": "3.0.0-beta.5",
     "npm:zod-geojson@^1.7.1": "1.7.1_zod@4.5.1",
     "npm:zod@4": "4.5.1"
+  },
+  "jsr": {
+    "@std/assert@1.0.14": {
+      "integrity": "68d0d4a43b365abc927f45a9b85c639ea18a9fab96ad92281e493e4ed84abaa4",
+      "dependencies": [
+        "jsr:@std/internal"
+      ]
+    },
+    "@std/internal@1.0.14": {
+      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
+    }
   },
   "npm": {
     "@commander-js/extra-typings@15.0.0_commander@15.0.0": {
@@ -942,13 +955,13 @@
     "typedarray@0.0.6": {
       "integrity": "sha512-/aCDEGatGvZ2BIk+HmLf4ifCJFwvKFNb9/JeZPMulfgFracn9QFcAf5GO8B/mweUjSoblS5In0cWhqpfs/5PQA=="
     },
-    "typedoc-plugin-coverage@4.0.3_typedoc@0.28.20_typescript@6.0.3": {
+    "typedoc-plugin-coverage@4.0.3_typedoc@0.28.20__typescript@6.0.3_typescript@6.0.3": {
       "integrity": "sha512-baim3wyMkqpX7rBzL/6iZ7wzKJuSr9ffP16RHOsdTUNoHUZeXLIZHSUBtUhXmNHaUNRgfqdmKLBwyggbJjGdeQ==",
       "dependencies": [
         "typedoc"
       ]
     },
-    "typedoc-plugin-markdown@4.13.0_typedoc@0.28.20_typescript@6.0.3": {
+    "typedoc-plugin-markdown@4.13.0_typedoc@0.28.20__typescript@6.0.3_typescript@6.0.3": {
       "integrity": "sha512-OHaOLoMTS0wL2ud73WXvxv486mrUEtgXxW4iKiTOGJVipT/VBWY76rlVRMQGes7aVonoIf5roWRe1UvHbufLlQ==",
       "dependencies": [
         "typedoc"
@@ -1014,6 +1027,7 @@
   },
   "workspace": {
     "dependencies": [
+      "jsr:@std/assert@1.0.14",
       "npm:@types/geojson@^7946.0.16",
       "npm:zod-geojson@^1.7.1",
       "npm:zod@4"
