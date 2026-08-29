@@ -1,23 +1,27 @@
-import type { FeatureCollection, MultiPolygon } from "geojson";
+import union from "@turf/union";
+import type { CommandDescriptor } from "@hometool/cli/command";
+import type {
+  Feature,
+  FeatureCollection,
+  MultiPolygon,
+  Polygon,
+} from "geojson";
 import osmtogeojson from "osmtogeojson";
-import polygonClipping from "polygon-clipping";
 import { z } from "zod";
-import type { CommandDescriptor } from "../command.ts";
 
-const cityOption = z.array(z.string()).optional();
+const cityOptionSchema = z.array(z.string()).optional();
 
 const argsSchema = z
   .object({
     options: z.strictObject({
-      city: cityOption,
-      c: cityOption,
+      city: cityOptionSchema,
     }),
     positionals: z.tuple([z.string()], {
       error: "expected exactly one <output-file> argument",
     }),
   })
   .transform(({ options, positionals }, ctx) => {
-    const cities = [...(options.city ?? []), ...(options.c ?? [])];
+    const cities = options.city ?? [];
     if (cities.length !== 1) {
       ctx.addIssue({
         code: "custom",
@@ -32,7 +36,7 @@ const argsSchema = z
   })
   .pipe(z.object({
     city: z.string().toLowerCase().pipe(
-      z.literal("london").transform(() => "London" as const),
+      z.literal("london").transform((): "London" => "London"),
     ),
     outputFile: z.string(),
   }));
@@ -63,10 +67,14 @@ out geom;`;
 export const residentialAreas = {
   description:
     "Extract residential land-use areas from OpenStreetMap as GeoJSON",
-  help: `Options:
-  -c, --city <city>  City to extract (only London is supported)
-
-Arguments:
+  options: {
+    city: {
+      value: "<city>",
+      description: "City to extract (only London is supported)",
+    },
+  },
+  optionAliases: { c: "city" },
+  help: `Arguments:
   <output-file>      Path of the GeoJSON file to write
 
 Environment:
@@ -117,8 +125,21 @@ Environment:
     if (!areas.success) {
       throw new Error("Overpass returned malformed polygon geometry");
     }
-    const [first, ...rest] = areas.data.map((geometry) => geometry.coordinates);
-    if (first === undefined) {
+    if (areas.data.length === 0) {
+      throw new Error(`no residential areas found for ${args.city}`);
+    }
+    const areaFeatures: Feature<Polygon | MultiPolygon>[] = areas.data.map((
+      geometry,
+    ) => ({
+      type: "Feature",
+      properties: {},
+      geometry,
+    }));
+    const dissolved = areaFeatures.length === 1 ? areaFeatures[0] : union({
+      type: "FeatureCollection",
+      features: areaFeatures,
+    });
+    if (dissolved === null) {
       throw new Error(`no residential areas found for ${args.city}`);
     }
     const collection: FeatureCollection<
@@ -140,7 +161,9 @@ Environment:
           },
           geometry: {
             type: "MultiPolygon",
-            coordinates: polygonClipping.union(first, ...rest),
+            coordinates: dissolved.geometry.type === "Polygon"
+              ? [dissolved.geometry.coordinates]
+              : dissolved.geometry.coordinates,
           },
         },
       ],
