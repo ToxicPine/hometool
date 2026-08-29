@@ -1,6 +1,7 @@
-import { assert, assertEquals, assertRejects } from "./asserts.ts";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import type { CommandContext } from "@hometool/cli/command";
 import { envSchema, type TravelTimeEnv } from "../lib/env.ts";
+import { apiFetch } from "../lib/http.ts";
 import { routesCommand } from "../commands/routes.ts";
 import { supportedLocationsCommand } from "../commands/supported_locations.ts";
 import { timeFilterCommand } from "../commands/time_filter.ts";
@@ -22,6 +23,7 @@ interface MockServer {
 
 function serve(
   handler: (request: RecordedRequest) => Response,
+  basePath = "",
 ): MockServer {
   const requests: RecordedRequest[] = [];
   const server = Deno.serve(
@@ -43,10 +45,24 @@ function serve(
   const env = envSchema.parse({
     TRAVELTIME_APP_ID: "test-app-id",
     TRAVELTIME_API_KEY: "test-api-key",
-    TRAVELTIME_API_URL: `http://127.0.0.1:${server.addr.port}`,
+    TRAVELTIME_API_URL: `http://127.0.0.1:${server.addr.port}${basePath}`,
   });
   return { env, requests, shutdown: () => server.shutdown() };
 }
+
+Deno.test("apiFetch preserves a custom API base path", async () => {
+  const server = serve(() => Response.json({}), "/proxy");
+  try {
+    const response = await apiFetch(
+      server.env,
+      new AbortController().signal,
+    )("/v4/status");
+    await response.body?.cancel();
+    assertEquals(server.requests[0].path, "/proxy/v4/status");
+  } finally {
+    await server.shutdown();
+  }
+});
 
 function makeContext<Args>(
   args: Args,

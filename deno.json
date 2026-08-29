@@ -1,8 +1,11 @@
 {
   "workspace": ["packages/*"],
   "exclude": ["clients", "schemas"],
+  "tasks": {
+    "codegen:traveltime": "deno run -A npm:orval@8.26.0 --config clients/traveltime/orval.config.ts && deno run --allow-read --allow-write clients/traveltime/patch_orval_deno.ts clients/traveltime/generated/client.ts"
+  },
   "imports": {
-    "./clients/traveltime/generated/schemas": "./clients/traveltime/generated/schemas/index.ts",
+    "@std/assert": "jsr:@std/assert@1.0.14",
     "geojson": "npm:@types/geojson@^7946.0.16",
     "zod": "npm:zod@^4",
     "zod-geojson": "npm:zod-geojson@^1.7.1"

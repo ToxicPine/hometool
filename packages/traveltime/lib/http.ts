@@ -21,9 +21,11 @@ export function apiFetch(
   signal: AbortSignal,
 ): typeof globalThis.fetch {
   return (input, init) => {
-    const target = new URL(
-      input instanceof Request ? input.url : String(input),
-      env.TRAVELTIME_API_URL,
+    const value = input instanceof Request ? input.url : String(input);
+    const target = URL.canParse(value) ? new URL(value) : new URL(
+      `${env.TRAVELTIME_API_URL.replace(/\/+$/, "")}/${
+        value.replace(/^\/+/, "")
+      }`,
     );
     const headers = new Headers(init?.headers);
     headers.set("X-Application-Id", env.TRAVELTIME_APP_ID);

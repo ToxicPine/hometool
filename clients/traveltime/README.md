@@ -5,19 +5,16 @@
 those files by hand; regenerate them instead:
 
 ```sh
-npm install
-npm run generate
+deno task codegen:traveltime
 ```
 
-The orval version is pinned exactly in `package.json`/`package-lock.json` so
-regeneration is deterministic: the same schema and orval version always
-produce the same output.
+The task runs a pinned Orval version through Deno's npm compatibility layer,
+then applies the narrow Deno `HeadersInit` compatibility fix in
+`patch_orval_deno.ts`. The input schema, generator version, and dependency
+tree in `deno.lock` are all checked in, so regeneration is deterministic.
 
-The generated code targets Deno as well as Node: `orval.config.ts` emits
-`.ts` import specifiers, and the `// @ts-nocheck` banner keeps Deno's
-stricter DOM-type checking out of generated implementation details (the
-exported types remain fully visible to importers). The Deno workspace's
-import map (root `deno.json`) resolves the client's extensionless
-`./schemas` barrel import.
+`orval.config.ts` emits explicit `.ts` import specifiers and disables schema
+barrel files, so the generated modules work directly in Deno. Runtime response
+validation and non-success response handling remain enabled.
 
 `packages/traveltime` is the CLI that consumes this client.

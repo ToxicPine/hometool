@@ -1,5 +1,5 @@
-import { assert, assertEquals } from "./asserts.ts";
-import { commands, operationCoverage } from "../main.ts";
+import { assert, assertEquals } from "@std/assert";
+import { commands, operationCoverage } from "../registry.ts";
 
 const HTTP_METHODS = ["get", "post", "put", "patch", "delete"] as const;
 

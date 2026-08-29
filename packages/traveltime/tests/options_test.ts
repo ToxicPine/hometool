@@ -1,4 +1,4 @@
-import { assert, assertEquals, assertFalse } from "./asserts.ts";
+import { assert, assertEquals, assertFalse } from "@std/assert";
 import { envSchema } from "../lib/env.ts";
 import { distanceMapCommand } from "../commands/distance_map.ts";
 import { geocodeCommand } from "../commands/geocoding.ts";
