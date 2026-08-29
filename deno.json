@@ -1,6 +1,9 @@
 {
   "workspace": ["packages/*"],
   "exclude": ["clients", "schemas"],
+  "tasks": {
+    "codegen:crystalroof": "deno run -A npm:orval@8.26.0 --config clients/crystalroof/orval.config.ts"
+  },
   "imports": {
     "geojson": "npm:@types/geojson@^7946.0.16",
     "zod": "npm:zod@^4",

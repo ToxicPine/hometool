@@ -1,0 +1,8 @@
+{
+  "name": "@hometool/crystalroof",
+  "version": "0.1.0",
+  "exports": "./main.ts",
+  "imports": {
+    "@crystalroof-client/": "../../clients/crystalroof/"
+  }
+}
