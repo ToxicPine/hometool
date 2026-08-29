@@ -15,6 +15,7 @@ export interface CommandContext<Args, Env> {
 }
 
 export interface CommandOptionDescriptor {
+  aliases?: readonly string[];
   value?: string;
   description: string;
 }
@@ -32,7 +33,6 @@ export interface CommandDescriptor<
   options: Readonly<
     Record<CommandOptionName<ArgsSchema>, CommandOptionDescriptor>
   >;
-  optionAliases: Readonly<Record<string, CommandOptionName<ArgsSchema>>>;
   help: string;
   argsSchema: ArgsSchema;
   envSchema: EnvSchema;

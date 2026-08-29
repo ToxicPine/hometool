@@ -69,11 +69,11 @@ export const residentialAreas = {
     "Extract residential land-use areas from OpenStreetMap as GeoJSON",
   options: {
     city: {
+      aliases: ["c"],
       value: "<city>",
       description: "City to extract (only London is supported)",
     },
   },
-  optionAliases: { c: "city" },
   help: `Arguments:
   <output-file>      Path of the GeoJSON file to write
 
