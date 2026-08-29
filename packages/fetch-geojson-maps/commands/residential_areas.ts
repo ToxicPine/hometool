@@ -129,6 +129,10 @@ Environment:
       features: [
         {
           type: "Feature",
+          id: Array.from(
+            crypto.getRandomValues(new Uint8Array(6)),
+            (byte) => byte.toString(16).padStart(2, "0"),
+          ).join(""),
           properties: {
             city: args.city,
             attribution:
