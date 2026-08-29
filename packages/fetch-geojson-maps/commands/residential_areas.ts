@@ -9,6 +9,7 @@ import type {
 import osmtogeojson from "osmtogeojson";
 import { z } from "zod";
 
+const encoder = new TextEncoder();
 const cityOptionSchema = z.array(z.string()).optional();
 
 const argsSchema = z
@@ -81,7 +82,7 @@ Environment:
   OVERPASS_API_URL   Overpass endpoint (default: https://overpass-api.de/api/interpreter)`,
   argsSchema,
   envSchema,
-  async run({ args, env, signal }) {
+  async run({ args, env, signal, stderr }) {
     let response: Response;
     for (let attempt = 1;; attempt++) {
       response = await fetch(env.OVERPASS_API_URL, {
@@ -111,9 +112,12 @@ Environment:
       });
     }
     if (!response.ok) {
-      throw new Error(
-        `Overpass request failed: ${response.status} ${response.statusText}`,
+      await stderr.write(
+        encoder.encode(
+          `error: Overpass request failed: ${response.status} ${response.statusText}\n`,
+        ),
       );
+      return 1;
     }
     const areas = z.array(areaSchema).safeParse(
       osmtogeojson(await response.json())
@@ -123,10 +127,16 @@ Environment:
         ),
     );
     if (!areas.success) {
-      throw new Error("Overpass returned malformed polygon geometry");
+      await stderr.write(
+        encoder.encode("error: Overpass returned malformed polygon geometry\n"),
+      );
+      return 1;
     }
     if (areas.data.length === 0) {
-      throw new Error(`no residential areas found for ${args.city}`);
+      await stderr.write(
+        encoder.encode(`error: no residential areas found for ${args.city}\n`),
+      );
+      return 1;
     }
     const areaFeatures: Feature<Polygon | MultiPolygon>[] = areas.data.map((
       geometry,
@@ -140,7 +150,10 @@ Environment:
       features: areaFeatures,
     });
     if (dissolved === null) {
-      throw new Error(`no residential areas found for ${args.city}`);
+      await stderr.write(
+        encoder.encode(`error: no residential areas found for ${args.city}\n`),
+      );
+      return 1;
     }
     const collection: FeatureCollection<
       MultiPolygon,
@@ -173,5 +186,6 @@ Environment:
       JSON.stringify(collection, null, 2) + "\n",
       { signal },
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

@@ -165,7 +165,7 @@ async function executeCommandLine(
       ));
       return 2;
     }
-    await command.run({
+    return await command.run({
       args: args.data,
       env: commandEnv.data,
       signal,
@@ -173,7 +173,6 @@ async function executeCommandLine(
       stdout,
       stderr,
     });
-    return 0;
   } catch (error: unknown) {
     if (signal.aborted) {
       return 130;

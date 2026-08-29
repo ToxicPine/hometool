@@ -38,5 +38,5 @@ export interface CommandDescriptor<
   envSchema: EnvSchema;
   run(
     context: CommandContext<z.output<ArgsSchema>, z.output<EnvSchema>>,
-  ): Promise<void>;
+  ): Promise<number>;
 }
