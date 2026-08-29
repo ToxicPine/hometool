@@ -1,0 +1,148 @@
+import { z } from "zod";
+import type { CommandDescriptor } from "@hometool/cli/command";
+import {
+  geocodingSearch,
+  reverseGeocoding,
+} from "../../../clients/traveltime/generated/client.ts";
+import { GeocodingSearchParams } from "../../../clients/traveltime/generated/schemas/geocodingSearchParams.zod.ts";
+import { ENV_HELP, envSchema } from "../lib/env.ts";
+import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
+import { writeJson } from "../lib/io.ts";
+import {
+  booleanOption,
+  boundsValue,
+  coordsValue,
+  integerValue,
+  repeatableOption,
+  stringOption,
+} from "../lib/options.ts";
+
+const geocodeArgsSchema = z
+  .object({
+    options: z.strictObject({
+      country: repeatableOption("--country (-c)"),
+      limit: stringOption("--limit (-n)").pipe(integerValue.optional()),
+      bounds: stringOption("--bounds").pipe(boundsValue.optional()),
+      "add-postcode": booleanOption("--add-postcode"),
+      "format-name": booleanOption("--format-name"),
+      "exclude-country": booleanOption("--exclude-country"),
+    }),
+    positionals: z.tuple(
+      [z.string({ error: "expected exactly one <query> argument" })],
+      { error: "expected exactly one <query> argument" },
+    ),
+  })
+  .transform(({ options, positionals }) => ({
+    query: positionals[0],
+    countries: options.country,
+    limit: options.limit,
+    bounds: options.bounds,
+    addPostcode: options["add-postcode"],
+    formatName: options["format-name"],
+    excludeCountry: options["exclude-country"],
+  }));
+
+export const geocodeCommand = {
+  description:
+    "Find coordinates for an address or place name (geocoding/search)",
+  options: {
+    country: {
+      value: "<code>",
+      description:
+        "Restrict results to a country (ISO 3166-1 alpha-2/alpha-3); repeatable",
+    },
+    limit: {
+      value: "<count>",
+      description: "Maximum number of results (1 to 50)",
+    },
+    bounds: {
+      value: "<box>",
+      description: "Bounding box as <min-lat>,<min-lng>,<max-lat>,<max-lng>",
+    },
+    "add-postcode": {
+      description:
+        "Force postcodes in results (Switzerland only, with --country CH)",
+    },
+    "format-name": {
+      description:
+        "Format the name field as a human-readable address (experimental)",
+    },
+    "exclude-country": {
+      description: "Omit the country from formatted names (with --format-name)",
+    },
+  },
+  optionAliases: { c: "country", n: "limit" },
+  help: `Arguments:
+  <query>   Address, postcode or venue to look up
+
+Returns a GeoJSON FeatureCollection of matching places (GET
+/v4/geocoding/search), so the output pipes directly into GeoJSON tooling.
+
+Examples:
+  traveltime geocode "Parliament Square, London"
+  traveltime geocode "Main Street" --country US --limit 5
+  traveltime geocode Bern --country CH --add-postcode
+
+${ENV_HELP}`,
+  argsSchema: geocodeArgsSchema,
+  envSchema,
+  async run({ args, env, signal, stdout }) {
+    const fetchFn = apiFetch(env, signal);
+    const params = validateRequest(GeocodingSearchParams, {
+      query: args.query,
+      ...(args.countries.length > 0
+        ? { "within.country": args.countries }
+        : {}),
+      ...(args.limit !== undefined ? { limit: args.limit } : {}),
+      ...(args.bounds !== undefined ? { bounds: args.bounds } : {}),
+      ...(args.addPostcode ? { "force.add.postcode": true } : {}),
+      ...(args.formatName ? { "format.name": true } : {}),
+      ...(args.excludeCountry ? { "format.exclude.country": true } : {}),
+    });
+    await writeJson(
+      stdout,
+      await callApi(() => geocodingSearch(params, { signal }, fetchFn)),
+    );
+  },
+} satisfies CommandDescriptor<typeof geocodeArgsSchema, typeof envSchema>;
+
+const reverseArgsSchema = z
+  .object({
+    options: z.strictObject({}),
+    positionals: z.tuple(
+      [coordsValue],
+      { error: "expected exactly one <lat,lng> argument" },
+    ),
+  })
+  .transform(({ positionals }) => ({ coords: positionals[0] }));
+
+export const geocodeReverseCommand = {
+  description: "Find the address at coordinates (geocoding/reverse)",
+  options: {},
+  optionAliases: {},
+  help: `Arguments:
+  <lat,lng>   Coordinates to look up
+
+Returns a GeoJSON FeatureCollection describing the closest address (GET
+/v4/geocoding/reverse).
+
+Example:
+  traveltime geocode-reverse 51.507,-0.128
+
+${ENV_HELP}`,
+  argsSchema: reverseArgsSchema,
+  envSchema,
+  async run({ args, env, signal, stdout }) {
+    const fetchFn = apiFetch(env, signal);
+    await writeJson(
+      stdout,
+      await callApi(() =>
+        reverseGeocoding(
+          { lat: args.coords.lat, lng: args.coords.lng },
+          { signal },
+          fetchFn,
+        )
+      ),
+    );
+  },
+} satisfies CommandDescriptor<typeof reverseArgsSchema, typeof envSchema>;

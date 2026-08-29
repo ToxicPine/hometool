@@ -1,0 +1,13 @@
+{
+  "name": "@hometool/traveltime",
+  "version": "0.1.0",
+  "exports": "./main.ts",
+  "lint": {
+    "rules": {
+      "exclude": ["no-slow-types"]
+    }
+  },
+  "tasks": {
+    "test": "deno test --allow-read --allow-net=127.0.0.1 tests/"
+  }
+}
