@@ -2,6 +2,7 @@
   "workspace": ["packages/*"],
   "exclude": ["clients", "schemas"],
   "imports": {
+    "./clients/traveltime/generated/schemas": "./clients/traveltime/generated/schemas/index.ts",
     "geojson": "npm:@types/geojson@^7946.0.16",
     "zod": "npm:zod@^4",
     "zod-geojson": "npm:zod-geojson@^1.7.1"
