@@ -31,7 +31,9 @@ const argsSchema = z
     return { city: cities[0], outputFile: positionals[0] };
   })
   .pipe(z.object({
-    city: z.literal(["London"]),
+    city: z.string().toLowerCase().pipe(
+      z.literal("london").transform(() => "London" as const),
+    ),
     outputFile: z.string(),
   }));
 
@@ -78,7 +80,7 @@ Environment:
         method: "POST",
         headers: {
           "user-agent":
-            "download-multipolygon/0.1 (+https://github.com/ToxicPine/hometool)",
+            "fetch-geojson-maps/0.1 (+https://github.com/ToxicPine/hometool)",
         },
         body: new URLSearchParams({ data: query }),
         signal,

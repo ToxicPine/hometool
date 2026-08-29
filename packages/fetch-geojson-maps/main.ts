@@ -56,14 +56,14 @@ function rootHelp(): string {
     ...Object.keys(commands).map((name) => name.length),
   );
   return [
-    "Usage: download-multipolygon <command> [options] [arguments]",
+    "Usage: fetch-geojson-maps <command> [options] [arguments]",
     "",
     "Commands:",
     ...Object.entries(commands).map(([name, command]) =>
       `  ${name.padEnd(width)}  ${command.description}`
     ),
     "",
-    "Run 'download-multipolygon <command> --help' for details on a command.",
+    "Run 'fetch-geojson-maps <command> --help' for details on a command.",
     "",
   ].join("\n");
 }
@@ -72,7 +72,7 @@ function commandHelp(
   name: keyof typeof commands,
   command: CommandDescriptor,
 ): string {
-  return `Usage: download-multipolygon ${name} [options] [arguments]\n\n${command.description}.\n\n${command.help}\n`;
+  return `Usage: fetch-geojson-maps ${name} [options] [arguments]\n\n${command.description}.\n\n${command.help}\n`;
 }
 
 async function main(
