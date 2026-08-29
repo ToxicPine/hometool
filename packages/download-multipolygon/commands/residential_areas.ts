@@ -1,0 +1,148 @@
+import type { FeatureCollection, MultiPolygon } from "geojson";
+import osmtogeojson from "osmtogeojson";
+import polygonClipping from "polygon-clipping";
+import { z } from "zod";
+import type { CommandDescriptor } from "../command.ts";
+
+const cityOption = z.array(z.string()).optional();
+
+const argsSchema = z
+  .object({
+    options: z.strictObject({
+      city: cityOption,
+      c: cityOption,
+    }),
+    positionals: z.tuple([z.string()], {
+      error: "expected exactly one <output-file> argument",
+    }),
+  })
+  .transform(({ options, positionals }, ctx) => {
+    const cities = [...(options.city ?? []), ...(options.c ?? [])];
+    if (cities.length !== 1) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["options", "city"],
+        message: cities.length === 0
+          ? "missing required option --city"
+          : "option --city (-c) may only be given once",
+      });
+      return z.NEVER;
+    }
+    return { city: cities[0], outputFile: positionals[0] };
+  })
+  .pipe(z.object({
+    city: z.literal(["London"]),
+    outputFile: z.string(),
+  }));
+
+const envSchema = z.object({
+  OVERPASS_API_URL: z.url().default("https://overpass-api.de/api/interpreter"),
+});
+
+const ringSchema = z.array(z.tuple([z.number(), z.number()]));
+
+const areaSchema = z.union([
+  z.object({ type: z.literal("Polygon"), coordinates: z.array(ringSchema) }),
+  z.object({
+    type: z.literal("MultiPolygon"),
+    coordinates: z.array(z.array(ringSchema)),
+  }),
+]);
+
+// area 3600175342 = Greater London (OSM relation 175342)
+const query = `[out:json][timeout:180];
+area(id:3600175342)->.city;
+(
+  way["landuse"="residential"](area.city);
+  relation["landuse"="residential"](area.city);
+);
+out geom;`;
+
+export const residentialAreas = {
+  description:
+    "Extract residential land-use areas from OpenStreetMap as GeoJSON",
+  help: `Options:
+  -c, --city <city>  City to extract (only London is supported)
+
+Arguments:
+  <output-file>      Path of the GeoJSON file to write
+
+Environment:
+  OVERPASS_API_URL   Overpass endpoint (default: https://overpass-api.de/api/interpreter)`,
+  argsSchema,
+  envSchema,
+  async run({ args, env, signal }) {
+    let response: Response;
+    for (let attempt = 1;; attempt++) {
+      response = await fetch(env.OVERPASS_API_URL, {
+        method: "POST",
+        headers: {
+          "user-agent":
+            "download-multipolygon/0.1 (+https://github.com/ToxicPine/hometool)",
+        },
+        body: new URLSearchParams({ data: query }),
+        signal,
+      });
+      if (
+        response.ok || attempt === 3 ||
+        ![429, 502, 503, 504].includes(response.status)
+      ) {
+        break;
+      }
+      await response.body?.cancel();
+      const retryAfter = Number(response.headers.get("retry-after"));
+      const seconds = retryAfter > 0 ? Math.min(retryAfter, 60) : 2 ** attempt;
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, seconds * 1000);
+        signal.addEventListener("abort", () => {
+          clearTimeout(timer);
+          reject(signal.reason);
+        }, { once: true });
+      });
+    }
+    if (!response.ok) {
+      throw new Error(
+        `Overpass request failed: ${response.status} ${response.statusText}`,
+      );
+    }
+    const areas = z.array(areaSchema).safeParse(
+      osmtogeojson(await response.json())
+        .features.map((feature) => feature.geometry)
+        .filter((geometry) =>
+          geometry.type === "Polygon" || geometry.type === "MultiPolygon"
+        ),
+    );
+    if (!areas.success) {
+      throw new Error("Overpass returned malformed polygon geometry");
+    }
+    const [first, ...rest] = areas.data.map((geometry) => geometry.coordinates);
+    if (first === undefined) {
+      throw new Error(`no residential areas found for ${args.city}`);
+    }
+    const collection: FeatureCollection<
+      MultiPolygon,
+      { city: typeof args.city; attribution: string }
+    > = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: {
+            city: args.city,
+            attribution:
+              "Data © OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright",
+          },
+          geometry: {
+            type: "MultiPolygon",
+            coordinates: polygonClipping.union(first, ...rest),
+          },
+        },
+      ],
+    };
+    await Deno.writeTextFile(
+      args.outputFile,
+      JSON.stringify(collection, null, 2) + "\n",
+      { signal },
+    );
+  },
+} satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;
