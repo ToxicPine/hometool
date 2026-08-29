@@ -64,6 +64,24 @@ Deno.test("apiFetch preserves a custom API base path", async () => {
   }
 });
 
+Deno.test("apiFetch refuses to send credentials to another origin", async () => {
+  const server = serve(() => Response.json({}));
+  try {
+    await assertRejects(
+      async () => {
+        await apiFetch(server.env, new AbortController().signal)(
+          "https://example.com/v4/status",
+        );
+      },
+      Error,
+      "refusing to send TravelTime credentials",
+    );
+    assertEquals(server.requests, []);
+  } finally {
+    await server.shutdown();
+  }
+});
+
 function makeContext<Args>(
   args: Args,
   env: TravelTimeEnv,

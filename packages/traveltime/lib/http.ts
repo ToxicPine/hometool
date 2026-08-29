@@ -22,11 +22,17 @@ export function apiFetch(
 ): typeof globalThis.fetch {
   return (input, init) => {
     const value = input instanceof Request ? input.url : String(input);
+    const apiUrl = new URL(env.TRAVELTIME_API_URL);
     const target = URL.canParse(value) ? new URL(value) : new URL(
       `${env.TRAVELTIME_API_URL.replace(/\/+$/, "")}/${
         value.replace(/^\/+/, "")
       }`,
     );
+    if (target.origin !== apiUrl.origin) {
+      throw new Error(
+        "refusing to send TravelTime credentials to another origin",
+      );
+    }
     const headers = new Headers(init?.headers);
     headers.set("X-Application-Id", env.TRAVELTIME_APP_ID);
     headers.set("X-Api-Key", env.TRAVELTIME_API_KEY);
