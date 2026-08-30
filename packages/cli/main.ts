@@ -1,4 +1,4 @@
-import { z } from "zod";
+import type { z } from "zod";
 import { writeText } from "@hometool/misc/encoding";
 import type {
   CommandDescriptor,
@@ -289,14 +289,6 @@ export async function executeCommandLine(
     if (error instanceof CliError) {
       await writeText(stderr, renderCliError(error));
       return error.exitCode;
-    }
-    // Kept until package boundaries stop leaking ZodErrors out of run().
-    if (error instanceof z.ZodError) {
-      await writeText(
-        stderr,
-        `error: invalid arguments\n${renderIssues(error)}\n`,
-      );
-      return EXIT_USAGE;
     }
     if (signal.aborted) {
       await writeText(stderr, "error: interrupted\n");
