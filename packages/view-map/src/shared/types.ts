@@ -15,10 +15,18 @@ export interface PolygonSummary {
   properties: GeoJsonProperties;
 }
 
+/** One legend row per kind of point on the map, `label` "" being the untyped. */
+export interface PointTypeSummary {
+  label: string;
+  color: string;
+  count: number;
+}
+
 export interface MapBootstrap {
   sourceName: string;
   bounds: Bounds;
   polygons: PolygonSummary[];
+  pointTypes: PointTypeSummary[];
   summary: {
     featureCount: number;
     polygonCount: number;
@@ -30,6 +38,8 @@ export interface MapBootstrap {
 export interface ViewportPointProperties {
   id: string;
   cluster: false;
+  type: string;
+  color: string;
 }
 
 export interface ViewportClusterProperties {
@@ -37,6 +47,7 @@ export interface ViewportClusterProperties {
   cluster: true;
   pointCount: number;
   expansionZoom: number;
+  color: string;
 }
 
 export type ViewportProperties =

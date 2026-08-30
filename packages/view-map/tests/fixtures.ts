@@ -21,13 +21,13 @@ export const TEST_COLLECTION: FeatureCollection = {
     {
       type: "Feature",
       id: "near-a",
-      properties: { address: "1 Test Street" },
+      properties: { address: "1 Test Street", type: "property" },
       geometry: { type: "Point", coordinates: [-0.1, 51.5] },
     },
     {
       type: "Feature",
       id: "near-b",
-      properties: { address: "2 Test Street" },
+      properties: { address: "2 Test Street", type: "station" },
       geometry: { type: "Point", coordinates: [-0.1002, 51.5002] },
     },
     {

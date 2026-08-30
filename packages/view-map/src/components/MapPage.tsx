@@ -6,6 +6,7 @@ import type {
 } from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { inkForColor } from "../shared/point-type.ts";
 import type {
   MapBootstrap,
   PointDetail,
@@ -24,7 +25,19 @@ interface MapPageProps {
   bootstrap: MapBootstrap;
 }
 
-function buildPointViewportUrl(map: LeafletMap): string {
+function toggled(key: string) {
+  return (current: ReadonlySet<string>): ReadonlySet<string> => {
+    const next = new Set(current);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    return next;
+  };
+}
+
+function buildPointViewportUrl(
+  map: LeafletMap,
+  hiddenPointTypes: ReadonlySet<string>,
+): string {
   const bounds = map.getBounds();
   const search = new URLSearchParams({
     west: String(bounds.getWest()),
@@ -33,6 +46,9 @@ function buildPointViewportUrl(map: LeafletMap): string {
     north: String(bounds.getNorth()),
     zoom: String(map.getZoom()),
   });
+  // Hidden types are dropped before clustering, so cluster counts keep matching
+  // what the map is showing rather than what the file holds.
+  for (const type of hiddenPointTypes) search.append("hide", type);
   return `/api/points?${search}`;
 }
 
@@ -47,6 +63,12 @@ export function MapPage({ bootstrap }: MapPageProps) {
   );
   const hiddenPolygonIdsRef = useRef(hiddenPolygonIds);
   hiddenPolygonIdsRef.current = hiddenPolygonIds;
+  const [hiddenPointTypes, setHiddenPointTypes] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const hiddenPointTypesRef = useRef(hiddenPointTypes);
+  hiddenPointTypesRef.current = hiddenPointTypes;
+  const refreshVisiblePointsRef = useRef<() => void>(() => {});
   const [mapStatus, setMapStatus] = useState("Loading map");
 
   useEffect(() => {
@@ -145,7 +167,9 @@ export function MapPage({ bootstrap }: MapPageProps) {
             });
           }
           return leaflet.marker(position, {
-            title: "Open point details",
+            title: pointProperties.type.length === 0
+              ? "Open point details"
+              : `Open details for this ${pointProperties.type}`,
             icon: leaflet.divIcon({
               className: "point-dot",
               iconSize: [24, 24],
@@ -158,13 +182,18 @@ export function MapPage({ bootstrap }: MapPageProps) {
           const markerLabel = pointProperties.cluster
             ? `Zoom into cluster of ${pointProperties.pointCount} points`
             : `Open details for point ${pointProperties.id}`;
-          const labelMarker = () => {
-            (markerLayer as Marker).getElement()?.setAttribute(
-              "aria-label",
-              markerLabel,
+          const dressMarker = () => {
+            const element = (markerLayer as Marker).getElement();
+            element?.setAttribute("aria-label", markerLabel);
+            // Set rather than interpolated into the icon's HTML, so the colour
+            // stays a value the browser parses as one.
+            element?.style.setProperty("--point-color", pointProperties.color);
+            element?.style.setProperty(
+              "--point-ink",
+              inkForColor(pointProperties.color),
             );
           };
-          markerLayer.on("add", labelMarker);
+          markerLayer.on("add", dressMarker);
           markerLayer.on("click", () => {
             if (pointProperties.cluster) {
               const coordinates = (pointFeature.geometry as Point).coordinates;
@@ -188,9 +217,10 @@ export function MapPage({ bootstrap }: MapPageProps) {
         viewportRequestController?.abort();
         viewportRequestController = new AbortController();
         try {
-          const response = await fetch(buildPointViewportUrl(map), {
-            signal: viewportRequestController.signal,
-          });
+          const response = await fetch(
+            buildPointViewportUrl(map, hiddenPointTypesRef.current),
+            { signal: viewportRequestController.signal },
+          );
           if (!response.ok) {
             throw new Error(`point request failed (${response.status})`);
           }
@@ -228,6 +258,7 @@ export function MapPage({ bootstrap }: MapPageProps) {
       mapContainer.setAttribute("role", "application");
       mapContainer.tabIndex = 0;
       map.on("moveend", scheduleVisiblePointRefresh);
+      refreshVisiblePointsRef.current = scheduleVisiblePointRefresh;
       void refreshVisiblePoints();
     }).catch((error: unknown) => {
       if (disposed) return;
@@ -242,11 +273,16 @@ export function MapPage({ bootstrap }: MapPageProps) {
       disposed = true;
       clearTimeout(viewportRequestTimer);
       viewportRequestController?.abort();
+      refreshVisiblePointsRef.current = () => {};
       leafletMap?.remove();
       if (leafletMapRef.current === leafletMap) leafletMapRef.current = null;
       polygonLayersRef.current.clear();
     };
   }, [bootstrap]);
+
+  useEffect(() => {
+    refreshVisiblePointsRef.current();
+  }, [hiddenPointTypes]);
 
   useEffect(() => {
     const map = leafletMapRef.current;
@@ -263,14 +299,9 @@ export function MapPage({ bootstrap }: MapPageProps) {
       <Legend
         bootstrap={bootstrap}
         hiddenPolygonIds={hiddenPolygonIds}
-        onTogglePolygon={(id) => {
-          setHiddenPolygonIds((current) => {
-            const next = new Set(current);
-            if (next.has(id)) next.delete(id);
-            else next.add(id);
-            return next;
-          });
-        }}
+        hiddenPointTypes={hiddenPointTypes}
+        onTogglePolygon={(id) => setHiddenPolygonIds(toggled(id))}
+        onTogglePointType={(label) => setHiddenPointTypes(toggled(label))}
       />
       <div ref={mapContainerRef} className="map" />
       <ToastRegion />

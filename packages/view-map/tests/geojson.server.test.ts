@@ -2,12 +2,12 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { TEST_COLLECTION } from "../test-fixtures.ts";
 import {
   createFeatureStore,
   parseFeatureCollection,
   readFeatureCollectionFile,
-} from "./geojson.server.ts";
+} from "../src/server/geojson.server.ts";
+import { TEST_COLLECTION } from "./fixtures.ts";
 
 describe("GeoJSON file validation", () => {
   it("accepts a valid FeatureCollection and indexes its stable IDs", () => {
@@ -24,6 +24,7 @@ describe("GeoJSON file validation", () => {
     });
     expect(store.pointDetails.get("near-a")?.properties).toEqual({
       address: "1 Test Street",
+      type: "property",
     });
     expect(store.bootstrap.polygons[0]).toMatchObject({
       id: "camden",
@@ -32,6 +33,35 @@ describe("GeoJSON file validation", () => {
     expect(store.bootstrap.polygons[0]?.color).toMatch(
       /^oklch\(58% 0\.16 \d{1,3}(?:\.\d)?\)$/,
     );
+  });
+
+  it("summarises the kinds of point present, untyped ones last", () => {
+    const store = createFeatureStore(TEST_COLLECTION, "fixture.geojson");
+
+    expect(store.bootstrap.pointTypes).toEqual([
+      { label: "property", color: "#88ccee", count: 1 },
+      { label: "station", color: "#44aa99", count: 1 },
+      { label: "", color: "#262626", count: 1 },
+    ]);
+  });
+
+  it("counts every coordinate of a MultiPoint under its feature's type", () => {
+    const store = createFeatureStore({
+      type: "FeatureCollection",
+      features: [{
+        type: "Feature",
+        id: "pair",
+        properties: { type: "station" },
+        geometry: {
+          type: "MultiPoint",
+          coordinates: [[-0.1, 51.5], [-0.11, 51.51]],
+        },
+      }],
+    });
+
+    expect(store.bootstrap.pointTypes).toEqual([
+      { label: "station", color: "#44aa99", count: 2 },
+    ]);
   });
 
   it("falls back to the unique feature ID when a polygon has no semantic name", () => {

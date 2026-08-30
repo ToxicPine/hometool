@@ -32,11 +32,15 @@ summary {
   background: #e5e5e5;
 }
 
+/* --point-color and --point-ink are set per marker from the point's type. */
 .point-cluster,
 .point-dot {
+  --point-color: #262626;
+  --point-ink: #fff;
+
   border: 1.5px solid #fff;
   border-radius: 50%;
-  background: #262626;
+  background: var(--point-color);
   box-shadow: 0 1px 4px rgb(0 0 0 / 28%);
 }
 
@@ -45,7 +49,7 @@ summary {
   width: 100%;
   height: 100%;
   place-items: center;
-  color: #fff;
+  color: var(--point-ink);
   font-size: 0.68rem;
   font-weight: 700;
 }
@@ -61,7 +65,7 @@ summary {
   inset: 7px;
   border: 1.5px solid #fff;
   border-radius: 50%;
-  background: #262626;
+  background: var(--point-color);
   box-shadow: 0 1px 4px rgb(0 0 0 / 28%);
   content: "";
   opacity: 0.82;
@@ -171,6 +175,7 @@ summary {
 
 .legend__swatch:focus-visible,
 .legend__disclosure:focus-visible,
+.legend__type:focus-visible,
 .point-dialog button:focus-visible {
   outline: 3px solid #2563eb;
   outline-offset: 1px;
@@ -193,6 +198,47 @@ summary {
   height: 0.7rem;
   border: 1.5px solid;
   border-radius: 0.16rem;
+}
+
+/* Round, because these stand for the round pins rather than for an area. */
+.legend__swatch-dot {
+  border-radius: 50%;
+}
+
+.legend__items--types {
+  border-top: 1px solid rgb(0 0 0 / 14%);
+}
+
+.legend__type {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #262626;
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.legend__type-label {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend__type-count {
+  flex: 0 0 auto;
+  padding-right: 0.35rem;
+  color: #666;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend__type[aria-pressed="false"] .legend__type-label,
+.legend__type[aria-pressed="false"] .legend__type-count {
+  color: #8a8a8a;
 }
 
 .legend pre,

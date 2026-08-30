@@ -13,24 +13,52 @@ import Supercluster from "supercluster";
 import { z } from "zod";
 import { GeoJSONFeatureCollectionSchema } from "zod-geojson";
 import { LONDON_BOUNDS } from "../shared/london.ts";
+import {
+  colorForPointType,
+  readPointType,
+  UNTYPED_POINT_COLOR,
+  UNTYPED_POINT_TYPE,
+} from "../shared/point-type.ts";
 import type {
   Bounds,
   MapBootstrap,
   PointDetail,
+  PointTypeSummary,
   PolygonSummary,
   ViewportProperties,
 } from "../shared/types.ts";
 
-type PointIndexFeature = Feature<Point, { id: string }>;
+interface PointIndexProperties {
+  id: string;
+  type: string;
+  color: string;
+}
+
+// A cluster is drawn in its members' colour while they agree, and neutral once
+// they do not, so zooming resolves a grey blob into coloured ones.
+interface ClusterColor {
+  color: string;
+}
+
+type PointIndexFeature = Feature<Point, PointIndexProperties>;
+type PointIndex = Supercluster<PointIndexProperties, ClusterColor>;
 type ClusterFeature = Feature<
   Point,
-  Supercluster.ClusterProperties & { id?: string }
+  Supercluster.ClusterProperties & Partial<PointIndexProperties> & ClusterColor
 >;
+
+// One index per set of hidden types, built when the legend first asks for it.
+// A viewer only reaches new combinations by clicking, so a handful of recent
+// ones is plenty; the index that hides nothing is never evicted.
+const MAX_CACHED_POINT_INDEXES = 8;
+
+const UNFILTERED_KEY = JSON.stringify([]);
 
 export interface FeatureStore {
   bootstrap: MapBootstrap;
   pointDetails: ReadonlyMap<string, PointDetail>;
-  pointIndex: Supercluster<{ id: string }, Supercluster.AnyProps>;
+  pointFeatures: readonly PointIndexFeature[];
+  pointIndexes: Map<string, PointIndex>;
 }
 
 function isUsableSourceId(value: unknown): value is string | number {
@@ -129,6 +157,18 @@ export async function readFeatureCollectionFile(
   return parseFeatureCollection(document, filePath);
 }
 
+function createPointIndex(features: readonly PointIndexFeature[]): PointIndex {
+  return new Supercluster<PointIndexProperties, ClusterColor>({
+    minZoom: 0,
+    maxZoom: 20,
+    radius: 44,
+    map: ({ color }) => ({ color }),
+    reduce: (accumulated, { color }) => {
+      if (accumulated.color !== color) accumulated.color = UNTYPED_POINT_COLOR;
+    },
+  }).load([...features]);
+}
+
 export function createFeatureStore(
   collection: FeatureCollection,
   sourceName = "GeoJSON",
@@ -136,6 +176,7 @@ export function createFeatureStore(
   const pointDetails = new Map<string, PointDetail>();
   const pointFeatures: PointIndexFeature[] = [];
   const polygons: PolygonSummary[] = [];
+  const pointTypes = new Map<string, PointTypeSummary>();
   let ignoredGeometryCount = 0;
 
   for (const feature of collection.features) {
@@ -166,6 +207,8 @@ export function createFeatureStore(
       const coordinates = geometry.type === "Point"
         ? [geometry.coordinates]
         : geometry.coordinates;
+      const type = readPointType(properties) ?? UNTYPED_POINT_TYPE;
+      const color = colorForPointType(type);
       coordinates.forEach((coordinate, coordinateIndex) => {
         const pointId = geometry.type === "Point"
           ? id
@@ -180,25 +223,32 @@ export function createFeatureStore(
         pointFeatures.push({
           type: "Feature",
           id: pointId,
-          properties: { id: pointId },
+          properties: { id: pointId, type, color },
           geometry: { type: "Point", coordinates: pair },
         });
+        const summary = pointTypes.get(type);
+        if (summary === undefined) {
+          pointTypes.set(type, { label: type, color, count: 1 });
+        } else summary.count++;
       });
       continue;
     }
     ignoredGeometryCount++;
   }
 
-  const pointIndex = new Supercluster<{ id: string }, Supercluster.AnyProps>({
-    minZoom: 0,
-    maxZoom: 20,
-    radius: 44,
-  }).load(pointFeatures);
   return {
     bootstrap: {
       sourceName,
       bounds: LONDON_BOUNDS,
       polygons,
+      // Commonest kind first, and the points that named no kind last: they are
+      // the residue of the legend rather than an entry in it.
+      pointTypes: [...pointTypes.values()].sort((left, right) =>
+        Number(left.label === UNTYPED_POINT_TYPE) -
+          Number(right.label === UNTYPED_POINT_TYPE) ||
+        right.count - left.count ||
+        left.label.localeCompare(right.label)
+      ),
       summary: {
         featureCount: collection.features.length,
         polygonCount: polygons.length,
@@ -207,7 +257,8 @@ export function createFeatureStore(
       },
     },
     pointDetails,
-    pointIndex,
+    pointFeatures,
+    pointIndexes: new Map([[UNFILTERED_KEY, createPointIndex(pointFeatures)]]),
   };
 }
 
@@ -220,12 +271,37 @@ export async function loadFeatureStore(
   );
 }
 
+function pointIndexHiding(
+  store: FeatureStore,
+  hiddenTypes: readonly string[],
+): PointIndex {
+  const hidden = new Set(hiddenTypes);
+  // JSON rather than a join, so that hiding the untyped bucket — whose
+  // label is the empty string — cannot read back as hiding nothing at all.
+  const key = JSON.stringify([...hidden].sort());
+  const cached = store.pointIndexes.get(key);
+  if (cached !== undefined) return cached;
+  const index = createPointIndex(
+    store.pointFeatures.filter(({ properties }) =>
+      !hidden.has(properties.type)
+    ),
+  );
+  for (const evictable of store.pointIndexes.keys()) {
+    if (store.pointIndexes.size < MAX_CACHED_POINT_INDEXES) break;
+    if (evictable !== UNFILTERED_KEY) store.pointIndexes.delete(evictable);
+  }
+  store.pointIndexes.set(key, index);
+  return index;
+}
+
 export function getPointFeaturesInViewport(
   store: FeatureStore,
   bounds: Bounds,
   zoom: number,
+  hiddenTypes: readonly string[] = [],
 ): FeatureCollection<Point, ViewportProperties> {
-  const clusters = store.pointIndex.getClusters(
+  const pointIndex = pointIndexHiding(store, hiddenTypes);
+  const clusters = pointIndex.getClusters(
     [...bounds],
     zoom,
   ) as ClusterFeature[];
@@ -242,19 +318,20 @@ export function getPointFeaturesInViewport(
             id: `cluster:${clusterId}`,
             cluster: true,
             pointCount: feature.properties.point_count,
-            expansionZoom: store.pointIndex.getClusterExpansionZoom(clusterId),
+            expansionZoom: pointIndex.getClusterExpansionZoom(clusterId),
+            color: feature.properties.color,
           },
         };
       }
-      const id = feature.properties.id;
-      if (typeof id !== "string") {
+      const { id, type, color } = feature.properties;
+      if (typeof id !== "string" || typeof type !== "string") {
         throw new Error("point index returned a feature without an id");
       }
       return {
         type: "Feature",
         id,
         geometry: feature.geometry,
-        properties: { id, cluster: false },
+        properties: { id, cluster: false, type, color },
       };
     }),
   };

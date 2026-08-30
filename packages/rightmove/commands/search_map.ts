@@ -44,6 +44,13 @@ const DEFAULT_MAX_PAGES = 42;
 
 const FEATURE_ID_PREFIX = "rightmove:";
 
+// What these points are, for viewers that colour by kind. One label for the
+// whole command: a listing's own vocabulary (propertySubType, channel) already
+// rides along untouched in the properties, and splitting on it here would only
+// tell a map that Rightmove points differ from each other, when what a map
+// needs to say is that they differ from everything else on it.
+const POINT_TYPE = "property";
+
 const argsSchema = z
   .object({
     options: z.strictObject({
@@ -109,7 +116,9 @@ const argsSchema = z
     };
   });
 
-function listingToFeature(listing: ListingSummary): Feature<Point> | undefined {
+export function listingToFeature(
+  listing: ListingSummary,
+): Feature<Point> | undefined {
   if (listing.location === null || listing.location === undefined) {
     return undefined;
   }
@@ -117,7 +126,7 @@ function listingToFeature(listing: ListingSummary): Feature<Point> | undefined {
   return {
     type: "Feature",
     id: `${FEATURE_ID_PREFIX}${listing.id}`,
-    properties: rest,
+    properties: { ...rest, type: POINT_TYPE },
     geometry: {
       type: "Point",
       coordinates: [location.longitude, location.latitude],
@@ -155,6 +164,11 @@ left out, since they cannot be placed.
 Region files must be GeoJSON FeatureCollections whose features each carry
 a unique id; add #id to pick one when a file holds several. Selected
 regions are kept in the output.
+
+Every point carries the listing's own metadata unchanged, plus
+"type": "${POINT_TYPE}". That label is all a viewer needs to colour and
+group these points apart from the points other tools contribute to the
+same file; how it is drawn is the viewer's business, not this command's.
 
 Pages hold ${SEARCH_PAGE_SIZE} listings per polygon, and Rightmove stops
 serving a search past 1000 listings — narrow the filters rather than
@@ -272,7 +286,7 @@ ${exitCodesHelp}`,
         ? {}
         : { sources: sourceCollectionMetadata }),
       type: "FeatureCollection",
-      features: [...featuresById.values()] as Feature<Geometry>[],
+      features: [...featuresById.values()],
     };
     await Deno.writeTextFile(
       args.outputFile,

@@ -26,11 +26,10 @@ function createJsonErrorResponse(message: string, status: number): Response {
 
 export function parseViewport(
   requestUrl: string,
-): { bounds: Bounds | null; zoom: number } {
+): { bounds: Bounds | null; zoom: number; hiddenTypes: string[] } {
   const searchParameters = new URL(requestUrl).searchParams;
-  const validationResult = viewportSchema.safeParse(
-    Object.fromEntries(searchParameters),
-  );
+  const { hide: _hide, ...viewport } = Object.fromEntries(searchParameters);
+  const validationResult = viewportSchema.safeParse(viewport);
   if (!validationResult.success) {
     const issue = validationResult.error.issues[0];
     throw new Error(
@@ -48,6 +47,10 @@ export function parseViewport(
   return {
     bounds: intersectBounds(requestedBounds, LONDON_BOUNDS),
     zoom: Math.floor(validationResult.data.zoom),
+    // Legend labels are arbitrary producer strings, so a hidden type that names
+    // nothing in this file is not an error, it is simply nothing hidden. An
+    // empty one is not nothing either: it is the untyped points.
+    hiddenTypes: searchParameters.getAll("hide"),
   };
 }
 
@@ -56,11 +59,11 @@ export function createPointViewportResponse(
   requestUrl: string,
 ): Response {
   try {
-    const { bounds, zoom } = parseViewport(requestUrl);
+    const { bounds, zoom, hiddenTypes } = parseViewport(requestUrl);
     return Response.json(
       bounds === null
         ? { type: "FeatureCollection", features: [] }
-        : getPointFeaturesInViewport(store, bounds, zoom),
+        : getPointFeaturesInViewport(store, bounds, zoom, hiddenTypes),
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error: unknown) {

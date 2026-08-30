@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { TEST_COLLECTION } from "../test-fixtures.ts";
-import { createFeatureStore, type FeatureStore } from "./geojson.server.ts";
+import {
+  createFeatureStore,
+  type FeatureStore,
+} from "../src/server/geojson.server.ts";
 import {
   createPointDetailResponse,
   createPointViewportResponse,
   parseViewport,
-} from "./point-api.server.ts";
+} from "../src/server/point-api.server.ts";
+import type { ViewportPointProperties } from "../src/shared/types.ts";
+import { TEST_COLLECTION } from "./fixtures.ts";
 
 describe("point API", () => {
   let store: FeatureStore;
@@ -23,11 +27,48 @@ describe("point API", () => {
 
     expect(response.status).toBe(200);
     expect(
-      body.features.map((feature: { properties: { id: string } }) =>
-        feature.properties.id
+      body.features.map((feature: { properties: ViewportPointProperties }) =>
+        feature.properties
       ),
     )
-      .toEqual(["near-a", "near-b"]);
+      .toEqual([
+        { id: "near-a", cluster: false, type: "property", color: "#88ccee" },
+        { id: "near-b", cluster: false, type: "station", color: "#44aa99" },
+      ]);
+  });
+
+  it("hides the types the legend has switched off, before clustering", async () => {
+    const shown = async (query: string) => {
+      const body = await createPointViewportResponse(
+        store,
+        `http://localhost/api/points?west=-0.2&south=51.4&east=0.3&north=51.7&zoom=20${query}`,
+      ).json();
+      return body.features.map((feature: { id: string }) => feature.id);
+    };
+
+    expect(await shown("")).toEqual(["near-a", "near-b", "far"]);
+    expect(await shown("&hide=station")).toEqual(["near-a", "far"]);
+    // an empty value is the bucket the legend calls Untyped, not a no-op
+    expect(await shown("&hide=")).toEqual(["near-a", "near-b"]);
+    expect(await shown("&hide=station&hide=")).toEqual(["near-a"]);
+    // a type this file has never heard of simply hides nothing
+    expect(await shown("&hide=school")).toEqual(["near-a", "near-b", "far"]);
+  });
+
+  it("draws a cluster in its members' colour only while they agree", async () => {
+    const clusterColor = async (query: string) => {
+      const body = await createPointViewportResponse(
+        store,
+        `http://localhost/api/points?west=-0.2&south=51.4&east=0&north=51.6&zoom=8${query}`,
+      ).json();
+      return body.features.find((
+        feature: { properties: { cluster: boolean } },
+      ) => feature.properties.cluster)?.properties.color;
+    };
+
+    // near-a is a property and near-b a station, so the pair reads as neither
+    expect(await clusterColor("")).toBe("#262626");
+    expect(await clusterColor("&hide=station")).toBeUndefined();
   });
 
   it("returns clusters at low zoom without point metadata", async () => {

@@ -3,7 +3,7 @@ import {
   containsCoordinate,
   intersectBounds,
   LONDON_BOUNDS,
-} from "./london.ts";
+} from "../src/shared/london.ts";
 
 describe("London bounds", () => {
   it("contains central London but excludes other cities", () => {
