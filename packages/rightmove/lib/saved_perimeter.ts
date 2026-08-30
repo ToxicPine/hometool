@@ -175,16 +175,19 @@ export async function deleteSavedPerimeter(
 }
 
 /**
- * What the account showed after a write. One shape whatever happened, so a
- * caller reads `visibility` instead of guessing from which keys are present,
- * and `partIds` is what the listing actually held — compare it against
- * `expectedParts` before assuming the write landed whole.
+ * What the account showed after a write, judged by part identity. The write
+ * knows exactly which part ids it created or renamed, so the verdict
+ * compares id sets rather than counts: a stale listing still holding the
+ * replaced parts — or the union of old and new — can never pass as the new
+ * perimeter just because enough parts were there.
  */
 export interface SavedPerimeterReadBack {
   name: string;
-  visibility: "visible" | "partial" | "not-yet-visible";
-  expectedParts: number;
+  visibility: "visible" | "partial" | "stray-parts" | "not-yet-visible";
+  expectedPartIds: number[];
   partIds: number[];
+  missingPartIds: number[];
+  strayPartIds: number[];
   updatedAt: string | null;
   perimeter: Polygon | MultiPolygon | null;
 }
@@ -192,24 +195,36 @@ export interface SavedPerimeterReadBack {
 /** What one look at the account amounts to: the retry loop's verdict. */
 export function describeReadBack(
   name: string,
-  expectedParts: number,
+  expectedPartIds: readonly number[],
   seen: SavedPerimeter | undefined,
 ): SavedPerimeterReadBack {
   if (seen === undefined) {
     return {
       name,
       visibility: "not-yet-visible",
-      expectedParts,
+      expectedPartIds: [...expectedPartIds],
       partIds: [],
+      missingPartIds: [...expectedPartIds],
+      strayPartIds: [],
       updatedAt: null,
       perimeter: null,
     };
   }
+  const held = new Set(seen.partIds);
+  const expected = new Set(expectedPartIds);
+  const missingPartIds = [...expectedPartIds].filter((id) => !held.has(id));
+  const strayPartIds = seen.partIds.filter((id) => !expected.has(id));
   return {
     name: seen.name,
-    visibility: seen.partIds.length < expectedParts ? "partial" : "visible",
-    expectedParts,
+    visibility: missingPartIds.length > 0
+      ? "partial"
+      : strayPartIds.length > 0
+      ? "stray-parts"
+      : "visible",
+    expectedPartIds: [...expectedPartIds],
     partIds: seen.partIds,
+    missingPartIds,
+    strayPartIds,
     updatedAt: seen.updatedAt,
     perimeter: seen.perimeter,
   };
@@ -219,14 +234,24 @@ export function describeReadBack(
 export function readBackNote(
   readBack: SavedPerimeterReadBack,
 ): string | undefined {
-  const { name, visibility, expectedParts, partIds } = readBack;
+  const { name, visibility, expectedPartIds, missingPartIds, strayPartIds } =
+    readBack;
   if (visibility === "visible") {
     return undefined;
   }
-  const seen = visibility === "partial"
-    ? `is showing ${partIds.length} of ${expectedParts} parts`
-    : "is not in the saved-areas listing yet";
-  return `note: "${name}" ${seen}; Rightmove serves that listing stale for up to a minute after a write — run perimeter-list in a moment, and delete any stray parts it shows\n`;
+  const strays = strayPartIds.length === 0
+    ? ""
+    : ` alongside ${strayPartIds.length} part(s) this write did not create (ids ${
+      strayPartIds.join(", ")
+    })`;
+  const seen = visibility === "not-yet-visible"
+    ? "is not in the saved-areas listing yet"
+    : visibility === "partial"
+    ? `is showing ${
+      expectedPartIds.length - missingPartIds.length
+    } of the ${expectedPartIds.length} written parts${strays}`
+    : `is showing${strays.replace(" alongside", "")}`;
+  return `note: "${name}" ${seen}; Rightmove serves that listing stale for up to a minute after a write — run perimeter-list in a moment, and delete any stray parts it still shows\n`;
 }
 
 class PerimeterNotWholeYet extends Error {}
@@ -237,14 +262,17 @@ class PerimeterNotWholeYet extends Error {}
 export async function readBackSavedPerimeter(
   client: RightmoveClient,
   name: string,
-  expectedParts: number,
+  expectedPartIds: readonly number[],
+  // The backoff exists to outwait the account's cache; tests inject a
+  // shorter one so the lagging-listing paths stay exercised.
+  timing: { minTimeout?: number; maxAttempts?: number } = {},
 ): Promise<SavedPerimeterReadBack> {
-  let latest = describeReadBack(name, expectedParts, undefined);
+  let latest = describeReadBack(name, expectedPartIds, undefined);
   try {
     return await retry(async () => {
       latest = describeReadBack(
         name,
-        expectedParts,
+        expectedPartIds,
         findSavedPerimeter(await listSavedPerimeters(client), name),
       );
       if (latest.visibility !== "visible") {
@@ -252,8 +280,8 @@ export async function readBackSavedPerimeter(
       }
       return latest;
     }, {
-      maxAttempts: 5,
-      minTimeout: 1500,
+      maxAttempts: timing.maxAttempts ?? 5,
+      minTimeout: timing.minTimeout ?? 1500,
       multiplier: 2,
       jitter: 0,
       signal: client.signal,

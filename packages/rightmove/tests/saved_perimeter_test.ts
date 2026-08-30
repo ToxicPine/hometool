@@ -89,19 +89,26 @@ Deno.test("a read-back says which of the three things happened", async () => {
     ({ name }) => name === "lakes",
   );
 
-  const visible = describeReadBack("lakes", 2, lakes);
+  const visible = describeReadBack("lakes", [10500001, 10500002], lakes);
   assertEquals(visible.visibility, "visible");
   assertEquals(visible.partIds, [10500001, 10500002]);
   assertEquals(visible.perimeter, lakes.perimeter);
   assertEquals(readBackNote(visible), undefined);
 
-  // the write asked for three parts and the account is showing two
-  const partial = describeReadBack("lakes", 3, lakes);
+  // the write minted a third part and the account is showing two of them
+  const partial = describeReadBack(
+    "lakes",
+    [10500001, 10500002, 10500003],
+    lakes,
+  );
   assertEquals(partial.visibility, "partial");
-  assertEquals(partial.partIds, [10500001, 10500002]);
-  assertEquals(readBackNote(partial)?.includes("showing 2 of 3 parts"), true);
+  assertEquals(partial.missingPartIds, [10500003]);
+  assertEquals(
+    readBackNote(partial)?.includes("showing 2 of the 3 written parts"),
+    true,
+  );
 
-  const missing = describeReadBack("fens", 1, undefined);
+  const missing = describeReadBack("fens", [1], undefined);
   assertEquals(missing.visibility, "not-yet-visible");
   assertEquals(missing.partIds, []);
   assertEquals(missing.updatedAt, null);
@@ -114,16 +121,77 @@ Deno.test("a read-back says which of the three things happened", async () => {
 
 // The exhausted-retry path is deliberately untested here: it backs off for
 // 22.5s. What it reports is describeReadBack's business, tested above.
+// The audited regression: a count check called the stale listing "visible"
+// while it still held only the replaced parts. Identity cannot be fooled —
+// the right count of the wrong ids is "partial" (the new parts are missing)
+// and old-plus-new is "stray-parts", never success.
+Deno.test("a stale listing with the wrong part ids never reads as visible", async () => {
+  const client = mockClient(() => new Response(fixture("drawn_areas.json")), {
+    cookie,
+  });
+  const [lakes] = (await listSavedPerimeters(client)).filter(
+    ({ name }) => name === "lakes",
+  );
+  // Replacement wrote parts [77, 78]; the listing still shows the old two.
+  const stale = describeReadBack("lakes", [77, 78], lakes);
+  assertEquals(stale.visibility, "partial");
+  assertEquals(stale.missingPartIds, [77, 78]);
+  assertEquals(stale.strayPartIds, [10500001, 10500002]);
+  assertEquals(
+    readBackNote(stale)?.includes(
+      "2 part(s) this write did not create (ids 10500001, 10500002)",
+    ),
+    true,
+  );
+  // The union of old and new: everything written is there, but so is what
+  // the delete has not yet flushed from the listing.
+  const union = describeReadBack("lakes", [10500001], lakes);
+  assertEquals(union.visibility, "stray-parts");
+  assertEquals(union.missingPartIds, []);
+  assertEquals(union.strayPartIds, [10500002]);
+  assertEquals(readBackNote(union)?.includes("ids 10500002"), true);
+});
+
 Deno.test("readBackSavedPerimeter returns at once when parts are all visible", async () => {
   let calls = 0;
   const client = mockClient(() => {
     calls++;
     return new Response(fixture("drawn_areas.json"));
   }, { cookie });
-  const readBack = await readBackSavedPerimeter(client, "lakes", 2);
+  const readBack = await readBackSavedPerimeter(client, "lakes", [
+    10500001,
+    10500002,
+  ]);
   assertEquals(readBack.visibility, "visible");
   assertEquals(readBack.partIds, [10500001, 10500002]);
   assertEquals(calls, 1);
+});
+
+Deno.test("readBackSavedPerimeter outwaits a lagging listing", async () => {
+  // The listing serves the pre-write view twice before catching up; the
+  // loop must keep asking until the exact written ids appear.
+  let calls = 0;
+  const fresh = fixture("drawn_areas.json");
+  const listing = JSON.parse(fresh);
+  const stale = JSON.stringify({
+    response: {
+      drawnAreas: listing.response.drawnAreas.filter(
+        (area: { name: string }) => !area.name.startsWith("lakes"),
+      ),
+    },
+  });
+  const client = mockClient(() => {
+    calls++;
+    return new Response(calls < 3 ? stale : fresh);
+  }, { cookie });
+  const readBack = await readBackSavedPerimeter(
+    client,
+    "lakes",
+    [10500001, 10500002],
+    { minTimeout: 1 },
+  );
+  assertEquals(readBack.visibility, "visible");
+  assertEquals(calls, 3);
 });
 
 Deno.test("readBackSavedPerimeter does not retry a rejected session", async () => {
@@ -133,7 +201,7 @@ Deno.test("readBackSavedPerimeter does not retry a rejected session", async () =
     return new Response("", { status: 401 });
   }, { cookie });
   const error = await assertRejects(
-    () => readBackSavedPerimeter(client, "lakes", 2),
+    () => readBackSavedPerimeter(client, "lakes", [10500001, 10500002]),
     RightmoveError,
     "invalid or has expired",
   );

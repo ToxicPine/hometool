@@ -85,9 +85,12 @@ export const perimeterUpdate = {
 area, so --region stores replacement regions and deletes the old parts —
 the parts get NEW ids, printed with the updated record.
 
-The record carries visibility ("visible", "partial", "not-yet-visible")
-because Rightmove serves the saved-areas listing stale for up to a minute
-after a write; anything but "visible" also prints a note on stderr.
+The record carries visibility, judged by part identity against the ids
+this write created: "visible" (exactly those parts), "partial" (some not
+listed yet), "stray-parts" (parts this write did not create are still
+listed), or "not-yet-visible". Rightmove serves the saved-areas listing
+stale for up to a minute after a write; anything but "visible" also
+prints a note on stderr.
 
 ${regionHelp}
 
@@ -104,7 +107,9 @@ ${exitCodesHelp}`,
     if (finalName !== existing.name) {
       requireNameAvailable(perimeters, finalName);
     }
-    let expectedParts = existing.partIds.length;
+    // Renaming keeps the part ids; replacing mints new ones. Either way the
+    // read-back is judged against the exact ids this run owns.
+    let expectedPartIds: readonly number[] = existing.partIds;
     if (args.regions.length === 0) {
       await renameSavedPerimeter(client, existing, finalName);
     } else {
@@ -112,13 +117,17 @@ ${exitCodesHelp}`,
       const polylines = regions.flatMap((region) =>
         perimeterToPolylines(region.geometry)
       );
-      expectedParts = polylines.length;
+
       // Create before delete so a failure cannot lose the perimeter — but a
       // partial create (or a failed delete) leaves old and new parts
       // coexisting under names that perimeter-list groups together, so say
       // exactly what was left behind instead of failing opaquely.
       try {
-        await createSavedPerimeter(client, finalName, polylines);
+        expectedPartIds = await createSavedPerimeter(
+          client,
+          finalName,
+          polylines,
+        );
       } catch (error) {
         throw withRecoveryGuidance(
           error,
@@ -139,7 +148,7 @@ ${exitCodesHelp}`,
     const readBack = await readBackSavedPerimeter(
       client,
       finalName,
-      expectedParts,
+      expectedPartIds,
     );
     const note = readBackNote(readBack);
     if (note !== undefined) {

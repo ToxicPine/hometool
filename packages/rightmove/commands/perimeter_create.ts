@@ -56,7 +56,7 @@ export const perimeterCreate = {
     region: regionOptionDescriptor,
   },
   help: `Saves the selected regions under one name and prints the record
-(name, visibility, expectedParts, partIds, updatedAt, perimeter as
+(name, visibility, expectedPartIds, partIds, updatedAt, perimeter as
 GeoJSON). Each polygon becomes one Rightmove drawn area — named
 <name>/1, <name>/2, ... — but the set is always presented and searched as
 a single perimeter (search --location saved-perimeter:<name>). Rightmove
@@ -82,11 +82,7 @@ ${exitCodesHelp}`,
       perimeterToPolylines(region.geometry)
     );
     const partIds = await createSavedPerimeter(client, args.name, polylines);
-    const readBack = await readBackSavedPerimeter(
-      client,
-      args.name,
-      partIds.length,
-    );
+    const readBack = await readBackSavedPerimeter(client, args.name, partIds);
     const note = readBackNote(readBack);
     if (note !== undefined) {
       await writeText(stderr, note);

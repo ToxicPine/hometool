@@ -50,8 +50,10 @@ Deno.test("perimeter-create reports the write in one shape", async () => {
     assertEquals(record, {
       name: "cambridge",
       visibility: "visible",
-      expectedParts: 1,
+      expectedPartIds: [10500001],
       partIds: [10500001],
+      missingPartIds: [],
+      strayPartIds: [],
       updatedAt: new Date(1788048200 * 1000).toISOString(),
     });
     assertEquals(perimeter.type, "Polygon");
@@ -89,7 +91,7 @@ Deno.test("perimeter-update reports a rename in the same shape", async () => {
     const record = JSON.parse(run.stdout);
     assertEquals(record.name, "fens");
     assertEquals(record.visibility, "visible");
-    assertEquals(record.expectedParts, 1);
+    assertEquals(record.expectedPartIds, [10500001]);
     assertEquals(record.partIds, [10500001]);
   });
 });
