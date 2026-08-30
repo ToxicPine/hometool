@@ -1,11 +1,13 @@
 {
   "version": "5",
   "specifiers": {
+    "npm:@turf/boolean-point-in-polygon@^7.4.0": "7.4.0",
+    "npm:@turf/intersect@^7.4.0": "7.4.0",
     "npm:@turf/union@^7.4.0": "7.4.0",
     "npm:@types/geojson@^7946.0.16": "7946.0.16",
     "npm:osmtogeojson@^3.0.0-beta.5": "3.0.0-beta.5",
-    "npm:zod-geojson@^1.7.1": "1.7.1_zod@4.5.1",
-    "npm:zod@4": "4.5.1"
+    "npm:zod-geojson@1.7.1": "1.7.1_zod@4.4.3",
+    "npm:zod@4.4.3": "4.4.3"
   },
   "npm": {
     "@mapbox/geojson-rewind@0.5.2": {
@@ -16,9 +18,37 @@
       ],
       "bin": true
     },
+    "@turf/boolean-point-in-polygon@7.4.0": {
+      "integrity": "sha512-GQrHc6WSDHhf32GB/b9AGyOeC05AQ3nGN7ooWTrlCYefKn7X9/2wG9BNexF47AuyDq5jPdOvITVR26BLFWV+mA==",
+      "dependencies": [
+        "@turf/helpers",
+        "@turf/invariant",
+        "@types/geojson",
+        "point-in-polygon-hao",
+        "tslib"
+      ]
+    },
     "@turf/helpers@7.4.0": {
       "integrity": "sha512-7PAwLZqOdRzTI5g9bHvUwlloAXPDH/mlajtryk0tw4ZwGMtmXsAyF4QundsAMfy4u48Fyd3AUqMXY0SMxqJGWg==",
       "dependencies": [
+        "@types/geojson",
+        "tslib"
+      ]
+    },
+    "@turf/intersect@7.4.0": {
+      "integrity": "sha512-n/wbZfDPoM1JKwrql8mHBoS9cdRWUC7/VE9IBZOttVPv8Guo0B6+Mzc2Z2e1PdIkSP/1R2yH6lxPpWMuuBfVEA==",
+      "dependencies": [
+        "@turf/helpers",
+        "@turf/meta",
+        "@types/geojson",
+        "polyclip-ts",
+        "tslib"
+      ]
+    },
+    "@turf/invariant@7.4.0": {
+      "integrity": "sha512-OAsc3qdNx+tRqzWmMNFMnVlWWACIqnYqIejZKvb2oKkKPYJJrURPXZ6OdrGD58ljJMolLoqwIZGSx3VndaEjxg==",
+      "dependencies": [
+        "@turf/helpers",
         "@types/geojson",
         "tslib"
       ]
@@ -158,6 +188,12 @@
       ],
       "bin": true
     },
+    "point-in-polygon-hao@1.2.4": {
+      "integrity": "sha512-x2pcvXeqhRHlNRdhLs/tgFapAbSSe86wa/eqmj1G6pWftbEs5aVRJhRGM6FYSUERKu0PjekJzMq0gsI2XyiclQ==",
+      "dependencies": [
+        "robust-predicates"
+      ]
+    },
     "polyclip-ts@0.16.8": {
       "integrity": "sha512-JPtKbDRuPEuAjuTdhR62Gph7Is2BS1Szx69CFOO3g71lpJDFo78k4tFyi+qFOMVPePEzdSKkpGU3NBXPHHjvKQ==",
       "dependencies": [
@@ -190,6 +226,9 @@
       "dependencies": [
         "protocol-buffers-schema"
       ]
+    },
+    "robust-predicates@3.0.3": {
+      "integrity": "sha512-NS3levdsRIUOmiJ8FZWCP7LG3QpJyrs/TE0Zpf1yvZu8cAJJ6QMW92H1c7kWpdIHo8RvmLxN/o2JXTKHp74lUA=="
     },
     "safe-buffer@5.2.1": {
       "integrity": "sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ=="
@@ -231,27 +270,34 @@
     "wordwrap@0.0.3": {
       "integrity": "sha512-1tMA907+V4QmxV7dbRvb4/8MaRALK6q9Abid3ndMYnbyo8piisCmeONVqVSXqQA3KaP4SLt5b7ud6E2sqP8TFw=="
     },
-    "zod-geojson@1.7.1_zod@4.5.1": {
+    "zod-geojson@1.7.1_zod@4.4.3": {
       "integrity": "sha512-EWWkxrg4NopioZt40Vwv0yUvgD/Xm0KDzwhuLTYhPdOrBGzTxE+E3QFZmjTbxQK3aMe1MQ6yjzm/HDy5Ct4tBQ==",
       "dependencies": [
         "zod"
       ]
     },
-    "zod@4.5.1": {
-      "integrity": "sha512-P3GqeAEOEDqKvafVGLezbg+39YW/ze4xrD4qdS0adOY8eoI3zfjv1PQM4UwQzgT8mZKXEbqtVt8K+ZKGqkMFKg=="
+    "zod@4.4.3": {
+      "integrity": "sha512-ytENFjIJFl2UwYglde2jchW2Hwm4GJFLDiSXWdTrJQBIN9Fcyp7n4DhxJEiWNAJMV1/BqWfW/kkg71UDcHJyTQ=="
     }
   },
   "workspace": {
     "dependencies": [
       "npm:@types/geojson@^7946.0.16",
-      "npm:zod-geojson@^1.7.1",
-      "npm:zod@4"
+      "npm:zod-geojson@1.7.1",
+      "npm:zod@4.4.3"
     ],
     "members": {
       "packages/fetch-geojson-maps": {
         "dependencies": [
           "npm:@turf/union@^7.4.0",
           "npm:osmtogeojson@^3.0.0-beta.5"
+        ]
+      },
+      "packages/transform-map": {
+        "dependencies": [
+          "npm:@turf/boolean-point-in-polygon@^7.4.0",
+          "npm:@turf/intersect@^7.4.0",
+          "npm:@turf/union@^7.4.0"
         ]
       }
     }

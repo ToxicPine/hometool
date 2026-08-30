@@ -3,7 +3,7 @@
   "exclude": ["clients", "schemas"],
   "imports": {
     "geojson": "npm:@types/geojson@^7946.0.16",
-    "zod": "npm:zod@^4",
-    "zod-geojson": "npm:zod-geojson@^1.7.1"
+    "zod": "npm:zod@4.4.3",
+    "zod-geojson": "npm:zod-geojson@1.7.1"
   }
 }
