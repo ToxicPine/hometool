@@ -1,15 +1,15 @@
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import union from "@turf/union";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import type { Feature, FeatureCollection, MultiPoint, Point } from "geojson";
+import type { Feature, MultiPoint, Point } from "geojson";
 import { z } from "zod";
+import { CliError } from "@hometool/cli/error";
 import {
   readFeatureCollection,
   regionSelectionSchema,
   resolveRegionInputs,
 } from "@hometool/geojson";
-
-const encoder = new TextEncoder();
+import { collectSourceMetadata, writeFeatureCollection } from "../lib/output.ts";
 
 const argsSchema = z.object({
   options: z.strictObject({
@@ -65,10 +65,21 @@ export const withinCommand = {
     },
   },
   help: `Arguments:
-  <output-file>             Output GeoJSON file`,
+  <output-file>             Output GeoJSON file
+
+Keeps the input's Point and MultiPoint features that fall inside the
+union of the selected regions; boundary points count as inside. A
+MultiPoint survives only when every one of its points is inside — it is
+one feature and is never split — and one with no points at all is
+dropped. Features of any other geometry type are left out of the output.
+
+Region files must be GeoJSON FeatureCollections whose features each carry
+a unique id; add #id to pick one when a file holds several. Foreign
+members of the input collection are kept as entries in a top-level
+"sources" array.`,
   argsSchema,
   envSchema,
-  async run({ args, signal, stderr }) {
+  async run({ args, signal }) {
     const [subject, regionInputs] = await Promise.all([
       readFeatureCollection(args.input, signal),
       resolveRegionInputs(args.regions, signal),
@@ -86,12 +97,9 @@ export const withinCommand = {
       }
     }
     if (pointFeatures.length === 0) {
-      await stderr.write(
-        encoder.encode(
-          `error: ${args.input} has no Point or MultiPoint features\n`,
-        ),
+      throw new CliError(
+        `${args.input} has no Point or MultiPoint features`,
       );
-      return 1;
     }
     const combinedRegion = regionInputs.regions.length === 1
       ? regionInputs.regions[0]
@@ -105,7 +113,10 @@ export const withinCommand = {
         const coordinates = feature.geometry.type === "Point"
           ? [feature.geometry.coordinates]
           : feature.geometry.coordinates;
+        // [].every() is vacuously true: an empty MultiPoint lies inside no
+        // region and must not survive the filter.
         if (
+          coordinates.length > 0 &&
           coordinates.every((point) =>
             booleanPointInPolygon(point, combinedRegion, {
               ignoreBoundary: false,
@@ -116,22 +127,11 @@ export const withinCommand = {
         }
       }
     }
-    const {
-      type: _subjectType,
-      features: _subjectFeatures,
-      ...subjectMetadata
-    } = subject;
-    const output: FeatureCollection<Point | MultiPoint> = {
-      ...(Object.keys(subjectMetadata).length === 0
-        ? {}
-        : { sources: [subjectMetadata] }),
-      type: "FeatureCollection",
-      features: survivors,
-    };
-    await Deno.writeTextFile(
+    await writeFeatureCollection(
       args.outputFile,
-      JSON.stringify(output, null, 2) + "\n",
-      { signal },
+      collectSourceMetadata([subject]),
+      survivors,
+      signal,
     );
     return 0;
   },

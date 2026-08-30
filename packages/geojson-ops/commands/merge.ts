@@ -1,12 +1,15 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
-import type { FeatureCollection, Geometry } from "geojson";
 import { z } from "zod";
+import { CliError, EXIT_USAGE } from "@hometool/cli/error";
 import {
   type InputFeatureCollection,
   readFeatureCollection,
 } from "@hometool/geojson";
-
-const encoder = new TextEncoder();
+import {
+  collectSourceMetadata,
+  requireUniqueFeatureIds,
+  writeFeatureCollection,
+} from "../lib/output.ts";
 
 const argsSchema = z.object({
   options: z.strictObject({
@@ -40,66 +43,49 @@ export const mergeCommand = {
     },
   },
   help: `Arguments:
-  <output-file>            Output GeoJSON file`,
+  <output-file>            Output GeoJSON file
+
+Concatenates the features of every input file into one FeatureCollection.
+Every feature must carry a unique id — a clash across files is an error,
+and giving the same file twice is refused rather than silently deduped.
+
+Foreign members of the input collections (anything besides type and
+features) are kept as entries in a top-level "sources" array; a previous
+run's own sources entries are carried over flat, so re-merging an output
+never nests them deeper.`,
   argsSchema,
   envSchema,
-  async run({ args, signal, stderr }) {
+  async run({ args, signal }) {
     const collectionsByPath = new Map<string, InputFeatureCollection>();
     for (const path of args.inputs) {
       let canonicalPath: string;
       try {
         canonicalPath = await Deno.realPath(path);
       } catch (error: unknown) {
-        throw new Error(
+        throw new CliError(
           `could not read ${path}: ${
             error instanceof Error ? error.message : String(error)
           }`,
+          { cause: error },
         );
       }
-      if (!collectionsByPath.has(canonicalPath)) {
-        collectionsByPath.set(
-          canonicalPath,
-          await readFeatureCollection(path, signal),
-        );
+      if (collectionsByPath.has(canonicalPath)) {
+        throw new CliError(`input file ${path} is given more than once`, {
+          exitCode: EXIT_USAGE,
+        });
       }
+      collectionsByPath.set(
+        canonicalPath,
+        await readFeatureCollection(path, signal),
+      );
     }
     const collections = [...collectionsByPath.values()];
-    const featureIds = new Set<string>();
-    for (const collection of collections) {
-      for (const feature of collection.features) {
-        const id = String(feature.id);
-        if (featureIds.has(id)) {
-          await stderr.write(
-            encoder.encode(
-              `error: duplicate feature id ${
-                JSON.stringify(id)
-              } across input files\n`,
-            ),
-          );
-          return 1;
-        }
-        featureIds.add(id);
-      }
-    }
-    const sourceCollectionMetadata = collections.flatMap((collection) => {
-      const {
-        type: _type,
-        features: _features,
-        ...metadata
-      } = collection;
-      return Object.keys(metadata).length === 0 ? [] : [metadata];
-    });
-    const output: FeatureCollection<Geometry> = {
-      ...(sourceCollectionMetadata.length === 0
-        ? {}
-        : { sources: sourceCollectionMetadata }),
-      type: "FeatureCollection",
-      features: collections.flatMap(({ features }) => features),
-    };
-    await Deno.writeTextFile(
+    requireUniqueFeatureIds(collections);
+    await writeFeatureCollection(
       args.outputFile,
-      JSON.stringify(output, null, 2) + "\n",
-      { signal },
+      collectSourceMetadata(collections),
+      collections.flatMap(({ features }) => features),
+      signal,
     );
     return 0;
   },

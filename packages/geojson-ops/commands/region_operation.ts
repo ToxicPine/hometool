@@ -1,16 +1,15 @@
 import intersect from "@turf/intersect";
 import union from "@turf/union";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import type {
-  FeatureCollection,
-  Geometry,
-  MultiPolygon,
-  Polygon,
-} from "geojson";
+import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
+import { CliError } from "@hometool/cli/error";
 import { regionSelectionSchema, resolveRegionInputs } from "@hometool/geojson";
-
-const encoder = new TextEncoder();
+import {
+  collectSourceMetadata,
+  requireUniqueFeatureIds,
+  writeFeatureCollection,
+} from "../lib/output.ts";
 
 const argsSchema = z.object({
   options: z.strictObject({
@@ -42,8 +41,20 @@ const optionDescriptors = {
   },
 };
 
-const help = `Arguments:
-  <output-file>            Output GeoJSON file`;
+function helpFor(operationName: string): string {
+  return `Arguments:
+  <output-file>            Output GeoJSON file
+
+Replaces the selected regions with one feature holding their ${operationName}
+as a MultiPolygon, under a fresh id. Features that were not selected are
+kept unchanged, and the consumed regions' own members survive in the new
+feature's properties.sources.
+
+Region files must be GeoJSON FeatureCollections whose features each carry
+a unique id; add #id to pick one when a file holds several. Foreign
+members of the input collections are kept as entries in a top-level
+"sources" array.`;
+}
 
 type RegionOperation = (
   features: FeatureCollection<Polygon | MultiPolygon>,
@@ -51,37 +62,34 @@ type RegionOperation = (
 
 function createRegionOperationCommand(
   description: string,
+  operationName: string,
   operation: RegionOperation,
+  emptyResultError: string,
 ) {
   return {
     description,
     options: optionDescriptors,
-    help,
+    help: helpFor(operationName),
     argsSchema,
     envSchema,
-    async run({ args, signal, stderr }) {
+    async run({ args, signal }) {
       const { files, regions } = await resolveRegionInputs(args.inputs, signal);
       const featureIds = new Set<string>();
+      requireUniqueFeatureIds(files.map((file) => file.collection));
       for (const file of files) {
         for (const feature of file.collection.features) {
-          const id = String(feature.id);
-          if (featureIds.has(id)) {
-            await stderr.write(
-              encoder.encode(
-                `error: duplicate feature id ${
-                  JSON.stringify(id)
-                } across input files\n`,
-              ),
-            );
-            return 1;
-          }
-          featureIds.add(id);
+          featureIds.add(String(feature.id));
         }
       }
       const operationResult = operation({
         type: "FeatureCollection",
         features: regions,
       });
+      // A null result would otherwise serialize as a MultiPolygon with no
+      // coordinates — a degenerate feature many tools reject; refuse it.
+      if (operationResult === null) {
+        throw new CliError(emptyResultError);
+      }
       let outputId: string;
       do {
         outputId = Array.from(
@@ -94,14 +102,6 @@ function createRegionOperationCommand(
           !file.selectedIds.has(String(feature.id))
         )
       );
-      const sourceCollectionMetadata = files.flatMap(({ collection }) => {
-        const {
-          type: _type,
-          features: _features,
-          ...metadata
-        } = collection;
-        return Object.keys(metadata).length === 0 ? [] : [metadata];
-      });
       const sourceRegionMetadata = regions.map((region) => {
         const {
           type: _type,
@@ -110,12 +110,10 @@ function createRegionOperationCommand(
         } = region;
         return metadata;
       });
-      const output: FeatureCollection<Geometry> = {
-        ...(sourceCollectionMetadata.length === 0
-          ? {}
-          : { sources: sourceCollectionMetadata }),
-        type: "FeatureCollection",
-        features: [...preservedFeatures, {
+      await writeFeatureCollection(
+        args.outputFile,
+        collectSourceMetadata(files.map((file) => file.collection)),
+        [...preservedFeatures, {
           type: "Feature",
           id: outputId,
           properties: {
@@ -123,18 +121,12 @@ function createRegionOperationCommand(
           },
           geometry: {
             type: "MultiPolygon",
-            coordinates: operationResult === null
-              ? []
-              : operationResult.geometry.type === "Polygon"
+            coordinates: operationResult.geometry.type === "Polygon"
               ? [operationResult.geometry.coordinates]
               : operationResult.geometry.coordinates,
           },
         }],
-      };
-      await Deno.writeTextFile(
-        args.outputFile,
-        JSON.stringify(output, null, 2) + "\n",
-        { signal },
+        signal,
       );
       return 0;
     },
@@ -143,10 +135,14 @@ function createRegionOperationCommand(
 
 export const unionCommand = createRegionOperationCommand(
   "Replace selected regions with their combined area",
+  "union",
   union,
+  "the selected regions produced no combined area",
 );
 
 export const intersectionCommand = createRegionOperationCommand(
   "Replace selected regions with their shared area",
+  "intersection",
   intersect,
+  "the selected regions do not intersect",
 );
