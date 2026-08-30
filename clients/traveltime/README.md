@@ -5,7 +5,7 @@
 those files by hand; regenerate them instead:
 
 ```sh
-deno task codegen:traveltime
+deno task --filter @hometool/traveltime codegen
 ```
 
 The task runs a pinned Orval version through Deno's npm compatibility layer,
