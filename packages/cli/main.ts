@@ -10,14 +10,13 @@ const encoder = new TextEncoder();
 function tokenize(
   tokens: readonly string[],
   optionDescriptors: Readonly<Record<string, CommandOptionDescriptor>>,
-  optionAliases: Readonly<Record<string, string>>,
 ): RawArgs {
   const canonicalOptionNames = new Map<string, string>();
-  for (const name of Object.keys(optionDescriptors)) {
+  for (const [name, descriptor] of Object.entries(optionDescriptors)) {
     canonicalOptionNames.set(name, name);
-  }
-  for (const [alias, name] of Object.entries(optionAliases)) {
-    canonicalOptionNames.set(alias, name);
+    for (const alias of descriptor.aliases ?? []) {
+      canonicalOptionNames.set(alias, name);
+    }
   }
   const options: Record<string, unknown[]> = {};
   const positionals: unknown[] = [];
@@ -52,13 +51,9 @@ function tokenize(
 
 function renderOptionHelp(
   options: Readonly<Record<string, CommandOptionDescriptor>>,
-  optionAliases: Readonly<Record<string, string>>,
 ): string {
   const lines = Object.entries(options).map(([name, descriptor]) => {
-    const aliases = Object.entries(optionAliases).filter(([, canonical]) =>
-      canonical === name
-    ).map(([alias]) => alias);
-    const flags = [...aliases, name].map((flag) =>
+    const flags = [...descriptor.aliases ?? [], name].map((flag) =>
       `${flag.length === 1 ? "-" : "--"}${flag}`
     ).join(", ");
     return {
@@ -114,7 +109,7 @@ function renderCommandHelp(
   command: CommandDescriptor,
 ): string {
   return `Usage: ${programName} ${name} [options] [arguments]\n\n${command.description}.\n\n${
-    renderOptionHelp(command.options, command.optionAliases)
+    renderOptionHelp(command.options)
   }${command.help}\n`;
 }
 
@@ -149,7 +144,7 @@ async function executeCommandLine(
     if (command === undefined) {
       throw new Error("command registry changed during execution");
     }
-    const raw = tokenize(rest, command.options, command.optionAliases);
+    const raw = tokenize(rest, command.options);
     if (raw.options.help !== undefined || raw.options.h !== undefined) {
       await stdout.write(encoder.encode(
         renderCommandHelp(programName, selected.data, command),
@@ -170,7 +165,7 @@ async function executeCommandLine(
       ));
       return 2;
     }
-    await command.run({
+    return await command.run({
       args: args.data,
       env: commandEnv.data,
       signal,
@@ -178,7 +173,6 @@ async function executeCommandLine(
       stdout,
       stderr,
     });
-    return 0;
   } catch (error: unknown) {
     if (signal.aborted) {
       return 130;

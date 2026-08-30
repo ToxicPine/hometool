@@ -286,11 +286,13 @@ function slowOptions(
 ) {
   return {
     from: {
+      aliases: ["f"],
       value: "<lat,lng | cell>",
       description:
         `Departure point as coordinates or ${cellKind} cell; cells reachable from here`,
     },
     to: {
+      aliases: ["t"],
       value: "<lat,lng | cell>",
       description:
         `Arrival point as coordinates or ${cellKind} cell; cells this can be reached from`,
@@ -307,19 +309,23 @@ function slowOptions(
         `Maximum travel time (60s to ${maxHours}h), e.g. 1800, 45m or 2h`,
     },
     mode: {
+      aliases: ["m"],
       value: "<mode>",
       description:
         "Transport mode, e.g. walking, public_transport, driving, cycling",
     },
     depart: {
+      aliases: ["d"],
       value: "<time>",
       description: 'Departure time: "now" or ISO 8601 (with --from)',
     },
     arrive: {
+      aliases: ["a"],
       value: "<time>",
       description: 'Arrival time: "now" or ISO 8601 (with --to)',
     },
     property: {
+      aliases: ["p"],
       value: "<name>",
       description: "Cell statistic (min, max, mean); repeatable, default mean",
     },
@@ -329,11 +335,13 @@ function slowOptions(
 function fastOptions(cellKind: string, resolutions: readonly string[]) {
   return {
     from: {
+      aliases: ["f"],
       value: "<lat,lng | cell>",
       description:
         `Departure point as coordinates or ${cellKind} cell; cells reachable from here`,
     },
     to: {
+      aliases: ["t"],
       value: "<lat,lng | cell>",
       description:
         `Arrival point as coordinates or ${cellKind} cell; cells this can be reached from`,
@@ -349,10 +357,12 @@ function fastOptions(cellKind: string, resolutions: readonly string[]) {
       description: "Maximum travel time (60s to 3h), e.g. 1800, 45m or 2h",
     },
     mode: {
+      aliases: ["m"],
       value: "<mode>",
       description: `One of ${fastModes.options.join(", ")}`,
     },
     property: {
+      aliases: ["p"],
       value: "<name>",
       description: "Cell statistic (min, max, mean); repeatable, default mean",
     },
@@ -360,27 +370,10 @@ function fastOptions(cellKind: string, resolutions: readonly string[]) {
 }
 
 const requestOption = (endpoint: string) => ({
+  aliases: ["r"],
   value: "<file>",
   description: `Full ${endpoint} request body as JSON; "-" reads stdin`,
 });
-
-const slowAliases = {
-  f: "from",
-  t: "to",
-  m: "mode",
-  d: "depart",
-  a: "arrive",
-  p: "property",
-  r: "request",
-} as const;
-
-const fastAliases = {
-  f: "from",
-  t: "to",
-  m: "mode",
-  p: "property",
-  r: "request",
-} as const;
 
 const commonHelpNotes =
   `Note: write --from=<lat,lng> (equals form) when the latitude is negative.
@@ -393,7 +386,6 @@ export const h3Command = {
     ...slowOptions("H3", RequestH3Resolution.options, 10),
     request: requestOption("h3"),
   },
-  optionAliases: slowAliases,
   help: `Calculates min/max/mean travel times for every H3 cell reachable within
 --travel-time of a point. --from and --to accept either <lat,lng>
 coordinates or an H3 cell index whose centroid is used. Without --depart or
@@ -417,7 +409,10 @@ ${commonHelpNotes}`,
         ? await readRequestBody(args.source, stdin, signal)
         : buildSlowBody(args, "h3"),
     );
-    await writeJson(stdout, await callApi(() => h3(body, { signal }, fetchFn)));
+    return await writeJson(
+      stdout,
+      await callApi(() => h3(body, { signal }, fetchFn)),
+    );
   },
 } satisfies CommandDescriptor<typeof h3ArgsSchema, typeof envSchema>;
 
@@ -427,7 +422,6 @@ export const h3FastCommand = {
     ...fastOptions("H3", RequestH3Resolution.options),
     request: requestOption("h3/fast"),
   },
-  optionAliases: fastAliases,
   help: `Like h3, but served from pre-computed data. Searches always use the
 "weekday_morning" arrival time period instead of a clock time. --from builds
 a one_to_many search; --to builds a many_to_one search. See
@@ -449,7 +443,7 @@ ${commonHelpNotes}`,
         ? await readRequestBody(args.source, stdin, signal)
         : buildFastBody(args, "h3-fast"),
     );
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() => h3Fast(body, { signal }, fetchFn)),
     );
@@ -463,7 +457,6 @@ export const geohashCommand = {
     ...slowOptions("geohash", RequestGeohashResolution.options, 4),
     request: requestOption("geohash"),
   },
-  optionAliases: slowAliases,
   help: `Calculates min/max/mean travel times for every geohash cell reachable
 within --travel-time of a point. --from and --to accept either <lat,lng>
 coordinates or a geohash whose centroid is used. Without --depart or
@@ -486,7 +479,7 @@ ${commonHelpNotes}`,
         ? await readRequestBody(args.source, stdin, signal)
         : buildSlowBody(args, "geohash"),
     );
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() => geohash(body, { signal }, fetchFn)),
     );
@@ -500,7 +493,6 @@ export const geohashFastCommand = {
     ...fastOptions("geohash", RequestGeohashResolution.options),
     request: requestOption("geohash/fast"),
   },
-  optionAliases: fastAliases,
   help:
     `Like geohash, but served from pre-computed data. Searches always use the
 "weekday_morning" arrival time period instead of a clock time. --from builds
@@ -523,7 +515,7 @@ ${commonHelpNotes}`,
         ? await readRequestBody(args.source, stdin, signal)
         : buildFastBody(args, "geohash-fast"),
     );
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() => geohashFast(body, { signal }, fetchFn)),
     );

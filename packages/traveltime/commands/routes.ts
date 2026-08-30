@@ -87,37 +87,35 @@ export const routesCommand = {
   description: "Turn-by-turn route between two points (routes)",
   options: {
     from: {
+      aliases: ["f"],
       value: "<lat,lng>",
       description: "Route origin",
     },
     to: {
+      aliases: ["t"],
       value: "<lat,lng>",
       description: "Route destination",
     },
     mode: {
+      aliases: ["m"],
       value: "<mode>",
       description: `One of ${simpleModes.options.join(", ")}`,
     },
     depart: {
+      aliases: ["d"],
       value: "<time>",
       description: 'Departure time: "now" or ISO 8601',
     },
     arrive: {
+      aliases: ["a"],
       value: "<time>",
       description: 'Arrival time: "now" or ISO 8601',
     },
     request: {
+      aliases: ["r"],
       value: "<file>",
       description: 'Full routes request body as JSON; "-" reads stdin',
     },
-  },
-  optionAliases: {
-    f: "from",
-    t: "to",
-    m: "mode",
-    d: "depart",
-    a: "arrive",
-    r: "request",
   },
   help:
     `Calculates a route with turn-by-turn parts between --from and --to (both
@@ -147,11 +145,10 @@ ${ENV_HELP}`,
         RoutesBody,
         await readRequestBody(args.source, stdin, signal),
       );
-      await writeJson(
+      return await writeJson(
         stdout,
         await callApi(() => routes(body, { signal }, fetchFn)),
       );
-      return;
     }
     const data = await callApi(() =>
       routesGet(
@@ -169,6 +166,6 @@ ${ENV_HELP}`,
         fetchFn,
       )
     );
-    await writeJson(stdout, data);
+    return await writeJson(stdout, data);
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

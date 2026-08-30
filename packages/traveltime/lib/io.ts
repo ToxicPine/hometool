@@ -26,6 +26,7 @@ export async function readRequestBody(
 export async function writeJson(
   stdout: WritableStreamDefaultWriter<Uint8Array>,
   value: unknown,
-): Promise<void> {
+): Promise<number> {
   await stdout.write(encoder.encode(JSON.stringify(value, null, 2) + "\n"));
+  return 0;
 }

@@ -80,10 +80,12 @@ export const distanceMapCommand = {
     "Isodistances: the area reachable within a maximum travel distance (distance-map)",
   options: {
     from: {
+      aliases: ["f"],
       value: "<lat,lng>",
       description: "Departure point; the map shows where you can get to",
     },
     to: {
+      aliases: ["t"],
       value: "<lat,lng>",
       description: "Arrival point; the map shows where you can come from",
     },
@@ -93,29 +95,25 @@ export const distanceMapCommand = {
         "Maximum travel distance (75m to 800km), e.g. 900, 900m or 5km",
     },
     mode: {
+      aliases: ["m"],
       value: "<mode>",
       description: `One of ${distanceModes.options.join(", ")}`,
     },
     depart: {
+      aliases: ["d"],
       value: "<time>",
       description: 'Departure time: "now" or ISO 8601 (with --from)',
     },
     arrive: {
+      aliases: ["a"],
       value: "<time>",
       description: 'Arrival time: "now" or ISO 8601 (with --to)',
     },
     request: {
+      aliases: ["r"],
       value: "<file>",
       description: 'Full distance-map request body as JSON; "-" reads stdin',
     },
-  },
-  optionAliases: {
-    f: "from",
-    t: "to",
-    m: "mode",
-    d: "depart",
-    a: "arrive",
-    r: "request",
   },
   help:
     `Like time-map, but bounded by distance travelled rather than time spent.
@@ -163,7 +161,7 @@ ${ENV_HELP}`,
             }],
           },
       );
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() => distanceMap(body, { signal }, fetchFn)),
     );

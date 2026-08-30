@@ -85,44 +85,42 @@ export const timeFilterCommand = {
     "Travel time matrix between a search point and target locations (time-filter)",
   options: {
     from: {
+      aliases: ["f"],
       value: "<lat,lng>",
       description:
         "Search origin; travel times are measured to each --location",
     },
     to: {
+      aliases: ["t"],
       value: "<lat,lng>",
       description:
         "Search destination; travel times are measured from each --location",
     },
     location: {
+      aliases: ["l"],
       value: "<lat,lng>",
       description: "Target location; repeat for multiple (up to 2000)",
     },
     mode: {
+      aliases: ["m"],
       value: "<mode>",
       description: `One of ${simpleModes.options.join(", ")}`,
     },
     depart: {
+      aliases: ["d"],
       value: "<time>",
       description: 'Departure time: "now" or ISO 8601 (with --from)',
     },
     arrive: {
+      aliases: ["a"],
       value: "<time>",
       description: 'Arrival time: "now" or ISO 8601 (with --to)',
     },
     request: {
+      aliases: ["r"],
       value: "<file>",
       description: 'Full time-filter request body as JSON; "-" reads stdin',
     },
-  },
-  optionAliases: {
-    f: "from",
-    t: "to",
-    l: "location",
-    m: "mode",
-    d: "depart",
-    a: "arrive",
-    r: "request",
   },
   help:
     `Calculates travel times between one search point and up to 2000 locations.
@@ -155,11 +153,10 @@ ${ENV_HELP}`,
         TimeFilterBody,
         await readRequestBody(args.source, stdin, signal),
       );
-      await writeJson(
+      return await writeJson(
         stdout,
         await callApi(() => timeFilter(body, { signal }, fetchFn)),
       );
-      return;
     }
     const data = await callApi(() =>
       timeFilterGet(
@@ -180,6 +177,6 @@ ${ENV_HELP}`,
         fetchFn,
       )
     );
-    await writeJson(stdout, data);
+    return await writeJson(stdout, data);
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

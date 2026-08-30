@@ -103,10 +103,12 @@ export const timeMapCommand = {
     "Isochrones: the area reachable within a maximum travel time (time-map)",
   options: {
     from: {
+      aliases: ["f"],
       value: "<lat,lng>",
       description: "Departure point; the map shows where you can get to",
     },
     to: {
+      aliases: ["t"],
       value: "<lat,lng>",
       description: "Arrival point; the map shows where you can come from",
     },
@@ -115,15 +117,18 @@ export const timeMapCommand = {
       description: "Maximum travel time (60s to 4h), e.g. 1800, 45m or 2h",
     },
     mode: {
+      aliases: ["m"],
       value: "<mode>",
       description:
         "Transport mode, e.g. walking, public_transport, driving, cycling",
     },
     depart: {
+      aliases: ["d"],
       value: "<time>",
       description: 'Departure time: "now" or ISO 8601 (with --from)',
     },
     arrive: {
+      aliases: ["a"],
       value: "<time>",
       description: 'Arrival time: "now" or ISO 8601 (with --to)',
     },
@@ -132,17 +137,10 @@ export const timeMapCommand = {
         "Return a GeoJSON FeatureCollection (uses the POST endpoint)",
     },
     request: {
+      aliases: ["r"],
       value: "<file>",
       description: 'Full time-map request body as JSON; "-" reads stdin',
     },
-  },
-  optionAliases: {
-    f: "from",
-    t: "to",
-    m: "mode",
-    d: "depart",
-    a: "arrive",
-    r: "request",
   },
   help:
     `Draws the area reachable within --travel-time of a point. With --from the
@@ -184,11 +182,10 @@ ${ENV_HELP}`,
         TimeMapBody,
         await readRequestBody(args.source, stdin, signal),
       );
-      await writeJson(
+      return await writeJson(
         stdout,
         await callApi(() => timeMap(body, options, fetchFn)),
       );
-      return;
     }
     const { search, travelTime, mode } = args;
     if (args.geojson) {
@@ -206,11 +203,10 @@ ${ENV_HELP}`,
           ? { departure_searches: [searchBody] }
           : { arrival_searches: [searchBody] },
       );
-      await writeJson(
+      return await writeJson(
         stdout,
         await callApi(() => timeMap(body, options, fetchFn)),
       );
-      return;
     }
     const data = await callApi(() =>
       timeMapGet(
@@ -229,6 +225,6 @@ ${ENV_HELP}`,
         fetchFn,
       )
     );
-    await writeJson(stdout, data);
+    return await writeJson(stdout, data);
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

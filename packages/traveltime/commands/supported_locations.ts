@@ -62,16 +62,17 @@ export const supportedLocationsCommand = {
     "Check whether locations are covered by the API (supported-locations)",
   options: {
     location: {
+      aliases: ["l"],
       value: "[id=]<lat,lng>",
       description: "Location to check, with optional id; repeatable",
     },
     request: {
+      aliases: ["r"],
       value: "<file>",
       description:
         'Full supported-locations request body as JSON; "-" reads stdin',
     },
   },
-  optionAliases: { l: "location", r: "request" },
   help: `Reports, for each location, which map covers it and which locations are
 unsupported (POST /v4/supported-locations). In the response each location is
 identified by its id: the coordinate text, unless you pass an explicit id
@@ -94,7 +95,7 @@ ${ENV_HELP}`,
         ? await readRequestBody(args.source, stdin, signal)
         : { locations: args.locations },
     );
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() => supportedLocations(body, { signal }, fetchFn)),
     );

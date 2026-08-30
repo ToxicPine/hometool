@@ -47,11 +47,13 @@ export const geocodeCommand = {
     "Find coordinates for an address or place name (geocoding/search)",
   options: {
     country: {
+      aliases: ["c"],
       value: "<code>",
       description:
         "Restrict results to a country (ISO 3166-1 alpha-2/alpha-3); repeatable",
     },
     limit: {
+      aliases: ["n"],
       value: "<count>",
       description: "Maximum number of results (1 to 50)",
     },
@@ -71,7 +73,6 @@ export const geocodeCommand = {
       description: "Omit the country from formatted names (with --format-name)",
     },
   },
-  optionAliases: { c: "country", n: "limit" },
   help: `Arguments:
   <query>   Address, postcode or venue to look up
 
@@ -99,7 +100,7 @@ ${ENV_HELP}`,
       ...(args.formatName ? { "format.name": true } : {}),
       ...(args.excludeCountry ? { "format.exclude.country": true } : {}),
     });
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() => geocodingSearch(params, { signal }, fetchFn)),
     );
@@ -119,7 +120,6 @@ const reverseArgsSchema = z
 export const geocodeReverseCommand = {
   description: "Find the address at coordinates (geocoding/reverse)",
   options: {},
-  optionAliases: {},
   help: `Arguments:
   <lat,lng>   Coordinates to look up
 
@@ -134,7 +134,7 @@ ${ENV_HELP}`,
   envSchema,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() =>
         reverseGeocoding(

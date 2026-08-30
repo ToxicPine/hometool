@@ -15,7 +15,6 @@ const argsSchema = z.object({
 export const mapInfoCommand = {
   description: "List supported countries and their features (map-info)",
   options: {},
-  optionAliases: {},
   help:
     `Lists every map (country or region) the TravelTime API covers, along with
 the transport modes and features each supports (GET /v4/map-info). Useful for
@@ -30,6 +29,9 @@ ${ENV_HELP}`,
   envSchema,
   async run({ env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    await writeJson(stdout, await callApi(() => mapInfo({ signal }, fetchFn)));
+    return await writeJson(
+      stdout,
+      await callApi(() => mapInfo({ signal }, fetchFn)),
+    );
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

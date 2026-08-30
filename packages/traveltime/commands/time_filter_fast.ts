@@ -113,14 +113,17 @@ export const timeFilterFastCommand = {
     "Travel time matrix from pre-computed data, up to 100k locations (time-filter/fast)",
   options: {
     from: {
+      aliases: ["f"],
       value: "<lat,lng>",
       description: "Origin; travel goes from here to each --location",
     },
     to: {
+      aliases: ["t"],
       value: "<lat,lng>",
       description: "Destination; travel goes from each --location to here",
     },
     location: {
+      aliases: ["l"],
       value: "[id=]<lat,lng>",
       description:
         "Target location with optional id; repeat for multiple (up to 100000)",
@@ -130,28 +133,23 @@ export const timeFilterFastCommand = {
       description: "Maximum travel time (60s to 3h), e.g. 1800, 45m or 2h",
     },
     mode: {
+      aliases: ["m"],
       value: "<mode>",
       description: `One of ${fastModes.options.join(", ")}`,
     },
     property: {
+      aliases: ["p"],
       value: "<name>",
       description: `Result property (${
         RequestTimeFilterFastProperty.options.join(", ")
       }); repeatable, default travel_time`,
     },
     request: {
+      aliases: ["r"],
       value: "<file>",
       description:
         'Full time-filter/fast request body as JSON; "-" reads stdin',
     },
-  },
-  optionAliases: {
-    f: "from",
-    t: "to",
-    l: "location",
-    m: "mode",
-    p: "property",
-    r: "request",
   },
   help: `High-volume travel time matrix served from pre-computed data. Searches
 always use the "weekday_morning" arrival time period rather than an explicit
@@ -215,7 +213,7 @@ ${ENV_HELP}`,
           },
       });
     }
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() => timeFilterFast(body, { signal }, fetchFn)),
     );

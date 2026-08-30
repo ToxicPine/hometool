@@ -82,10 +82,12 @@ export const timeMapFastCommand = {
     "Isochrones from pre-computed data for a typical weekday morning (time-map/fast)",
   options: {
     from: {
+      aliases: ["f"],
       value: "<lat,lng>",
       description: "Departure point; the map shows where you can get to",
     },
     to: {
+      aliases: ["t"],
       value: "<lat,lng>",
       description: "Arrival point; the map shows where you can come from",
     },
@@ -94,6 +96,7 @@ export const timeMapFastCommand = {
       description: "Maximum travel time (60s to 3h), e.g. 1800, 45m or 2h",
     },
     mode: {
+      aliases: ["m"],
       value: "<mode>",
       description: `One of ${fastModes.options.join(", ")}`,
     },
@@ -101,11 +104,11 @@ export const timeMapFastCommand = {
       description: "Return a GeoJSON FeatureCollection",
     },
     request: {
+      aliases: ["r"],
       value: "<file>",
       description: 'Full time-map/fast request body as JSON; "-" reads stdin',
     },
   },
-  optionAliases: { f: "from", t: "to", m: "mode", r: "request" },
   help:
     `Like time-map, but served from pre-computed data for much faster responses.
 Searches always use the "weekday_morning" arrival time period instead of an
@@ -151,7 +154,7 @@ ${ENV_HELP}`,
           }],
         },
       });
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() => timeMapFast(body, options, fetchFn)),
     );

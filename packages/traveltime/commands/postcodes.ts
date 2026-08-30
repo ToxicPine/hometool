@@ -150,10 +150,12 @@ function buildSearchBody(
 
 const commonOptions = {
   from: {
+    aliases: ["f"],
     value: "<lat,lng>",
     description: "Departure point; results cover what is reachable from here",
   },
   to: {
+    aliases: ["t"],
     value: "<lat,lng>",
     description: "Arrival point; results cover where this can be reached from",
   },
@@ -162,28 +164,21 @@ const commonOptions = {
     description: "Maximum travel time (60s to 4h), e.g. 1800, 45m or 2h",
   },
   mode: {
+    aliases: ["m"],
     value: "<mode>",
     description:
       "Transport mode, e.g. walking, public_transport, driving, cycling",
   },
   depart: {
+    aliases: ["d"],
     value: "<time>",
     description: 'Departure time: "now" or ISO 8601 (with --from)',
   },
   arrive: {
+    aliases: ["a"],
     value: "<time>",
     description: 'Arrival time: "now" or ISO 8601 (with --to)',
   },
-} as const;
-
-const commonAliases = {
-  f: "from",
-  t: "to",
-  m: "mode",
-  d: "depart",
-  a: "arrive",
-  p: "property",
-  r: "request",
 } as const;
 
 const commonHelpNotes =
@@ -197,18 +192,19 @@ export const postcodesCommand = {
   options: {
     ...commonOptions,
     property: {
+      aliases: ["p"],
       value: "<name>",
       description: `Result property (${
         RequestTimeFilterPostcodesProperty.options.join(", ")
       }); repeatable, default travel_time`,
     },
     request: {
+      aliases: ["r"],
       value: "<file>",
       description:
         'Full time-filter/postcodes request body as JSON; "-" reads stdin',
     },
   },
-  optionAliases: commonAliases,
   help:
     `Lists the UK postcodes reachable within --travel-time of a point (UK only).
 Without --depart or --arrive the search uses the current time.
@@ -230,7 +226,7 @@ ${commonHelpNotes}`,
         ? await readRequestBody(args.source, stdin, signal)
         : buildSearchBody(args, "postcodes", ["travel_time"]),
     );
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() => timeFilterPostcodes(body, { signal }, fetchFn)),
     );
@@ -240,6 +236,7 @@ ${commonHelpNotes}`,
 const districtSectorOptions = {
   ...commonOptions,
   property: {
+    aliases: ["p"],
     value: "<name>",
     description: `Result property (${
       RequestTimeFilterPostcodeDistrictsProperty.options.join(", ")
@@ -258,12 +255,12 @@ export const postcodeDistrictsCommand = {
   options: {
     ...districtSectorOptions,
     request: {
+      aliases: ["r"],
       value: "<file>",
       description:
         'Full time-filter/postcode-districts request body as JSON; "-" reads stdin',
     },
   },
-  optionAliases: commonAliases,
   help:
     `Lists the UK postcode districts (e.g. SE1) where at least --threshold of
 postcodes are reachable within --travel-time of a point (UK only). Without
@@ -292,7 +289,7 @@ ${commonHelpNotes}`,
           ["coverage"],
         ),
     );
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() =>
         timeFilterPostcodeDistricts(body, { signal }, fetchFn)
@@ -310,12 +307,12 @@ export const postcodeSectorsCommand = {
   options: {
     ...districtSectorOptions,
     request: {
+      aliases: ["r"],
       value: "<file>",
       description:
         'Full time-filter/postcode-sectors request body as JSON; "-" reads stdin',
     },
   },
-  optionAliases: commonAliases,
   help:
     `Lists the UK postcode sectors (e.g. SE1 7) where at least --threshold of
 postcodes are reachable within --travel-time of a point (UK only). Without
@@ -344,7 +341,7 @@ ${commonHelpNotes}`,
           ["coverage"],
         ),
     );
-    await writeJson(
+    return await writeJson(
       stdout,
       await callApi(() => timeFilterPostcodeSectors(body, { signal }, fetchFn)),
     );
