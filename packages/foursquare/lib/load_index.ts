@@ -1,4 +1,4 @@
-import { CliError } from "@hometool/cli/error";
+import { CliError, describeError } from "@hometool/cli/error";
 import { decodeIndex, type PlacesIndex } from "./index_format.ts";
 import { type Env, NO_INDEX_LOCATION } from "./env.ts";
 
@@ -19,8 +19,8 @@ export function resolveIndexPath(
 }
 
 /**
- * Read and decode the index every query command starts from. A missing
- * file names the command that creates it.
+ * Read and decode the index every query command starts from. A missing file
+ * and an unreadable one both name the command that creates it.
  */
 export async function loadIndex(
   explicit: string | undefined,
@@ -36,5 +36,15 @@ export async function loadIndex(
       { cause: error },
     );
   }
-  return { indexPath, index: decodeIndex(bytes) };
+  try {
+    return { indexPath, index: decodeIndex(bytes) };
+  } catch (error: unknown) {
+    // No cause: decodeIndex says what is wrong with the file, and that whole
+    // message is right here in this one.
+    throw new CliError(
+      `index at ${indexPath}: ${
+        describeError(error)
+      } — rebuild it with 'foursquare build'`,
+    );
+  }
 }

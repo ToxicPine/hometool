@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CliError, describeError, renderIssues } from "@hometool/cli/error";
 import {
   CELL_DEGREES,
   cellId,
@@ -14,6 +15,7 @@ import type { BoundingBox } from "./grid.ts";
 
 const MAGIC = "HOMETOOL/PLACES\n";
 const VERSION = 1;
+const MAX_CATEGORY_ID = 0xffff;
 
 export interface PlaceRecord {
   id: string;
@@ -53,13 +55,13 @@ interface PackedText {
   bytes: Uint8Array;
 }
 
-const byteCount = z.number().int().nonnegative();
+const nonNegativeInt = z.number().int().nonnegative();
 
 // The header is read back off disk, so it is parsed rather than trusted: a
 // truncated or hand-edited index fails here instead of somewhere downstream.
 const headerSchema = z.object({
   version: z.number().int(),
-  count: byteCount,
+  count: nonNegativeInt,
   cellDegrees: z.number().positive(),
   countries: z.array(z.string()),
   categories: z.array(z.string()),
@@ -67,13 +69,14 @@ const headerSchema = z.object({
   builtAt: z.string(),
   sections: z.record(
     z.string(),
-    z.object({ offset: byteCount, length: byteCount }),
+    z.object({ offset: nonNegativeInt, length: nonNegativeInt }),
   ),
 });
 
 export interface PlacesIndex {
   count: number;
   countries: string[];
+  /** Every distinct label, one entry per category id, in that order. */
   categories: string[];
   builtAt: string;
   cellIds: Uint32Array;
@@ -133,6 +136,15 @@ export function buildIndex(
     for (const label of record.categories) {
       let id = categoryIds.get(label);
       if (id === undefined) {
+        // Category ids are packed as Uint16Array, so a bigger vocabulary
+        // would wrap and quietly file places under the wrong labels.
+        if (categoryIds.size > MAX_CATEGORY_ID) {
+          throw new CliError(
+            `more than ${
+              MAX_CATEGORY_ID + 1
+            } distinct category labels — is the category column what it should be?`,
+          );
+        }
         id = categoryIds.size;
         categoryIds.set(label, id);
       }
@@ -214,101 +226,126 @@ export function encodeIndex(index: PlacesIndex): Uint8Array {
   return out;
 }
 
-export function decodeIndex(bytes: Uint8Array): PlacesIndex {
+// The preamble is the magic followed by the header's byte length, so the
+// header is found without trusting anything the header itself says. Every way
+// this can go wrong is a corrupt file, and says so.
+function readHeader(
+  bytes: Uint8Array,
+): { header: z.output<typeof headerSchema>; sectionsStart: number } {
   const preamble = decoder.decode(bytes.subarray(0, 64));
   if (!preamble.startsWith(MAGIC)) {
-    throw new Error("not a foursquare index file");
+    throw new CliError("not a foursquare index file");
   }
   const lengthEnd = preamble.indexOf("\n", MAGIC.length);
-  const headerLength = Number(preamble.slice(MAGIC.length, lengthEnd));
+  const headerLength = lengthEnd === -1
+    ? NaN
+    : Number(preamble.slice(MAGIC.length, lengthEnd));
+  if (!Number.isInteger(headerLength) || headerLength <= 0) {
+    throw new CliError("foursquare index has no readable header length");
+  }
   const headerStart = lengthEnd + 1;
-  const header = headerSchema.parse(
-    JSON.parse(
+  if (headerStart + headerLength > bytes.length) {
+    throw new CliError("foursquare index is truncated: its header is cut off");
+  }
+  let document: unknown;
+  try {
+    document = JSON.parse(
       decoder.decode(bytes.subarray(headerStart, headerStart + headerLength)),
-    ),
-  );
+    );
+  } catch (error: unknown) {
+    throw new CliError(
+      `foursquare index header is not valid JSON: ${describeError(error)}`,
+      { cause: error },
+    );
+  }
+  const header = headerSchema.safeParse(document);
+  if (!header.success) {
+    throw new CliError(
+      `foursquare index header is malformed:\n${renderIssues(header.error)}`,
+    );
+  }
+  return {
+    header: header.data,
+    sectionsStart: Math.ceil((headerStart + headerLength) / 4) * 4,
+  };
+}
+
+interface TypedArrayConstructor<T> {
+  new (buffer: ArrayBuffer, byteOffset: number, length: number): T;
+  readonly BYTES_PER_ELEMENT: number;
+}
+
+export function decodeIndex(bytes: Uint8Array): PlacesIndex {
+  const { header, sectionsStart } = readHeader(bytes);
   if (header.version !== VERSION) {
-    throw new Error(
-      `foursquare index is version ${header.version}, this build reads ${VERSION} — rebuild it`,
+    throw new CliError(
+      `foursquare index is version ${header.version}, this build reads ${VERSION}`,
     );
   }
   // The grid resolution decides which cell a coordinate lands in, so reading an
   // index built at another resolution would silently look in the wrong cells.
   if (header.cellDegrees !== CELL_DEGREES) {
-    throw new Error(
-      `foursquare index uses a ${header.cellDegrees}° grid, this build uses ${CELL_DEGREES}° — rebuild it`,
+    throw new CliError(
+      `foursquare index uses a ${header.cellDegrees}° grid, this build uses ${CELL_DEGREES}°`,
+    );
+  }
+  // The text sections are named after the fields they hold, so a different
+  // list is a different layout — which would otherwise surface much later as
+  // a section this build thinks is missing.
+  if (header.textFields.join(",") !== TEXT_FIELDS.join(",")) {
+    throw new CliError(
+      `foursquare index carries the fields ${
+        header.textFields.join(", ")
+      }, this build reads ${TEXT_FIELDS.join(", ")}`,
     );
   }
   // The typed arrays are mapped over the file's own bytes rather than copied,
   // which needs the backing buffer to be a plain ArrayBuffer.
   const { buffer } = bytes;
   if (!(buffer instanceof ArrayBuffer)) {
-    throw new Error("a foursquare index must be read into an ArrayBuffer");
+    throw new CliError("a foursquare index must be read into an ArrayBuffer");
   }
-  const sectionsStart = Math.ceil((headerStart + headerLength) / 4) * 4;
-  const locateSection = (name: string): { start: number; length: number } => {
+  const readSection = <T>(
+    name: string,
+    ArrayType: TypedArrayConstructor<T>,
+  ): T => {
     const section = header.sections[name];
     if (section === undefined) {
-      throw new Error(`foursquare index is missing its ${name} section`);
+      throw new CliError(`foursquare index is missing its ${name} section`);
     }
-    return {
-      start: bytes.byteOffset + sectionsStart + section.offset,
-      length: section.length,
-    };
-  };
-  const readTypedSection = <T>(
-    name: string,
-    mapOver: (buffer: ArrayBuffer, start: number, length: number) => T,
-    bytesPerEntry: number,
-  ): T => {
-    const { start, length } = locateSection(name);
-    return mapOver(buffer, start, length / bytesPerEntry);
-  };
-  const text = TEXT_FIELDS.map((field) => {
-    const offsets = readTypedSection(
-      `${field}.offsets`,
-      (b, o, l) => new Uint32Array(b, o, l),
-      4,
+    const start = bytes.byteOffset + sectionsStart + section.offset;
+    // Checked rather than caught: mapping a typed array over an unaligned,
+    // part-entry or out-of-range span is a RangeError from the runtime.
+    if (
+      start % ArrayType.BYTES_PER_ELEMENT !== 0 ||
+      section.length % ArrayType.BYTES_PER_ELEMENT !== 0 ||
+      start + section.length > bytes.byteOffset + bytes.byteLength
+    ) {
+      throw new CliError(
+        `foursquare index has an unusable ${name} section (offset ${section.offset}, ${section.length} bytes)`,
+      );
+    }
+    return new ArrayType(
+      buffer,
+      start,
+      section.length / ArrayType.BYTES_PER_ELEMENT,
     );
-    const { start, length } = locateSection(`${field}.bytes`);
-    return { offsets, bytes: new Uint8Array(buffer, start, length) };
-  });
+  };
   return {
     count: header.count,
     countries: header.countries,
     categories: header.categories,
     builtAt: header.builtAt,
-    cellIds: readTypedSection(
-      "cellIds",
-      (b, o, l) => new Uint32Array(b, o, l),
-      4,
-    ),
-    cellStarts: readTypedSection(
-      "cellStarts",
-      (b, o, l) => new Uint32Array(b, o, l),
-      4,
-    ),
-    latitudes: readTypedSection(
-      "latitudes",
-      (b, o, l) => new Int32Array(b, o, l),
-      4,
-    ),
-    longitudes: readTypedSection(
-      "longitudes",
-      (b, o, l) => new Int32Array(b, o, l),
-      4,
-    ),
-    categoryOffsets: readTypedSection(
-      "categoryOffsets",
-      (b, o, l) => new Uint32Array(b, o, l),
-      4,
-    ),
-    categoryValues: readTypedSection(
-      "categoryValues",
-      (b, o, l) => new Uint16Array(b, o, l),
-      2,
-    ),
-    text,
+    cellIds: readSection("cellIds", Uint32Array),
+    cellStarts: readSection("cellStarts", Uint32Array),
+    latitudes: readSection("latitudes", Int32Array),
+    longitudes: readSection("longitudes", Int32Array),
+    categoryOffsets: readSection("categoryOffsets", Uint32Array),
+    categoryValues: readSection("categoryValues", Uint16Array),
+    text: TEXT_FIELDS.map((field) => ({
+      offsets: readSection(`${field}.offsets`, Uint32Array),
+      bytes: readSection(`${field}.bytes`, Uint8Array),
+    })),
   };
 }
 
@@ -385,18 +422,22 @@ export function readRecord(index: PlacesIndex, position: number): PlaceRecord {
   ) {
     categories.push(index.categories[index.categoryValues[i]]);
   }
-  const record: PlaceRecord = {
-    id: "",
-    name: "",
-    latitude: toDegrees(index.latitudes[position]),
-    longitude: toDegrees(index.longitudes[position]),
-    categories,
-  };
+  const text: Partial<Record<TextField, string>> = {};
   TEXT_FIELDS.forEach((field, i) => {
     const value = readText(index, i, position);
     if (value !== undefined) {
-      record[field] = value;
+      text[field] = value;
     }
   });
-  return record;
+  // id and name are stored like every other text field, and an empty one is
+  // stored as no text at all; the record carries them as the empty string.
+  const { id = "", name = "", ...rest } = text;
+  return {
+    id,
+    name,
+    latitude: toDegrees(index.latitudes[position]),
+    longitude: toDegrees(index.longitudes[position]),
+    categories,
+    ...rest,
+  };
 }

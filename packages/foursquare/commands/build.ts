@@ -1,7 +1,8 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
+import { CliError, describeError } from "@hometool/cli/error";
 import { dirname } from "@std/path";
 import { z } from "zod";
-import { encoder, writeJson } from "@hometool/misc/encoding";
+import { writeJson, writeText } from "@hometool/misc/encoding";
 import { envHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import { resolveIndexPath } from "../lib/load_index.ts";
 import {
@@ -105,17 +106,12 @@ ${exitCodesHelp}`,
     const countries = new Set(args.countries);
     const records: PlaceRecord[] = [];
     for (const input of args.inputs) {
-      if (signal.aborted) {
-        throw signal.reason;
-      }
       const kept = await readPlaces(input, {
         countries,
         includeClosed: args.includeClosed,
         signal,
       });
-      await stderr.write(
-        encoder.encode(`${input}: kept ${kept.length}\n`),
-      );
+      await writeText(stderr, `${input}: kept ${kept.length}\n`);
       // pushed one at a time: spreading a country's worth of places as
       // arguments overflows the call stack
       for (const place of kept) {
@@ -123,17 +119,27 @@ ${exitCodesHelp}`,
       }
     }
     if (records.length === 0) {
-      await stderr.write(
-        encoder.encode(
-          `error: no places matched ${args.countries.join(", ")}\n`,
-        ),
+      throw new CliError(
+        `no places matched ${
+          args.countries.join(", ")
+        } — check the --country codes against the input files`,
       );
-      return 1;
     }
     const index = buildIndex(records, args.countries, new Date().toISOString());
     const bytes = encodeIndex(index);
-    await Deno.mkdir(dirname(indexPath), { recursive: true });
-    await Deno.writeFile(indexPath, bytes, { signal });
+    try {
+      await Deno.mkdir(dirname(indexPath), { recursive: true });
+      await Deno.writeFile(indexPath, bytes, { signal });
+    } catch (error: unknown) {
+      // An interrupt is not a write failure: let it surface as one.
+      if (signal.aborted) {
+        throw error;
+      }
+      throw new CliError(
+        `could not write the index at ${indexPath}: ${describeError(error)}`,
+        { cause: error },
+      );
+    }
     await writeJson(stdout, {
       index: indexPath,
       places: index.count,

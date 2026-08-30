@@ -1,22 +1,30 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import {
+  assertEquals,
+  assertRejects,
+  assertStringIncludes,
+  assertThrows,
+} from "@std/assert";
 import type { MultiPolygon, Polygon, Position } from "geojson";
+import { CliError } from "@hometool/cli/error";
 import { cellRanges, latRow, lonColumn } from "../lib/grid.ts";
 import {
   buildIndex,
   decodeIndex,
   encodeIndex,
-  hasAnyCategory,
   type PlaceRecord,
   type PlacesIndex,
   pointsInBox,
   readRecord,
 } from "../lib/index_format.ts";
+import { matchingCategoryIds, placesWithin } from "../commands/within.ts";
+import { loadIndex } from "../lib/load_index.ts";
 import {
   categoryTree,
   matchesCategory,
   topLevelCategory,
 } from "../lib/category.ts";
 import { contains, preparePolygon } from "../lib/polygon.ts";
+import { withTempDir, writeIndex } from "./helpers.ts";
 
 const places: PlaceRecord[] = [
   {
@@ -107,11 +115,106 @@ Deno.test("a disjoint MultiPolygon keeps both lobes", () => {
   assertEquals(contains(prepared, 5, 5), false);
 });
 
+// Rewrites the header's JSON in place. The edit must keep its byte length, so
+// every section stays exactly where the rest of the header says it is.
+function withEditedHeader(
+  bytes: Uint8Array,
+  edit: (header: string) => string,
+): Uint8Array {
+  const preamble = new TextDecoder().decode(bytes.subarray(0, 64));
+  const start = preamble.indexOf("\n", "HOMETOOL/PLACES\n".length) + 1;
+  const length = Number(preamble.slice("HOMETOOL/PLACES\n".length, start - 1));
+  const edited = new TextEncoder().encode(
+    edit(new TextDecoder().decode(bytes.subarray(start, start + length))),
+  );
+  assertEquals(edited.length, length, "the edit changed the header's length");
+  const copy = new Uint8Array(bytes);
+  copy.set(edited, start);
+  return copy;
+}
+
 Deno.test("a corrupt index is rejected rather than misread", () => {
+  const decoding = (file: string) => () =>
+    decodeIndex(new TextEncoder().encode(file));
   assertThrows(
-    () => decodeIndex(new TextEncoder().encode("not an index at all")),
-    Error,
+    decoding("not an index at all"),
+    CliError,
     "not a foursquare index file",
+  );
+  // the magic alone: the header length must not be read from whatever bytes
+  // happen to follow it
+  assertThrows(
+    decoding("HOMETOOL/PLACES\n"),
+    CliError,
+    "no readable header length",
+  );
+  assertThrows(
+    decoding("HOMETOOL/PLACES\n900\n{}"),
+    CliError,
+    "its header is cut off",
+  );
+  assertThrows(decoding("HOMETOOL/PLACES\n1\n{"), CliError, "not valid JSON");
+  // parses as JSON, but is not a header
+  assertThrows(decoding("HOMETOOL/PLACES\n2\n{}"), CliError, "malformed");
+});
+
+Deno.test("an index built from another field list is rejected", () => {
+  const renamed = withEditedHeader(
+    encodeIndex(buildIndex(places, ["GB"], "2026-08-30T00:00:00.000Z")),
+    (header) => header.replace('"tel"', '"fax"'),
+  );
+  assertThrows(
+    () => decodeIndex(renamed),
+    CliError,
+    "foursquare index carries the fields",
+  );
+});
+
+Deno.test("an unreadable index names the file and the fix", async () => {
+  await withTempDir(async (dir) => {
+    const garbage = `${dir}/garbage.idx`;
+    await Deno.writeTextFile(garbage, "not an index at all");
+    const rejected = await assertRejects(
+      () => loadIndex(garbage, { defaultIndexPath: undefined }),
+      CliError,
+    );
+    assertEquals(
+      rejected.message,
+      `index at ${garbage}: not a foursquare index file — rebuild it with 'foursquare build'`,
+    );
+
+    // a file cut short mid-section decodes no further than a garbage one
+    const path = await writeIndex(dir, places);
+    const whole = await Deno.readFile(path);
+    await Deno.writeFile(path, whole.slice(0, whole.length - 8));
+    const truncated = await assertRejects(
+      () => loadIndex(path, { defaultIndexPath: undefined }),
+      CliError,
+    );
+    assertStringIncludes(
+      truncated.message,
+      `index at ${path}: foursquare index has an unusable `,
+    );
+    assertStringIncludes(
+      truncated.message,
+      "— rebuild it with 'foursquare build'",
+    );
+  });
+});
+
+Deno.test("more category labels than the index can address is refused", () => {
+  const everything: PlaceRecord = {
+    id: "x",
+    name: "Everything",
+    latitude: 51.5,
+    longitude: -0.1,
+    // one past what a Uint16Array category id can hold
+    categories: Array.from({ length: 0x10001 }, (_, i) => `Category ${i}`),
+  };
+  assertThrows(
+    () => buildIndex([everything], ["GB"], "2026-08-30T00:00:00.000Z"),
+    CliError,
+    "distinct category labels",
   );
 });
 
@@ -231,45 +334,18 @@ function box(
   };
 }
 
-function categoryIds(
-  index: PlacesIndex,
-  queries: readonly string[],
-): Set<number> | undefined {
-  if (queries.length === 0) {
-    return undefined;
-  }
-  return new Set(
-    index.categories.flatMap((label, id) =>
-      queries.some((query) => matchesCategory(label, query)) ? [id] : []
-    ),
-  );
-}
-
+// The query 'foursquare within' runs, called as the command calls it.
 function indexedIds(
   index: PlacesIndex,
   geometry: Polygon | MultiPolygon,
   queries: readonly string[],
 ): string[] {
-  const polygon = preparePolygon(geometry);
-  const wanted = categoryIds(index, queries);
-  const ids: string[] = [];
-  for (const span of pointsInBox(index, polygon.box)) {
-    for (let i = span.start; i < span.end; i++) {
-      if (wanted !== undefined && !hasAnyCategory(index, i, wanted)) {
-        continue;
-      }
-      if (
-        contains(
-          polygon,
-          index.longitudes[i] / 1e7,
-          index.latitudes[i] / 1e7,
-        )
-      ) {
-        ids.push(readRecord(index, i).id);
-      }
-    }
-  }
-  return ids.sort();
+  const { places } = placesWithin(
+    index,
+    [geometry],
+    matchingCategoryIds(index, queries),
+  );
+  return places.map((place) => place.id).sort();
 }
 
 function fullScanIds(

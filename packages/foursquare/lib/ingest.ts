@@ -3,8 +3,9 @@ import {
   parquetMetadataAsync,
   parquetReadObjects,
 } from "hyparquet";
-import type { FileMetaData, RowGroup } from "hyparquet";
+import type { AsyncBuffer, FileMetaData, RowGroup } from "hyparquet";
 import { compressors } from "hyparquet-compressors";
+import { CliError, describeError } from "@hometool/cli/error";
 import type { PlaceRecord } from "./index_format.ts";
 
 // Only these columns are read. The dataset is columnar, so the ones we skip —
@@ -151,12 +152,21 @@ export async function readPlaces(
   path: string,
   options: IngestOptions,
 ): Promise<PlaceRecord[]> {
-  const file = await asyncBufferFromFile(path);
-  const metadata = await parquetMetadataAsync(file);
+  let file: AsyncBuffer;
+  let metadata: FileMetaData;
+  try {
+    file = await asyncBufferFromFile(path);
+    metadata = await parquetMetadataAsync(file);
+  } catch (error: unknown) {
+    throw new CliError(
+      `could not read ${path}: ${describeError(error)}`,
+      { cause: error },
+    );
+  }
   const available = new Set(metadata.schema.map((element) => element.name));
   const missing = REQUIRED_COLUMNS.filter((name) => !available.has(name));
   if (missing.length > 0) {
-    throw new Error(
+    throw new CliError(
       `${path} is missing the column${missing.length === 1 ? "" : "s"} ${
         missing.join(", ")
       } — is it a Foursquare places file?`,
@@ -180,23 +190,27 @@ export async function readPlaces(
         rowStart: first,
         rowEnd: Math.min(first + CHUNK_ROWS, range.end),
       });
-      keepMatching(rows, options, kept);
+      // pushed one at a time: spreading a chunk's worth of places as
+      // arguments overflows the call stack
+      for (const place of matchingPlaces(rows, options)) {
+        kept.push(place);
+      }
     }
   }
   return kept;
 }
 
-function keepMatching(
+function* matchingPlaces(
   rows: readonly Record<string, unknown>[],
   options: IngestOptions,
-  kept: PlaceRecord[],
-): void {
+): Generator<PlaceRecord> {
   for (const row of rows) {
     const country = text(row.country)?.toUpperCase();
     if (country === undefined || !options.countries.has(country)) {
       continue;
     }
-    if (!options.includeClosed && date(row.date_closed) !== undefined) {
+    const closed = date(row.date_closed);
+    if (closed !== undefined && !options.includeClosed) {
       continue;
     }
     const id = text(row.fsq_place_id);
@@ -205,7 +219,7 @@ function keepMatching(
     if (id === undefined || latitude === undefined || longitude === undefined) {
       continue;
     }
-    kept.push({
+    yield {
       id,
       name: text(row.name) ?? "",
       latitude,
@@ -217,7 +231,7 @@ function keepMatching(
       postcode: text(row.postcode),
       website: text(row.website),
       tel: text(row.tel),
-      closed: date(row.date_closed),
-    });
+      closed,
+    };
   }
 }

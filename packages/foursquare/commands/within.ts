@@ -1,16 +1,24 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
+import { CliError, EXIT_USAGE } from "@hometool/cli/error";
 import {
-  type InputFeature,
-  regionSelectionSchema,
+  collectSourceMetadata,
+  type KeyedPoint,
+  refreshKeyedPoints,
+  regionHelp,
+  regionOption,
+  regionOptionDescriptor,
+  requireUniqueFeatureIds,
   resolveRegionInputs,
+  writeFeatureCollection,
 } from "@hometool/geojson";
-import type { Feature, FeatureCollection, Geometry, Point } from "geojson";
+import type { MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
-import { encoder, writeJson } from "@hometool/misc/encoding";
+import { writeJson, writeText } from "@hometool/misc/encoding";
 import { envHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import {
   hasAnyCategory,
   type PlaceRecord,
+  type PlacesIndex,
   pointsInBox,
   readRecord,
 } from "../lib/index_format.ts";
@@ -25,7 +33,7 @@ const FEATURE_ID_PREFIX = "fsq:";
 const argsSchema = z
   .object({
     options: z.strictObject({
-      region: z.array(regionSelectionSchema).optional(),
+      region: regionOption("region"),
       category: commaListOption("category"),
       index: stringOption("index"),
     }),
@@ -34,8 +42,7 @@ const argsSchema = z
     }),
   })
   .transform(({ options, positionals }, ctx) => {
-    const regions = options.region ?? [];
-    if (regions.length === 0) {
+    if (options.region.length === 0) {
       ctx.addIssue({
         code: "custom",
         path: ["options", "region"],
@@ -44,14 +51,83 @@ const argsSchema = z
       return z.NEVER;
     }
     return {
-      regions,
-      categories: options.category.map((value) => value.toLowerCase()),
+      regions: options.region,
+      categories: options.category,
       index: options.index,
       outputFile: positionals[0],
     };
   });
 
-function placeToFeature(place: PlaceRecord): Feature<Point> {
+/**
+ * The category ids a `--category` filter selects, or undefined for no filter
+ * at all. Matching happens once here rather than per candidate place.
+ */
+export function matchingCategoryIds(
+  index: PlacesIndex,
+  queries: readonly string[],
+): Set<number> | undefined {
+  if (queries.length === 0) {
+    return undefined;
+  }
+  const ids = new Set(
+    index.categories.flatMap((label, id) =>
+      queries.some((query) => matchesCategory(label, query)) ? [id] : []
+    ),
+  );
+  if (ids.size === 0) {
+    throw new CliError(
+      `no category in the index matches ${
+        queries.join(", ")
+      } — run 'foursquare categories' to see the vocabulary`,
+      { exitCode: EXIT_USAGE },
+    );
+  }
+  return ids;
+}
+
+/**
+ * Every indexed place inside any of the regions. The bounding box picks whole
+ * cells out of the index and each candidate is then tested against the polygon
+ * itself, so `candidates` counts the places looked at to find these.
+ */
+export function placesWithin(
+  index: PlacesIndex,
+  geometries: readonly (Polygon | MultiPolygon)[],
+  wantedCategoryIds: ReadonlySet<number> | undefined,
+): { candidates: number; places: PlaceRecord[] } {
+  let candidates = 0;
+  // by id, because regions may overlap and a place inside two of them is
+  // still one place — and one feature in the output
+  const places = new Map<string, PlaceRecord>();
+  for (const geometry of geometries) {
+    const polygon = preparePolygon(geometry);
+    for (const span of pointsInBox(index, polygon.box)) {
+      for (let i = span.start; i < span.end; i++) {
+        candidates++;
+        if (
+          wantedCategoryIds !== undefined &&
+          !hasAnyCategory(index, i, wantedCategoryIds)
+        ) {
+          continue;
+        }
+        if (
+          !contains(
+            polygon,
+            toDegrees(index.longitudes[i]),
+            toDegrees(index.latitudes[i]),
+          )
+        ) {
+          continue;
+        }
+        const place = readRecord(index, i);
+        places.set(place.id, place);
+      }
+    }
+  }
+  return { candidates, places: [...places.values()] };
+}
+
+function placeToFeature(place: PlaceRecord): KeyedPoint {
   const type = topLevelCategory(place.categories);
   const { id: _id, latitude: _latitude, longitude: _longitude, ...rest } =
     place;
@@ -66,13 +142,9 @@ function placeToFeature(place: PlaceRecord): Feature<Point> {
 export const within = {
   description: "Find the places inside a region and add them to it as points",
   options: {
-    region: {
-      aliases: ["r"],
-      value: "<path[#id]>",
-      description: "Region file (repeatable; add #id if it has several)",
-    },
+    region: regionOptionDescriptor,
     category: {
-      value: "<path>",
+      value: "<category-path>",
       description:
         "Keep only places under this point in the category hierarchy (repeatable)",
     },
@@ -95,6 +167,8 @@ ${FEATURE_ID_PREFIX}<fsq_place_id>. Re-running over a previous output
 replaces those points wholesale: places still in the index and the
 filter are refreshed, and ones that no longer match are dropped.
 
+${regionHelp}
+
 --category names a place in Foursquare's hierarchy, and how much of the
 path you give decides how coarse the filter is:
 
@@ -114,107 +188,36 @@ ${exitCodesHelp}`,
   async run({ args, env, signal, stdout, stderr }) {
     const { indexPath, index } = await loadIndex(args.index, env);
     const { files, regions } = await resolveRegionInputs(args.regions, signal);
+    const collections = files.map(({ collection }) => collection);
+    requireUniqueFeatureIds(collections);
 
-    const wantedCategoryIds = args.categories.length === 0
-      ? undefined
-      : new Set(
-        index.categories
-          .map((label, id) => ({ label, id }))
-          .filter(({ label }) =>
-            args.categories.some((query) => matchesCategory(label, query))
-          )
-          .map(({ id }) => id),
-      );
-    if (wantedCategoryIds !== undefined && wantedCategoryIds.size === 0) {
-      await stderr.write(
-        encoder.encode(
-          `error: no category in the index matches ${
-            args.categories.join(", ")
-          }\n`,
-        ),
-      );
-      return 1;
-    }
-
-    const featuresById = new Map<string, InputFeature | Feature<Point>>();
-    // Points from an earlier run are not seeded: the ones still matching
-    // come back from this query, and the rest are stale — carrying them
-    // forward would keep closed or re-filtered places on the map forever.
-    const previousRunIds = new Set<string>();
-    for (const file of files) {
-      for (const feature of file.collection.features) {
-        const id = String(feature.id);
-        if (
-          id.startsWith(FEATURE_ID_PREFIX) && feature.geometry.type === "Point"
-        ) {
-          previousRunIds.add(id);
-          continue;
-        }
-        featuresById.set(id, feature);
-      }
-    }
-    let candidates = 0;
-    // by id, because regions may overlap and a place inside two of them is
-    // still one place — and one feature in the output
-    const foundPlaceIds = new Set<string>();
-    for (const region of regions) {
-      const polygon = preparePolygon(region.geometry);
-      for (const span of pointsInBox(index, polygon.box)) {
-        for (let i = span.start; i < span.end; i++) {
-          candidates++;
-          if (
-            wantedCategoryIds !== undefined &&
-            !hasAnyCategory(index, i, wantedCategoryIds)
-          ) {
-            continue;
-          }
-          if (
-            !contains(
-              polygon,
-              toDegrees(index.longitudes[i]),
-              toDegrees(index.latitudes[i]),
-            )
-          ) {
-            continue;
-          }
-          const feature = placeToFeature(readRecord(index, i));
-          featuresById.set(String(feature.id), feature);
-          foundPlaceIds.add(String(feature.id));
-        }
-      }
-    }
-    const staleRemoved = [...previousRunIds]
-      .filter((id) => !featuresById.has(id)).length;
-    if (staleRemoved > 0) {
-      await stderr.write(
-        encoder.encode(
-          `note: ${staleRemoved} point(s) from an earlier run no longer match and were removed\n`,
-        ),
-      );
-    }
-    const sourceMetadata = files.flatMap(({ collection }) => {
-      const { type: _type, features: _features, ...metadata } = collection;
-      // A previous run's output carries its own `sources`; re-emit those
-      // entries rather than wrapping them one level deeper on every re-run.
-      const { sources, ...rest } = metadata;
-      const inherited = Array.isArray(sources) ? sources : [];
-      return [...inherited, ...(Object.keys(rest).length === 0 ? [] : [rest])];
+    const { candidates, places } = placesWithin(
+      index,
+      regions.map((region) => region.geometry),
+      matchingCategoryIds(index, args.categories),
+    );
+    const { features, staleRemoved } = refreshKeyedPoints({
+      collections,
+      idPrefix: FEATURE_ID_PREFIX,
+      points: places.map(placeToFeature),
     });
-    const output: FeatureCollection<Geometry> = {
-      ...(sourceMetadata.length === 0 ? {} : { sources: sourceMetadata }),
-      type: "FeatureCollection",
-      features: [...featuresById.values()],
-    };
-    await Deno.writeTextFile(
+    if (staleRemoved > 0) {
+      await writeText(
+        stderr,
+        `note: ${staleRemoved} point(s) from an earlier run no longer match and were removed\n`,
+      );
+    }
+    await writeFeatureCollection(
       args.outputFile,
-      JSON.stringify(output, null, 2) + "\n",
-      { signal },
+      collectSourceMetadata(collections),
+      features,
+      signal,
     );
     await writeJson(stdout, {
       index: indexPath,
       indexed: index.count,
       candidates,
-      places: foundPlaceIds.size,
+      places: places.length,
       regions: regions.length,
       outputFile: args.outputFile,
     });
