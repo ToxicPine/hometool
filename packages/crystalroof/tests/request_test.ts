@@ -1,0 +1,198 @@
+import {
+  assert,
+  assertEquals,
+  assertMatch,
+  assertNotMatch,
+  assertRejects,
+  assertStringIncludes,
+} from "@std/assert";
+import { ZodError } from "zod";
+import { crystalRoofFetch } from "@crystalroof-client/fetch.ts";
+import { commands } from "../registry.ts";
+import { raw, runCommand, testEnv } from "./helpers.ts";
+
+Deno.test("requests join the base URL and carry the api_key parameter", async () => {
+  const { requests } = await runCommand(
+    commands["census"],
+    raw(["tenure", "W60WW"], { "area-type": ["lsoa"] }),
+  );
+  assertEquals(requests.length, 1);
+  const url = requests[0].url;
+  assertEquals(url.origin, "https://api.example.test");
+  assertEquals(url.pathname, "/customer-api/housing/tenure/postcode/v1/W60WW");
+  assertEquals(url.searchParams.get("api_key"), testEnv.CRYSTALROOF_API_KEY);
+  assertEquals(url.searchParams.get("area_type"), "lsoa");
+});
+
+Deno.test("a trailing slash on the base URL does not double up", async () => {
+  const { requests } = await runCommand(
+    commands["deprivation"],
+    raw(["W60WW"]),
+    {
+      env: {
+        ...testEnv,
+        CRYSTALROOF_API_URL: "https://api.example.test/customer-api/",
+      },
+    },
+  );
+  assertEquals(
+    requests[0].url.pathname,
+    "/customer-api/deprivation/indices/postcode/v1/W60WW",
+  );
+});
+
+Deno.test("repeatable filters explode into repeated query parameters", async () => {
+  const { requests } = await runCommand(
+    commands["schools"],
+    raw(["W60WW"], { phase: ["primary,secondary"], limit: ["10"] }),
+  );
+  const url = requests[0].url;
+  assertEquals(url.searchParams.getAll("educationPhase"), [
+    "primary",
+    "secondary",
+  ]);
+  assertEquals(url.searchParams.get("limit"), "10");
+});
+
+Deno.test("boolean and numeric parameters serialize as expected", async () => {
+  const { requests } = await runCommand(
+    commands["crime-nearby"],
+    raw(["W60WW"], {
+      radius: ["250"],
+      month: ["2023-01"],
+      "counts-only": [true],
+    }),
+  );
+  const url = requests[0].url;
+  assertEquals(url.searchParams.get("radius"), "250");
+  assertEquals(url.searchParams.get("month"), "2023-01");
+  assertEquals(url.searchParams.get("counts_only"), "true");
+});
+
+Deno.test("unset options send no query parameters beyond the api key", async () => {
+  const { requests } = await runCommand(commands["crime-rate"], raw(["W60WW"]));
+  assertEquals([...requests[0].url.searchParams.keys()], ["api_key"]);
+});
+
+Deno.test("the abort signal is passed through to fetch", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  await assertRejects(
+    () =>
+      runCommand(commands["deprivation"], raw(["W60WW"]), {
+        signal: controller.signal,
+      }),
+    DOMException,
+  );
+});
+
+Deno.test("successful responses print formatted JSON on stdout", async () => {
+  const { stdoutText } = await runCommand(
+    commands["broadband"],
+    raw(["W60WW"]),
+    {
+      response: () =>
+        new Response(
+          '{"data":{"maximumDownloadSpeed":900},"dataDate":"2025-01-01","refreshedDate":"2025-01-02"}',
+          {
+            headers: { "content-type": "application/json" },
+          },
+        ),
+    },
+  );
+  assert(stdoutText.endsWith("\n"));
+  assertStringIncludes(stdoutText, '\n  "data"');
+  assertEquals(JSON.parse(stdoutText), {
+    data: { maximumDownloadSpeed: 900 },
+    dataDate: "2025-01-01",
+    refreshedDate: "2025-01-02",
+  });
+});
+
+Deno.test("successful JSON responses are validated", async () => {
+  await assertRejects(
+    () =>
+      runCommand(commands["broadband"], raw(["W60WW"]), {
+        response: () => Response.json({ data: { maximumDownloadSpeed: 900 } }),
+      }),
+    ZodError,
+  );
+});
+
+Deno.test("binary responses are written to stdout verbatim", async () => {
+  const bytes = new Uint8Array([0x1a, 0x00, 0xff, 0x42]);
+  const { stdout } = await runCommand(
+    commands["planning-tile"],
+    raw(["17", "65444", "43587"], { format: ["mvt"] }),
+    {
+      response: () =>
+        new Response(bytes, {
+          headers: { "content-type": "application/vnd.mapbox-vector-tile" },
+        }),
+    },
+  );
+  assertEquals(stdout, bytes);
+});
+
+Deno.test("API failures throw with status and detail, never the key", async () => {
+  const error = await assertRejects(
+    () =>
+      runCommand(commands["deprivation"], raw(["W60WW"]), {
+        response: () =>
+          new Response(
+            JSON.stringify({
+              message: `invalid api_key ${testEnv.CRYSTALROOF_API_KEY}`,
+            }),
+            { status: 403, headers: { "content-type": "application/json" } },
+          ),
+      }),
+    Error,
+  );
+  assertStringIncludes(error.message, "status 403");
+  assertStringIncludes(error.message, "CRYSTALROOF_API_KEY");
+  assertStringIncludes(error.message, "[redacted]");
+  assertNotMatch(error.message, new RegExp(testEnv.CRYSTALROOF_API_KEY));
+});
+
+Deno.test("HTML error bodies are not echoed into the message", async () => {
+  const error = await assertRejects(
+    () =>
+      runCommand(commands["deprivation"], raw(["W60WW"]), {
+        response: () =>
+          new Response("<html><body>Server Error</body></html>", {
+            status: 500,
+            headers: { "content-type": "text/html" },
+          }),
+      }),
+    Error,
+  );
+  assertMatch(error.message, /status 500$/);
+});
+
+Deno.test("crystalRoofFetch refuses to run unconfigured", async () => {
+  await assertRejects(
+    () => crystalRoofFetch("/geography/postcode-details/v1/W60WW"),
+    Error,
+    "requires baseUrl and apiKey",
+  );
+});
+
+Deno.test("crystalRoofFetch tolerates non-JSON bodies", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (() =>
+    Promise.resolve(
+      new Response("plain text", {
+        headers: { "content-type": "application/json" },
+      }),
+    )) as typeof fetch;
+  try {
+    const response = await crystalRoofFetch<{ data: unknown; status: number }>(
+      "/x",
+      { baseUrl: "https://api.example.test", apiKey: "k" },
+    );
+    assertEquals(response.data, "plain text");
+    assertEquals(response.status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
