@@ -79,7 +79,6 @@ export async function runCommand(
       args,
       env,
       signal,
-      stdin: new ReadableStream<Uint8Array<ArrayBuffer>>(),
       stdout: collectingWriter(stdoutChunks),
       stderr: collectingWriter(stderrChunks),
     });
@@ -98,7 +97,7 @@ export async function runCommand(
 /** Convenience RawArgs builder. */
 export function raw(
   positionals: string[],
-  options: Record<string, unknown[]> = {},
+  options: Record<string, (string | true)[]> = {},
 ): RawArgs {
   return { options, positionals };
 }

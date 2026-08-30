@@ -38,9 +38,9 @@ const geocodeArgsSchema = z
     countries: options.country,
     limit: options.limit,
     bounds: options.bounds,
-    addPostcode: options["add-postcode"],
-    formatName: options["format-name"],
-    excludeCountry: options["exclude-country"],
+    addPostcode: options["add-postcode"] ?? false,
+    formatName: options["format-name"] ?? false,
+    excludeCountry: options["exclude-country"] ?? false,
   }));
 
 export const geocodeCommand = {
@@ -101,12 +101,13 @@ ${ENV_HELP}`,
       ...(args.formatName ? { "format.name": true } : {}),
       ...(args.excludeCountry ? { "format.exclude.country": true } : {}),
     });
-    return await writeJson(
+    await writeJson(
       stdout,
       withFeatureIds(
         await callApi(() => geocodingSearch(params, { signal }, fetchFn)),
       ),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof geocodeArgsSchema, typeof envSchema>;
 
@@ -137,7 +138,7 @@ ${ENV_HELP}`,
   envSchema,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    return await writeJson(
+    await writeJson(
       stdout,
       withFeatureIds(
         await callApi(() =>
@@ -149,5 +150,6 @@ ${ENV_HELP}`,
         ),
       ),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof reverseArgsSchema, typeof envSchema>;

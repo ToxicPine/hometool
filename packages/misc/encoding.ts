@@ -1,14 +1,18 @@
 // TextEncoder is stateless, so every command shares one instance.
 export const encoder: TextEncoder = new TextEncoder();
 
-/**
- * Pretty-prints a JSON value with a trailing newline. Returns 0 — success —
- * so a command's last line can be `return writeJson(stdout, result)`.
- */
-export async function writeJson(
+/** Writes text to a byte stream as UTF-8. */
+export async function writeText(
+  writer: WritableStreamDefaultWriter<Uint8Array>,
+  text: string,
+): Promise<void> {
+  await writer.write(encoder.encode(text));
+}
+
+/** Pretty-prints a JSON value with a trailing newline. */
+export function writeJson(
   writer: WritableStreamDefaultWriter<Uint8Array>,
   value: unknown,
-): Promise<number> {
-  await writer.write(encoder.encode(JSON.stringify(value, null, 2) + "\n"));
-  return 0;
+): Promise<void> {
+  return writeText(writer, JSON.stringify(value, null, 2) + "\n");
 }

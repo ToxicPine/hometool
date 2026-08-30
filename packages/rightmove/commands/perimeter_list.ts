@@ -23,7 +23,7 @@ const argsSchema = z
       error: "perimeter-list does not take positional arguments",
     }),
   })
-  .transform(({ options }) => ({ asGeoJson: options.geojson }));
+  .transform(({ options }) => ({ asGeoJson: options.geojson ?? false }));
 
 function toFeatureCollection(
   perimeters: readonly SavedPerimeter[],

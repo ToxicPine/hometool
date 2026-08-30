@@ -137,9 +137,10 @@ ${ENV_HELP}`,
     const fetchFn = apiFetch(env, signal);
     const options = { signal, headers: { Accept: "application/geo+json" } };
     const body = buildRequestBody(args);
-    return await writeJson(
+    await writeJson(
       stdout,
       withFeatureIds(await callApi(() => timeMap(body, options, fetchFn))),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

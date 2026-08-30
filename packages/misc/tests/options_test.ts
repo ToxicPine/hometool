@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertThrows } from "@std/assert";
 import {
   commaListEnumOption,
   commaListOption,
@@ -6,6 +6,7 @@ import {
   flagOption,
   integerOption,
   numberChoiceOption,
+  rangedIntegerOption,
   repeatableOption,
   stringOption,
 } from "../options.ts";
@@ -41,6 +42,10 @@ Deno.test("a bare value option is rejected by name", () => {
     "option --radius requires a value",
   );
   assertEquals(
+    reason(rangedIntegerOption("limit", { min: 1, max: 5 }).safeParse([true])),
+    "option --limit requires a value",
+  );
+  assertEquals(
     reason(repeatableOption("region").safeParse([true])),
     "option --region requires a value",
   );
@@ -54,8 +59,9 @@ Deno.test("a bare value option is rejected by name", () => {
   );
 });
 
-// Number("") is 0, so empty and blank values must not slip through as zero.
-Deno.test("numeric options reject empty and non-numeric values", () => {
+// Number("") is 0 and Number("1e999") is Infinity, so neither empty values nor
+// unrepresentable ones may slip through as if they were numbers.
+Deno.test("numeric options reject empty, non-numeric and infinite values", () => {
   assertEquals(
     reason(integerOption("page").safeParse([""])),
     "option --page must be a number",
@@ -69,20 +75,34 @@ Deno.test("numeric options reject empty and non-numeric values", () => {
     "option --page must be a number",
   );
   assertEquals(
+    reason(integerOption("page").safeParse(["Infinity"])),
+    "option --page must be a number",
+  );
+  assertEquals(
+    reason(integerOption("page").safeParse(["1e999"])),
+    "option --page must be a number",
+  );
+  assertEquals(
     reason(numberChoiceOption("radius", [0.5, 1]).safeParse([""])),
     "option --radius must be a number",
   );
 });
 
+// Absent must stay distinguishable from --flag=false, so a command can tell
+// "not given" from "explicitly turned off".
 Deno.test("a switch takes a bare flag or an explicit boolean", () => {
   const flag = flagOption("geojson");
   assertEquals(flag.parse([true]), true);
   assertEquals(flag.parse(["true"]), true);
   assertEquals(flag.parse(["false"]), false);
-  assertEquals(flag.parse(undefined), false);
+  assertEquals(flag.parse(undefined), undefined);
   assertEquals(
     reason(flag.safeParse(["yes"])),
     "option --geojson must be true or false",
+  );
+  assertEquals(
+    reason(flag.safeParse([true, true])),
+    "option --geojson may only be given once",
   );
 });
 
@@ -100,6 +120,26 @@ Deno.test("repeatable keeps values verbatim, comma-list splits them", () => {
   assertEquals(commaListOption("keywords").parse(undefined), []);
 });
 
+// An occurrence that contributes nothing used to mean "no filter" silently.
+Deno.test("a comma list rejects an empty value rather than ignoring it", () => {
+  assertEquals(
+    reason(commaListOption("type").safeParse([""])),
+    "option --type has an empty value",
+  );
+  assertEquals(
+    reason(commaListOption("type").safeParse([",,"])),
+    "option --type has an empty value",
+  );
+  assertEquals(
+    reason(commaListOption("type").safeParse(["flat,,detached"])),
+    "option --type has an empty value",
+  );
+  assertEquals(
+    reason(commaListEnumOption("type", ["flat"]).safeParse(["flat,"])),
+    "option --type has an empty value",
+  );
+});
+
 Deno.test("enums name their options and their allowed values", () => {
   assertEquals(enumOption("channel", ["buy", "rent"]).parse(["rent"]), "rent");
   assertEquals(
@@ -110,9 +150,20 @@ Deno.test("enums name their options and their allowed values", () => {
     commaListEnumOption("type", ["flat", "detached"]).parse(["flat,detached"]),
     ["flat", "detached"],
   );
+});
+
+// One message naming every offender, rather than one issue per split index.
+Deno.test("a comma list enum names all the values it rejected", () => {
   assertEquals(
     reason(commaListEnumOption("type", ["flat"]).safeParse(["castle"])),
-    "option --type must be one of: flat",
+    'option --type has invalid value "castle"; allowed: flat',
+  );
+  assertEquals(
+    reason(
+      commaListEnumOption("type", ["flat", "detached"])
+        .safeParse(["castle,flat,moat"]),
+    ),
+    'option --type has invalid values "castle", "moat"; allowed: flat, detached',
   );
 });
 
@@ -130,5 +181,59 @@ Deno.test("numbers are coerced, bounded and checked against choices", () => {
   assertEquals(
     reason(numberChoiceOption("radius", [0.5, 1, 3]).safeParse(["2"])),
     "option --radius must be one of: 0.5, 1, 3",
+  );
+});
+
+// The floor is stated once, here, so commands stop re-checking `page < 1`.
+Deno.test("an integer option can carry a floor above zero", () => {
+  assertEquals(integerOption("page", { min: 1 }).parse(["1"]), 1);
+  assertEquals(
+    reason(integerOption("page", { min: 1 }).safeParse(["0"])),
+    "option --page must be at least 1",
+  );
+});
+
+// Every way of getting it wrong gets the one message, because the fix is the
+// same: read the allowed range.
+Deno.test("a ranged integer answers every failure with the range", () => {
+  const limit = rangedIntegerOption("limit", { min: 1, max: 100 });
+  assertEquals(limit.parse(["50"]), 50);
+  assertEquals(limit.parse(undefined), undefined);
+  for (const value of ["", "many", "0", "101", "1.5"]) {
+    assertEquals(
+      reason(limit.safeParse([value])),
+      "option --limit must be an integer between 1 and 100",
+      `for ${JSON.stringify(value)}`,
+    );
+  }
+  const radius = rangedIntegerOption("radius", {
+    min: 500,
+    max: 2000,
+    multipleOf: 500,
+  });
+  assertEquals(radius.parse(["1500"]), 1500);
+  assertEquals(
+    reason(radius.safeParse(["750"])),
+    "option --radius must be an integer between 500 and 2000 and a multiple of 500",
+  );
+});
+
+// A range that cannot be satisfied is a bug in the command, not bad input, so
+// it fails when the schema is built rather than when a user runs into it.
+Deno.test("a ranged integer refuses nonsense constraints", () => {
+  assertThrows(
+    () => rangedIntegerOption("limit", { min: 10, max: 5 }),
+    Error,
+    'rangedIntegerOption("limit"): min 10 is above max 5',
+  );
+  assertThrows(
+    () => rangedIntegerOption("limit", { min: 1, max: 10, multipleOf: 0 }),
+    Error,
+    "multipleOf must be a positive integer",
+  );
+  assertThrows(
+    () => rangedIntegerOption("limit", { min: 1, max: 10, multipleOf: 2.5 }),
+    Error,
+    "multipleOf must be a positive integer",
   );
 });

@@ -207,7 +207,7 @@ const crimeNearbyArgsSchema = z
     location: positionals[0],
     radius: options.radius,
     month: options.month,
-    countsOnly: options["counts-only"],
+    countsOnly: options["counts-only"] ?? false,
   }));
 
 export const crimeNearby = {

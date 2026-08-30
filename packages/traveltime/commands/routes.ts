@@ -122,6 +122,7 @@ ${ENV_HELP}`,
       ...args.time,
     });
     const data = await callApi(() => routesGet(params, { signal }, fetchFn));
-    return await writeJson(stdout, data);
+    await writeJson(stdout, data);
+    return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

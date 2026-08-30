@@ -85,7 +85,6 @@ Deno.test("apiFetch refuses to send credentials to another origin", async () => 
 function makeContext<Args>(
   args: Args,
   env: TravelTimeEnv,
-  stdinText = "",
 ): CommandContext<Args, TravelTimeEnv> & { stdoutText: () => string } {
   const chunks: Uint8Array[] = [];
   const sink = (target: Uint8Array[]) =>
@@ -99,9 +98,6 @@ function makeContext<Args>(
     args,
     env,
     signal: new AbortController().signal,
-    stdin: new Blob([stdinText]).stream() as ReadableStream<
-      Uint8Array<ArrayBuffer>
-    >,
     stdout: sink(chunks),
     stderr: sink(stderrChunks),
     stdoutText: () =>

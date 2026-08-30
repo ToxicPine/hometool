@@ -68,7 +68,6 @@ async function runOp(
     args: command.argsSchema.parse({ options, positionals: [outputFile] }),
     env: command.envSchema.parse({}),
     signal: new AbortController().signal,
-    stdin: new ReadableStream<Uint8Array<ArrayBuffer>>(),
     stdout,
     stderr: stdout,
   });

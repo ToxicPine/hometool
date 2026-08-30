@@ -54,7 +54,7 @@ const argsSchema = z
       search,
       travelTime: options["travel-time"],
       mode: options.mode,
-      geojson: options.geojson,
+      geojson: options.geojson ?? false,
     };
   });
 
@@ -124,9 +124,10 @@ ${ENV_HELP}`,
       },
     });
     const response = await callApi(() => timeMapFast(body, options, fetchFn));
-    return await writeJson(
+    await writeJson(
       stdout,
       args.geojson ? withFeatureIds(response) : response,
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

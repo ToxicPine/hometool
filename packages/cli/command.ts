@@ -1,15 +1,18 @@
 import type { z } from "zod";
 
+/**
+ * What `parseArgv` produces: one entry per occurrence of an option, `true`
+ * standing for an occurrence given as a bare flag.
+ */
 export interface RawArgs {
-  options: Record<string, unknown[]>;
-  positionals: unknown[];
+  options: Record<string, (string | true)[]>;
+  positionals: string[];
 }
 
 export interface CommandContext<Args, Env> {
   args: Args;
   env: Env;
   signal: AbortSignal;
-  stdin: ReadableStream<Uint8Array<ArrayBuffer>>;
   stdout: WritableStreamDefaultWriter<Uint8Array>;
   stderr: WritableStreamDefaultWriter<Uint8Array>;
 }

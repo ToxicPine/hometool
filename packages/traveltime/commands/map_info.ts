@@ -29,9 +29,10 @@ ${ENV_HELP}`,
   envSchema,
   async run({ env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => mapInfo({ signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

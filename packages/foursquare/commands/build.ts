@@ -60,7 +60,7 @@ const argsSchema = z
       inputs: options.input,
       countries,
       index: options.index,
-      includeClosed: options["include-closed"],
+      includeClosed: options["include-closed"] ?? false,
     };
   });
 

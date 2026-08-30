@@ -132,9 +132,10 @@ ${ENV_HELP}`,
           }],
         },
     );
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => distanceMap(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

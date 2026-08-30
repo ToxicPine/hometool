@@ -164,8 +164,8 @@ export function parseChannelFilters(
     channel: options.channel ?? "buy",
     mustHave: options["must-have"],
     dontShow: options["dont-show"],
-    includeSSTC: options["include-sstc"],
-    includeLetAgreed: options["include-let-agreed"],
+    includeSSTC: options["include-sstc"] ?? false,
+    includeLetAgreed: options["include-let-agreed"] ?? false,
   });
   if (parsed.success) {
     return parsed.data;

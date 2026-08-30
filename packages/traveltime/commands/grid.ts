@@ -356,10 +356,11 @@ ${commonHelpNotes}`,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const body = validateRequest(H3Body, buildSlowBody(args, "h3"));
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => h3(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof h3ArgsSchema, typeof envSchema>;
 
@@ -381,10 +382,11 @@ ${commonHelpNotes}`,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const body = validateRequest(H3FastBody, buildFastBody(args, "h3-fast"));
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => h3Fast(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof h3FastArgsSchema, typeof envSchema>;
 
@@ -408,10 +410,11 @@ ${commonHelpNotes}`,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const body = validateRequest(GeohashBody, buildSlowBody(args, "geohash"));
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => geohash(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof geohashArgsSchema, typeof envSchema>;
 
@@ -438,9 +441,10 @@ ${commonHelpNotes}`,
       GeohashFastBody,
       buildFastBody(args, "geohash-fast"),
     );
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => geohashFast(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof geohashFastArgsSchema, typeof envSchema>;

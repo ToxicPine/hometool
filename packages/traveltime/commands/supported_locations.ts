@@ -71,9 +71,10 @@ ${ENV_HELP}`,
       SupportedLocationsBody,
       { locations: args.locations },
     );
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => supportedLocations(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

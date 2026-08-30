@@ -134,6 +134,7 @@ ${ENV_HELP}`,
     const data = await callApi(() =>
       timeFilterGet(params, { signal }, fetchFn)
     );
-    return await writeJson(stdout, data);
+    await writeJson(stdout, data);
+    return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

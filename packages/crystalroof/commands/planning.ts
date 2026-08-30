@@ -79,7 +79,7 @@ const planningArgsSchema = z
     status: options.status,
     type: options.type,
     updatedWithinDays: options["updated-within-days"],
-    documents: options.documents,
+    documents: options.documents ?? false,
     limit: options.limit,
   }));
 

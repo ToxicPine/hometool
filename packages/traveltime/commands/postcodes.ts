@@ -194,10 +194,11 @@ ${commonHelpNotes}`,
       TimeFilterPostcodesBody,
       buildSearchBody(args, "postcodes", ["travel_time"]),
     );
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => timeFilterPostcodes(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof postcodesArgsSchema, typeof envSchema>;
 
@@ -246,12 +247,13 @@ ${commonHelpNotes}`,
         ["coverage"],
       ),
     );
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() =>
         timeFilterPostcodeDistricts(body, { signal }, fetchFn)
       ),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<
   typeof districtSectorArgsSchema,
@@ -287,10 +289,11 @@ ${commonHelpNotes}`,
         ["coverage"],
       ),
     );
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => timeFilterPostcodeSectors(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<
   typeof districtSectorArgsSchema,
