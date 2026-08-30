@@ -4,6 +4,7 @@ import {
   fetchPropertyDetails,
   lookupLocations,
   mergeSearchResults,
+  searchAllAreas,
   searchListings,
 } from "../lib/property_search_api.ts";
 import { RightmoveError } from "../lib/http.ts";
@@ -16,7 +17,8 @@ Deno.test("searchListings builds the recorded query and parses results", async (
     requested = url;
     return new Response(fixture("search_response.json"));
   });
-  const page = await searchListings(client, "REGION^274", "BUY", 24, {
+  const page = await searchListings(client, "REGION^274", 24, {
+    channel: "BUY",
     minPrice: 200000,
     minBedrooms: 2,
     sortType: 2,
@@ -50,7 +52,7 @@ Deno.test("every advertised radius survives serialization", async () => {
     return new Response(fixture("search_response.json"));
   });
   for (const radius of [0, 0.25, 0.5, 1, 3]) {
-    await searchListings(client, "REGION^274", "BUY", 0, { radius });
+    await searchListings(client, "REGION^274", 0, { channel: "BUY", radius });
   }
   assertEquals(sent, ["0.0", "0.25", "0.5", "1.0", "3.0"]);
 });
@@ -67,7 +69,7 @@ Deno.test("the session cookie stays on the main origin", async () => {
         : fixture("search_response.json"),
     );
   });
-  await searchListings(client, "REGION^274", "BUY", 0, {});
+  await searchListings(client, "REGION^274", 0, { channel: "BUY" });
   await lookupLocations(client, "Cambridge", 10);
   assertEquals(cookies, ["sso2=test-token", undefined]);
 });
@@ -78,7 +80,8 @@ Deno.test("a rent search asks for let-agreed, never sold-STC", async () => {
     requested = url;
     return new Response(fixture("search_response.json"));
   });
-  await searchListings(client, "REGION^274", "RENT", 0, {
+  await searchListings(client, "REGION^274", 0, {
+    channel: "RENT",
     includeLetAgreed: true,
   });
   assertEquals(requested?.searchParams.get("channel"), "RENT");
@@ -91,7 +94,7 @@ Deno.test("searchListings surfaces the recorded 400 notFound error", async () =>
     new Response('{"notFound":true}', { status: 400 })
   );
   await assertRejects(
-    () => searchListings(client, "NONSENSE", "BUY", 0, {}),
+    () => searchListings(client, "NONSENSE", 0, { channel: "BUY" }),
     RightmoveError,
     "rejected the search",
   );
@@ -100,10 +103,42 @@ Deno.test("searchListings surfaces the recorded 400 notFound error", async () =>
 Deno.test("searchListings rejects malformed response bodies", async () => {
   const client = mockClient(() => new Response('{"unexpected":[]}'));
   await assertRejects(
-    () => searchListings(client, "REGION^274", "BUY", 0, {}),
+    () => searchListings(client, "REGION^274", 0, { channel: "BUY" }),
     RightmoveError,
     "unexpected search shape",
   );
+});
+
+// A tight polygon plus a filter or two matches nothing all the time; the
+// schema used to call that shape unexpected.
+Deno.test("a search that matches nothing parses as an empty search", async () => {
+  const client = mockClient(() =>
+    new Response(fixture("search_no_results.json"))
+  );
+  const page = await searchListings(client, "REGION^274", 0, {
+    channel: "BUY",
+  });
+  assertEquals(page.resultCount, 0);
+  assertEquals(page.properties, []);
+  assertEquals(page.pagination.total, 0);
+});
+
+Deno.test("searchAllAreas sums what each area reported holding", async () => {
+  const requested: (string | null)[] = [];
+  const client = mockClient((url) => {
+    requested.push(url.searchParams.get("locationIdentifier"));
+    return new Response(fixture("search_response.json"));
+  });
+  const { pages, resultCount } = await searchAllAreas(
+    client,
+    ["AREA^1", "AREA^2"],
+    1,
+    1,
+    { channel: "BUY" },
+  );
+  assertEquals(requested, ["AREA^1", "AREA^2"]);
+  assertEquals(pages.length, 2);
+  assertEquals(resultCount, 975 * 2);
 });
 
 Deno.test("lookupLocations parses typeahead matches", async () => {

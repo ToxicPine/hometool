@@ -7,6 +7,7 @@ import {
   exitCodesHelp,
 } from "../lib/env.ts";
 import { setPropertyNote } from "../lib/note_api.ts";
+import { propertyIdSchema } from "../lib/property_id.ts";
 import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z
@@ -14,9 +15,7 @@ const argsSchema = z
     options: z.strictObject({}),
     positionals: z.tuple(
       [
-        z.coerce.number().int().positive({
-          error: "property id must be a positive integer",
-        }),
+        propertyIdSchema,
         z.string().min(1, {
           error: "note must not be empty (use note-delete to remove one)",
         }),

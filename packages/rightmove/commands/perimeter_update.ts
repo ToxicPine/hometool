@@ -1,6 +1,12 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { regionSelectionSchema, resolveRegionInputs } from "@hometool/geojson";
+import {
+  regionHelp,
+  regionOption,
+  regionOptionDescriptor,
+  resolveRegionInputs,
+} from "@hometool/geojson";
 import { z } from "zod";
+import { CliError, describeError } from "@hometool/cli/error";
 import {
   clientFromEnv,
   envHelp,
@@ -8,45 +14,46 @@ import {
   exitCodesHelp,
 } from "../lib/env.ts";
 import { perimeterToPolylines } from "../lib/perimeter.ts";
-import { regionOptionDescriptor } from "../lib/search_options.ts";
 import {
   createSavedPerimeter,
   deleteSavedPerimeter,
-  findSavedPerimeter,
-  findSavedPerimeterAfterWrite,
   listSavedPerimeters,
   perimeterNameOption,
+  readBackNote,
+  readBackSavedPerimeter,
   renameSavedPerimeter,
+  requireNameAvailable,
   requireSavedPerimeter,
 } from "../lib/saved_perimeter.ts";
-import { writeJson } from "@hometool/misc/encoding";
+import { writeJson, writeText } from "@hometool/misc/encoding";
 import { RightmoveError } from "../lib/http.ts";
 
-// Wraps a failure with recovery guidance while keeping its status/exit code.
-function amendMessage(error: unknown, context: string): Error {
-  const detail = error instanceof Error ? error.message : String(error);
-  if (error instanceof RightmoveError) {
-    return new RightmoveError(`${context} (${detail})`, {
-      status: error.status,
-      exitCode: error.exitCode,
-    });
-  }
-  return new Error(`${context} (${detail})`);
+/**
+ * The same failure, told with the cleanup this command's half-done writes
+ * need. The original keeps its exit code and rides along as the cause.
+ */
+function withRecoveryGuidance(
+  error: unknown,
+  guidance: string,
+): RightmoveError {
+  return new RightmoveError(`${guidance} (${describeError(error)})`, {
+    exitCode: error instanceof CliError ? error.exitCode : undefined,
+    cause: error,
+  });
 }
 
 const argsSchema = z
   .object({
     options: z.strictObject({
       name: perimeterNameOption("name"),
-      region: z.array(regionSelectionSchema).optional(),
+      region: regionOption("region"),
     }),
     positionals: z.tuple([z.string().min(1)], {
       error: "expected exactly one <perimeter-name> argument",
     }),
   })
   .transform(({ options, positionals }, ctx) => {
-    const regions = options.region ?? [];
-    if (options.name === undefined && regions.length === 0) {
+    if (options.name === undefined && options.region.length === 0) {
       ctx.addIssue({
         code: "custom",
         path: ["options"],
@@ -57,7 +64,7 @@ const argsSchema = z
     return {
       currentName: positionals[0],
       newName: options.name,
-      regions,
+      regions: options.region,
     };
   });
 
@@ -78,26 +85,24 @@ export const perimeterUpdate = {
 area, so --region stores replacement regions and deletes the old parts —
 the parts get NEW ids, printed with the updated record.
 
-Region files must be GeoJSON FeatureCollections whose features each carry
-a unique id; add #id to pick one when a file holds several.
+The record carries visibility ("visible", "partial", "not-yet-visible")
+because Rightmove serves the saved-areas listing stale for up to a minute
+after a write; anything but "visible" also prints a note on stderr.
+
+${regionHelp}
 
 ${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
   envSchema,
-  async run({ args, env, signal, stdout }) {
+  async run({ args, env, signal, stdout, stderr }) {
     const client = clientFromEnv(env, signal);
     const perimeters = await listSavedPerimeters(client);
     const existing = requireSavedPerimeter(perimeters, args.currentName);
     const finalName = args.newName ?? existing.name;
-    if (
-      finalName !== existing.name &&
-      findSavedPerimeter(perimeters, finalName) !== undefined
-    ) {
-      throw new Error(
-        `a saved perimeter named "${finalName}" already exists`,
-      );
+    if (finalName !== existing.name) {
+      requireNameAvailable(perimeters, finalName);
     }
     let expectedParts = existing.partIds.length;
     if (args.regions.length === 0) {
@@ -115,7 +120,7 @@ ${exitCodesHelp}`,
       try {
         await createSavedPerimeter(client, finalName, polylines);
       } catch (error) {
-        throw amendMessage(
+        throw withRecoveryGuidance(
           error,
           `replacing "${existing.name}" failed while creating the new parts; the old parts are untouched, but some new parts named "${finalName}" may exist — run perimeter-list and delete strays before retrying`,
         );
@@ -123,7 +128,7 @@ ${exitCodesHelp}`,
       try {
         await deleteSavedPerimeter(client, existing);
       } catch (error) {
-        throw amendMessage(
+        throw withRecoveryGuidance(
           error,
           `the replacement parts for "${finalName}" were created, but deleting the old parts failed; perimeter-list now groups old and new parts together — delete the old part ids (${
             existing.partIds.join(", ")
@@ -131,12 +136,16 @@ ${exitCodesHelp}`,
         );
       }
     }
-    const updated = await findSavedPerimeterAfterWrite(
+    const readBack = await readBackSavedPerimeter(
       client,
       finalName,
       expectedParts,
     );
-    await writeJson(stdout, updated ?? { name: finalName });
+    const note = readBackNote(readBack);
+    if (note !== undefined) {
+      await writeText(stderr, note);
+    }
+    await writeJson(stdout, readBack);
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

@@ -2,11 +2,15 @@ import { assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { RightmoveError } from "../lib/http.ts";
 import {
   createSavedPerimeter,
-  findSavedPerimeterAfterWrite,
+  describeReadBack,
   listSavedPerimeters,
   partName,
   perimeterNameSchema,
+  readBackNote,
+  readBackSavedPerimeter,
+  requireNameAvailable,
   requireSavedPerimeter,
+  type SavedPerimeter,
   splitPartName,
 } from "../lib/saved_perimeter.ts";
 import { fixture, mockClient } from "./helpers.ts";
@@ -61,26 +65,75 @@ Deno.test("requireSavedPerimeter reports missing names with exit code 4", () => 
   assertEquals(error.exitCode, 4);
 });
 
-// The exhausted-retry path is deliberately untested: it backs off for 22.5s.
-Deno.test("findSavedPerimeterAfterWrite returns at once when parts are all visible", async () => {
+Deno.test("requireNameAvailable refuses a name the account already uses", () => {
+  const perimeters = [{
+    name: "lakes",
+    partIds: [1],
+    updatedAt: "2026-08-26T12:20:06.000Z",
+    perimeter: { type: "Polygon", coordinates: [] },
+  }] as unknown as SavedPerimeter[];
+  const error = assertThrows(
+    () => requireNameAvailable(perimeters, "lakes"),
+    RightmoveError,
+    'a saved perimeter named "lakes" already exists',
+  );
+  assertEquals(error.exitCode, 2);
+  requireNameAvailable(perimeters, "fens");
+});
+
+Deno.test("a read-back says which of the three things happened", async () => {
+  const client = mockClient(() => new Response(fixture("drawn_areas.json")), {
+    cookie,
+  });
+  const [lakes] = (await listSavedPerimeters(client)).filter(
+    ({ name }) => name === "lakes",
+  );
+
+  const visible = describeReadBack("lakes", 2, lakes);
+  assertEquals(visible.visibility, "visible");
+  assertEquals(visible.partIds, [10500001, 10500002]);
+  assertEquals(visible.perimeter, lakes.perimeter);
+  assertEquals(readBackNote(visible), undefined);
+
+  // the write asked for three parts and the account is showing two
+  const partial = describeReadBack("lakes", 3, lakes);
+  assertEquals(partial.visibility, "partial");
+  assertEquals(partial.partIds, [10500001, 10500002]);
+  assertEquals(readBackNote(partial)?.includes("showing 2 of 3 parts"), true);
+
+  const missing = describeReadBack("fens", 1, undefined);
+  assertEquals(missing.visibility, "not-yet-visible");
+  assertEquals(missing.partIds, []);
+  assertEquals(missing.updatedAt, null);
+  assertEquals(missing.perimeter, null);
+  assertEquals(
+    readBackNote(missing)?.includes("not in the saved-areas listing yet"),
+    true,
+  );
+});
+
+// The exhausted-retry path is deliberately untested here: it backs off for
+// 22.5s. What it reports is describeReadBack's business, tested above.
+Deno.test("readBackSavedPerimeter returns at once when parts are all visible", async () => {
   let calls = 0;
   const client = mockClient(() => {
     calls++;
     return new Response(fixture("drawn_areas.json"));
   }, { cookie });
-  const found = await findSavedPerimeterAfterWrite(client, "lakes", 2);
-  assertEquals(found?.partIds, [10500001, 10500002]);
+  const readBack = await readBackSavedPerimeter(client, "lakes", 2);
+  assertEquals(readBack.visibility, "visible");
+  assertEquals(readBack.partIds, [10500001, 10500002]);
   assertEquals(calls, 1);
 });
 
-Deno.test("findSavedPerimeterAfterWrite does not retry a rejected session", async () => {
+Deno.test("readBackSavedPerimeter does not retry a rejected session", async () => {
   let calls = 0;
   const client = mockClient(() => {
     calls++;
     return new Response("", { status: 401 });
   }, { cookie });
   const error = await assertRejects(
-    () => findSavedPerimeterAfterWrite(client, "lakes", 2),
+    () => readBackSavedPerimeter(client, "lakes", 2),
     RightmoveError,
     "invalid or has expired",
   );

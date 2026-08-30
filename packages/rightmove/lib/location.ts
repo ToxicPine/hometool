@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { RightmoveClient } from "./http.ts";
 import {
   listSavedPerimeters,
@@ -26,45 +27,56 @@ export const locationFormsHelp = `Location forms:
                              (default 1 mile)
   REGION^274                 Raw Rightmove identifier, passed through`;
 
-export function parseLocationSpecifier(specifier: string): LocationSpecifier {
-  if (specifier.includes("^")) {
-    return { kind: "identifier", identifier: specifier };
-  }
-  const separator = specifier.indexOf(":");
-  if (separator === -1) {
-    throw new Error(
-      `location "${specifier}" is not a <form>:<value> specifier or raw TYPE^ID identifier`,
+/**
+ * The `--location` value, parsed. A schema rather than a function so a
+ * command can pipe its option straight into it and have the issues land
+ * under `--location` like every other option's.
+ */
+export const locationSpecifierSchema: z.ZodType<LocationSpecifier, string> = z
+  .string()
+  .transform((specifier, ctx) => {
+    const reject = (message: string) => {
+      ctx.addIssue({ code: "custom", message });
+      return z.NEVER;
+    };
+    if (specifier.includes("^")) {
+      return { kind: "identifier", identifier: specifier } as const;
+    }
+    const separator = specifier.indexOf(":");
+    if (separator === -1) {
+      return reject(
+        `location "${specifier}" is not a <form>:<value> specifier or raw TYPE^ID identifier`,
+      );
+    }
+    const form = specifier.slice(0, separator);
+    const value = specifier.slice(separator + 1);
+    if (form === "saved-perimeter") {
+      if (value.length === 0) {
+        return reject("saved-perimeter: requires a name or id");
+      }
+      return /^\d+$/.test(value)
+        ? ({ kind: "saved-id", id: Number(value) } as const)
+        : ({ kind: "saved-name", name: value } as const);
+    }
+    if (form === "point") {
+      const match = value.match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
+      if (match === null) {
+        return reject(`point: requires <longitude>,<latitude>, got "${value}"`);
+      }
+      const longitude = Number(match[1]);
+      const latitude = Number(match[2]);
+      if (Math.abs(longitude) > 180 || Math.abs(latitude) > 90) {
+        return reject(`point:${value} is outside valid coordinate ranges`);
+      }
+      return { kind: "point", longitude, latitude } as const;
+    }
+    if (/^[a-z-]+$/.test(form) && /^\d+$/.test(value)) {
+      return { kind: "typed", type: form.toUpperCase(), id: value } as const;
+    }
+    return reject(
+      `unrecognised location form "${form}:" (expected region:, outcode:, postcode:, station:, saved-perimeter:, point:, or a raw TYPE^ID)`,
     );
-  }
-  const form = specifier.slice(0, separator);
-  const value = specifier.slice(separator + 1);
-  if (form === "saved-perimeter") {
-    if (value.length === 0) {
-      throw new Error("saved-perimeter: requires a name or id");
-    }
-    return /^\d+$/.test(value)
-      ? { kind: "saved-id", id: Number(value) }
-      : { kind: "saved-name", name: value };
-  }
-  if (form === "point") {
-    const match = value.match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
-    if (match === null) {
-      throw new Error(`point: requires <longitude>,<latitude>, got "${value}"`);
-    }
-    const longitude = Number(match[1]);
-    const latitude = Number(match[2]);
-    if (Math.abs(longitude) > 180 || Math.abs(latitude) > 90) {
-      throw new Error(`point:${value} is outside valid coordinate ranges`);
-    }
-    return { kind: "point", longitude, latitude };
-  }
-  if (/^[a-z-]+$/.test(form) && /^\d+$/.test(value)) {
-    return { kind: "typed", type: form.toUpperCase(), id: value };
-  }
-  throw new Error(
-    `unrecognised location form "${form}:" (expected region:, outcode:, postcode:, station:, saved-perimeter:, point:, or a raw TYPE^ID)`,
-  );
-}
+  });
 
 export function circlePolyline(
   longitude: number,

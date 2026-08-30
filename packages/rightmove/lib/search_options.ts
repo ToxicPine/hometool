@@ -8,12 +8,12 @@ import {
   integerOption,
   numberChoiceOption,
 } from "@hometool/misc/options";
-import type { SearchFilters } from "./property_search_api.ts";
+import type { ChannelFilters, SearchFilters } from "./property_search_api.ts";
 
 // The filter vocabulary is shared by every command that runs a search, so the
 // flags, their wire mapping and the help text cannot drift apart.
 
-export const channels = { buy: "BUY", rent: "RENT" } as const;
+export const DEFAULT_CHANNEL = "buy";
 
 export const sortTypes = {
   "price-asc": 1,
@@ -83,7 +83,7 @@ function vocabulary(
 }
 
 // Parsed loosely here, then narrowed to the channel's vocabulary by
-// channelFiltersSchema, so the error names the channel rather than the union.
+// channelOptionsSchema, so the error names the channel rather than the union.
 export const filterOptionSchemas = {
   channel: enumOption("channel", ["buy", "rent"]),
   "min-price": integerOption("min-price"),
@@ -111,10 +111,15 @@ export type FilterOptions = {
   >;
 };
 
+// The other channel's switch must be absent, not merely false: `--channel
+// rent --include-sstc=false` asks for something that does not exist, and
+// answering it with a silent yes is how the tri-state gets wasted.
 function onlyOn(flag: string, channel: string) {
-  return z.literal(false, {
-    error: `option --${flag} only applies to --channel ${channel}`,
-  });
+  return z
+    .undefined({
+      error: `option --${flag} only applies to --channel ${channel}`,
+    })
+    .optional();
 }
 
 function featuresFor<const Values extends readonly [string, ...string[]]>(
@@ -132,12 +137,12 @@ function featuresFor<const Values extends readonly [string, ...string[]]>(
 // Everything that differs between the two channels lives here, so a buy search
 // cannot carry rent-only features and vice versa — in the parsed value as much
 // as at the command line.
-export const channelFiltersSchema = z.discriminatedUnion("channel", [
+export const channelOptionsSchema = z.discriminatedUnion("channel", [
   z.object({
     channel: z.literal("buy"),
     mustHave: featuresFor("must-have", "buy", buyMustHave),
     dontShow: featuresFor("dont-show", "buy", buyDontShow),
-    includeSSTC: z.boolean(),
+    includeSSTC: z.boolean().optional(),
     includeLetAgreed: onlyOn("include-let-agreed", "rent"),
   }),
   z.object({
@@ -145,46 +150,71 @@ export const channelFiltersSchema = z.discriminatedUnion("channel", [
     mustHave: featuresFor("must-have", "rent", rentMustHave),
     dontShow: featuresFor("dont-show", "rent", rentDontShow),
     includeSSTC: onlyOn("include-sstc", "buy"),
-    includeLetAgreed: z.boolean(),
+    includeLetAgreed: z.boolean().optional(),
   }),
 ]);
 
-export type ChannelFilters = z.output<typeof channelFiltersSchema>;
+export type ChannelOptions = z.output<typeof channelOptionsSchema>;
+
+// The union keys its issues by field name; the person reading them typed
+// flags, so the path says which flag.
+const flagsByField: Record<string, string> = {
+  channel: "channel",
+  mustHave: "must-have",
+  dontShow: "dont-show",
+  includeSSTC: "include-sstc",
+  includeLetAgreed: "include-let-agreed",
+};
 
 /**
- * Parses the channel-dependent filters, raising any issues under the
+ * Parses the channel-dependent options, raising any issues under the
  * command's options path; undefined means issues were raised and the
  * caller should return z.NEVER.
  */
-export function parseChannelFilters(
+export function parseChannelOptions(
   options: FilterOptions,
   ctx: z.core.$RefinementCtx,
-): ChannelFilters | undefined {
-  const parsed = channelFiltersSchema.safeParse({
-    channel: options.channel ?? "buy",
+): ChannelOptions | undefined {
+  const parsed = channelOptionsSchema.safeParse({
+    channel: options.channel ?? DEFAULT_CHANNEL,
     mustHave: options["must-have"],
     dontShow: options["dont-show"],
-    includeSSTC: options["include-sstc"] ?? false,
-    includeLetAgreed: options["include-let-agreed"] ?? false,
+    includeSSTC: options["include-sstc"],
+    includeLetAgreed: options["include-let-agreed"],
   });
   if (parsed.success) {
     return parsed.data;
   }
   for (const issue of parsed.error.issues) {
+    const path = issue.path.map((step) =>
+      flagsByField[String(step)] ?? String(step)
+    );
     ctx.addIssue({
       code: "custom",
-      path: ["options", ...issue.path.map(String)],
+      path: ["options", ...path],
       message: issue.message,
     });
   }
   return undefined;
 }
 
+// An absent switch is the same search as an explicit --include-sstc=false, so
+// this is where "not given" finally becomes "no".
+function toChannelFilters(channelOptions: ChannelOptions): ChannelFilters {
+  return channelOptions.channel === "buy"
+    ? { channel: "BUY", includeSSTC: channelOptions.includeSSTC ?? false }
+    : {
+      channel: "RENT",
+      includeLetAgreed: channelOptions.includeLetAgreed ?? false,
+    };
+}
+
 export function toSearchFilters(
   options: FilterOptions,
-  channelFilters: ChannelFilters,
+  channelOptions: ChannelOptions,
 ): SearchFilters {
   return {
+    ...toChannelFilters(channelOptions),
     minPrice: options["min-price"],
     maxPrice: options["max-price"],
     minBedrooms: options["min-bedrooms"],
@@ -192,24 +222,10 @@ export function toSearchFilters(
     propertyTypes: options.type,
     maxDaysSinceAdded: options["days-since-added"],
     keywords: options.keywords,
-    mustHave: channelFilters.mustHave,
-    dontShow: channelFilters.dontShow,
-    includeSSTC: channelFilters.channel === "buy"
-      ? channelFilters.includeSSTC
-      : undefined,
-    includeLetAgreed: channelFilters.channel === "rent"
-      ? channelFilters.includeLetAgreed
-      : undefined,
+    mustHave: channelOptions.mustHave,
+    dontShow: channelOptions.dontShow,
   };
 }
-
-// Region inputs follow the geojson-ops convention: a FeatureCollection whose
-// features carry unique ids, with #id selecting one when a file holds several.
-export const regionOptionDescriptor: CommandOptionDescriptor = {
-  aliases: ["r"],
-  value: "<path[#id]>",
-  description: "Region file (repeatable; add #id if it has several)",
-};
 
 export const filterOptionDescriptors: Readonly<
   Record<keyof typeof filterOptionSchemas, CommandOptionDescriptor>
@@ -217,7 +233,7 @@ export const filterOptionDescriptors: Readonly<
   channel: {
     aliases: ["c"],
     value: "<buy|rent>",
-    description: "Listing channel (default: buy)",
+    description: `Listing channel (default: ${DEFAULT_CHANNEL})`,
   },
   "min-price": { value: "<gbp>", description: "Minimum price (pcm for rent)" },
   "max-price": { value: "<gbp>", description: "Maximum price (pcm for rent)" },

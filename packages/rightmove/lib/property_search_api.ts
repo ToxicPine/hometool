@@ -1,3 +1,4 @@
+import { describeError } from "@hometool/cli/error";
 import { extractPageModel } from "./page_model.ts";
 import {
   EXIT_NOT_FOUND,
@@ -18,9 +19,16 @@ import {
   typeaheadResponseSchema,
 } from "./schemas.ts";
 
-export type Channel = "BUY" | "RENT";
+/**
+ * The channel and the "show me the ones already spoken for" switch that
+ * belongs to it. They travel as one member so that a rent search cannot
+ * carry a sold-STC switch at all, in the type as much as on the wire.
+ */
+export type ChannelFilters =
+  | { channel: "BUY"; includeSSTC?: boolean }
+  | { channel: "RENT"; includeLetAgreed?: boolean };
 
-export interface SearchFilters {
+export type SearchFilters = ChannelFilters & {
   minPrice?: number;
   maxPrice?: number;
   minBedrooms?: number;
@@ -28,14 +36,16 @@ export interface SearchFilters {
   propertyTypes?: readonly string[];
   radius?: number;
   maxDaysSinceAdded?: number;
-  includeSSTC?: boolean;
-  includeLetAgreed?: boolean;
   mustHave?: readonly string[];
   dontShow?: readonly string[];
   keywords?: readonly string[];
   sortType?: number;
-}
+};
 
+// Everything below reads Rightmove's public surface — the typeahead, the
+// search API, the listing pages — which answers the same signed out. A
+// failure there is not a rejected session, so these check expectOk alone and
+// never expectSuccess, which would mislabel it as an expired cookie.
 export async function lookupLocations(
   client: RightmoveClient,
   query: string,
@@ -92,24 +102,29 @@ function setFilterParams(url: URL, filters: SearchFilters): void {
   }
   // each channel has its own name for "show me the ones already spoken for";
   // the form the site's own forms post (_includeSSTC=on) is ignored by the API
-  if (filters.includeSSTC === true) {
-    url.searchParams.set("includeSSTC", "true");
-  }
-  if (filters.includeLetAgreed === true) {
-    url.searchParams.set("includeLetAgreed", "true");
+  switch (filters.channel) {
+    case "BUY":
+      if (filters.includeSSTC) {
+        url.searchParams.set("includeSSTC", "true");
+      }
+      break;
+    case "RENT":
+      if (filters.includeLetAgreed) {
+        url.searchParams.set("includeLetAgreed", "true");
+      }
+      break;
   }
 }
 
 export async function searchListings(
   client: RightmoveClient,
   locationIdentifier: string,
-  channel: Channel,
   index: number,
   filters: SearchFilters,
 ): Promise<SearchResponse> {
   const url = new URL("/api/property-search/listing/search", client.baseUrl);
   url.searchParams.set("locationIdentifier", locationIdentifier);
-  url.searchParams.set("channel", channel);
+  url.searchParams.set("channel", filters.channel);
   url.searchParams.set("index", String(index));
   setFilterParams(url, filters);
   const response = await request(client, url, "application/json");
@@ -130,7 +145,6 @@ export const SEARCH_PAGE_SIZE = 24;
 export async function fetchSearchPages(
   client: RightmoveClient,
   locationIdentifier: string,
-  channel: Channel,
   firstPage: number,
   pageCount: number,
   filters: SearchFilters,
@@ -140,7 +154,6 @@ export async function fetchSearchPages(
     const response = await searchListings(
       client,
       locationIdentifier,
-      channel,
       (page - 1) * SEARCH_PAGE_SIZE,
       filters,
     );
@@ -153,6 +166,39 @@ export async function fetchSearchPages(
     }
   }
   return pages;
+}
+
+export interface AreaSearch {
+  pages: SearchResponse[];
+  resultCount: number;
+}
+
+/**
+ * Searches every area in turn. Rightmove takes one area per request, so a
+ * disjoint region is several searches: the pages are returned together, and
+ * `resultCount` sums what each area reported it held.
+ */
+export async function searchAllAreas(
+  client: RightmoveClient,
+  locationIdentifiers: readonly string[],
+  firstPage: number,
+  pageCount: number,
+  filters: SearchFilters,
+): Promise<AreaSearch> {
+  const pages: SearchResponse[] = [];
+  let resultCount = 0;
+  for (const locationIdentifier of locationIdentifiers) {
+    const fetched = await fetchSearchPages(
+      client,
+      locationIdentifier,
+      firstPage,
+      pageCount,
+      filters,
+    );
+    pages.push(...fetched);
+    resultCount += fetched[0]?.resultCount ?? 0;
+  }
+  return { pages, resultCount };
 }
 
 export function mergeSearchResults(
@@ -189,12 +235,10 @@ export async function fetchPropertyDetails(
   let model: unknown;
   try {
     model = extractPageModel(html);
-  } catch (error) {
+  } catch (error: unknown) {
     throw new RightmoveError(
-      `could not read property page: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
-      { status: response.status },
+      `could not read property page: ${describeError(error)}`,
+      { cause: error },
     );
   }
   const parsed = propertyPageModelSchema.safeParse(model);
@@ -203,7 +247,6 @@ export async function fetchPropertyDetails(
       `Rightmove returned an unexpected property details shape: ${
         parsed.error.issues[0]?.message ?? "unknown issue"
       }`,
-      { status: response.status },
     );
   }
   return parsed.data.propertyData;

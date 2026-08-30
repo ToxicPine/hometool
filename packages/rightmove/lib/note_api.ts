@@ -1,6 +1,5 @@
 import {
-  expectAuthorized,
-  expectOk,
+  expectSuccess,
   parseJsonResponse,
   request,
   type RightmoveClient,
@@ -20,8 +19,7 @@ export async function setPropertyNote(
     method: "POST",
     body: JSON.stringify({ propertyId: String(propertyId), note }),
   });
-  await expectAuthorized(response);
-  await expectOk(
+  await expectSuccess(
     response,
     note === "" ? "removing the note" : "saving the note",
   );

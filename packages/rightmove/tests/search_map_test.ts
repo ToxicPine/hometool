@@ -1,10 +1,18 @@
-import { assertEquals } from "@std/assert";
-import { listingToFeature } from "../commands/search_map.ts";
+import { assertEquals, assertRejects } from "@std/assert";
+import type { Feature } from "geojson";
+import { CliError } from "@hometool/cli/error";
+import { listingToFeature, searchMap } from "../commands/search_map.ts";
 import { listingSummarySchema } from "../lib/schemas.ts";
-import { fixture } from "./helpers.ts";
+import {
+  type FakeRightmove,
+  fakeRightmove,
+  fixture,
+  runCommand,
+} from "./helpers.ts";
+
+const recorded = JSON.parse(fixture("search_response.json"));
 
 function recordedListing(overrides: Record<string, unknown> = {}) {
-  const recorded = JSON.parse(fixture("search_response.json"));
   return listingSummarySchema.parse({
     ...recorded.properties[0],
     ...overrides,
@@ -31,4 +39,196 @@ Deno.test("listings without coordinates stay unplaced", () => {
     listingToFeature(recordedListing({ location: null })),
     undefined,
   );
+});
+
+// The rest runs the command as the CLI would: real files in a temp directory,
+// against a local stand-in for Rightmove serving the recorded listings.
+
+interface MapRun {
+  sources: unknown[] | undefined;
+  featureIds: string[];
+  notes: string;
+}
+
+async function runSearchMap(
+  rightmove: FakeRightmove,
+  options: Record<string, string[]>,
+  outputFile: string,
+): Promise<MapRun> {
+  const run = await runCommand(searchMap, rightmove, options, [outputFile]);
+  assertEquals(run.code, 0);
+  const output = JSON.parse(await Deno.readTextFile(outputFile));
+  return {
+    sources: output.sources,
+    featureIds: output.features.map(({ id }: Feature) => String(id)),
+    notes: run.stderr,
+  };
+}
+
+function areaFile(features: unknown[], metadata: Record<string, unknown> = {}) {
+  return JSON.stringify({ ...metadata, type: "FeatureCollection", features });
+}
+
+const cambridge = {
+  type: "Feature",
+  id: "core",
+  properties: {},
+  geometry: {
+    type: "Polygon",
+    coordinates: [[
+      [0.09, 52.22],
+      [0.15, 52.22],
+      [0.12, 52.18],
+      [0.09, 52.22],
+    ]],
+  },
+};
+
+const landmark = {
+  type: "Feature",
+  id: "landmark:kings-college",
+  properties: { name: "King's College" },
+  geometry: { type: "Point", coordinates: [0.1174, 52.2043] },
+};
+
+const soldLastTime = {
+  type: "Feature",
+  id: "rightmove:11111111",
+  properties: { type: "Property" },
+  geometry: { type: "Point", coordinates: [0.12, 52.2] },
+};
+
+const staleNote =
+  "note: 1 point(s) from an earlier run no longer match this search and were removed\n";
+
+Deno.test("a re-run refreshes the points it owns and keeps the rest", async (t) => {
+  const rightmove = fakeRightmove();
+  const dir = await Deno.makeTempDir();
+  const areas = `${dir}/areas.json`;
+  const out = `${dir}/map.json`;
+  await Deno.writeTextFile(
+    areas,
+    areaFile([cambridge, landmark, soldLastTime], { name: "cambridge" }),
+  );
+  try {
+    await t.step("the first run places every listing it can", async () => {
+      const run = await runSearchMap(
+        rightmove,
+        { region: [`${areas}#core`] },
+        out,
+      );
+      assertEquals(run.featureIds, [
+        "core",
+        "landmark:kings-college",
+        "rightmove:92408700",
+        "rightmove:87623418",
+      ]);
+      assertEquals(run.sources, [{ name: "cambridge" }]);
+      // the point an earlier run left behind is not carried forward
+      assertEquals(run.notes, staleNote);
+    });
+
+    await t.step("a listing that stops matching leaves the map", async () => {
+      rightmove.serveListings([92408700]);
+      const run = await runSearchMap(
+        rightmove,
+        { region: [`${out}#core`] },
+        out,
+      );
+      assertEquals(run.featureIds, [
+        "core",
+        "landmark:kings-college",
+        "rightmove:92408700",
+      ]);
+      assertEquals(run.notes, staleNote);
+    });
+
+    await t.step("re-running does not nest the sources deeper", async () => {
+      const run = await runSearchMap(
+        rightmove,
+        { region: [`${out}#core`] },
+        out,
+      );
+      assertEquals(run.sources, [{ name: "cambridge" }]);
+      assertEquals(run.notes, "");
+    });
+  } finally {
+    await rightmove.shutdown();
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("input files that share a feature id are refused", async () => {
+  const rightmove = fakeRightmove();
+  const dir = await Deno.makeTempDir();
+  try {
+    const first = `${dir}/first.json`;
+    const second = `${dir}/second.json`;
+    await Deno.writeTextFile(first, areaFile([cambridge]));
+    await Deno.writeTextFile(second, areaFile([cambridge]));
+    await assertRejects(
+      () =>
+        runSearchMap(
+          rightmove,
+          { region: [`${first}#core`, `${second}#core`] },
+          `${dir}/map.json`,
+        ),
+      CliError,
+      'duplicate feature id "core" across input files',
+    );
+  } finally {
+    await rightmove.shutdown();
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("a failed search leaves no perimeter on the account", async () => {
+  const rightmove = fakeRightmove();
+  rightmove.failSearches();
+  const dir = await Deno.makeTempDir();
+  const out = `${dir}/map.json`;
+  try {
+    const areas = `${dir}/areas.json`;
+    await Deno.writeTextFile(areas, areaFile([cambridge]));
+    await assertRejects(
+      () =>
+        runSearchMap(
+          rightmove,
+          { region: [`${areas}#core`], "save-as": ["cambridge"] },
+          out,
+        ),
+      CliError,
+      "search failed: 500",
+    );
+    assertEquals(rightmove.savedAreas, []);
+    assertEquals(await Deno.stat(out).catch(() => undefined), undefined);
+  } finally {
+    await rightmove.shutdown();
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("--save-as stores the polygons once the map is written", async () => {
+  const rightmove = fakeRightmove();
+  const dir = await Deno.makeTempDir();
+  try {
+    const areas = `${dir}/areas.json`;
+    await Deno.writeTextFile(areas, areaFile([cambridge]));
+    const run = await runSearchMap(
+      rightmove,
+      { region: [`${areas}#core`], "save-as": ["cambridge"] },
+      `${dir}/map.json`,
+    );
+    assertEquals(run.featureIds.length, 3);
+    assertEquals(
+      rightmove.savedAreas.map(({ name, polygons }) => ({
+        name,
+        polygons,
+      })),
+      [{ name: "cambridge", polygons: ["_fv}HoqP?_vJ~xFnzD_yFnzD"] }],
+    );
+  } finally {
+    await rightmove.shutdown();
+    await Deno.remove(dir, { recursive: true });
+  }
 });
