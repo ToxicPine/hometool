@@ -33,14 +33,13 @@ function locationCommand<Response extends ApiResponse>(
   return {
     description,
     options: {},
-    optionAliases: {},
     help: `${locationArgumentHelp}
 ${notes === "" ? "" : `\n${notes}\n`}
 ${environmentHelp}`,
     argsSchema: locationArgsSchema,
     envSchema,
     async run(context) {
-      await callAndEmit(
+      return await callAndEmit(
         context,
         (options) => invoke(context.args.location, options),
       );
@@ -80,7 +79,6 @@ export const postcodeDetails = {
   description:
     "Detailed geographic information about a postcode or coordinates",
   options: {},
-  optionAliases: {},
   help: `Arguments:
   <location>  UK postcode ("W6 0WW" or w60ww) or coordinates as <lat>,<long>
               (51.496105,-0.242921); this method does not accept UPRNs
@@ -89,7 +87,7 @@ ${environmentHelp}`,
   argsSchema: postcodeDetailsArgsSchema,
   envSchema,
   async run(context) {
-    await callAndEmit(
+    return await callAndEmit(
       context,
       (options) =>
         client.geographyPostcodeDetailsV1Get(context.args.location, options),
@@ -113,7 +111,6 @@ const councilTaxArgsSchema = z.object({
 export const councilTax = {
   description: "Council tax band and current charges for a property address",
   options: {},
-  optionAliases: {},
   help: `Arguments:
   <address>  Full property address as a single quoted argument, e.g.
              "Flat 1 at GND FLR Charlotte Court, Invermead Close, London, W6 0WW"
@@ -122,7 +119,7 @@ ${environmentHelp}`,
   argsSchema: councilTaxArgsSchema,
   envSchema,
   async run(context) {
-    await callAndEmit(
+    return await callAndEmit(
       context,
       (options) =>
         client.councilTaxByAddressV1Get(context.args.address, options),
@@ -157,7 +154,6 @@ export const floodRisk = {
         "API method version: 2 reports rivers, sea and surface water separately, 1 reports a single rating (default: 2)",
     },
   },
-  optionAliases: {},
   help: `${locationArgumentHelp}
 
 ${environmentHelp}`,
@@ -165,7 +161,7 @@ ${environmentHelp}`,
   envSchema,
   async run(context) {
     const { location, apiVersion } = context.args;
-    await callAndEmit(
+    return await callAndEmit(
       context,
       (options) =>
         apiVersion === "1"

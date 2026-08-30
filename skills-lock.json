@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "skills": {
+    "agent-email-patterns": {
+      "source": "agentmail-to/agentmail-skills",
+      "sourceType": "github",
+      "skillPath": "agent-email-patterns/SKILL.md",
+      "computedHash": "a4266e820701f4081c5f113d69b7a3c47034400fef87df5033e3dc0fd6e4c033"
+    },
+    "agentmail": {
+      "source": "agentmail-to/agentmail-skills",
+      "sourceType": "github",
+      "skillPath": "agentmail/SKILL.md",
+      "computedHash": "f7544c2edb2e53422cb5d46e5da424ec4d95318e508d6c41a36f02a5abfe5984"
+    },
+    "agentmail-check-email": {
+      "source": "agentmail-to/agentmail-skills",
+      "sourceType": "github",
+      "skillPath": "agentmail-check-email/SKILL.md",
+      "computedHash": "aa7f0b0448bf670562c89935cfc44f439df3225ebd01338d41937a975a64322b"
+    },
+    "agentmail-cli": {
+      "source": "agentmail-to/agentmail-skills",
+      "sourceType": "github",
+      "skillPath": "agentmail-cli/SKILL.md",
+      "computedHash": "1596cd0b56d1ec376069c70b94eb758ea81d11bc4f6a09f3d2c18888b519d981"
+    },
+    "agentmail-manage-inboxes": {
+      "source": "agentmail-to/agentmail-skills",
+      "sourceType": "github",
+      "skillPath": "agentmail-manage-inboxes/SKILL.md",
+      "computedHash": "c0716bcfc0d302dc4be8c80195c5fd6de3668691956f1cf9c80644f4cb7cf0b1"
+    },
+    "agentmail-mcp": {
+      "source": "agentmail-to/agentmail-skills",
+      "sourceType": "github",
+      "skillPath": "agentmail-mcp/SKILL.md",
+      "computedHash": "50697210b7fae6c78cc54daf0316e67cb072a42f53591776917fec667858d9b1"
+    },
+    "agentmail-sdk": {
+      "source": "agentmail-to/agentmail-skills",
+      "sourceType": "github",
+      "skillPath": "agentmail-sdk/SKILL.md",
+      "computedHash": "b64a5f28befb59485d82b09c67b22112c41c8d6fa2457f1b0def0624750d98cf"
+    },
+    "agentmail-send-email": {
+      "source": "agentmail-to/agentmail-skills",
+      "sourceType": "github",
+      "skillPath": "agentmail-send-email/SKILL.md",
+      "computedHash": "be5ad19c963a58bf4d353bd47f53b020e1e525ccff2984cf71f8151fd2f12d4a"
+    },
+    "agentmail-toolkit": {
+      "source": "agentmail-to/agentmail-skills",
+      "sourceType": "github",
+      "skillPath": "agentmail-toolkit/SKILL.md",
+      "computedHash": "ede529ea93b00070c1afdb0943a98ca4d837dab5a1f1cf23a7cd99388ef533c3"
+    },
+    "email-for-ai-agents": {
+      "source": "agentmail-to/agentmail-skills",
+      "sourceType": "github",
+      "skillPath": "email-for-ai-agents/SKILL.md",
+      "computedHash": "40a745e5dcce838098c0b3bf3512ce39cc65e306f0b22f49c49d4010026471fe"
+    }
+  }
+}

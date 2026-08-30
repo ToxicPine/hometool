@@ -431,12 +431,12 @@ export const censusCommand = {
     "Census 2021 statistics for the area around a location (65 datasets)",
   options: {
     "area-type": {
+      aliases: ["a"],
       value: "<area>",
       description:
         "Statistical area to report on: oa, lsoa, msoa, lad, region or country (availability depends on the dataset; defaults to the finest available)",
     },
   },
-  optionAliases: { a: "area-type" },
   help: `Arguments:
   <dataset>   Dataset name from the catalogue below
   <location>  UK postcode ("W6 0WW" or w60ww), coordinates as <lat>,<long>
@@ -456,11 +456,14 @@ ${environmentHelp}`,
   envSchema,
   async run(context) {
     const { dataset, location, areaType } = context.args;
-    await callAndEmit(context, (options) =>
-      censusDatasets[dataset].invoke(
-        location,
-        areaType === undefined ? undefined : { area_type: areaType },
-        options,
-      ));
+    return await callAndEmit(
+      context,
+      (options) =>
+        censusDatasets[dataset].invoke(
+          location,
+          areaType === undefined ? undefined : { area_type: areaType },
+          options,
+        ),
+    );
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

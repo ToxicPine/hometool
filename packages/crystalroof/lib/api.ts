@@ -52,18 +52,19 @@ const encoder = new TextEncoder();
 export async function callAndEmit(
   context: Pick<CommandContext<unknown, Env>, "env" | "signal" | "stdout">,
   invoke: (options: CrystalRoofRequestOptions) => Promise<ApiResponse>,
-): Promise<void> {
+): Promise<number> {
   const response = await invoke(requestOptions(context.env, context.signal));
   if (response.status < 200 || response.status >= 300) {
     throw new Error(formatApiError(response, context.env.CRYSTALROOF_API_KEY));
   }
   if (response.data instanceof Uint8Array) {
     await context.stdout.write(response.data);
-    return;
+    return 0;
   }
   await context.stdout.write(
     encoder.encode(JSON.stringify(response.data, null, 2) + "\n"),
   );
+  return 0;
 }
 
 function formatApiError(response: ApiResponse, apiKey: string): string {

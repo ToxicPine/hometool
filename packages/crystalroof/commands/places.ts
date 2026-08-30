@@ -38,6 +38,7 @@ type LocationOnlyOperation = (
 interface FilterSpec {
   /** Query parameter name in the API. */
   readonly param: string;
+  readonly aliases?: readonly string[];
   readonly values: readonly string[];
   readonly description: string;
 }
@@ -47,7 +48,6 @@ interface ClosestSpec {
   readonly operation: unknown;
   readonly filters?: Readonly<Record<string, FilterSpec>>;
   readonly defaultLimit?: number;
-  readonly optionAliases?: Readonly<Record<string, string>>;
   readonly notes?: string;
 }
 
@@ -124,6 +124,7 @@ function closestCommand(spec: ClosestSpec) {
   const options: Record<string, CommandOptionDescriptor> = {};
   for (const [flag, filter] of Object.entries(filters)) {
     options[flag] = {
+      ...(filter.aliases === undefined ? {} : { aliases: filter.aliases }),
       value: "<value[,value]>",
       description: `${filter.description}: ${
         filter.values.join(", ")
@@ -132,6 +133,7 @@ function closestCommand(spec: ClosestSpec) {
   }
   if (spec.defaultLimit !== undefined) {
     options.limit = {
+      aliases: ["n"],
       value: "<count>",
       description:
         `Number of results, 0 to 100; 0 returns metadata only (default: ${spec.defaultLimit})`,
@@ -141,10 +143,6 @@ function closestCommand(spec: ClosestSpec) {
   return {
     description: spec.description,
     options,
-    optionAliases: {
-      ...(spec.defaultLimit === undefined ? {} : { n: "limit" }),
-      ...spec.optionAliases,
-    },
     help: `${locationArgumentHelp}
 ${spec.notes === undefined ? "" : `\n${spec.notes}\n`}
 ${environmentHelp}`,
@@ -153,7 +151,7 @@ ${environmentHelp}`,
     async run(context) {
       const { location, params } = context.args;
       // Operations without any query parameter take (location, options).
-      await callAndEmit(
+      return await callAndEmit(
         context,
         (requestInit) =>
           optionNames.length > 0
@@ -174,6 +172,7 @@ export const restaurants = closestCommand({
   operation: client.amenitiesClosestEatingAndDrinkingEstablishmentsV1Get,
   filters: {
     "business-type": {
+      aliases: ["b"],
       param: "businessType",
       values: enumValues(
         AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams.shape
@@ -182,6 +181,7 @@ export const restaurants = closestCommand({
       description: "Establishment type",
     },
     rating: {
+      aliases: ["r"],
       param: "rating",
       values: enumValues(
         AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams.shape.rating,
@@ -190,7 +190,6 @@ export const restaurants = closestCommand({
     },
   },
   defaultLimit: 5,
-  optionAliases: { b: "business-type", r: "rating" },
 });
 
 export const groceries = closestCommand({
@@ -204,6 +203,7 @@ export const schools = closestCommand({
   operation: client.educationClosestSchoolsV1Get,
   filters: {
     phase: {
+      aliases: ["p"],
       param: "educationPhase",
       values: enumValues(
         EducationClosestSchoolsV1GetParams.shape.educationPhase,
@@ -211,23 +211,25 @@ export const schools = closestCommand({
       description: "Education phase",
     },
     ofsted: {
+      aliases: ["o"],
       param: "ofstedRating",
       values: enumValues(EducationClosestSchoolsV1GetParams.shape.ofstedRating),
       description: "Overall rating derived from Ofsted category judgements",
     },
     funding: {
+      aliases: ["f"],
       param: "funding",
       values: enumValues(EducationClosestSchoolsV1GetParams.shape.funding),
       description: "Funding model",
     },
     gender: {
+      aliases: ["g"],
       param: "gender",
       values: enumValues(EducationClosestSchoolsV1GetParams.shape.gender),
       description: "Intake gender",
     },
   },
   defaultLimit: 5,
-  optionAliases: { p: "phase", o: "ofsted", f: "funding", g: "gender" },
 });
 
 export const greenSpaces = closestCommand({
@@ -235,13 +237,13 @@ export const greenSpaces = closestCommand({
   operation: client.environmentClosestGreenSpacesV1Get,
   filters: {
     type: {
+      aliases: ["t"],
       param: "type",
       values: enumValues(EnvironmentClosestGreenSpacesV1GetParams.shape.type),
       description: "Green space type",
     },
   },
   defaultLimit: 3,
-  optionAliases: { t: "type" },
 });
 
 export const busStops = closestCommand({
@@ -262,6 +264,7 @@ export const londonStations = closestCommand({
   operation: client.transportClosestLondonTransportStationsV1Get,
   filters: {
     mode: {
+      aliases: ["m"],
       param: "mode",
       values: enumValues(
         TransportClosestLondonTransportStationsV1GetParams.shape.mode,
@@ -270,7 +273,6 @@ export const londonStations = closestCommand({
     },
   },
   defaultLimit: 5,
-  optionAliases: { m: "mode" },
 });
 
 export const roads = closestCommand({

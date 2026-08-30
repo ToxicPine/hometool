@@ -74,13 +74,13 @@ export const crimeRate = {
     "Crime rates by type, area ratings and comparison with the national picture",
   options: {
     "area-type": {
+      aliases: ["a"],
       value: "<area>",
       description: `Area to report on: ${rateAreaTypes.join(", ")} (default: ${
         rateAreaTypes[0]
       })`,
     },
   },
-  optionAliases: { a: "area-type" },
   help: `${locationArgumentHelp}
 
 ${environmentHelp}`,
@@ -88,14 +88,17 @@ ${environmentHelp}`,
   envSchema,
   async run(context) {
     const { location, areaType } = context.args;
-    await callAndEmit(context, (options) =>
-      client.crimeRateByPostcodeV1Get(
-        location,
-        areaType === undefined
-          ? undefined
-          : CrimeRateByPostcodeV1GetParams.parse({ area_type: areaType }),
-        options,
-      ));
+    return await callAndEmit(
+      context,
+      (options) =>
+        client.crimeRateByPostcodeV1Get(
+          location,
+          areaType === undefined
+            ? undefined
+            : CrimeRateByPostcodeV1GetParams.parse({ area_type: areaType }),
+          options,
+        ),
+    );
   },
 } satisfies CommandDescriptor<typeof crimeRateArgsSchema, typeof envSchema>;
 
@@ -119,13 +122,13 @@ export const crimeHistory = {
   description: "Historical annual crime rates, in total and by crime type",
   options: {
     "area-type": {
+      aliases: ["a"],
       value: "<area>",
       description: `Area to report on: ${
         historyAreaTypes.join(", ")
       } (default: ${historyAreaTypes[0]})`,
     },
   },
-  optionAliases: { a: "area-type" },
   help: `${locationArgumentHelp}
 
 ${environmentHelp}`,
@@ -133,7 +136,7 @@ ${environmentHelp}`,
   envSchema,
   async run(context) {
     const { location, areaType } = context.args;
-    await callAndEmit(
+    return await callAndEmit(
       context,
       (options) =>
         client.crimeHistoricalCrimeRatesByPostcodeV1Get(
@@ -170,13 +173,13 @@ export const crimeMonthly = {
     "Crimes recorded in one month in the LSOA around a location, by type",
   options: {
     month: {
+      aliases: ["m"],
       value: "<YYYY-MM>",
       description: `Month to report, or "latest"; data reaches back to ${
         monthlyMonths.at(-1)
       } (default: latest)`,
     },
   },
-  optionAliases: { m: "month" },
   help: `${locationArgumentHelp}
 
 ${environmentHelp}`,
@@ -184,7 +187,7 @@ ${environmentHelp}`,
   envSchema,
   async run(context) {
     const { location, month } = context.args;
-    await callAndEmit(
+    return await callAndEmit(
       context,
       (options) =>
         client.crimeMonthlyCrimesByPostcodeV1Get(
@@ -223,11 +226,13 @@ export const crimeNearby = {
     "Individual crimes that occurred within a radius of a location in one month",
   options: {
     radius: {
+      aliases: ["r"],
       value: "<metres>",
       description:
         "Radius around the location, 0 to 3500 metres (default: 1609, one mile)",
     },
     month: {
+      aliases: ["m"],
       value: "<YYYY-MM>",
       description: `Month to report, or "latest"; data reaches back to ${
         nearbyMonths.at(-1)
@@ -237,7 +242,6 @@ export const crimeNearby = {
       description: "Return only counts per crime type, not individual crimes",
     },
   },
-  optionAliases: { r: "radius", m: "month" },
   help: `${locationArgumentHelp}
 
 ${environmentHelp}`,
@@ -250,7 +254,7 @@ ${environmentHelp}`,
       ...(month === undefined ? {} : { month }),
       ...(countsOnly ? { counts_only: true } : {}),
     };
-    await callAndEmit(
+    return await callAndEmit(
       context,
       (options) =>
         client.crimeMonthlyCrimesByRadiusV1Get(

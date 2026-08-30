@@ -1,0 +1,178 @@
+import type { Feature, MultiPolygon, Polygon } from "geojson";
+import { z } from "zod";
+import {
+  GeoJSONFeatureCollectionSchema,
+  GeoJSONFeatureSchema,
+  GeoJSONGeometrySchema,
+} from "zod-geojson";
+
+const preservingGeometrySchema = GeoJSONGeometrySchema.and(z.looseObject({}));
+
+const inputFeatureSchema = GeoJSONFeatureSchema.safeExtend({
+  id: z.union([z.string(), z.number()]),
+  geometry: preservingGeometrySchema,
+}).loose();
+
+const inputFeatureCollectionSchema = GeoJSONFeatureCollectionSchema.safeExtend({
+  features: z.array(inputFeatureSchema),
+}).loose().superRefine(({ features }, ctx) => {
+  const ids = new Set<string>();
+  for (let index = 0; index < features.length; index++) {
+    const id = String(features[index].id);
+    if (ids.has(id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["features", index, "id"],
+        message: `duplicate feature id ${JSON.stringify(id)}`,
+      });
+    }
+    ids.add(id);
+  }
+});
+
+export type InputFeature = z.output<typeof inputFeatureSchema>;
+export type InputFeatureCollection = z.output<
+  typeof inputFeatureCollectionSchema
+>;
+export type RegionFeature = Feature<Polygon | MultiPolygon> & {
+  id: InputFeature["id"];
+};
+
+export interface RegionInputFile {
+  collection: InputFeatureCollection;
+  selectedIds: Set<string>;
+}
+
+export interface ResolvedRegionInputs {
+  regions: RegionFeature[];
+  files: RegionInputFile[];
+}
+
+export const regionSelectionSchema = z.string().transform((selection, ctx) => {
+  const separator = selection.lastIndexOf("#");
+  const path = separator === -1 ? selection : selection.slice(0, separator);
+  const selectedId = separator === -1
+    ? undefined
+    : selection.slice(separator + 1);
+  if (path.length === 0) {
+    ctx.addIssue({ code: "custom", message: "region path must not be empty" });
+  }
+  if (selectedId !== undefined && selectedId.length === 0) {
+    ctx.addIssue({ code: "custom", message: "region id must not be empty" });
+  }
+  if (path.length === 0 || selectedId === "") {
+    return z.NEVER;
+  }
+  return { path, selectedId };
+});
+
+export type RegionSelection = z.output<typeof regionSelectionSchema>;
+
+export async function readFeatureCollection(
+  path: string,
+  signal: AbortSignal,
+): Promise<InputFeatureCollection> {
+  let text: string;
+  try {
+    text = await Deno.readTextFile(path, { signal });
+  } catch (error: unknown) {
+    throw new Error(
+      `could not read ${path}: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
+  }
+  let document: unknown;
+  try {
+    document = JSON.parse(text);
+  } catch (error: unknown) {
+    throw new Error(
+      `invalid GeoJSON in ${path}: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
+  }
+  const parsed = inputFeatureCollectionSchema.safeParse(document);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const message = issue === undefined
+      ? "invalid GeoJSON"
+      : issue.path.length === 0
+      ? issue.message
+      : `${issue.path.map(String).join(".")}: ${issue.message}`;
+    throw new Error(`invalid GeoJSON in ${path}: ${message}`);
+  }
+  return parsed.data;
+}
+
+export async function resolveRegionInputs(
+  selections: readonly RegionSelection[],
+  signal: AbortSignal,
+): Promise<ResolvedRegionInputs> {
+  const filesByPath = new Map<string, RegionInputFile>();
+  const regions: RegionFeature[] = [];
+  for (const selection of selections) {
+    const { path, selectedId } = selection;
+    let canonicalPath: string;
+    try {
+      canonicalPath = await Deno.realPath(path);
+    } catch (error: unknown) {
+      throw new Error(
+        `could not read ${path}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+    let file = filesByPath.get(canonicalPath);
+    if (file === undefined) {
+      const collection = await readFeatureCollection(path, signal);
+      file = { collection, selectedIds: new Set() };
+      filesByPath.set(canonicalPath, file);
+    }
+    const regionCandidates: RegionFeature[] = [];
+    for (const feature of file.collection.features) {
+      if (
+        feature.geometry.type === "Polygon" ||
+        feature.geometry.type === "MultiPolygon"
+      ) {
+        regionCandidates.push({
+          ...feature,
+          geometry: feature.geometry,
+        });
+      }
+    }
+    const candidateIds = regionCandidates.map((feature) =>
+      JSON.stringify(String(feature.id))
+    ).join(", ");
+    let selectedRegion: RegionFeature | undefined;
+    if (selectedId === undefined) {
+      if (regionCandidates.length === 1) {
+        selectedRegion = regionCandidates[0];
+      } else {
+        throw new z.ZodError([{
+          code: "custom",
+          path: ["selection"],
+          message: regionCandidates.length === 0
+            ? `${path} has no region features (candidates: none)`
+            : `${path} has several region features; select one by id (candidates: ${candidateIds})`,
+        }]);
+      }
+    } else {
+      selectedRegion = regionCandidates.find((feature) =>
+        String(feature.id) === selectedId
+      );
+      if (selectedRegion === undefined) {
+        throw new z.ZodError([{
+          code: "custom",
+          path: ["selection"],
+          message: `unknown region id ${
+            JSON.stringify(selectedId)
+          } for ${path} (candidates: ${candidateIds || "none"})`,
+        }]);
+      }
+    }
+    file.selectedIds.add(String(selectedRegion.id));
+    regions.push(selectedRegion);
+  }
+  return { regions, files: [...filesByPath.values()] };
+}

@@ -63,19 +63,20 @@ function overlayCommand(spec: OverlaySpec) {
     description: spec.description,
     options: {
       variant: {
+        aliases: ["v"],
         value: "<variant>",
         description: `${spec.variantDescription}: ${
           spec.variants.join(", ")
         } (default: ${spec.variants[0]})`,
       },
       radius: {
+        aliases: ["r"],
         value: "<metres>",
         description: `Overlay radius around the location: ${
           spec.radii.join(", ")
         } (default: ${spec.radii[0]})`,
       },
     },
-    optionAliases: { v: "variant", r: "radius" },
     help: `${locationArgumentHelp}
 
 ${environmentHelp}`,
@@ -87,7 +88,7 @@ ${environmentHelp}`,
         ...(variant === undefined ? {} : { variant }),
         ...(radius === undefined ? {} : { radius }),
       };
-      await callAndEmit(
+      return await callAndEmit(
         context,
         (options) =>
           (spec.operation as OverlayOperation)(location, params, options),

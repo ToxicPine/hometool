@@ -84,12 +84,14 @@ export const planning = {
     "Closest planning applications, filterable by status, type and age",
   options: {
     status: {
+      aliases: ["s"],
       value: "<status[,status]>",
       description: `Application status: ${
         statuses.join(", ")
       } (repeatable; default: all)`,
     },
     type: {
+      aliases: ["t"],
       value: "<type[,type]>",
       description: `Application type: ${
         types.join(", ")
@@ -104,12 +106,12 @@ export const planning = {
       description: "Include application documents in the response",
     },
     limit: {
+      aliases: ["n"],
       value: "<count>",
       description:
         "Number of results, 0 to 100; 0 returns metadata only (default: 5)",
     },
   },
-  optionAliases: { s: "status", t: "type", n: "limit" },
   help: `${locationArgumentHelp}
 
 ${environmentHelp}`,
@@ -117,7 +119,7 @@ ${environmentHelp}`,
   envSchema,
   async run(context) {
     const args = context.args;
-    await callAndEmit(
+    return await callAndEmit(
       context,
       (options) =>
         client.planningApplicationsClosestV1Get(
@@ -151,7 +153,6 @@ export const planningDetails = {
   description:
     "Detailed information about one planning application, including documents",
   options: {},
-  optionAliases: {},
   help: `Arguments:
   <application-id>  Planning application id, as found in the "id" field of
                     the planning command's results
@@ -160,7 +161,7 @@ ${environmentHelp}`,
   argsSchema: planningDetailsArgsSchema,
   envSchema,
   async run(context) {
-    await callAndEmit(
+    return await callAndEmit(
       context,
       (options) =>
         client.planningApplicationsByIdV1Get(context.args.id, options),
@@ -287,24 +288,26 @@ export const planningTile = {
         "Only applications updated within this many days, 7 to 36500 (default: 3650)",
     },
     status: {
+      aliases: ["s"],
       value: "<status[,status]>",
       description: `Application status: ${
         statuses.join(", ")
       } (repeatable; default: all)`,
     },
     type: {
+      aliases: ["t"],
       value: "<type[,type]>",
       description: `Application type: ${
         types.join(", ")
       } (repeatable; default: all)`,
     },
     limit: {
+      aliases: ["n"],
       value: "<count>",
       description:
         "Number of results, a multiple of 10 between 0 and 2000 (default: 50)",
     },
   },
-  optionAliases: { s: "status", t: "type", n: "limit" },
   help: `Arguments:
   <zoom> <x> <y>  Slippy-map tile coordinates; zoom 13 to 20, x and y within
                   the tile grid for that zoom (0 to 2^zoom - 1)
@@ -314,7 +317,7 @@ ${environmentHelp}`,
   envSchema,
   async run(context) {
     const args = context.args;
-    await callAndEmit(
+    return await callAndEmit(
       context,
       (options) =>
         client.planningApplicationsInTileV1Get(
