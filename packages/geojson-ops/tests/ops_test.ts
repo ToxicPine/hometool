@@ -305,6 +305,21 @@ Deno.test("the new feature's id is derived from what produced it", async (t) => 
       assertEquals(summary.featureId, "intersection:a+b");
     });
 
+    await t.step('an id containing "+" cannot forge another pair', async () => {
+      // Without percent-encoding, consuming the single region "a+b" would
+      // derive the same id as consuming the pair a, b.
+      const forged = await writeCollection(dir, "forged.json", [
+        square("a+b", 0, 0, 2),
+        square("c", 1, 0, 2),
+      ]);
+      const { summary } = await runOp(
+        unionCommand,
+        { input: [`${forged}#a+b`, `${forged}#c`] },
+        out,
+      );
+      assertEquals(summary.featureId, "union:a%2Bb+c");
+    });
+
     await t.step("unwieldy id lists collapse to a stable hash", async () => {
       const west = "w".repeat(40);
       const east = "e".repeat(40);

@@ -54,7 +54,10 @@ async function derivedFeatureId(
   operationName: string,
   consumedIds: readonly string[],
 ): Promise<string> {
-  const joined = [...consumedIds].sort().join("+");
+  // Percent-encoding each id first keeps "+" as pure punctuation: without
+  // it, consuming the single region "a+b" and consuming the pair a, b would
+  // derive the same id.
+  const joined = [...consumedIds].sort().map(encodeURIComponent).join("+");
   if (joined.length <= MAX_JOINED_IDS) {
     return `${operationName}:${joined}`;
   }
@@ -104,10 +107,10 @@ properties.sources — flat, as the collection's own "sources" are, so
 chaining these operations never nests them deeper.
 
 The new feature's id says what produced it: "${operationName}:" followed by the
-consumed regions' ids, sorted and joined with "+", or by a short hash of
-them once that would run past ${MAX_JOINED_IDS} characters. Re-running over the
-same regions writes the same id, so a path#id reference into the output
-keeps naming the same feature.
+consumed regions' ids, sorted, percent-encoded and joined with "+", or by
+a short hash of them once that would run past ${MAX_JOINED_IDS} characters.
+Re-running over the same regions writes the same id, so a path#id
+reference into the output keeps naming the same feature.
 
 ${regionHelp}
 

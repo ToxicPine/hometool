@@ -38,6 +38,34 @@ Deno.test("features receive unique ids without losing API data", () => {
   assertEquals(result.features[2].properties, { searchId: "three" });
 });
 
+Deno.test("assigned ids are deterministic across runs", () => {
+  const payload = {
+    type: "FeatureCollection",
+    features: [
+      { type: "Feature", properties: {}, geometry: polygon },
+      { type: "Feature", id: "dup", properties: {}, geometry: polygon },
+      { type: "Feature", id: "dup", properties: {}, geometry: polygon },
+    ],
+  };
+  const ids = () => withFeatureIds(payload).features.map(({ id }) => id);
+  assertEquals(ids(), ["feature-0", "dup", "feature-2"]);
+  assertEquals(ids(), ids());
+});
+
+Deno.test("a positional id already taken probes to the next free one", () => {
+  const result = withFeatureIds({
+    type: "FeatureCollection",
+    features: [
+      { type: "Feature", id: "feature-1", properties: {}, geometry: polygon },
+      { type: "Feature", id: "feature-1", properties: {}, geometry: polygon },
+    ],
+  });
+  assertEquals(result.features.map(({ id }) => id), [
+    "feature-1",
+    "feature-1-2",
+  ]);
+});
+
 Deno.test("invalid GeoJSON is rejected before transformation", () => {
   assertThrows(
     () => withFeatureIds({ type: "FeatureCollection", features: "nope" }),
