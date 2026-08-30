@@ -188,7 +188,11 @@ async function executeCommandLine(
         `error: ${error instanceof Error ? error.message : String(error)}\n`,
       ),
     );
-    return 1;
+    const exitCode = error instanceof Error &&
+        "exitCode" in error && typeof error.exitCode === "number"
+      ? error.exitCode
+      : 1;
+    return exitCode;
   }
 }
 
