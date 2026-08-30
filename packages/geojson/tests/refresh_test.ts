@@ -68,7 +68,18 @@ Deno.test("a new point clashing with another feature is refused", () => {
   assertThrows(
     () => refresh([square("fsq:region")], [keyed("fsq:region")]),
     CliError,
-    'feature id "fsq:region" is already used by a Polygon feature',
+    'feature id "fsq:region" is already used by a Polygon feature this run does not own',
+  );
+});
+
+// A Point is no more this command's to replace than a Polygon: only ids
+// under the prefix were dropped as the previous run's, so a foreign point
+// holding the id must survive — by refusing, not by silent overwrite.
+Deno.test("a new point clashing with a foreign point is refused too", () => {
+  assertThrows(
+    () => refresh([point("other:1")], [keyed("other:1")]),
+    CliError,
+    'feature id "other:1" is already used by a Point feature this run does not own',
   );
 });
 

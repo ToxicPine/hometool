@@ -38,18 +38,23 @@ export function refreshKeyedPoints(
       featuresById.set(id, feature);
     }
   }
+  const writtenIds = new Set<string>();
   for (const point of points) {
     const id = String(point.id);
-    // refreshing an earlier run's point is the point; quietly replacing some
-    // other feature that happens to hold the id is data loss
+    // Refreshing an earlier run's point is the point — and those are already
+    // out of the map — so any other holder of the id is a feature this run
+    // does not own, a Point included; replacing it quietly is data loss. The
+    // one id this run may write twice is its own: overlapping regions find
+    // the same place more than once, and that is still one place.
     const clash = featuresById.get(id);
-    if (clash !== undefined && clash.geometry.type !== "Point") {
+    if (clash !== undefined && !writtenIds.has(id)) {
       throw new CliError(
         `feature id ${
           JSON.stringify(id)
-        } is already used by a ${clash.geometry.type} feature`,
+        } is already used by a ${clash.geometry.type} feature this run does not own`,
       );
     }
+    writtenIds.add(id);
     featuresById.set(id, point);
   }
   return {

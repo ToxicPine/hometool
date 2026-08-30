@@ -1,7 +1,7 @@
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
 import type { CommandOptionDescriptor } from "@hometool/cli/command";
-import { CliError, describeError, EXIT_USAGE } from "@hometool/cli/error";
+import { CliError, EXIT_USAGE } from "@hometool/cli/error";
 import {
   type InputFeature,
   type InputFeatureCollection,
@@ -144,10 +144,7 @@ async function canonicalPathOf(path: string): Promise<string> {
   try {
     return await Deno.realPath(path);
   } catch (error: unknown) {
-    throw new CliError(
-      `could not read ${path}: ${describeError(error)}`,
-      { cause: error },
-    );
+    throw new CliError(`could not read ${path}`, { cause: error });
   }
 }
 

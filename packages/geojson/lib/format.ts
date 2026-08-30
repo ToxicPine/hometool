@@ -1,6 +1,6 @@
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { z } from "zod";
-import { CliError, describeError, renderIssues } from "@hometool/cli/error";
+import { CliError, renderIssues } from "@hometool/cli/error";
 import {
   GeoJSONFeatureCollectionSchema,
   GeoJSONFeatureSchema,
@@ -101,19 +101,17 @@ export async function readFeatureCollection(
   try {
     text = await Deno.readTextFile(path, { signal });
   } catch (error: unknown) {
-    throw new CliError(
-      `could not read ${path}: ${describeError(error)}`,
-      { cause: error },
-    );
+    // An interrupt is not a read failure: let it surface as one.
+    if (signal.aborted) {
+      throw error;
+    }
+    throw new CliError(`could not read ${path}`, { cause: error });
   }
   let document: unknown;
   try {
     document = JSON.parse(text);
   } catch (error: unknown) {
-    throw new CliError(
-      `invalid GeoJSON in ${path}: ${describeError(error)}`,
-      { cause: error },
-    );
+    throw new CliError(`invalid GeoJSON in ${path}`, { cause: error });
   }
   return parseGeoJSON(inputFeatureCollectionSchema, document, path);
 }
@@ -188,9 +186,6 @@ export async function writeFeatureCollection(
     if (signal.aborted) {
       throw error;
     }
-    throw new CliError(
-      `could not write ${path}: ${describeError(error)}`,
-      { cause: error },
-    );
+    throw new CliError(`could not write ${path}`, { cause: error });
   }
 }
