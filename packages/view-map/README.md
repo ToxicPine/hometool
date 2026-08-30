@@ -34,15 +34,16 @@ individual points deliberately do not.
 ## Point types
 
 A point feature may say what kind of thing it is with a `type` string in its
-properties — `"property"` from `rightmove search-map`, whatever a POI index
+properties — `"Property"` from `rightmove search-map`, whatever a POI index
 calls its kinds. The vocabulary is open: the viewer buckets and colours by the
 label without interpreting it, so a new producer needs no change here.
 
-Each type gets a colour derived from the label itself, out of a palette chosen
-to stay distinguishable under the common forms of colour blindness. Deriving it
-from the label rather than from the file means re-running a search, or merging
-in a second producer's points, never repaints the map. Points with no `type` are
-drawn in a neutral dark grey.
+Each type gets a colour generated from a stable hash of the label. Separate
+parts of the hash select its hue, saturation and lightness within ranges chosen
+to remain clear against the map. There is no finite palette to wrap around, and
+deriving the colour from the label rather than from the file means re-running a
+search, or merging in a second producer's points, never repaints the map. Points
+with no `type` are drawn in a neutral dark grey.
 
 The legend lists one row per kind of point on the map, untyped points included,
 with its colour, its count, and a toggle. Hiding a kind removes it before the

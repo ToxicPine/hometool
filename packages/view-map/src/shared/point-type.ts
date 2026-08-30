@@ -6,24 +6,6 @@ import type { GeoJsonProperties } from "geojson";
 // it never interprets it. Producers write the label and nothing else; choosing
 // how it is drawn is this app's job alone.
 
-/**
- * Paul Tol's muted qualitative scheme, which stays distinguishable under the
- * common forms of colour blindness. A label's colour is derived from the label
- * itself rather than from where it happens to sit in the file, so re-running a
- * search, or merging in a second producer's points, never repaints the map.
- */
-export const POINT_TYPE_COLORS: readonly string[] = [
-  "#332288",
-  "#88ccee",
-  "#44aa99",
-  "#117733",
-  "#999933",
-  "#ddcc77",
-  "#cc6677",
-  "#882255",
-  "#aa4499",
-];
-
 /** What a point with no type is drawn as. */
 export const UNTYPED_POINT_COLOR = "#262626";
 
@@ -34,15 +16,61 @@ export const UNTYPED_POINT_TYPE = "";
 
 export const UNTYPED_POINT_LABEL = "Untyped";
 
-export function colorForPointType(type: string | undefined): string {
-  if (type === undefined || type.length === 0) return UNTYPED_POINT_COLOR;
+function hashPointType(type: string): number {
   // FNV-1a over UTF-16 code units: small, dependency-free, and identical in
-  // every JavaScript runtime, which is the entire requirement.
+  // every JavaScript runtime. The final avalanche keeps nearby labels from
+  // inheriting similar hues from correlated low bits in the base hash.
   let hash = 2166136261;
   for (let index = 0; index < type.length; index++) {
     hash = Math.imul(hash ^ type.charCodeAt(index), 16777619);
   }
-  return POINT_TYPE_COLORS[(hash >>> 0) % POINT_TYPE_COLORS.length];
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b);
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35);
+  return (hash ^ hash >>> 16) >>> 0;
+}
+
+function hslToHex(hue: number, saturation: number, lightness: number): string {
+  const s = saturation / 100;
+  const l = lightness / 100;
+  const chroma = (1 - Math.abs(2 * l - 1)) * s;
+  const sector = hue / 60;
+  const intermediate = chroma * (1 - Math.abs(sector % 2 - 1));
+  const [red, green, blue] = sector < 1
+    ? [chroma, intermediate, 0]
+    : sector < 2
+    ? [intermediate, chroma, 0]
+    : sector < 3
+    ? [0, chroma, intermediate]
+    : sector < 4
+    ? [0, intermediate, chroma]
+    : sector < 5
+    ? [intermediate, 0, chroma]
+    : [chroma, 0, intermediate];
+  const offset = l - chroma / 2;
+  return `#${
+    [red, green, blue]
+      .map((channel) =>
+        Math.round((channel + offset) * 255).toString(16).padStart(2, "0")
+      )
+      .join("")
+  }`;
+}
+
+/**
+ * Generate a stable colour from the type label itself. Different parts of the
+ * hash control hue, saturation and lightness, so the vocabulary is unbounded
+ * and does not wrap around a fixed palette. The ranges keep markers colourful
+ * without making them too pale against the map or too dark to tell apart.
+ */
+export function colorForPointType(type: string | undefined): string {
+  if (type === undefined || type.length === 0) return UNTYPED_POINT_COLOR;
+  const hash = hashPointType(type);
+  const hue = hash % 360;
+  const saturation = 58 + ((hash >>> 9) % 17);
+  const lightness = 40 + ((hash >>> 17) % 9);
+  return hslToHex(hue, saturation, lightness);
 }
 
 export function readPointType(
@@ -60,8 +88,8 @@ export function pointColor(properties: GeoJsonProperties): string {
 
 /**
  * Ink that stays legible on a swatch of `color`. A cluster prints its size
- * inside its own colour, and half of a qualitative palette is too light to
- * carry white text, so the contrast is measured rather than assumed.
+ * inside its own colour, and generated colours vary in luminance, so the
+ * contrast is measured rather than assumed.
  */
 export function inkForColor(color: string): string {
   const channel = (offset: number) => {

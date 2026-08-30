@@ -14,7 +14,7 @@ function recordedListing(overrides: Record<string, unknown> = {}) {
 Deno.test("every point is typed as a property", () => {
   const properties = listingToFeature(recordedListing())?.properties;
 
-  assertEquals(properties?.type, "property");
+  assertEquals(properties?.type, "Property");
 });
 
 Deno.test("the listing's own metadata rides along untouched", () => {

@@ -135,6 +135,11 @@ Deno.test("a point's type is the top of its category hierarchy", () => {
   const of = (categories: string[]) => topLevelCategory(categories);
   assertEquals(of(["Dining and Drinking > Bar > Pub"]), "Dining and Drinking");
   assertEquals(of(["Retail"]), "Retail");
+  assertEquals(
+    of(["arts and entertainment > Museum"]),
+    "Arts And Entertainment",
+  );
+  assertEquals(of(["RETAIL > Supermarket"]), "Retail");
   // the first category is Foursquare's primary one
   assertEquals(of(["Retail > Supermarket", "Dining and Drinking"]), "Retail");
   // no category means no type, which the viewer draws in its default colour

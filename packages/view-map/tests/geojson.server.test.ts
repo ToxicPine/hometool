@@ -39,8 +39,8 @@ describe("GeoJSON file validation", () => {
     const store = createFeatureStore(TEST_COLLECTION, "fixture.geojson");
 
     expect(store.bootstrap.pointTypes).toEqual([
-      { label: "property", color: "#88ccee", count: 1 },
-      { label: "station", color: "#44aa99", count: 1 },
+      { label: "property", color: "#cc28ac", count: 1 },
+      { label: "station", color: "#1cb0ba", count: 1 },
       { label: "", color: "#262626", count: 1 },
     ]);
   });
@@ -60,7 +60,7 @@ describe("GeoJSON file validation", () => {
     });
 
     expect(store.bootstrap.pointTypes).toEqual([
-      { label: "station", color: "#44aa99", count: 2 },
+      { label: "station", color: "#1cb0ba", count: 2 },
     ]);
   });
 

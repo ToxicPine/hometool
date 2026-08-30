@@ -38,6 +38,21 @@ export interface CategoryTree {
   [segment: string]: CategoryTree;
 }
 
+function defaultTitleCase(label: string): string {
+  // Keep Foursquare's deliberate display casing when it has one. Older or
+  // custom indexes sometimes carry an all-lowercase/all-uppercase branch;
+  // those get a readable default at the point where `type` originates.
+  if (
+    label !== label.toLocaleLowerCase() && label !== label.toLocaleUpperCase()
+  ) {
+    return label;
+  }
+  return label.toLocaleLowerCase().replace(
+    /(^|[\s/&(+\-])\p{L}/gu,
+    (match) => match.toLocaleUpperCase(),
+  );
+}
+
 /**
  * The labels rebuilt into the hierarchy they describe. Foursquare publishes no
  * machine-readable taxonomy — only interactive lookup pages — so the vocabulary
@@ -65,5 +80,7 @@ export function topLevelCategory(
   labels: readonly string[],
 ): string | undefined {
   const branch = labels[0]?.split(">")[0].trim();
-  return branch === undefined || branch.length === 0 ? undefined : branch;
+  return branch === undefined || branch.length === 0
+    ? undefined
+    : defaultTitleCase(branch);
 }

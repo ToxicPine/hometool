@@ -32,8 +32,8 @@ describe("point API", () => {
       ),
     )
       .toEqual([
-        { id: "near-a", cluster: false, type: "property", color: "#88ccee" },
-        { id: "near-b", cluster: false, type: "station", color: "#44aa99" },
+        { id: "near-a", cluster: false, type: "property", color: "#cc28ac" },
+        { id: "near-b", cluster: false, type: "station", color: "#1cb0ba" },
       ]);
   });
 

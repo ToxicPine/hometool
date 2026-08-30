@@ -49,7 +49,7 @@ const FEATURE_ID_PREFIX = "rightmove:";
 // rides along untouched in the properties, and splitting on it here would only
 // tell a map that Rightmove points differ from each other, when what a map
 // needs to say is that they differ from everything else on it.
-const POINT_TYPE = "property";
+const POINT_TYPE = "Property";
 
 const argsSchema = z
   .object({

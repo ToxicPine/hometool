@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   colorForPointType,
   inkForColor,
-  POINT_TYPE_COLORS,
   pointColor,
   readPointType,
   UNTYPED_POINT_COLOR,
@@ -10,11 +9,10 @@ import {
 
 describe("point type colours", () => {
   it("gives a type the same colour whatever else is in the file", () => {
-    // Pinned, not derived: a colour that moves when the palette or the hash is
-    // edited is a colour that moved for every file already on disk.
+    // Pinned: changing the generator must not repaint existing map files.
     expect(
       ["property", "place", "station", "school"].map(colorForPointType),
-    ).toEqual(["#88ccee", "#aa4499", "#44aa99", "#117733"]);
+    ).toEqual(["#cc28ac", "#9f2bb1", "#1cb0ba", "#c9223b"]);
   });
 
   it("draws unlabelled points in the neutral colour", () => {
@@ -31,10 +29,13 @@ describe("point type colours", () => {
     expect(readPointType(null)).toBeUndefined();
   });
 
-  it("stays inside the palette for any label", () => {
-    for (const type of ["x", "\u{1f3e0}", "Ünïcödé", "a".repeat(500)]) {
-      expect(POINT_TYPE_COLORS).toContain(colorForPointType(type));
-    }
+  it("generates valid colours without wrapping around a short palette", () => {
+    const colors = Array.from(
+      { length: 64 },
+      (_, index) => colorForPointType(`point type ${index}`),
+    );
+    expect(colors.every((color) => /^#[0-9a-f]{6}$/.test(color))).toBe(true);
+    expect(new Set(colors).size).toBeGreaterThan(56);
   });
 
   it("picks ink a cluster count stays readable in", () => {
