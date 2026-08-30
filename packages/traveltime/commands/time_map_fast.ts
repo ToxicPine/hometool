@@ -4,6 +4,7 @@ import { timeMapFast } from "../../../clients/traveltime/generated/client.ts";
 import { TimeMapFastBody } from "../../../clients/traveltime/generated/schemas/timeMapFastBody.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
+import { withFeatureIds } from "../lib/geojson.ts";
 import { readRequestBody, writeJson } from "../lib/io.ts";
 import {
   booleanOption,
@@ -156,7 +157,9 @@ ${ENV_HELP}`,
       });
     return await writeJson(
       stdout,
-      await callApi(() => timeMapFast(body, options, fetchFn)),
+      withFeatureIds(
+        await callApi(() => timeMapFast(body, options, fetchFn)),
+      ),
     );
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

@@ -21,13 +21,30 @@ export function stringOption(flag: string) {
     .transform((values) => values?.[0]);
 }
 
-/** A bare flag without a value, given at most once. */
+/**
+ * A switch, given at most once: bare `--flag`, or with an explicit value as
+ * `--flag true` / `--flag=false`, so it can be turned off as plainly as on.
+ */
 export function booleanOption(flag: string) {
   return z
-    .array(z.literal(true, { error: `option ${flag} does not take a value` }))
+    .array(
+      z.unknown().transform((value, ctx) => {
+        if (value === true || value === "true") {
+          return true;
+        }
+        if (value === "false") {
+          return false;
+        }
+        ctx.addIssue({
+          code: "custom",
+          message: `option ${flag} must be true or false`,
+        });
+        return z.NEVER;
+      }),
+    )
     .max(1, { error: `option ${flag} may only be given once` })
     .optional()
-    .transform((values) => values !== undefined && values.length > 0);
+    .transform((values) => values?.[0] ?? false);
 }
 
 /** An option that takes a value and may be repeated. */

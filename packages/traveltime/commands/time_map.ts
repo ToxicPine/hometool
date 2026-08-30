@@ -7,6 +7,7 @@ import {
 import { TimeMapBody } from "../../../clients/traveltime/generated/schemas/timeMapBody.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
+import { withFeatureIds } from "../lib/geojson.ts";
 import { readRequestBody, writeJson } from "../lib/io.ts";
 import {
   booleanOption,
@@ -184,7 +185,9 @@ ${ENV_HELP}`,
       );
       return await writeJson(
         stdout,
-        await callApi(() => timeMap(body, options, fetchFn)),
+        withFeatureIds(
+          await callApi(() => timeMap(body, options, fetchFn)),
+        ),
       );
     }
     const { search, travelTime, mode } = args;
@@ -205,7 +208,9 @@ ${ENV_HELP}`,
       );
       return await writeJson(
         stdout,
-        await callApi(() => timeMap(body, options, fetchFn)),
+        withFeatureIds(
+          await callApi(() => timeMap(body, options, fetchFn)),
+        ),
       );
     }
     const data = await callApi(() =>

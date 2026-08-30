@@ -7,6 +7,7 @@ import {
 import { GeocodingSearchParams } from "../../../clients/traveltime/generated/schemas/geocodingSearchParams.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
+import { withFeatureIds } from "../lib/geojson.ts";
 import { writeJson } from "../lib/io.ts";
 import {
   booleanOption,
@@ -102,7 +103,9 @@ ${ENV_HELP}`,
     });
     return await writeJson(
       stdout,
-      await callApi(() => geocodingSearch(params, { signal }, fetchFn)),
+      withFeatureIds(
+        await callApi(() => geocodingSearch(params, { signal }, fetchFn)),
+      ),
     );
   },
 } satisfies CommandDescriptor<typeof geocodeArgsSchema, typeof envSchema>;
@@ -136,12 +139,14 @@ ${ENV_HELP}`,
     const fetchFn = apiFetch(env, signal);
     return await writeJson(
       stdout,
-      await callApi(() =>
-        reverseGeocoding(
-          { lat: args.coords.lat, lng: args.coords.lng },
-          { signal },
-          fetchFn,
-        )
+      withFeatureIds(
+        await callApi(() =>
+          reverseGeocoding(
+            { lat: args.coords.lat, lng: args.coords.lng },
+            { signal },
+            fetchFn,
+          )
+        ),
       ),
     );
   },
