@@ -4,35 +4,28 @@ import type {
   CommandOptionDescriptor,
 } from "@hometool/cli/command";
 import * as client from "@crystalroof-client/generated/client.ts";
-import type { CrystalRoofRequestOptions } from "@crystalroof-client/fetch.ts";
 import { AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams } from "@crystalroof-client/generated/schemas/amenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams.zod.ts";
+import { AmenitiesClosestGroceryStoresV1GetParams } from "@crystalroof-client/generated/schemas/amenitiesClosestGroceryStoresV1GetParams.zod.ts";
 import { EducationClosestSchoolsV1GetParams } from "@crystalroof-client/generated/schemas/educationClosestSchoolsV1GetParams.zod.ts";
 import { EnvironmentClosestGreenSpacesV1GetParams } from "@crystalroof-client/generated/schemas/environmentClosestGreenSpacesV1GetParams.zod.ts";
 import { TransportClosestLondonTransportStationsV1GetParams } from "@crystalroof-client/generated/schemas/transportClosestLondonTransportStationsV1GetParams.zod.ts";
 import {
-  type ApiResponse,
   callAndEmit,
   environmentHelp,
   envSchema,
+  exitCodesHelp,
+  type GeneratedOperation,
   locationArgumentHelp,
+  type QueryParams,
 } from "../lib/api.ts";
+import { locationCommand } from "../lib/command.ts";
 import {
-  enumValues,
   generatedEnumListOption,
+  generatedEnumValues,
+  givenParams,
   locationPositional,
   rangedIntegerOption,
 } from "../lib/options.ts";
-
-type ClosestOperation = (
-  location: string,
-  params?: Record<string, unknown>,
-  options?: CrystalRoofRequestOptions,
-) => Promise<ApiResponse>;
-
-type LocationOnlyOperation = (
-  location: string,
-  options?: CrystalRoofRequestOptions,
-) => Promise<ApiResponse>;
 
 interface FilterSpec {
   /** Query parameter name in the API. */
@@ -42,12 +35,11 @@ interface FilterSpec {
   readonly description: string;
 }
 
-interface ClosestSpec {
+interface ClosestSpec<Params extends QueryParams> {
   readonly description: string;
-  readonly operation: unknown;
+  readonly operation: GeneratedOperation<Params>;
   readonly filters?: Readonly<Record<string, FilterSpec>>;
   readonly defaultLimit?: number;
-  readonly notes?: string;
 }
 
 const LIMIT_RANGE = { min: 0, max: 100 };
@@ -56,13 +48,11 @@ const LIMIT_RANGE = { min: 0, max: 100 };
  * Shared shape of the "closest …" API family: one location, optional
  * repeatable enum filters, and an optional result limit. Filter values are
  * validated against the enums of the generated zod schemas, so they always
- * match the OpenAPI document. A spec with neither filters nor a limit maps
- * to a generated operation that takes (location, options) only.
+ * match the OpenAPI document. Methods that take nothing but the location are
+ * plain `locationCommand`s instead.
  */
-function closestCommand(spec: ClosestSpec) {
+function closestCommand<Params extends QueryParams>(spec: ClosestSpec<Params>) {
   const filters = spec.filters ?? {};
-  const takesParams = Object.keys(filters).length > 0 ||
-    spec.defaultLimit !== undefined;
 
   const optionSchemas: Record<
     string,
@@ -95,14 +85,9 @@ function closestCommand(spec: ClosestSpec) {
       positionals: locationPositional,
     })
     .transform(({ options, positionals }) => {
-      const params: Record<string, unknown> = {};
+      const params: QueryParams = { limit: options.limit };
       for (const [flag, filter] of Object.entries(filters)) {
-        if (options[flag] !== undefined) {
-          params[filter.param] = options[flag];
-        }
-      }
-      if (options.limit !== undefined) {
-        params.limit = options.limit;
+        params[filter.param] = options[flag];
       }
       return { location: positionals[0], params };
     });
@@ -111,8 +96,10 @@ function closestCommand(spec: ClosestSpec) {
     description: spec.description,
     options: optionDescriptors,
     help: `${locationArgumentHelp}
-${spec.notes === undefined ? "" : `\n${spec.notes}\n`}
-${environmentHelp}`,
+
+${environmentHelp}
+
+${exitCodesHelp}`,
     argsSchema,
     envSchema,
     async run(context) {
@@ -120,13 +107,7 @@ ${environmentHelp}`,
       return await callAndEmit(
         context,
         (requestInit) =>
-          takesParams
-            ? (spec.operation as ClosestOperation)(
-              location,
-              params,
-              requestInit,
-            )
-            : (spec.operation as LocationOnlyOperation)(location, requestInit),
+          spec.operation(location, givenParams(params), requestInit),
       );
     },
   } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;
@@ -140,7 +121,7 @@ export const restaurants = closestCommand({
     "business-type": {
       aliases: ["b"],
       param: "businessType",
-      values: enumValues(
+      values: generatedEnumValues(
         AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams.shape
           .businessType,
       ),
@@ -149,7 +130,7 @@ export const restaurants = closestCommand({
     rating: {
       aliases: ["r"],
       param: "rating",
-      values: enumValues(
+      values: generatedEnumValues(
         AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams.shape.rating,
       ),
       description: "Food Standards Agency hygiene rating",
@@ -161,6 +142,24 @@ export const restaurants = closestCommand({
 export const groceries = closestCommand({
   description: "Closest supermarkets and convenience stores",
   operation: client.amenitiesClosestGroceryStoresV1Get,
+  filters: {
+    "business-type": {
+      aliases: ["b"],
+      param: "businessType",
+      values: generatedEnumValues(
+        AmenitiesClosestGroceryStoresV1GetParams.shape.businessType,
+      ),
+      description: "Store type",
+    },
+    rating: {
+      aliases: ["r"],
+      param: "rating",
+      values: generatedEnumValues(
+        AmenitiesClosestGroceryStoresV1GetParams.shape.rating,
+      ),
+      description: "Food Standards Agency hygiene rating",
+    },
+  },
   defaultLimit: 5,
 });
 
@@ -171,7 +170,7 @@ export const schools = closestCommand({
     phase: {
       aliases: ["p"],
       param: "educationPhase",
-      values: enumValues(
+      values: generatedEnumValues(
         EducationClosestSchoolsV1GetParams.shape.educationPhase,
       ),
       description: "Education phase",
@@ -179,19 +178,25 @@ export const schools = closestCommand({
     ofsted: {
       aliases: ["o"],
       param: "ofstedRating",
-      values: enumValues(EducationClosestSchoolsV1GetParams.shape.ofstedRating),
+      values: generatedEnumValues(
+        EducationClosestSchoolsV1GetParams.shape.ofstedRating,
+      ),
       description: "Overall rating derived from Ofsted category judgements",
     },
     funding: {
       aliases: ["f"],
       param: "funding",
-      values: enumValues(EducationClosestSchoolsV1GetParams.shape.funding),
+      values: generatedEnumValues(
+        EducationClosestSchoolsV1GetParams.shape.funding,
+      ),
       description: "Funding model",
     },
     gender: {
       aliases: ["g"],
       param: "gender",
-      values: enumValues(EducationClosestSchoolsV1GetParams.shape.gender),
+      values: generatedEnumValues(
+        EducationClosestSchoolsV1GetParams.shape.gender,
+      ),
       description: "Intake gender",
     },
   },
@@ -205,7 +210,9 @@ export const greenSpaces = closestCommand({
     type: {
       aliases: ["t"],
       param: "type",
-      values: enumValues(EnvironmentClosestGreenSpacesV1GetParams.shape.type),
+      values: generatedEnumValues(
+        EnvironmentClosestGreenSpacesV1GetParams.shape.type,
+      ),
       description: "Green space type",
     },
   },
@@ -232,7 +239,7 @@ export const londonStations = closestCommand({
     mode: {
       aliases: ["m"],
       param: "mode",
-      values: enumValues(
+      values: generatedEnumValues(
         TransportClosestLondonTransportStationsV1GetParams.shape.mode,
       ),
       description: "Transport mode",
@@ -241,13 +248,12 @@ export const londonStations = closestCommand({
   defaultLimit: 5,
 });
 
-export const roads = closestCommand({
-  description: "Closest roads by classification, with distances",
-  operation: client.transportClosestRoadsV1Get,
-});
+export const roads = locationCommand(
+  "Closest roads by classification, with distances",
+  client.transportClosestRoadsV1Get,
+);
 
-export const noiseSources = closestCommand({
-  description:
-    "Distance to the closest sources of noise (roads, rail, airports, more)",
-  operation: client.noiseClosestNoiseSourcesV1Get,
-});
+export const noiseSources = locationCommand(
+  "Distance to the closest sources of noise (roads, rail, airports, more)",
+  client.noiseClosestNoiseSourcesV1Get,
+);

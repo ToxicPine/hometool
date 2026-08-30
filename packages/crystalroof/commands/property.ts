@@ -2,45 +2,15 @@ import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import * as client from "@crystalroof-client/generated/client.ts";
 import {
-  type ApiResponse,
   callAndEmit,
   environmentHelp,
   envSchema,
+  exitCodesHelp,
   locationArgumentHelp,
 } from "../lib/api.ts";
-import { locationPositional, stringOption } from "../lib/options.ts";
+import { locationCommand } from "../lib/command.ts";
+import { enumOption, locationPositional } from "../lib/options.ts";
 import { postcodeOrCoordinatesSchema } from "../lib/location.ts";
-
-const locationArgsSchema = z.object({
-  options: z.strictObject({}),
-  positionals: locationPositional,
-}).transform(({ positionals }) => ({ location: positionals[0] }));
-
-/** Single-location lookups that take no options. */
-function locationCommand<Response extends ApiResponse>(
-  description: string,
-  invoke: (
-    location: string,
-    options?: RequestInit,
-  ) => Promise<Response>,
-  notes = "",
-): CommandDescriptor<typeof locationArgsSchema, typeof envSchema> {
-  return {
-    description,
-    options: {},
-    help: `${locationArgumentHelp}
-${notes === "" ? "" : `\n${notes}\n`}
-${environmentHelp}`,
-    argsSchema: locationArgsSchema,
-    envSchema,
-    async run(context) {
-      return await callAndEmit(
-        context,
-        (options) => invoke(context.args.location, options),
-      );
-    },
-  };
-}
 
 export const deprivation = locationCommand(
   "Relative deprivation indices (IMD) for the area around a location",
@@ -78,7 +48,9 @@ export const postcodeDetails = {
   <location>  UK postcode ("W6 0WW" or w60ww) or coordinates as <lat>,<long>
               (51.496105,-0.242921); this method does not accept UPRNs
 
-${environmentHelp}`,
+${environmentHelp}
+
+${exitCodesHelp}`,
   argsSchema: postcodeDetailsArgsSchema,
   envSchema,
   async run(context) {
@@ -96,10 +68,17 @@ ${environmentHelp}`,
 const councilTaxArgsSchema = z.object({
   options: z.strictObject({}),
   positionals: z.tuple([
-    z.string().min(5, {
-      error:
-        'expected a full property address, e.g. "Flat 1, Invermead Close, London, W6 0WW"',
-    }),
+    z.string()
+      .min(5, {
+        error:
+          'expected a full property address, e.g. "Flat 1, Invermead Close, London, W6 0WW"',
+      })
+      // The address is the last segment of the request path, so a "?", "#" or
+      // "/" in it would silently turn the rest into query parameters or
+      // another path segment: a different question, quietly answered.
+      .refine((address) => !/[?#/]/.test(address), {
+        error: "an address cannot contain ?, # or /; drop them and try again",
+      }),
   ], { error: "expected exactly one <address> argument (quote it)" }),
 }).transform(({ positionals }) => ({ address: positionals[0] }));
 
@@ -110,7 +89,9 @@ export const councilTax = {
   <address>  Full property address as a single quoted argument, e.g.
              "Flat 1 at GND FLR Charlotte Court, Invermead Close, London, W6 0WW"
 
-${environmentHelp}`,
+${environmentHelp}
+
+${exitCodesHelp}`,
   argsSchema: councilTaxArgsSchema,
   envSchema,
   async run(context) {
@@ -125,11 +106,7 @@ ${environmentHelp}`,
 const floodRiskArgsSchema = z
   .object({
     options: z.strictObject({
-      "api-version": stringOption("api-version").refine(
-        (version) =>
-          version === undefined || version === "1" || version === "2",
-        { error: "option --api-version must be 1 or 2" },
-      ),
+      "api-version": enumOption("api-version", ["1", "2"]),
     }),
     positionals: locationPositional,
   })
@@ -149,7 +126,9 @@ export const floodRisk = {
   },
   help: `${locationArgumentHelp}
 
-${environmentHelp}`,
+${environmentHelp}
+
+${exitCodesHelp}`,
   argsSchema: floodRiskArgsSchema,
   envSchema,
   async run(context) {

@@ -6,7 +6,7 @@ import {
   assertRejects,
   assertStringIncludes,
 } from "@std/assert";
-import { ZodError } from "zod";
+import { CliError, EXIT_FAILURE } from "@hometool/cli/error";
 import { crystalRoofFetch } from "@crystalroof-client/fetch.ts";
 import { commands } from "../registry.ts";
 import { raw, runCommand, testEnv } from "./helpers.ts";
@@ -74,6 +74,33 @@ Deno.test("unset options send no query parameters beyond the api key", async () 
   assertEquals([...requests[0].url.searchParams.keys()], ["api_key"]);
 });
 
+Deno.test("a bare request pins none of the vendored defaults", async () => {
+  // The generated schemas carry the API's defaults as of codegen time; sending
+  // them would freeze what the server is free to change, and would send an
+  // "off" switch as an explicit no.
+  const bare: [keyof typeof commands, string[]][] = [
+    ["planning", ["W60WW"]],
+    ["planning-tile", ["17", "65444", "43587"]],
+    ["crime-nearby", ["W60WW"]],
+  ];
+  for (const [name, positionals] of bare) {
+    const { requests } = await runCommand(commands[name], raw(positionals));
+    assertEquals(
+      [...requests[0].url.searchParams.keys()],
+      ["api_key"],
+      `${name} sent more than the api key`,
+    );
+  }
+});
+
+Deno.test("an off switch drops out rather than being sent as false", async () => {
+  const { requests } = await runCommand(
+    commands["planning"],
+    raw(["W60WW"], { documents: ["false"] }),
+  );
+  assertEquals([...requests[0].url.searchParams.keys()], ["api_key"]);
+});
+
 Deno.test("the abort signal is passed through to fetch", async () => {
   const controller = new AbortController();
   controller.abort();
@@ -109,14 +136,16 @@ Deno.test("successful responses print formatted JSON on stdout", async () => {
   });
 });
 
-Deno.test("successful JSON responses are validated", async () => {
-  await assertRejects(
+Deno.test("a response that breaks its schema is reported as the API's fault", async () => {
+  const error = await assertRejects(
     () =>
       runCommand(commands["broadband"], raw(["W60WW"]), {
         response: () => Response.json({ data: { maximumDownloadSpeed: 900 } }),
       }),
-    ZodError,
+    CliError,
+    "does not match its documented schema",
   );
+  assertEquals(error.exitCode, EXIT_FAILURE);
 });
 
 Deno.test("binary responses are written to stdout verbatim", async () => {

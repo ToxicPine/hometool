@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { enumOption, repeatableOption } from "@hometool/misc/options";
+import type { QueryParams } from "./api.ts";
 import { locationSchema } from "./location.ts";
 
 // The generic option shapes are shared with every other CLI here; what
 // follows are the Crystal Roof-specific ones, built on the same primitives.
 export {
+  enumOption,
   flagOption,
   rangedIntegerOption,
   stringOption,
@@ -81,33 +83,42 @@ export function generatedEnumListOption(
  * The query parameters actually given: absent values (undefined) and off
  * switches (false) drop out, so the request carries exactly what the user
  * asked for and the API's own defaults apply to the rest.
+ *
+ * The result is handed back as the generated operation's own parameter type.
+ * Those types narrow each enum to the OpenAPI vocabulary, and every option
+ * was validated against that same vocabulary — read from the generated schema
+ * at startup — so this is the one place that has to say so.
  */
-export function givenParams<Params extends Record<string, unknown>>(
-  params: Params,
-): Partial<Params> {
+export function givenParams<Params extends QueryParams>(
+  params: QueryParams,
+): Params {
   return Object.fromEntries(
     Object.entries(params).filter(([, value]) =>
       value !== undefined && value !== false
     ),
-  ) as Partial<Params>;
+  ) as Params;
 }
 
 /**
- * Extract the allowed values of an enum nested in a generated zod schema
- * (unwrapping default/optional/array wrappers), so help texts and validation
- * always match the OpenAPI document.
+ * The vocabulary of an enum nested in a generated zod schema (unwrapping
+ * default, optional and array wrappers), so help texts and validation always
+ * match the OpenAPI document.
  */
-export function enumValues(schema: unknown): readonly string[] {
-  let node = schema as Record<string, unknown> | undefined;
-  for (let depth = 0; node !== undefined && depth < 8; depth++) {
-    const options = (node as { options?: unknown }).options;
-    if (Array.isArray(options)) {
-      return options as string[];
-    }
-    const def = node.def as Record<string, unknown> | undefined;
-    node = (def?.innerType ?? def?.element) as
-      | Record<string, unknown>
-      | undefined;
+export function generatedEnumValues(
+  schema: z.core.$ZodType,
+): readonly string[] {
+  if (schema instanceof z.ZodEnum) {
+    return schema.options.map(String);
   }
-  throw new Error("generated schema does not contain an enum");
+  if (schema instanceof z.ZodArray) {
+    return generatedEnumValues(schema.element);
+  }
+  if (schema instanceof z.ZodOptional || schema instanceof z.ZodDefault) {
+    return generatedEnumValues(schema.unwrap());
+  }
+  // A union of literals — the generated shape for a numeric range — would
+  // otherwise pass for an enum and hand back schema objects typed as strings.
+  throw new Error(
+    `generated schema of type ${schema._zod.def.type} declares no enum`,
+  );
 }

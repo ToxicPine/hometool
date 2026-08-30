@@ -7,9 +7,10 @@ import { raw, runCommand } from "./helpers.ts";
 /**
  * Proof of full endpoint coverage: for every operation in the OpenAPI
  * document there is a CLI invocation whose request hits exactly that path
- * template. The census dataset table is additionally cross-checked against
- * the document's area_type enums, so the CLI's "impossible combination"
- * validation can never drift from the schema.
+ * template, and every query parameter that operation documents is reachable
+ * through an option. The census dataset table is additionally cross-checked
+ * against the document's area_type enums, so the CLI's "impossible
+ * combination" validation can never drift from the schema.
  */
 
 const specUrl = new URL("../../../schemas/crystalroof.json", import.meta.url);
@@ -50,6 +51,18 @@ function templateFor(pathname: string): string | undefined {
   });
 }
 
+function queryParametersOf(template: string): string[] {
+  const operation = spec.paths[template].get;
+  assert(operation !== undefined, `${template} has no GET operation`);
+  return (operation.parameters ?? [])
+    .filter((parameter) => parameter.in === "query")
+    .map((parameter) => parameter.name);
+}
+
+/**
+ * One invocation per command, every option it exposes given a valid value, so
+ * a request carries every query parameter the command can send.
+ */
 const nonCensusInvocations: [keyof typeof commands, RawArgs][] = [
   ["deprivation", raw(["W60WW"])],
   ["income", raw(["W60WW"])],
@@ -59,26 +72,94 @@ const nonCensusInvocations: [keyof typeof commands, RawArgs][] = [
   ["council-tax", raw(["Flat 1, Invermead Close, London, W6 0WW"])],
   ["flood-risk", raw(["W60WW"], { "api-version": ["1"] })],
   ["flood-risk", raw(["W60WW"])],
-  ["crime-rate", raw(["W60WW"])],
-  ["crime-history", raw(["W60WW"])],
-  ["crime-monthly", raw(["W60WW"])],
-  ["crime-nearby", raw(["W60WW"])],
-  ["restaurants", raw(["W60WW"])],
-  ["groceries", raw(["W60WW"])],
-  ["schools", raw(["W60WW"])],
-  ["green-spaces", raw(["W60WW"])],
-  ["bus-stops", raw(["W60WW"])],
-  ["rail-stations", raw(["W60WW"])],
-  ["london-stations", raw(["W60WW"])],
+  ["crime-rate", raw(["W60WW"], { "area-type": ["lsoa"] })],
+  ["crime-history", raw(["W60WW"], { "area-type": ["region"] })],
+  ["crime-monthly", raw(["W60WW"], { month: ["latest"] })],
+  [
+    "crime-nearby",
+    raw(["W60WW"], {
+      radius: ["1609"],
+      month: ["latest"],
+      "counts-only": [true],
+    }),
+  ],
+  [
+    "restaurants",
+    raw(["W60WW"], {
+      "business-type": ["restaurantCafeCanteen"],
+      rating: ["veryGood"],
+      limit: ["5"],
+    }),
+  ],
+  [
+    "groceries",
+    raw(["W60WW"], {
+      "business-type": ["retailersSupermarketsHypermarkets"],
+      rating: ["veryGood"],
+      limit: ["5"],
+    }),
+  ],
+  [
+    "schools",
+    raw(["W60WW"], {
+      phase: ["primary"],
+      ofsted: ["outstanding"],
+      funding: ["stateFunded"],
+      gender: ["boys"],
+      limit: ["5"],
+    }),
+  ],
+  [
+    "green-spaces",
+    raw(["W60WW"], {
+      type: ["allotmentsOrCommunityGrowingSpaces"],
+      limit: ["3"],
+    }),
+  ],
+  ["bus-stops", raw(["W60WW"], { limit: ["5"] })],
+  ["rail-stations", raw(["W60WW"], { limit: ["5"] })],
+  ["london-stations", raw(["W60WW"], { mode: ["tube"], limit: ["5"] })],
   ["roads", raw(["W60WW"])],
   ["noise-sources", raw(["W60WW"])],
-  ["planning", raw(["W60WW"])],
+  [
+    "planning",
+    raw(["W60WW"], {
+      status: ["approved"],
+      type: ["full"],
+      "updated-within-days": ["3650"],
+      documents: [true],
+      limit: ["5"],
+    }),
+  ],
   ["planning-details", raw(["412d4ea97ea12574b24706899f257ebc"])],
-  ["planning-tile", raw(["17", "65444", "43587"])],
-  ["overlay-crime", raw(["W60WW"])],
-  ["overlay-flood", raw(["W60WW"])],
-  ["overlay-noise", raw(["W60WW"])],
+  [
+    "planning-tile",
+    raw(["17", "65444", "43587"], {
+      epsg: ["3857"],
+      "tile-size": ["256"],
+      format: ["json"],
+      "updated-within-days": ["3650"],
+      status: ["approved"],
+      type: ["full"],
+      limit: ["50"],
+    }),
+  ],
+  ["overlay-crime", raw(["W60WW"], { variant: ["total"], radius: ["1000"] })],
+  ["overlay-flood", raw(["W60WW"], { variant: ["rivers"], radius: ["1000"] })],
+  [
+    "overlay-noise",
+    raw(["W60WW"], { variant: ["combined"], radius: ["1000"] }),
+  ],
 ];
+
+/**
+ * Query parameters a command deliberately does not offer, keyed by command.
+ * Nothing is omitted today; an entry here is a decision to be argued for, not
+ * a gap to be discovered.
+ */
+const intentionallyOmitted: Partial<
+  Record<keyof typeof commands, readonly string[]>
+> = {};
 
 Deno.test("every OpenAPI operation is reachable through the CLI", async () => {
   const covered = new Map<string, string>();
@@ -126,6 +207,35 @@ Deno.test("every OpenAPI operation is reachable through the CLI", async () => {
   assertEquals(covered.size, templates.length);
 });
 
+Deno.test("every documented query parameter has an option behind it", async () => {
+  for (const [commandName, rawArgs] of nonCensusInvocations) {
+    const { requests } = await runCommand(commands[commandName], rawArgs);
+    const url = requests[0].url;
+    const template = templateFor(url.pathname);
+    assert(template !== undefined, `${commandName} hit an unknown path`);
+    const omitted = intentionallyOmitted[commandName] ?? [];
+    const sent = new Set(url.searchParams.keys());
+    const unreachable = queryParametersOf(template).filter((parameter) =>
+      !sent.has(parameter) && !omitted.includes(parameter)
+    );
+    assertEquals(
+      unreachable,
+      [],
+      `${commandName} exposes no option for ${unreachable.join(", ")}`,
+    );
+  }
+  for (const [name, dataset] of Object.entries(censusDatasets)) {
+    const { requests } = await runCommand(
+      commands["census"],
+      raw([name, "W60WW"], { "area-type": [dataset.areaTypes[0]] }),
+    );
+    assertEquals(
+      requests[0].url.searchParams.get("area_type"),
+      dataset.areaTypes[0],
+    );
+  }
+});
+
 Deno.test("census dataset table matches the OpenAPI area_type enums", async () => {
   for (const [name, dataset] of Object.entries(censusDatasets)) {
     const { requests } = await runCommand(
@@ -150,7 +260,9 @@ Deno.test("census dataset table matches the OpenAPI area_type enums", async () =
 
 Deno.test("census area-type reaches the request for every allowed value", async () => {
   // Spot-check one dataset per breadth tier with every allowed area type.
-  for (const name of ["tenure", "industry", "main-language-detailed"]) {
+  for (
+    const name of ["tenure", "industry", "main-language-detailed"] as const
+  ) {
     for (const areaType of censusDatasets[name].areaTypes) {
       const { requests } = await runCommand(
         commands["census"],

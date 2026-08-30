@@ -1,33 +1,28 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import * as client from "@crystalroof-client/generated/client.ts";
-import type { CrystalRoofRequestOptions } from "@crystalroof-client/fetch.ts";
 import { CrimeRateInRadiusOverlayV1GetParams } from "@crystalroof-client/generated/schemas/crimeRateInRadiusOverlayV1GetParams.zod.ts";
 import { EnvironmentFloodRiskInRadiusOverlayV2GetParams } from "@crystalroof-client/generated/schemas/environmentFloodRiskInRadiusOverlayV2GetParams.zod.ts";
 import { NoiseTransportInRadiusOverlayV1GetParams } from "@crystalroof-client/generated/schemas/noiseTransportInRadiusOverlayV1GetParams.zod.ts";
 import {
-  type ApiResponse,
   callAndEmit,
   environmentHelp,
   envSchema,
+  exitCodesHelp,
+  type GeneratedOperation,
   locationArgumentHelp,
+  type QueryParams,
 } from "../lib/api.ts";
 import {
-  enumValues,
   generatedEnumOption,
+  generatedEnumValues,
   givenParams,
   locationPositional,
 } from "../lib/options.ts";
 
-type OverlayOperation = (
-  location: string,
-  params?: { variant?: string; radius?: string },
-  options?: CrystalRoofRequestOptions,
-) => Promise<ApiResponse>;
-
-interface OverlaySpec {
+interface OverlaySpec<Params extends QueryParams> {
   readonly description: string;
-  readonly operation: unknown;
+  readonly operation: GeneratedOperation<Params>;
   readonly variants: readonly string[];
   readonly radii: readonly string[];
   readonly variantDescription: string;
@@ -38,7 +33,9 @@ interface OverlaySpec {
  * `variant` and `radius` enums. Allowed values come from the generated zod
  * schemas so they always match the OpenAPI document.
  */
-function overlayCommand(spec: OverlaySpec) {
+function overlayCommand<Params extends QueryParams>(
+  spec: OverlaySpec<Params>,
+) {
   const argsSchema = z
     .object({
       options: z.strictObject({
@@ -73,7 +70,9 @@ function overlayCommand(spec: OverlaySpec) {
     },
     help: `${locationArgumentHelp}
 
-${environmentHelp}`,
+${environmentHelp}
+
+${exitCodesHelp}`,
     argsSchema,
     envSchema,
     async run(context) {
@@ -81,11 +80,7 @@ ${environmentHelp}`,
       return await callAndEmit(
         context,
         (options) =>
-          (spec.operation as OverlayOperation)(
-            location,
-            givenParams({ variant, radius }),
-            options,
-          ),
+          spec.operation(location, givenParams({ variant, radius }), options),
       );
     },
   } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;
@@ -95,18 +90,20 @@ export const overlayCrime = overlayCommand({
   description:
     "Proprietary crime rate map overlay for the area around a location",
   operation: client.crimeRateInRadiusOverlayV1Get,
-  variants: enumValues(CrimeRateInRadiusOverlayV1GetParams.shape.variant),
-  radii: enumValues(CrimeRateInRadiusOverlayV1GetParams.shape.radius),
+  variants: generatedEnumValues(
+    CrimeRateInRadiusOverlayV1GetParams.shape.variant,
+  ),
+  radii: generatedEnumValues(CrimeRateInRadiusOverlayV1GetParams.shape.radius),
   variantDescription: "Crime type",
 });
 
 export const overlayFlood = overlayCommand({
   description: "Flood risk map overlay for the area around a location",
   operation: client.environmentFloodRiskInRadiusOverlayV2Get,
-  variants: enumValues(
+  variants: generatedEnumValues(
     EnvironmentFloodRiskInRadiusOverlayV2GetParams.shape.variant,
   ),
-  radii: enumValues(
+  radii: generatedEnumValues(
     EnvironmentFloodRiskInRadiusOverlayV2GetParams.shape.radius,
   ),
   variantDescription: "Flood source",
@@ -115,7 +112,11 @@ export const overlayFlood = overlayCommand({
 export const overlayNoise = overlayCommand({
   description: "Traffic noise map overlay for the area around a location",
   operation: client.noiseTransportInRadiusOverlayV1Get,
-  variants: enumValues(NoiseTransportInRadiusOverlayV1GetParams.shape.variant),
-  radii: enumValues(NoiseTransportInRadiusOverlayV1GetParams.shape.radius),
+  variants: generatedEnumValues(
+    NoiseTransportInRadiusOverlayV1GetParams.shape.variant,
+  ),
+  radii: generatedEnumValues(
+    NoiseTransportInRadiusOverlayV1GetParams.shape.radius,
+  ),
   variantDescription: "Noise source",
 });

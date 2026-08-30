@@ -11,27 +11,34 @@ import {
   callAndEmit,
   environmentHelp,
   envSchema,
+  exitCodesHelp,
   locationArgumentHelp,
 } from "../lib/api.ts";
 import {
-  enumValues,
   flagOption,
   generatedEnumListOption,
   generatedEnumOption,
+  generatedEnumValues,
   givenParams,
   locationPositional,
   rangedIntegerOption,
 } from "../lib/options.ts";
 
-const statuses = enumValues(
+const statuses = generatedEnumValues(
   PlanningApplicationsClosestV1GetParams.shape.status,
 );
-const types = enumValues(PlanningApplicationsClosestV1GetParams.shape.type);
-const epsgValues = enumValues(PlanningApplicationsInTileV1GetParams.shape.epsg);
-const tileSizes = enumValues(
+const types = generatedEnumValues(
+  PlanningApplicationsClosestV1GetParams.shape.type,
+);
+const epsgValues = generatedEnumValues(
+  PlanningApplicationsInTileV1GetParams.shape.epsg,
+);
+const tileSizes = generatedEnumValues(
   PlanningApplicationsInTileV1GetParams.shape.tile_size,
 );
-const formats = enumValues(PlanningApplicationsInTileV1GetParams.shape.format);
+const formats = generatedEnumValues(
+  PlanningApplicationsInTileV1GetParams.shape.format,
+);
 
 const UPDATED_WITHIN_DAYS = {
   min: planningApplicationsClosestV1GetParamsUpdatedWithinDaysMin,
@@ -102,7 +109,9 @@ export const planning = {
   },
   help: `${locationArgumentHelp}
 
-${environmentHelp}`,
+${environmentHelp}
+
+${exitCodesHelp}`,
   argsSchema: planningArgsSchema,
   envSchema,
   async run(context) {
@@ -112,13 +121,13 @@ ${environmentHelp}`,
       (options) =>
         client.planningApplicationsClosestV1Get(
           args.location,
-          PlanningApplicationsClosestV1GetParams.partial().parse(givenParams({
+          givenParams({
             status: args.status,
             type: args.type,
             updated_within_days: args.updatedWithinDays,
             documents: args.documents,
             limit: args.limit,
-          })),
+          }),
           options,
         ),
     );
@@ -143,7 +152,9 @@ export const planningDetails = {
   <application-id>  Planning application id, as found in the "id" field of
                     the planning command's results
 
-${environmentHelp}`,
+${environmentHelp}
+
+${exitCodesHelp}`,
   argsSchema: planningDetailsArgsSchema,
   envSchema,
   async run(context) {
@@ -171,9 +182,13 @@ const tileCoordinate = z.string().transform((raw, ctx) => {
   return value;
 });
 
+// The OpenAPI document states these on the {z} path parameter, which the
+// generator turns into no constant of its own.
+const ZOOM = { min: 13, max: 20 };
+
 const zoomLevel = tileCoordinate.refine(
-  (zoom) => zoom >= 13 && zoom <= 20,
-  { error: "zoom must be between 13 and 20" },
+  (zoom) => zoom >= ZOOM.min && zoom <= ZOOM.max,
+  { error: `zoom must be between ${ZOOM.min} and ${ZOOM.max}` },
 );
 
 const planningTileArgsSchema = z
@@ -202,19 +217,20 @@ const planningTileArgsSchema = z
     const [zoom, x, y] = positionals;
     // A slippy-map tile grid at zoom z is 2^z tiles wide and tall.
     const gridSize = 2 ** zoom;
-    for (const [axis, value] of [["x", x], ["y", y]] as const) {
-      if (value >= gridSize) {
-        ctx.addIssue({
-          code: "custom",
-          path: [axis],
-          message:
-            `tile ${axis}=${value} does not exist at zoom ${zoom} (valid range: 0 to ${
-              gridSize - 1
-            })`,
-        });
-      }
+    const offGrid = ([["x", x], ["y", y]] as const).filter(
+      ([, value]) => value >= gridSize,
+    );
+    for (const [axis, value] of offGrid) {
+      ctx.addIssue({
+        code: "custom",
+        path: [axis],
+        message:
+          `tile ${axis}=${value} does not exist at zoom ${zoom} (valid range: 0 to ${
+            gridSize - 1
+          })`,
+      });
     }
-    if (x >= gridSize || y >= gridSize) {
+    if (offGrid.length > 0) {
       return z.NEVER;
     }
     return {
@@ -260,10 +276,12 @@ export const planningTile = {
     },
   },
   help: `Arguments:
-  <zoom> <x> <y>  Slippy-map tile coordinates; zoom 13 to 20, x and y within
+  <zoom> <x> <y>  Slippy-map tile coordinates; zoom ${ZOOM.min} to ${ZOOM.max}, x and y within
                   the tile grid for that zoom (0 to 2^zoom - 1)
 
-${environmentHelp}`,
+${environmentHelp}
+
+${exitCodesHelp}`,
   argsSchema: planningTileArgsSchema,
   envSchema,
   async run(context) {
@@ -272,7 +290,7 @@ ${environmentHelp}`,
       context,
       (options) =>
         client.planningApplicationsInTileV1Get(
-          PlanningApplicationsInTileV1GetParams.partial().parse(givenParams({
+          givenParams({
             epsg: args.epsg,
             tile_size: args.tileSize,
             format: args.format,
@@ -280,7 +298,7 @@ ${environmentHelp}`,
             status: args.status,
             type: args.type,
             limit: args.limit,
-          })),
+          }),
           args.zoom,
           args.x,
           args.y,
