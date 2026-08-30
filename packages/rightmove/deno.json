@@ -4,7 +4,6 @@
   "exports": "./main.ts",
   "imports": {
     "devalue": "npm:devalue@^5.6.1",
-    "@std/assert": "jsr:@std/assert@^1",
     "@std/async": "jsr:@std/async@^1"
   }
 }
