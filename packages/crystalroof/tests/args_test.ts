@@ -209,6 +209,22 @@ Deno.test("filter options accept repeats and comma lists, reject junk", () => {
     raw(["W60WW"], { type: ["golfCourse,"] }),
     /empty value/,
   );
+  // Whitespace around commas is trimmed, like every comma list here.
+  expectAccepted(
+    "schools",
+    raw(["W60WW"], { phase: ["primary, secondary"] }),
+  );
+});
+
+Deno.test("tile coordinates must be plain decimal digits", () => {
+  // Number("") is 0 and Number("0x10") is 16; neither may pass as a tile.
+  for (const bad of ["", " ", "0x10", "1e2", "+3"]) {
+    expectRejected(
+      "planning-tile",
+      raw(["17", bad, "43587"]),
+      /non-negative integer/,
+    );
+  }
 });
 
 Deno.test("groceries filters on store type and hygiene rating", () => {

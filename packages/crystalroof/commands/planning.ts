@@ -98,6 +98,7 @@ export const planning = {
     type: typeOptionDescriptor,
     "updated-within-days": updatedWithinDaysOptionDescriptor,
     documents: {
+      value: "[true|false]",
       description: "Include application documents in the response",
     },
     limit: {
@@ -171,7 +172,9 @@ ${exitCodesHelp}`,
 
 /** A slippy-map tile coordinate; the zoom-dependent bound comes later. */
 const tileCoordinate = z.string().transform((raw, ctx) => {
-  const value = Number(raw);
+  // Plain decimal digits only: Number("") is 0, and hex or exponent forms
+  // would quietly request a different tile than the user typed.
+  const value = /^\d+$/.test(raw) ? Number(raw) : NaN;
   if (!Number.isInteger(value) || value < 0) {
     ctx.addIssue({
       code: "custom",

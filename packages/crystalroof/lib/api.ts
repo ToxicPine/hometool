@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CommandContext } from "@hometool/cli/command";
-import { CliError, renderIssues } from "@hometool/cli/error";
+import { CliError, exciseSecret, renderIssues } from "@hometool/cli/error";
 import { writeJson } from "@hometool/misc/encoding";
 import type { CrystalRoofRequestOptions } from "@crystalroof-client/fetch.ts";
 
@@ -43,9 +43,11 @@ export type QueryParams = Record<
 
 /**
  * A generated operation that takes a location, query parameters and request
- * options — the shape of every filterable Crystal Roof method. Declaring it
- * keeps a location-only operation out of a command that means to send
- * parameters, which would arrive as the operation's RequestInit.
+ * options — the shape of every filterable Crystal Roof method. The type
+ * rejects a params-taking operation wired into a location-only command; the
+ * converse miswiring compiles (QueryParams' index signature satisfies the
+ * weak RequestInit check), and is caught instead by the coverage tests,
+ * which invoke every command.
  */
 export type GeneratedOperation<Params extends QueryParams> = (
   location: string,
@@ -87,14 +89,19 @@ export async function callAndEmit(
         }`,
       );
     }
-    // A transport failure surfaces as a bare "fetch failed" with the useful
-    // part (including the URL) hidden on error.cause, which the CLI runner
-    // never prints. Fold it in — redacted, since the URL carries api_key.
+    // Enumerated leak case 1: a transport failure's cause embeds the
+    // request URL, which carries api_key as a query parameter. The
+    // boundary knows both the case and the value, so the key is excised
+    // here, before the text becomes an error's `details`.
     if (error instanceof TypeError && !context.signal.aborted) {
       throw new CliError(
-        `could not reach the Crystal Roof API at ${context.env.CRYSTALROOF_API_URL}: ${
-          redact(transportDetail(error), context.env.CRYSTALROOF_API_KEY)
-        }`,
+        `could not reach the Crystal Roof API at ${context.env.CRYSTALROOF_API_URL}`,
+        {
+          details: exciseSecret(
+            transportDetail(error),
+            context.env.CRYSTALROOF_API_KEY,
+          ),
+        },
       );
     }
     throw error;
@@ -119,15 +126,21 @@ function transportDetail(error: TypeError): string {
   return cause === "" ? error.message : `${error.message}: ${cause}`;
 }
 
+// Enumerated leak case 2: the API echoes the request URL — api_key
+// included — into its error bodies. The message stays our vocabulary;
+// the body's explanation travels as `details` with the key excised here,
+// so the runner's truncation can never cut a secret into an unmatchable
+// prefix (excision happens strictly before bounding).
 function apiError(response: ApiResponse, apiKey: string): CliError {
-  const detail = extractDetail(response.data);
   const hint = response.status === 401 || response.status === 403
     ? " (is CRYSTALROOF_API_KEY valid for this method?)"
     : "";
+  const detail = extractDetail(response.data);
   return new CliError(
-    `Crystal Roof API request failed with status ${response.status}${hint}${
-      detail === undefined ? "" : `: ${redact(detail, apiKey)}`
-    }`,
+    `Crystal Roof API request failed with status ${response.status}${hint}`,
+    {
+      details: detail === undefined ? undefined : exciseSecret(detail, apiKey),
+    },
   );
 }
 
@@ -135,26 +148,19 @@ function extractDetail(data: unknown): string | undefined {
   if (typeof data === "string") {
     // HTML error pages are noise; keep plain-text bodies only.
     const text = data.trim();
-    return text === "" || text.startsWith("<") ? undefined : truncate(text);
+    return text === "" || text.startsWith("<") ? undefined : text;
   }
   if (
     data !== null && typeof data === "object" && !(data instanceof Uint8Array)
   ) {
+    const fields = new Map<string, unknown>(Object.entries(data));
     for (const key of ["message", "error", "detail"]) {
-      const value = (data as Record<string, unknown>)[key];
+      const value = fields.get(key);
       if (typeof value === "string" && value !== "") {
-        return truncate(value);
+        return value;
       }
     }
-    return truncate(JSON.stringify(data));
+    return JSON.stringify(data);
   }
   return undefined;
-}
-
-function truncate(text: string): string {
-  return text.length > 400 ? `${text.slice(0, 400)}…` : text;
-}
-
-function redact(text: string, apiKey: string): string {
-  return text.replaceAll(apiKey, "[redacted]");
 }

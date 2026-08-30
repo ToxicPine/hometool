@@ -211,6 +211,7 @@ export const crimeNearby = {
     },
     month: monthOptionDescriptor(nearbyMonths),
     "counts-only": {
+      value: "[true|false]",
       description: "Return only counts per crime type, not individual crimes",
     },
   },

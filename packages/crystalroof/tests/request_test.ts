@@ -175,12 +175,44 @@ Deno.test("API failures throw with status and detail, never the key", async () =
             { status: 403, headers: { "content-type": "application/json" } },
           ),
       }),
-    Error,
+    CliError,
   );
+  // The authored message carries the status and the hint; the API's own
+  // words ride in `details` with the key excised at the boundary.
   assertStringIncludes(error.message, "status 403");
   assertStringIncludes(error.message, "CRYSTALROOF_API_KEY");
-  assertStringIncludes(error.message, "[redacted]");
-  assertNotMatch(error.message, new RegExp(testEnv.CRYSTALROOF_API_KEY));
+  assertStringIncludes(error.details ?? "", "[redacted]");
+  assertNotMatch(error.details ?? "", new RegExp(testEnv.CRYSTALROOF_API_KEY));
+});
+
+// The regression that motivated boundary-side excision: when the key sat
+// astride the old 400-character truncation cut, the cut ran first and left
+// an unredactable prefix. Excision now happens at the boundary, strictly
+// before the runner bounds the text, so the position cannot matter.
+Deno.test("a key astride the truncation boundary still never leaks", async () => {
+  const padding = "x".repeat(395);
+  const error = await assertRejects(
+    () =>
+      runCommand(commands["deprivation"], raw(["W60WW"]), {
+        response: () =>
+          new Response(
+            JSON.stringify({
+              message:
+                `${padding} api_key=${testEnv.CRYSTALROOF_API_KEY} rejected`,
+            }),
+            { status: 403, headers: { "content-type": "application/json" } },
+          ),
+      }),
+    CliError,
+  );
+  const details = error.details ?? "";
+  assertStringIncludes(details, "[redacted]");
+  for (let length = 4; length <= testEnv.CRYSTALROOF_API_KEY.length; length++) {
+    assertNotMatch(
+      details,
+      new RegExp(testEnv.CRYSTALROOF_API_KEY.slice(0, length)),
+    );
+  }
 });
 
 Deno.test("transport failures name the API URL and redact the key", async () => {
@@ -197,12 +229,12 @@ Deno.test("transport failures name the API URL and redact the key", async () => 
           });
         },
       }),
-    Error,
+    CliError,
     "could not reach the Crystal Roof API",
   );
   assertStringIncludes(error.message, testEnv.CRYSTALROOF_API_URL);
-  assertStringIncludes(error.message, "[redacted]");
-  assertNotMatch(error.message, new RegExp(testEnv.CRYSTALROOF_API_KEY));
+  assertStringIncludes(error.details ?? "", "[redacted]");
+  assertNotMatch(error.details ?? "", new RegExp(testEnv.CRYSTALROOF_API_KEY));
 });
 
 Deno.test("HTML error bodies are not echoed into the message", async () => {

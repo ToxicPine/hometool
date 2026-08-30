@@ -26,14 +26,22 @@ export function generatedEnumOption(
   flag: string,
   values: readonly string[],
 ): z.ZodType<string | undefined, unknown[] | undefined> {
-  return enumOption(flag, values as readonly string[] as [string, ...string[]]);
+  // Destructured rather than cast: an OpenAPI enum with no members would be
+  // a broken schema, and this is the moment to say so.
+  const [first, ...rest] = values;
+  if (first === undefined) {
+    throw new Error(`generated schema for --${flag} declares an empty enum`);
+  }
+  return enumOption(flag, [first, ...rest]);
 }
 
 /**
  * A repeatable, comma-separable option drawn from a generated vocabulary,
- * e.g. `--mode tube --mode dlr` or `--mode tube,dlr`. Empty parts and
- * duplicates are rejected as contradictory input. Absent means "no filter",
- * carried as undefined so call sites can omit the parameter entirely.
+ * e.g. `--mode tube --mode dlr` or `--mode tube,dlr`. Whitespace around
+ * commas is trimmed (matching the comma-list convention this builds on);
+ * empty parts and duplicates are rejected as contradictory input. Absent
+ * means "no filter", carried as undefined so call sites can omit the
+ * parameter entirely.
  */
 export function generatedEnumListOption(
   flag: string,
@@ -45,7 +53,8 @@ export function generatedEnumListOption(
     }
     const collected: string[] = [];
     for (const value of values) {
-      for (const part of value.split(",")) {
+      for (const rawPart of value.split(",")) {
+        const part = rawPart.trim();
         if (part === "") {
           ctx.addIssue({
             code: "custom",

@@ -229,9 +229,20 @@ Deno.test("every documented query parameter has an option behind it", async () =
       commands["census"],
       raw([name, "W60WW"], { "area-type": [dataset.areaTypes[0]] }),
     );
+    const url = requests[0].url;
+    assertEquals(url.searchParams.get("area_type"), dataset.areaTypes[0]);
+    // The same theorem the non-census commands get: a regenerated spec that
+    // grows a census query parameter must fail here, not pass silently.
+    const template = templateFor(url.pathname);
+    assert(template !== undefined, `census ${name} hit an unknown path`);
+    const sent = new Set(url.searchParams.keys());
+    const unreachable = queryParametersOf(template).filter(
+      (parameter) => !sent.has(parameter),
+    );
     assertEquals(
-      requests[0].url.searchParams.get("area_type"),
-      dataset.areaTypes[0],
+      unreachable,
+      [],
+      `census ${name} exposes no option for ${unreachable.join(", ")}`,
     );
   }
 });
