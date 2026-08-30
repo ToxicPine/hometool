@@ -412,9 +412,12 @@ const argsSchema = z
     areaType: maybe(z.string()),
   }))
   .superRefine((args, ctx) => {
+    // The unknown-dataset refine above flags but does not abort, so this
+    // still runs; guard the lookup or the crash masks the friendly error.
     const dataset = censusDatasets[args.dataset];
     if (
-      args.areaType !== undefined && !dataset.areaTypes.includes(args.areaType)
+      dataset !== undefined && args.areaType !== undefined &&
+      !dataset.areaTypes.includes(args.areaType)
     ) {
       ctx.addIssue({
         code: "custom",

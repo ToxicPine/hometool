@@ -126,15 +126,31 @@ Deno.test("crime commands validate area types and months", () => {
   expectAccepted("crime-history", raw(["W60WW"], { "area-type": ["region"] }));
   expectAccepted("crime-monthly", raw(["W60WW"], { month: ["latest"] }));
   expectAccepted("crime-monthly", raw(["W60WW"], { month: ["2024-06"] }));
+  // The vendored enum is frozen at codegen time; months published after its
+  // newest entry must pass, since the server owns the moving upper bound.
+  expectAccepted("crime-monthly", raw(["W60WW"], { month: ["2099-01"] }));
   expectRejected(
     "crime-monthly",
     raw(["W60WW"], { month: ["2005-01"] }),
-    /"latest" or a month in YYYY-MM format between/,
+    /"latest" or a month in YYYY-MM format from/,
   );
   expectRejected(
     "crime-monthly",
     raw(["W60WW"], { month: ["June 2024"] }),
     /YYYY-MM/,
+  );
+  expectRejected(
+    "crime-monthly",
+    raw(["W60WW"], { month: ["2024-13"] }),
+    /YYYY-MM/,
+  );
+});
+
+Deno.test("an unknown dataset with --area-type reports the dataset, not a crash", () => {
+  expectRejected(
+    "census",
+    raw(["not-a-dataset", "W60WW"], { "area-type": ["oa"] }),
+    /unknown dataset/,
   );
 });
 

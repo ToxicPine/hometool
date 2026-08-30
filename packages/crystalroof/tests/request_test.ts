@@ -154,6 +154,28 @@ Deno.test("API failures throw with status and detail, never the key", async () =
   assertNotMatch(error.message, new RegExp(testEnv.CRYSTALROOF_API_KEY));
 });
 
+Deno.test("transport failures name the API URL and redact the key", async () => {
+  const error = await assertRejects(
+    () =>
+      runCommand(commands["deprivation"], raw(["W60WW"]), {
+        response: () => {
+          // fetch buries the useful detail (including the full URL with
+          // api_key) on error.cause of a bare "fetch failed" TypeError.
+          throw new TypeError("fetch failed", {
+            cause: new Error(
+              `error sending request for url (https://api.example.test/customer-api/deprivation/indices/postcode/v1/W60WW?api_key=${testEnv.CRYSTALROOF_API_KEY})`,
+            ),
+          });
+        },
+      }),
+    Error,
+    "could not reach the Crystal Roof API",
+  );
+  assertStringIncludes(error.message, testEnv.CRYSTALROOF_API_URL);
+  assertStringIncludes(error.message, "[redacted]");
+  assertNotMatch(error.message, new RegExp(testEnv.CRYSTALROOF_API_KEY));
+});
+
 Deno.test("HTML error bodies are not echoed into the message", async () => {
   const error = await assertRejects(
     () =>

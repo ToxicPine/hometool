@@ -42,13 +42,20 @@ function areaTypeSchema(allowed: readonly string[]) {
 }
 
 function monthSchema(allowed: readonly string[]) {
-  // allowed[0] is "latest"; the rest run newest to oldest.
+  // allowed[0] is "latest"; the rest run newest to oldest. The vendored
+  // enum is frozen at codegen time, so months published after its newest
+  // entry must still pass: check only the form and the floor here and let
+  // the server own the moving upper bound.
+  const oldest = allowed.at(-1) ?? "";
   const message =
-    `option --month must be "latest" or a month in YYYY-MM format between ${
-      allowed.at(-1)
-    } and ${allowed[1]}`;
+    `option --month must be "latest" or a month in YYYY-MM format from ${oldest} onwards`;
   return maybe(
-    z.string().refine((month) => allowed.includes(month), { error: message }),
+    z.string().refine(
+      (month) =>
+        month === "latest" ||
+        (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month >= oldest),
+      { error: message },
+    ),
     message,
   );
 }

@@ -53,7 +53,30 @@ export async function callAndEmit(
   context: Pick<CommandContext<unknown, Env>, "env" | "signal" | "stdout">,
   invoke: (options: CrystalRoofRequestOptions) => Promise<ApiResponse>,
 ): Promise<number> {
-  const response = await invoke(requestOptions(context.env, context.signal));
+  let response: ApiResponse;
+  try {
+    response = await invoke(requestOptions(context.env, context.signal));
+  } catch (error) {
+    // A transport failure surfaces as a bare "fetch failed" with the useful
+    // part (including the URL) hidden on error.cause, which the CLI runner
+    // never prints. Fold it in — redacted, since the URL carries api_key.
+    if (context.signal.aborted || !(error instanceof TypeError)) {
+      throw error;
+    }
+    const causeText = error.cause instanceof Error
+      ? error.cause.message
+      : error.cause === undefined
+      ? ""
+      : String(error.cause);
+    throw new Error(
+      `could not reach the Crystal Roof API at ${context.env.CRYSTALROOF_API_URL}: ${
+        redact(
+          causeText === "" ? error.message : `${error.message}: ${causeText}`,
+          context.env.CRYSTALROOF_API_KEY,
+        )
+      }`,
+    );
+  }
   if (response.status < 200 || response.status >= 300) {
     throw new Error(formatApiError(response, context.env.CRYSTALROOF_API_KEY));
   }
