@@ -1,6 +1,7 @@
 import { retry, RetryError } from "@std/async/retry";
 import type { MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
+import { stringOption } from "@hometool/misc/options";
 import {
   createDrawnArea,
   deleteDrawnArea,
@@ -43,6 +44,22 @@ export function splitPartName(
     }
   }
   return { name: wireName, part: null };
+}
+
+/**
+ * A perimeter-name option: at most one value, validated in place so its
+ * issues land under the command's options path with no per-command plumbing.
+ */
+export function perimeterNameOption(flag: string) {
+  return stringOption(flag).superRefine((name, ctx) => {
+    if (name === undefined) {
+      return;
+    }
+    const parsed = perimeterNameSchema(flag).safeParse(name);
+    for (const issue of parsed.success ? [] : parsed.error.issues) {
+      ctx.addIssue({ code: "custom", message: issue.message });
+    }
+  });
 }
 
 export function perimeterNameSchema(flag: string) {

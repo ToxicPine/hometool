@@ -13,7 +13,7 @@ import {
   envSchema,
   exitCodesHelp,
 } from "../lib/env.ts";
-import { integerOption, stringOption } from "@hometool/misc/options";
+import { integerOption } from "@hometool/misc/options";
 import {
   perimeterToPolylines,
   userDefinedAreaIdentifier,
@@ -27,7 +27,7 @@ import {
   createSavedPerimeter,
   findSavedPerimeter,
   listSavedPerimeters,
-  perimeterNameSchema,
+  perimeterNameOption,
 } from "../lib/saved_perimeter.ts";
 import type { ListingSummary, SearchResponse } from "../lib/schemas.ts";
 import {
@@ -56,7 +56,7 @@ const argsSchema = z
     options: z.strictObject({
       ...filterOptionSchemas,
       region: z.array(regionSelectionSchema).optional(),
-      "save-as": stringOption("save-as"),
+      "save-as": perimeterNameOption("save-as"),
       "max-pages": integerOption("max-pages"),
     }),
     positionals: z.tuple([z.string()], {
@@ -82,36 +82,16 @@ const argsSchema = z
       });
       return z.NEVER;
     }
-    let saveAs: string | undefined;
-    if (options["save-as"] !== undefined) {
-      const name = perimeterNameSchema("save-as").safeParse(options["save-as"]);
-      if (!name.success) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["options", "save-as"],
-          message: name.error.issues[0]?.message ?? "invalid --save-as",
-        });
-        return z.NEVER;
-      }
-      saveAs = name.data;
-    }
-    const channelFilters = parseChannelFilters(options);
-    if (!channelFilters.success) {
-      for (const issue of channelFilters.error.issues) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["options", ...issue.path.map(String)],
-          message: issue.message,
-        });
-      }
+    const channelFilters = parseChannelFilters(options, ctx);
+    if (channelFilters === undefined) {
       return z.NEVER;
     }
     return {
       regions,
-      saveAs,
+      saveAs: options["save-as"],
       maxPages,
       channel: channels[options.channel ?? "buy"],
-      filters: toSearchFilters(options, channelFilters.data),
+      filters: toSearchFilters(options, channelFilters),
       outputFile: positionals[0],
     };
   });

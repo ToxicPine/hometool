@@ -151,16 +151,33 @@ export const channelFiltersSchema = z.discriminatedUnion("channel", [
 
 export type ChannelFilters = z.output<typeof channelFiltersSchema>;
 
+/**
+ * Parses the channel-dependent filters, raising any issues under the
+ * command's options path; undefined means issues were raised and the
+ * caller should return z.NEVER.
+ */
 export function parseChannelFilters(
   options: FilterOptions,
-): z.ZodSafeParseResult<ChannelFilters> {
-  return channelFiltersSchema.safeParse({
+  ctx: z.core.$RefinementCtx,
+): ChannelFilters | undefined {
+  const parsed = channelFiltersSchema.safeParse({
     channel: options.channel ?? "buy",
     mustHave: options["must-have"],
     dontShow: options["dont-show"],
     includeSSTC: options["include-sstc"],
     includeLetAgreed: options["include-let-agreed"],
   });
+  if (parsed.success) {
+    return parsed.data;
+  }
+  for (const issue of parsed.error.issues) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["options", ...issue.path.map(String)],
+      message: issue.message,
+    });
+  }
+  return undefined;
 }
 
 export function toSearchFilters(

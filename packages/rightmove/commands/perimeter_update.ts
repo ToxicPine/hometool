@@ -7,7 +7,6 @@ import {
   envSchema,
   exitCodesHelp,
 } from "../lib/env.ts";
-import { stringOption } from "@hometool/misc/options";
 import { perimeterToPolylines } from "../lib/perimeter.ts";
 import { regionOptionDescriptor } from "../lib/search_options.ts";
 import {
@@ -16,7 +15,7 @@ import {
   findSavedPerimeter,
   findSavedPerimeterAfterWrite,
   listSavedPerimeters,
-  perimeterNameSchema,
+  perimeterNameOption,
   renameSavedPerimeter,
   requireSavedPerimeter,
 } from "../lib/saved_perimeter.ts";
@@ -38,7 +37,7 @@ function amendMessage(error: unknown, context: string): Error {
 const argsSchema = z
   .object({
     options: z.strictObject({
-      name: stringOption("name"),
+      name: perimeterNameOption("name"),
       region: z.array(regionSelectionSchema).optional(),
     }),
     positionals: z.tuple([z.string().min(1)], {
@@ -54,17 +53,6 @@ const argsSchema = z
         message: "provide --name, --region or both",
       });
       return z.NEVER;
-    }
-    if (options.name !== undefined) {
-      const name = perimeterNameSchema("name").safeParse(options.name);
-      if (!name.success) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["options", "name"],
-          message: name.error.issues[0]?.message ?? "invalid --name",
-        });
-        return z.NEVER;
-      }
     }
     return {
       currentName: positionals[0],

@@ -7,7 +7,6 @@ import {
   envSchema,
   exitCodesHelp,
 } from "../lib/env.ts";
-import { stringOption } from "@hometool/misc/options";
 import { perimeterToPolylines } from "../lib/perimeter.ts";
 import { regionOptionDescriptor } from "../lib/search_options.ts";
 import {
@@ -15,14 +14,14 @@ import {
   findSavedPerimeter,
   findSavedPerimeterAfterWrite,
   listSavedPerimeters,
-  perimeterNameSchema,
+  perimeterNameOption,
 } from "../lib/saved_perimeter.ts";
 import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({
     options: z.strictObject({
-      name: stringOption("name"),
+      name: perimeterNameOption("name"),
       region: z.array(regionSelectionSchema).optional(),
     }),
     positionals: z.tuple([], {
@@ -39,16 +38,7 @@ const argsSchema = z
       });
       return z.NEVER;
     }
-    const name = perimeterNameSchema("name").safeParse(options.name);
-    if (!name.success) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "name"],
-        message: name.error.issues[0]?.message ?? "invalid --name",
-      });
-      return z.NEVER;
-    }
-    return { name: name.data, regions };
+    return { name: options.name, regions };
   });
 
 export const perimeterCreate = {

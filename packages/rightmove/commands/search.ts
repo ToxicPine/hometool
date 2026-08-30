@@ -91,15 +91,8 @@ const argsSchema = z
       });
       return z.NEVER;
     }
-    const channelFilters = parseChannelFilters(options);
-    if (!channelFilters.success) {
-      for (const issue of channelFilters.error.issues) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["options", ...issue.path.map(String)],
-          message: issue.message,
-        });
-      }
+    const channelFilters = parseChannelFilters(options, ctx);
+    if (channelFilters === undefined) {
       return z.NEVER;
     }
     return {
@@ -112,7 +105,7 @@ const argsSchema = z
       radius: options.radius,
       page,
       pages,
-      filters: toSearchFilters(options, channelFilters.data),
+      filters: toSearchFilters(options, channelFilters),
     };
   });
 
