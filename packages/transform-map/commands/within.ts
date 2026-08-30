@@ -7,7 +7,7 @@ import {
   readFeatureCollection,
   regionSelectionSchema,
   resolveRegionInputs,
-} from "../geojson.ts";
+} from "@hometool/geojson";
 
 const encoder = new TextEncoder();
 

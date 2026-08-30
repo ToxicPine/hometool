@@ -8,7 +8,7 @@ import type {
   Polygon,
 } from "geojson";
 import { z } from "zod";
-import { regionSelectionSchema, resolveRegionInputs } from "../geojson.ts";
+import { regionSelectionSchema, resolveRegionInputs } from "@hometool/geojson";
 
 const encoder = new TextEncoder();
 

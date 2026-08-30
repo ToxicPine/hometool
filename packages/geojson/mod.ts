@@ -1,10 +1,29 @@
-import type { Feature, MultiPolygon, Polygon } from "geojson";
+import type {
+  Feature,
+  FeatureCollection,
+  Geometry,
+  MultiPolygon,
+  Polygon,
+} from "geojson";
 import { z } from "zod";
 import {
   GeoJSONFeatureCollectionSchema,
   GeoJSONFeatureSchema,
   GeoJSONGeometrySchema,
 } from "zod-geojson";
+
+// Every feature carries an id so that regions can be selected as path#id and
+// so that operations can say which features they consumed. Unknown members are
+// preserved on the way through, which is why the schemas are loose.
+export type InputFeature =
+  & Feature<Geometry>
+  & { id: string | number }
+  & Record<string, unknown>;
+
+export type InputFeatureCollection =
+  & Omit<FeatureCollection, "features">
+  & { features: InputFeature[] }
+  & Record<string, unknown>;
 
 const preservingGeometrySchema = GeoJSONGeometrySchema.and(z.looseObject({}));
 
@@ -13,27 +32,24 @@ const inputFeatureSchema = GeoJSONFeatureSchema.safeExtend({
   geometry: preservingGeometrySchema,
 }).loose();
 
-const inputFeatureCollectionSchema = GeoJSONFeatureCollectionSchema.safeExtend({
-  features: z.array(inputFeatureSchema),
-}).loose().superRefine(({ features }, ctx) => {
-  const ids = new Set<string>();
-  for (let index = 0; index < features.length; index++) {
-    const id = String(features[index].id);
-    if (ids.has(id)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["features", index, "id"],
-        message: `duplicate feature id ${JSON.stringify(id)}`,
-      });
+const inputFeatureCollectionSchema: z.ZodType<InputFeatureCollection, unknown> =
+  GeoJSONFeatureCollectionSchema.safeExtend({
+    features: z.array(inputFeatureSchema),
+  }).loose().superRefine(({ features }, ctx) => {
+    const ids = new Set<string>();
+    for (let index = 0; index < features.length; index++) {
+      const id = String(features[index].id);
+      if (ids.has(id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["features", index, "id"],
+          message: `duplicate feature id ${JSON.stringify(id)}`,
+        });
+      }
+      ids.add(id);
     }
-    ids.add(id);
-  }
-});
+  });
 
-export type InputFeature = z.output<typeof inputFeatureSchema>;
-export type InputFeatureCollection = z.output<
-  typeof inputFeatureCollectionSchema
->;
 export type RegionFeature = Feature<Polygon | MultiPolygon> & {
   id: InputFeature["id"];
 };
@@ -48,25 +64,33 @@ export interface ResolvedRegionInputs {
   files: RegionInputFile[];
 }
 
-export const regionSelectionSchema = z.string().transform((selection, ctx) => {
-  const separator = selection.lastIndexOf("#");
-  const path = separator === -1 ? selection : selection.slice(0, separator);
-  const selectedId = separator === -1
-    ? undefined
-    : selection.slice(separator + 1);
-  if (path.length === 0) {
-    ctx.addIssue({ code: "custom", message: "region path must not be empty" });
-  }
-  if (selectedId !== undefined && selectedId.length === 0) {
-    ctx.addIssue({ code: "custom", message: "region id must not be empty" });
-  }
-  if (path.length === 0 || selectedId === "") {
-    return z.NEVER;
-  }
-  return { path, selectedId };
-});
+export interface RegionSelection {
+  path: string;
+  selectedId: string | undefined;
+}
 
-export type RegionSelection = z.output<typeof regionSelectionSchema>;
+// A region is named as a file path, optionally suffixed with #<feature id>.
+export const regionSelectionSchema: z.ZodType<RegionSelection, string> = z
+  .string().transform((selection, ctx) => {
+    const separator = selection.lastIndexOf("#");
+    const path = separator === -1 ? selection : selection.slice(0, separator);
+    const selectedId = separator === -1
+      ? undefined
+      : selection.slice(separator + 1);
+    if (path.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "region path must not be empty",
+      });
+    }
+    if (selectedId !== undefined && selectedId.length === 0) {
+      ctx.addIssue({ code: "custom", message: "region id must not be empty" });
+    }
+    if (path.length === 0 || selectedId === "") {
+      return z.NEVER;
+    }
+    return { path, selectedId };
+  });
 
 export async function readFeatureCollection(
   path: string,

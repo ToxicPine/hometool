@@ -4,7 +4,7 @@ import { z } from "zod";
 import {
   type InputFeatureCollection,
   readFeatureCollection,
-} from "../geojson.ts";
+} from "@hometool/geojson";
 
 const encoder = new TextEncoder();
 
