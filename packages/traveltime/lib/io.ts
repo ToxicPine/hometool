@@ -1,5 +1,3 @@
-const encoder = new TextEncoder();
-
 /**
  * Reads the JSON request body for --request from a file, or from stdin when
  * the source is "-".
@@ -23,10 +21,3 @@ export async function readRequestBody(
   }
 }
 
-export async function writeJson(
-  stdout: WritableStreamDefaultWriter<Uint8Array>,
-  value: unknown,
-): Promise<number> {
-  await stdout.write(encoder.encode(JSON.stringify(value, null, 2) + "\n"));
-  return 0;
-}

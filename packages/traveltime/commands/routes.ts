@@ -7,7 +7,8 @@ import {
 import { RoutesBody } from "../../../clients/traveltime/generated/schemas/routesBody.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
-import { readRequestBody, writeJson } from "../lib/io.ts";
+import { readRequestBody } from "../lib/io.ts";
+import { writeJson } from "@hometool/misc/encoding";
 import {
   coordsValue,
   rejectWithRequest,

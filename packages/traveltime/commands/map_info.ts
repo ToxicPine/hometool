@@ -3,7 +3,7 @@ import type { CommandDescriptor } from "@hometool/cli/command";
 import { mapInfo } from "../../../clients/traveltime/generated/client.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi } from "../lib/http.ts";
-import { writeJson } from "../lib/io.ts";
+import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z.object({
   options: z.strictObject({}),

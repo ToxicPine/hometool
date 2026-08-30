@@ -8,7 +8,7 @@ import { GeocodingSearchParams } from "../../../clients/traveltime/generated/sch
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
-import { writeJson } from "../lib/io.ts";
+import { writeJson } from "@hometool/misc/encoding";
 import {
   boundsValue,
   coordsValue,

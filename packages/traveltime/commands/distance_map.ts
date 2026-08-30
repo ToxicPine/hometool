@@ -4,7 +4,8 @@ import { distanceMap } from "../../../clients/traveltime/generated/client.ts";
 import { DistanceMapBody } from "../../../clients/traveltime/generated/schemas/distanceMapBody.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
-import { readRequestBody, writeJson } from "../lib/io.ts";
+import { readRequestBody } from "../lib/io.ts";
+import { writeJson } from "@hometool/misc/encoding";
 import {
   coordsValue,
   distanceModes,

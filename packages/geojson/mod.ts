@@ -6,6 +6,7 @@ import type {
   Polygon,
 } from "geojson";
 import { z } from "zod";
+import { CliError, EXIT_USAGE } from "@hometool/cli/error";
 import {
   GeoJSONFeatureCollectionSchema,
   GeoJSONFeatureSchema,
@@ -65,7 +66,7 @@ function parseGeoJSON<Output>(
     : issue.path.length === 0
     ? issue.message
     : `${issue.path.map(String).join(".")}: ${issue.message}`;
-  throw new Error(
+  throw new CliError(
     `invalid GeoJSON${source === undefined ? "" : ` in ${source}`}: ${message}`,
   );
 }
@@ -127,20 +128,22 @@ export async function readFeatureCollection(
   try {
     text = await Deno.readTextFile(path, { signal });
   } catch (error: unknown) {
-    throw new Error(
+    throw new CliError(
       `could not read ${path}: ${
         error instanceof Error ? error.message : String(error)
       }`,
+      { cause: error },
     );
   }
   let document: unknown;
   try {
     document = JSON.parse(text);
   } catch (error: unknown) {
-    throw new Error(
+    throw new CliError(
       `invalid GeoJSON in ${path}: ${
         error instanceof Error ? error.message : String(error)
       }`,
+      { cause: error },
     );
   }
   return parseGeoJSON(inputFeatureCollectionSchema, document, path);
@@ -158,10 +161,11 @@ export async function resolveRegionInputs(
     try {
       canonicalPath = await Deno.realPath(path);
     } catch (error: unknown) {
-      throw new Error(
+      throw new CliError(
         `could not read ${path}: ${
           error instanceof Error ? error.message : String(error)
         }`,
+        { cause: error },
       );
     }
     let file = filesByPath.get(canonicalPath);
@@ -190,26 +194,24 @@ export async function resolveRegionInputs(
       if (regionCandidates.length === 1) {
         selectedRegion = regionCandidates[0];
       } else {
-        throw new z.ZodError([{
-          code: "custom",
-          path: ["selection"],
-          message: regionCandidates.length === 0
+        throw new CliError(
+          regionCandidates.length === 0
             ? `${path} has no region features (candidates: none)`
             : `${path} has several region features; select one by id (candidates: ${candidateIds})`,
-        }]);
+          { exitCode: EXIT_USAGE },
+        );
       }
     } else {
       selectedRegion = regionCandidates.find((feature) =>
         String(feature.id) === selectedId
       );
       if (selectedRegion === undefined) {
-        throw new z.ZodError([{
-          code: "custom",
-          path: ["selection"],
-          message: `unknown region id ${
+        throw new CliError(
+          `unknown region id ${
             JSON.stringify(selectedId)
           } for ${path} (candidates: ${candidateIds || "none"})`,
-        }]);
+          { exitCode: EXIT_USAGE },
+        );
       }
     }
     file.selectedIds.add(String(selectedRegion.id));

@@ -5,7 +5,8 @@ import { TimeMapFastBody } from "../../../clients/traveltime/generated/schemas/t
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
-import { readRequestBody, writeJson } from "../lib/io.ts";
+import { readRequestBody } from "../lib/io.ts";
+import { writeJson } from "@hometool/misc/encoding";
 import {
   coordsValue,
   fastModes,

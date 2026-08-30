@@ -4,6 +4,7 @@ import type {
   CommandOptionDescriptor,
   RawArgs,
 } from "./command.ts";
+import { renderIssues } from "./error.ts";
 
 const encoder = new TextEncoder();
 
@@ -77,14 +78,6 @@ function renderOptionHelp(
   ].join("\n");
 }
 
-function renderIssues(error: z.ZodError): string {
-  return error.issues.map((issue) =>
-    issue.path.length > 0
-      ? `  ${issue.path.map(String).join(".")}: ${issue.message}\n`
-      : `  ${issue.message}\n`
-  ).join("");
-}
-
 function renderRootHelp(
   programName: string,
   commands: Record<string, CommandDescriptor>,
@@ -136,7 +129,7 @@ async function executeCommandLine(
     const selected = commandName.safeParse(first);
     if (!selected.success) {
       await stderr.write(encoder.encode(
-        `error: invalid command\n${renderIssues(selected.error)}`,
+        `error: invalid command\n${renderIssues(selected.error)}\n`,
       ));
       return 2;
     }
@@ -154,14 +147,14 @@ async function executeCommandLine(
     const args = command.argsSchema.safeParse(raw);
     if (!args.success) {
       await stderr.write(encoder.encode(
-        `error: invalid arguments\n${renderIssues(args.error)}`,
+        `error: invalid arguments\n${renderIssues(args.error)}\n`,
       ));
       return 2;
     }
     const commandEnv = command.envSchema.safeParse(readEnvironment());
     if (!commandEnv.success) {
       await stderr.write(encoder.encode(
-        `error: invalid environment\n${renderIssues(commandEnv.error)}`,
+        `error: invalid environment\n${renderIssues(commandEnv.error)}\n`,
       ));
       return 2;
     }
@@ -179,7 +172,7 @@ async function executeCommandLine(
     }
     if (error instanceof z.ZodError) {
       await stderr.write(encoder.encode(
-        `error: invalid arguments\n${renderIssues(error)}`,
+        `error: invalid arguments\n${renderIssues(error)}\n`,
       ));
       return 2;
     }

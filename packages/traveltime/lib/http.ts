@@ -1,14 +1,7 @@
 import { z } from "zod";
+import { renderIssues } from "@hometool/cli/error";
 import { ErrorResponse } from "../../../clients/traveltime/generated/schemas/errorResponse.zod.ts";
 import type { TravelTimeEnv } from "./env.ts";
-
-function formatIssues(error: z.ZodError): string {
-  return error.issues.map((issue) =>
-    issue.path.length > 0
-      ? `  ${issue.path.map(String).join(".")}: ${issue.message}`
-      : `  ${issue.message}`
-  ).join("\n");
-}
 
 /**
  * Builds the fetch implementation injected into the generated client: it
@@ -54,7 +47,7 @@ export async function callApi<Data>(
     if (error instanceof z.ZodError) {
       throw new Error(
         `the TravelTime API response did not match its documented schema\n${
-          formatIssues(error)
+          renderIssues(error)
         }`,
       );
     }
@@ -93,7 +86,7 @@ export function validateRequest<Schema extends z.ZodType>(
 ): z.input<Schema> {
   const parsed = schema.safeParse(value);
   if (!parsed.success) {
-    throw new Error(`invalid request body\n${formatIssues(parsed.error)}`);
+    throw new Error(`invalid request body\n${renderIssues(parsed.error)}`);
   }
   return value as z.input<Schema>;
 }
