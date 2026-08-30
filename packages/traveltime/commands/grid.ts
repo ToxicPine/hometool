@@ -16,13 +16,11 @@ import { RequestH3Property } from "../../../clients/traveltime/generated/schemas
 import { RequestH3Resolution } from "../../../clients/traveltime/generated/schemas/requestH3Resolution.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
-import { readRequestBody } from "../lib/io.ts";
 import { writeJson } from "@hometool/misc/encoding";
 import {
   fastModes,
   fullModes,
   pointValue,
-  rejectWithRequest,
   repeatableOption,
   resolveDirection,
   resolvePoint,
@@ -42,7 +40,6 @@ interface GridOptions {
   depart?: string;
   arrive?: string;
   property: string[];
-  request?: string;
 }
 
 interface SlowGridOptions extends GridOptions {
@@ -69,7 +66,6 @@ function gridShape(
     property: repeatableOption("property").pipe(
       z.array(propertySchema),
     ),
-    request: stringOption("request"),
   };
 }
 
@@ -96,23 +92,6 @@ function requireCore(
 }
 
 function transformSlow(options: SlowGridOptions, ctx: z.core.$RefinementCtx) {
-  if (options.request !== undefined) {
-    if (
-      !rejectWithRequest(ctx, [
-        ["--from", options.from !== undefined],
-        ["--to", options.to !== undefined],
-        ["--resolution", options.resolution !== undefined],
-        ["--travel-time", options["travel-time"] !== undefined],
-        ["--mode", options.mode !== undefined],
-        ["--depart", options.depart !== undefined],
-        ["--arrive", options.arrive !== undefined],
-        ["--property", options.property.length > 0],
-      ])
-    ) {
-      return z.NEVER;
-    }
-    return { kind: "request" as const, source: options.request };
-  }
   const search = resolveDirection(options, ctx);
   const complete = requireCore(options, ctx);
   if (options.mode === undefined) {
@@ -125,7 +104,6 @@ function transformSlow(options: SlowGridOptions, ctx: z.core.$RefinementCtx) {
     return z.NEVER;
   }
   return {
-    kind: "search" as const,
     search,
     resolution: options.resolution,
     travelTime: options["travel-time"],
@@ -135,21 +113,6 @@ function transformSlow(options: SlowGridOptions, ctx: z.core.$RefinementCtx) {
 }
 
 function transformFast(options: FastGridOptions, ctx: z.core.$RefinementCtx) {
-  if (options.request !== undefined) {
-    if (
-      !rejectWithRequest(ctx, [
-        ["--from", options.from !== undefined],
-        ["--to", options.to !== undefined],
-        ["--resolution", options.resolution !== undefined],
-        ["--travel-time", options["travel-time"] !== undefined],
-        ["--mode", options.mode !== undefined],
-        ["--property", options.property.length > 0],
-      ])
-    ) {
-      return z.NEVER;
-    }
-    return { kind: "request" as const, source: options.request };
-  }
   const search = resolvePoint(options, ctx);
   const complete = requireCore(options, ctx);
   if (options.mode === undefined) {
@@ -162,7 +125,6 @@ function transformFast(options: FastGridOptions, ctx: z.core.$RefinementCtx) {
     return z.NEVER;
   }
   return {
-    kind: "search" as const,
     search,
     resolution: options.resolution,
     travelTime: options["travel-time"],
@@ -239,7 +201,7 @@ const geohashFastArgsSchema = fastArgsSchema(
 );
 
 function buildSlowBody(
-  args: Extract<ReturnType<typeof transformSlow>, { kind: "search" }>,
+  args: ReturnType<typeof transformSlow>,
   commandName: string,
 ): Record<string, unknown> {
   const search = {
@@ -260,7 +222,7 @@ function buildSlowBody(
 }
 
 function buildFastBody(
-  args: Extract<ReturnType<typeof transformFast>, { kind: "search" }>,
+  args: ReturnType<typeof transformFast>,
   commandName: string,
 ): Record<string, unknown> {
   return {
@@ -370,12 +332,6 @@ function fastOptions(cellKind: string, resolutions: readonly string[]) {
   } as const;
 }
 
-const requestOption = (endpoint: string) => ({
-  aliases: ["r"],
-  value: "<file>",
-  description: `Full ${endpoint} request body as JSON; "-" reads stdin`,
-});
-
 const commonHelpNotes =
   `Note: write --from=<lat,lng> (equals form) when the latitude is negative.
 
@@ -383,17 +339,12 @@ ${ENV_HELP}`;
 
 export const h3Command = {
   description: "Travel times to H3 grid cells within a catchment area (h3)",
-  options: {
-    ...slowOptions("H3", RequestH3Resolution.options, 10),
-    request: requestOption("h3"),
-  },
+  options: slowOptions("H3", RequestH3Resolution.options, 10),
   help: `Calculates min/max/mean travel times for every H3 cell reachable within
 --travel-time of a point. --from and --to accept either <lat,lng>
 coordinates or an H3 cell index whose centroid is used. Without --depart or
 --arrive the search uses the current time. Higher resolutions limit the
-maximum travel time; see
-https://docs.traveltime.com/api/reference/h3 for limits and the --request
-body format (which also supports unions, intersections and ranges).
+maximum travel time; see https://docs.traveltime.com/api/reference/h3.
 
 Example:
   traveltime h3 --from 51.507,-0.128 --mode public_transport \\
@@ -402,14 +353,9 @@ Example:
 ${commonHelpNotes}`,
   argsSchema: h3ArgsSchema,
   envSchema,
-  async run({ args, env, signal, stdin, stdout }) {
+  async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    const body = validateRequest(
-      H3Body,
-      args.kind === "request"
-        ? await readRequestBody(args.source, stdin, signal)
-        : buildSlowBody(args, "h3"),
-    );
+    const body = validateRequest(H3Body, buildSlowBody(args, "h3"));
     return await writeJson(
       stdout,
       await callApi(() => h3(body, { signal }, fetchFn)),
@@ -419,15 +365,11 @@ ${commonHelpNotes}`,
 
 export const h3FastCommand = {
   description: "Travel times to H3 grid cells from pre-computed data (h3/fast)",
-  options: {
-    ...fastOptions("H3", RequestH3Resolution.options),
-    request: requestOption("h3/fast"),
-  },
+  options: fastOptions("H3", RequestH3Resolution.options),
   help: `Like h3, but served from pre-computed data. Searches always use the
 "weekday_morning" arrival time period instead of a clock time. --from builds
 a one_to_many search; --to builds a many_to_one search. See
-https://docs.traveltime.com/api/reference/h3-fast for limits and the
---request body format.
+https://docs.traveltime.com/api/reference/h3-fast.
 
 Example:
   traveltime h3-fast --to 51.507,-0.128 --mode public_transport \\
@@ -436,14 +378,9 @@ Example:
 ${commonHelpNotes}`,
   argsSchema: h3FastArgsSchema,
   envSchema,
-  async run({ args, env, signal, stdin, stdout }) {
+  async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    const body = validateRequest(
-      H3FastBody,
-      args.kind === "request"
-        ? await readRequestBody(args.source, stdin, signal)
-        : buildFastBody(args, "h3-fast"),
-    );
+    const body = validateRequest(H3FastBody, buildFastBody(args, "h3-fast"));
     return await writeJson(
       stdout,
       await callApi(() => h3Fast(body, { signal }, fetchFn)),
@@ -454,16 +391,12 @@ ${commonHelpNotes}`,
 export const geohashCommand = {
   description:
     "Travel times to geohash grid cells within a catchment area (geohash)",
-  options: {
-    ...slowOptions("geohash", RequestGeohashResolution.options, 4),
-    request: requestOption("geohash"),
-  },
+  options: slowOptions("geohash", RequestGeohashResolution.options, 4),
   help: `Calculates min/max/mean travel times for every geohash cell reachable
 within --travel-time of a point. --from and --to accept either <lat,lng>
 coordinates or a geohash whose centroid is used. Without --depart or
 --arrive the search uses the current time. See
-https://docs.traveltime.com/api/reference/geohash for limits and the
---request body format (which also supports unions, intersections and ranges).
+https://docs.traveltime.com/api/reference/geohash.
 
 Example:
   traveltime geohash --from 51.507,-0.128 --mode driving \\
@@ -472,14 +405,9 @@ Example:
 ${commonHelpNotes}`,
   argsSchema: geohashArgsSchema,
   envSchema,
-  async run({ args, env, signal, stdin, stdout }) {
+  async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    const body = validateRequest(
-      GeohashBody,
-      args.kind === "request"
-        ? await readRequestBody(args.source, stdin, signal)
-        : buildSlowBody(args, "geohash"),
-    );
+    const body = validateRequest(GeohashBody, buildSlowBody(args, "geohash"));
     return await writeJson(
       stdout,
       await callApi(() => geohash(body, { signal }, fetchFn)),
@@ -490,16 +418,12 @@ ${commonHelpNotes}`,
 export const geohashFastCommand = {
   description:
     "Travel times to geohash grid cells from pre-computed data (geohash/fast)",
-  options: {
-    ...fastOptions("geohash", RequestGeohashResolution.options),
-    request: requestOption("geohash/fast"),
-  },
+  options: fastOptions("geohash", RequestGeohashResolution.options),
   help:
     `Like geohash, but served from pre-computed data. Searches always use the
 "weekday_morning" arrival time period instead of a clock time. --from builds
 a one_to_many search; --to builds a many_to_one search. See
-https://docs.traveltime.com/api/reference/geohash-fast for limits and the
---request body format.
+https://docs.traveltime.com/api/reference/geohash-fast.
 
 Example:
   traveltime geohash-fast --to 51.507,-0.128 --mode public_transport \\
@@ -508,13 +432,11 @@ Example:
 ${commonHelpNotes}`,
   argsSchema: geohashFastArgsSchema,
   envSchema,
-  async run({ args, env, signal, stdin, stdout }) {
+  async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const body = validateRequest(
       GeohashFastBody,
-      args.kind === "request"
-        ? await readRequestBody(args.source, stdin, signal)
-        : buildFastBody(args, "geohash-fast"),
+      buildFastBody(args, "geohash-fast"),
     );
     return await writeJson(
       stdout,

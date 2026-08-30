@@ -5,13 +5,11 @@ import { RequestTimeFilterFastProperty } from "../../../clients/traveltime/gener
 import { TimeFilterFastBody } from "../../../clients/traveltime/generated/schemas/timeFilterFastBody.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
-import { readRequestBody } from "../lib/io.ts";
 import { writeJson } from "@hometool/misc/encoding";
 import {
   coordsValue,
   fastModes,
   locationValue,
-  rejectWithRequest,
   repeatableOption,
   resolvePoint,
   stringOption,
@@ -37,28 +35,12 @@ const argsSchema = z
       property: repeatableOption("property").pipe(
         z.array(RequestTimeFilterFastProperty),
       ),
-      request: stringOption("request"),
     }),
     positionals: z.tuple([], {
       error: "time-filter-fast takes no positional arguments",
     }),
   })
   .transform(({ options }, ctx) => {
-    if (options.request !== undefined) {
-      if (
-        !rejectWithRequest(ctx, [
-          ["--from", options.from !== undefined],
-          ["--to", options.to !== undefined],
-          ["--location", options.location.length > 0],
-          ["--travel-time", options["travel-time"] !== undefined],
-          ["--mode", options.mode !== undefined],
-          ["--property", options.property.length > 0],
-        ])
-      ) {
-        return z.NEVER;
-      }
-      return { kind: "request" as const, source: options.request };
-    }
     const search = resolvePoint(options, ctx);
     if (options.location.length === 0) {
       ctx.addIssue({
@@ -98,7 +80,6 @@ const argsSchema = z
       return z.NEVER;
     }
     return {
-      kind: "search" as const,
       search,
       locations: options.location,
       travelTime: options["travel-time"],
@@ -145,12 +126,6 @@ export const timeFilterFastCommand = {
         RequestTimeFilterFastProperty.options.join(", ")
       }); repeatable, default travel_time`,
     },
-    request: {
-      aliases: ["r"],
-      value: "<file>",
-      description:
-        'Full time-filter/fast request body as JSON; "-" reads stdin',
-    },
   },
   help: `High-volume travel time matrix served from pre-computed data. Searches
 always use the "weekday_morning" arrival time period rather than an explicit
@@ -159,9 +134,8 @@ search. In the response, the --from/--to point has location id
 "${SEARCH_POINT_ID}" and each --location is identified by its id (its
 coordinate text unless you pass an explicit id, e.g. --location home=51.5,-0.1).
 
-Use --request for multi-search bodies (POST /v4/time-filter/fast). See
-https://docs.traveltime.com/api/reference/travel-time-distance-matrix-fast
-for the body format.
+Uses POST /v4/time-filter/fast. See
+https://docs.traveltime.com/api/reference/travel-time-distance-matrix-fast.
 
 Examples:
   traveltime time-filter-fast --to 51.507,-0.128 --mode public_transport \\
@@ -175,45 +149,37 @@ Note: write --location=<id>=<lat,lng> (equals form) when the latitude is negativ
 ${ENV_HELP}`,
   argsSchema,
   envSchema,
-  async run({ args, env, signal, stdin, stdout }) {
+  async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    let body: z.input<typeof TimeFilterFastBody>;
-    if (args.kind === "request") {
-      body = validateRequest(
-        TimeFilterFastBody,
-        await readRequestBody(args.source, stdin, signal),
-      );
-    } else {
-      const locationIds = args.locations.map((location) => location.id);
-      const common = {
-        id: "time-filter-fast",
-        transportation: { type: args.mode },
-        travel_time: args.travelTime,
-        arrival_time_period: "weekday_morning" as const,
-        properties: args.properties,
-      };
-      body = validateRequest(TimeFilterFastBody, {
-        locations: [
-          { id: SEARCH_POINT_ID, coords: args.search.point },
-          ...args.locations,
-        ],
-        arrival_searches: args.search.direction === "departure"
-          ? {
-            one_to_many: [{
-              ...common,
-              departure_location_id: SEARCH_POINT_ID,
-              arrival_location_ids: locationIds,
-            }],
-          }
-          : {
-            many_to_one: [{
-              ...common,
-              arrival_location_id: SEARCH_POINT_ID,
-              departure_location_ids: locationIds,
-            }],
-          },
-      });
-    }
+    const locationIds = args.locations.map((location) => location.id);
+    const common = {
+      id: "time-filter-fast",
+      transportation: { type: args.mode },
+      travel_time: args.travelTime,
+      arrival_time_period: "weekday_morning" as const,
+      properties: args.properties,
+    };
+    const body = validateRequest(TimeFilterFastBody, {
+      locations: [
+        { id: SEARCH_POINT_ID, coords: args.search.point },
+        ...args.locations,
+      ],
+      arrival_searches: args.search.direction === "departure"
+        ? {
+          one_to_many: [{
+            ...common,
+            departure_location_id: SEARCH_POINT_ID,
+            arrival_location_ids: locationIds,
+          }],
+        }
+        : {
+          many_to_one: [{
+            ...common,
+            arrival_location_id: SEARCH_POINT_ID,
+            departure_location_ids: locationIds,
+          }],
+        },
+    });
     return await writeJson(
       stdout,
       await callApi(() => timeFilterFast(body, { signal }, fetchFn)),

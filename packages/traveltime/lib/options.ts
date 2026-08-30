@@ -303,23 +303,3 @@ export function resolvePoint<Point>(
   });
   return undefined;
 }
-
-/**
- * Rejects simple-mode flags when --request supplies the full body.
- */
-export function rejectWithRequest(
-  ctx: z.core.$RefinementCtx,
-  flags: ReadonlyArray<readonly [flag: string, present: boolean]>,
-): boolean {
-  let clean = true;
-  for (const [flag, present] of flags) {
-    if (present) {
-      ctx.addIssue({
-        code: "custom",
-        message: `option ${flag} cannot be combined with --request`,
-      });
-      clean = false;
-    }
-  }
-  return clean;
-}

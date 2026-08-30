@@ -189,81 +189,42 @@ Deno.test("time-map supports an arrival search with an extended mode", async () 
   }
 });
 
-const complexTimeFilterBody = {
-  locations: [
-    { id: "office", coords: { lat: 51.507, lng: -0.128 } },
-    { id: "home", coords: { lat: 51.525, lng: -0.088 } },
-    { id: "gym", coords: { lat: 51.503, lng: -0.113 } },
-  ],
-  departure_searches: [{
-    id: "commute",
-    departure_location_id: "office",
-    arrival_location_ids: ["home", "gym"],
-    transportation: { type: "public_transport", walking_time: 600 },
-    travel_time: 3600,
-    departure_time: "2026-09-01T17:30:00Z",
-    properties: ["travel_time", "distance", "fares"],
-    range: { enabled: true, max_results: 3, width: 900 },
-  }],
-};
-
-const timeFilterResult = {
-  results: [{
-    search_id: "commute",
-    locations: [{
-      id: "home",
-      properties: [{ travel_time: 1450, distance: 4200 }],
+Deno.test("time-filter serializes the GET matrix query", async () => {
+  const result = {
+    results: [{
+      search_id: "search",
+      locations: [{ id: "51.525_-0.088", properties: { travel_time: 1450 } }],
+      unreachable: ["51.503_-0.113"],
     }],
-    unreachable: ["gym"],
-  }],
-};
-
-Deno.test("time-filter --request - forwards a complex body from stdin", async () => {
-  const server = serve(() => Response.json(timeFilterResult));
+  };
+  const server = serve(() => Response.json(result));
   try {
     const args = timeFilterCommand.argsSchema.parse({
-      options: { request: ["-"] },
+      options: {
+        from: ["51.507,-0.128"],
+        mode: ["public_transport"],
+        depart: ["2026-09-01T08:00:00Z"],
+        location: ["51.525,-0.088", "51.503,-0.113"],
+      },
       positionals: [],
     });
-    const context = makeContext(
-      args,
-      server.env,
-      JSON.stringify(complexTimeFilterBody),
-    );
+    const context = makeContext(args, server.env);
     await timeFilterCommand.run(context);
     const request = server.requests[0];
-    assertEquals(request.method, "POST");
+    assertEquals(request.method, "GET");
     assertEquals(request.path, "/v4/time-filter");
-    assertEquals(request.headers.get("content-type"), "application/json");
-    assertEquals(request.body, complexTimeFilterBody);
-    assertEquals(JSON.parse(context.stdoutText()), timeFilterResult);
+    const params = request.query;
+    assertEquals(params.get("type"), "public_transport");
+    assertEquals(params.get("search_lat"), "51.507");
+    assertEquals(params.get("search_lng"), "-0.128");
+    // The wire format is lat_lng pairs joined by commas — the underscore
+    // and comma must not swap roles.
+    assertEquals(params.get("locations"), "51.525_-0.088,51.503_-0.113");
+    assertEquals(params.get("departure_time"), "2026-09-01T08:00:00Z");
+    assertEquals(JSON.parse(context.stdoutText()), result);
   } finally {
     await server.shutdown();
   }
-});
-
-Deno.test("time-filter --request rejects an invalid body before any network access", async () => {
-  const args = timeFilterCommand.argsSchema.parse({
-    options: { request: ["-"] },
-    positionals: [],
-  });
-  const env = envSchema.parse({
-    TRAVELTIME_APP_ID: "app",
-    TRAVELTIME_API_KEY: "key",
-    // A port nothing listens on: reaching the network would fail differently.
-    TRAVELTIME_API_URL: "http://127.0.0.1:9",
-  });
-  const context = makeContext(
-    args,
-    env,
-    JSON.stringify({ departure_searches: [{ id: "broken" }] }),
-  );
-  const error = await assertRejects(
-    () => timeFilterCommand.run(context),
-    Error,
-    "invalid request body",
-  );
-  assert(error.message.includes("locations"), "names the missing field");
 });
 
 Deno.test("supported-locations posts built locations and validates the response", async () => {

@@ -4,14 +4,8 @@ import { supportedLocations } from "../../../clients/traveltime/generated/client
 import { SupportedLocationsBody } from "../../../clients/traveltime/generated/schemas/supportedLocationsBody.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
-import { readRequestBody } from "../lib/io.ts";
 import { writeJson } from "@hometool/misc/encoding";
-import {
-  locationValue,
-  rejectWithRequest,
-  repeatableOption,
-  stringOption,
-} from "../lib/options.ts";
+import { locationValue, repeatableOption } from "../lib/options.ts";
 
 const argsSchema = z
   .object({
@@ -19,27 +13,16 @@ const argsSchema = z
       location: repeatableOption("location").pipe(
         z.array(locationValue),
       ),
-      request: stringOption("request"),
     }),
     positionals: z.tuple([], {
       error: "supported-locations takes no positional arguments",
     }),
   })
   .transform(({ options }, ctx) => {
-    if (options.request !== undefined) {
-      if (
-        !rejectWithRequest(ctx, [
-          ["--location", options.location.length > 0],
-        ])
-      ) {
-        return z.NEVER;
-      }
-      return { kind: "request" as const, source: options.request };
-    }
     if (options.location.length === 0) {
       ctx.addIssue({
         code: "custom",
-        message: "at least one --location is required (or pass --request)",
+        message: "at least one --location is required",
       });
       return z.NEVER;
     }
@@ -55,7 +38,7 @@ const argsSchema = z
       }
       ids.add(location.id);
     }
-    return { kind: "locations" as const, locations: options.location };
+    return { locations: options.location };
   });
 
 export const supportedLocationsCommand = {
@@ -66,12 +49,6 @@ export const supportedLocationsCommand = {
       aliases: ["l"],
       value: "[id=]<lat,lng>",
       description: "Location to check, with optional id; repeatable",
-    },
-    request: {
-      aliases: ["r"],
-      value: "<file>",
-      description:
-        'Full supported-locations request body as JSON; "-" reads stdin',
     },
   },
   help: `Reports, for each location, which map covers it and which locations are
@@ -88,13 +65,11 @@ Note: write --location=<lat,lng> (equals form) when the latitude is negative.
 ${ENV_HELP}`,
   argsSchema,
   envSchema,
-  async run({ args, env, signal, stdin, stdout }) {
+  async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const body = validateRequest(
       SupportedLocationsBody,
-      args.kind === "request"
-        ? await readRequestBody(args.source, stdin, signal)
-        : { locations: args.locations },
+      { locations: args.locations },
     );
     return await writeJson(
       stdout,

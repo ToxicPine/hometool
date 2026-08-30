@@ -29,7 +29,6 @@ Deno.test("time-map accepts a departure search with durations and defaults", () 
     "travel-time": ["30m"],
     mode: ["walking"],
   }));
-  assert(parsed.kind === "search");
   assertEquals(parsed.travelTime, 1800);
   assertEquals(parsed.search.direction, "departure");
   assertEquals(parsed.search.point, { lat: 51.507, lng: -0.128 });
@@ -145,19 +144,6 @@ Deno.test("time-map enforces travel time limits", () => {
   );
 });
 
-Deno.test("time-map rejects mixing --request with search flags", () => {
-  const result = timeMapCommand.argsSchema.safeParse(raw({
-    request: ["body.json"],
-    from: ["51.5,-0.1"],
-  }));
-  assertFalse(result.success);
-  assert(
-    messagesOf(result).some((message) =>
-      message.includes("--from cannot be combined with --request")
-    ),
-  );
-});
-
 Deno.test("routes requires both endpoints and one time direction", () => {
   const missing = routesCommand.argsSchema.safeParse(raw({
     from: ["51.5,-0.1"],
@@ -183,7 +169,6 @@ Deno.test("routes requires both endpoints and one time direction", () => {
     mode: ["driving"],
     arrive: ["2026-09-01T09:00:00Z"],
   }));
-  assert(arrival.kind === "search");
   assertEquals(arrival.time, { arrival_time: "2026-09-01T09:00:00Z" });
 });
 
@@ -193,7 +178,6 @@ Deno.test("distance-map parses km distances and enforces the range", () => {
     "travel-distance": ["5km"],
     mode: ["cycling"],
   }));
-  assert(parsed.kind === "search");
   assertEquals(parsed.travelDistance, 5000);
   const tooShort = distanceMapCommand.argsSchema.safeParse(raw({
     from: ["51.5,-0.1"],
@@ -216,7 +200,6 @@ Deno.test("time-filter-fast labels locations and rejects duplicates", () => {
     "travel-time": ["1h"],
     mode: ["public_transport"],
   }));
-  assert(parsed.kind === "search");
   assertEquals(parsed.locations.map((location) => location.id), [
     "home",
     "51.7,-0.3",
@@ -245,7 +228,6 @@ Deno.test("h3 accepts cell centroids and validates resolution", () => {
     mode: ["walking"],
     resolution: ["8"],
   }));
-  assert(cell.kind === "search");
   assertEquals(cell.search.point, { h3_centroid: "87283472bffffff" });
   const coords = h3Command.argsSchema.parse(raw({
     from: ["51.5,-0.1"],
@@ -253,7 +235,6 @@ Deno.test("h3 accepts cell centroids and validates resolution", () => {
     mode: ["walking"],
     resolution: ["8"],
   }));
-  assert(coords.kind === "search");
   assertEquals(coords.search.point, { lat: 51.5, lng: -0.1 });
   const badResolution = h3Command.argsSchema.safeParse(raw({
     from: ["51.5,-0.1"],
@@ -285,7 +266,6 @@ Deno.test("postcode-districts bounds the reachable threshold", () => {
     threshold: ["0.25"],
     property: ["coverage", "travel_time_all"],
   }));
-  assert(parsed.kind === "search");
   assertEquals(parsed.threshold, 0.25);
   assertEquals(parsed.properties, ["coverage", "travel_time_all"]);
 });
