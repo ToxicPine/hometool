@@ -1,0 +1,27 @@
+{
+  "response": {
+    "drawnAreas": [
+      {
+        "id": 10411272,
+        "polygons": ["_ln}H_mV_yFozD?`vJ~xFqzD"],
+        "name": "hometool-test-area",
+        "updateTimestamp": 1788048208,
+        "uri": "https://media.rightmove.co.uk/map/_generate?mapPolygon=_ln%7DH_mV_yFozD%3F%60vJ%7ExFqzD&height=160&width=240&signature=REDACTED"
+      },
+      {
+        "id": 10500002,
+        "polygons": ["_h`{H~{|F?_pR~uJnwH_vJnwH"],
+        "name": "lakes/2",
+        "updateTimestamp": 1788048300,
+        "uri": "https://media.rightmove.co.uk/map/_generate?mapPolygon=REDACTED"
+      },
+      {
+        "id": 10500001,
+        "polygons": ["_fv}HoqP?_vJ~xFnzD_yFnzD"],
+        "name": "lakes/1",
+        "updateTimestamp": 1788048200,
+        "uri": "https://media.rightmove.co.uk/map/_generate?mapPolygon=REDACTED"
+      }
+    ]
+  }
+}
