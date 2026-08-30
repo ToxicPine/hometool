@@ -20,6 +20,10 @@ export default defineConfig({
       indexFiles: false,
       client: "fetch",
       override: {
+        includeZodSchemaInArguments: true,
+        fetch: {
+          runtimeValidation: true,
+        },
         mutator: {
           path: "./fetch.ts",
           name: "crystalRoofFetch",

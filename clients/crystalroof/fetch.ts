@@ -1,3 +1,5 @@
+import type { ZodType } from "zod";
+
 /**
  * Custom fetch used by the generated Crystal Roof client (see orval.config.ts).
  *
@@ -13,13 +15,15 @@ export interface CrystalRoofRequestOptions extends RequestInit {
   baseUrl?: string;
   /** Crystal Roof API key, sent as the api_key query parameter. */
   apiKey?: string;
+  /** Generated response schema supplied by Orval for runtime validation. */
+  schema?: ZodType;
 }
 
 export async function crystalRoofFetch<T>(
   url: string,
   options: CrystalRoofRequestOptions = {},
 ): Promise<T> {
-  const { baseUrl, apiKey, ...init } = options;
+  const { baseUrl, apiKey, schema, ...init } = options;
   if (baseUrl === undefined || apiKey === undefined) {
     throw new Error(
       "crystalRoofFetch requires baseUrl and apiKey in the request options",
@@ -28,9 +32,18 @@ export async function crystalRoofFetch<T>(
   const target = new URL(baseUrl.replace(/\/+$/, "") + url);
   target.searchParams.set("api_key", apiKey);
   const response = await fetch(target, init);
+  const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
   const data = [204, 205, 304].includes(response.status)
     ? null
-    : await readBody(response);
+    : await readBody(response, contentType);
+  if (
+    response.ok &&
+    data !== null &&
+    contentType.includes("json") &&
+    schema !== undefined
+  ) {
+    schema.parse(data);
+  }
   return {
     data,
     status: response.status,
@@ -38,8 +51,10 @@ export async function crystalRoofFetch<T>(
   } as T;
 }
 
-async function readBody(response: Response): Promise<unknown> {
-  const contentType = response.headers.get("content-type") ?? "";
+async function readBody(
+  response: Response,
+  contentType: string,
+): Promise<unknown> {
   if (!contentType.includes("json") && !contentType.startsWith("text/")) {
     return new Uint8Array(await response.arrayBuffer());
   }

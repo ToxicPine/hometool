@@ -6,6 +6,7 @@ import {
   assertRejects,
   assertStringIncludes,
 } from "@std/assert";
+import { ZodError } from "zod";
 import { crystalRoofFetch } from "@crystalroof-client/fetch.ts";
 import { commands } from "../registry.ts";
 import { raw, runCommand, testEnv } from "./helpers.ts";
@@ -91,14 +92,31 @@ Deno.test("successful responses print formatted JSON on stdout", async () => {
     raw(["W60WW"]),
     {
       response: () =>
-        new Response('{"data":{"maxSpeed":900}}', {
-          headers: { "content-type": "application/json" },
-        }),
+        new Response(
+          '{"data":{"maximumDownloadSpeed":900},"dataDate":"2025-01-01","refreshedDate":"2025-01-02"}',
+          {
+            headers: { "content-type": "application/json" },
+          },
+        ),
     },
   );
   assert(stdoutText.endsWith("\n"));
   assertStringIncludes(stdoutText, '\n  "data"');
-  assertEquals(JSON.parse(stdoutText), { data: { maxSpeed: 900 } });
+  assertEquals(JSON.parse(stdoutText), {
+    data: { maximumDownloadSpeed: 900 },
+    dataDate: "2025-01-01",
+    refreshedDate: "2025-01-02",
+  });
+});
+
+Deno.test("successful JSON responses are validated", async () => {
+  await assertRejects(
+    () =>
+      runCommand(commands["broadband"], raw(["W60WW"]), {
+        response: () => Response.json({ data: { maximumDownloadSpeed: 900 } }),
+      }),
+    ZodError,
+  );
 });
 
 Deno.test("binary responses are written to stdout verbatim", async () => {

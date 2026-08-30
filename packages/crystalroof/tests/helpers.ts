@@ -70,9 +70,8 @@ export async function runCommand(
         new DOMException("The signal has been aborted", "AbortError"),
       );
     }
-    const response = options.response?.() ?? new Response('{"ok":true}', {
-      headers: { "content-type": "application/json" },
-    });
+    const response = options.response?.() ??
+      new Response(null, { status: 204 });
     return Promise.resolve(response);
   }) as typeof fetch;
   try {

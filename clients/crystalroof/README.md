@@ -11,11 +11,13 @@ by [orval](https://orval.dev) from `schemas/crystalroof.json`.
   joins the server-relative URLs the generated code produces onto a base URL
   and appends the `api_key` query parameter required by the schema's apiKey
   security scheme. Callers pass `baseUrl` and `apiKey` (plus any standard
-  `RequestInit` fields such as `signal`) in the per-request options.
+  `RequestInit` fields such as `signal`) in the per-request options. It also
+  validates successful JSON payloads with the generated response schema while
+  leaving binary and error responses to the CLI's existing handling.
 - `generated/` — **codegen output only. Do not edit by hand**; regenerate
   instead. `generated/client.ts` holds one URL builder and one operation
-  function per OpenAPI operation; `generated/schemas/` holds one zod schema
-  per operation's query parameters.
+  function per OpenAPI operation; `generated/schemas/` holds zod schemas for
+  operation parameters and documented JSON responses.
 
 ## Regenerating
 
@@ -42,3 +44,5 @@ Notes on the configuration:
 - `override.mutator` routes every generated operation through
   `fetch.ts`, which is where base URL joining and `api_key` authentication
   happen.
+- `includeZodSchemaInArguments` and `fetch.runtimeValidation` pass each
+  operation's generated response schema to that mutator.

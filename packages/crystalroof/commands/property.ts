@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import * as client from "@crystalroof-client/generated/client.ts";
 import {
+  type ApiResponse,
   callAndEmit,
   environmentHelp,
   envSchema,
@@ -21,12 +22,12 @@ const locationArgsSchema = z.object({
 }).transform(({ positionals }) => ({ location: positionals[0] }));
 
 /** Single-location lookups that take no options. */
-function locationCommand(
+function locationCommand<Response extends ApiResponse>(
   description: string,
   invoke: (
     location: string,
-    options: Parameters<typeof client.deprivationIndicesByPostcodeV1Get>[1],
-  ) => ReturnType<typeof client.deprivationIndicesByPostcodeV1Get>,
+    options?: RequestInit,
+  ) => Promise<Response>,
   notes = "",
 ): CommandDescriptor<typeof locationArgsSchema, typeof envSchema> {
   return {

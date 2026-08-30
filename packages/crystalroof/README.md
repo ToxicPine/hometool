@@ -37,9 +37,10 @@ method has its own command, so the CLI covers the entire API.
 
 ## Output
 
-Successful responses are written to stdout as formatted JSON, ready for `jq` and
-friends. The one exception is `planning-tile --format mvt`, which writes the
-binary Mapbox vector tile verbatim. Diagnostics go to stderr.
+Successful JSON responses are checked against the OpenAPI response schema and
+written to stdout as formatted JSON, ready for `jq` and friends. The one
+exception is `planning-tile --format mvt`, which writes the binary Mapbox vector
+tile verbatim. Diagnostics go to stderr.
 
 ## Environment
 
@@ -61,6 +62,6 @@ binary Mapbox vector tile verbatim. Diagnostics go to stderr.
 deno test --allow-read packages/crystalroof
 ```
 
-The suite covers argument validation, request construction and authentication,
-output and error handling, and proves that every operation in
+The suite covers argument and response validation, request construction and
+authentication, output and error handling, and proves that every operation in
 `schemas/crystalroof.json` is reachable through the CLI.

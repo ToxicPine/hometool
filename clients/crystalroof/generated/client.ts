@@ -5,25 +5,57 @@
  * Unofficial merged OpenAPI document extracted from Crystal Roof's public API documentation. The source documentation publishes one OpenAPI fragment per documented method/version.
  * OpenAPI spec version: 1.0.0
  */
+import {
+  AmenitiesClosestEatingAndDrinkingEstablishmentsV1Get200
+} from './schemas/amenitiesClosestEatingAndDrinkingEstablishmentsV1Get200.zod.ts';
+
 import type {
   AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams
 } from './schemas/amenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams.zod.ts';
+
+import {
+  AmenitiesClosestGroceryStoresV1Get200
+} from './schemas/amenitiesClosestGroceryStoresV1Get200.zod.ts';
 
 import type {
   AmenitiesClosestGroceryStoresV1GetParams
 } from './schemas/amenitiesClosestGroceryStoresV1GetParams.zod.ts';
 
+import {
+  AreaClassificationLondonOutputAreaByPostcodeV1Get200
+} from './schemas/areaClassificationLondonOutputAreaByPostcodeV1Get200.zod.ts';
+
+import {
+  CouncilTaxByAddressV1Get200
+} from './schemas/councilTaxByAddressV1Get200.zod.ts';
+
+import {
+  CrimeHistoricalCrimeRatesByPostcodeV1Get200
+} from './schemas/crimeHistoricalCrimeRatesByPostcodeV1Get200.zod.ts';
+
 import type {
   CrimeHistoricalCrimeRatesByPostcodeV1GetParams
 } from './schemas/crimeHistoricalCrimeRatesByPostcodeV1GetParams.zod.ts';
+
+import {
+  CrimeMonthlyCrimesByPostcodeV1Get200
+} from './schemas/crimeMonthlyCrimesByPostcodeV1Get200.zod.ts';
 
 import type {
   CrimeMonthlyCrimesByPostcodeV1GetParams
 } from './schemas/crimeMonthlyCrimesByPostcodeV1GetParams.zod.ts';
 
+import {
+  CrimeMonthlyCrimesByRadiusV1Get200
+} from './schemas/crimeMonthlyCrimesByRadiusV1Get200.zod.ts';
+
 import type {
   CrimeMonthlyCrimesByRadiusV1GetParams
 } from './schemas/crimeMonthlyCrimesByRadiusV1GetParams.zod.ts';
+
+import {
+  CrimeRateByPostcodeV1Get200
+} from './schemas/crimeRateByPostcodeV1Get200.zod.ts';
 
 import type {
   CrimeRateByPostcodeV1GetParams
@@ -33,105 +65,213 @@ import type {
   CrimeRateInRadiusOverlayV1GetParams
 } from './schemas/crimeRateInRadiusOverlayV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1Get200
+} from './schemas/demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationAgeBySingleYearPostcodeV1Get200
+} from './schemas/demographicsAndMigrationAgeBySingleYearPostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationAgeBySingleYearPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationAgeBySingleYearPostcodeV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1Get200
+} from './schemas/demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1Get200
+} from './schemas/demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationCountryOfBirthDetailedPostcodeV1Get200
+} from './schemas/demographicsAndMigrationCountryOfBirthDetailedPostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationCountryOfBirthPostcodeV1Get200
+} from './schemas/demographicsAndMigrationCountryOfBirthPostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationCountryOfBirthPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationCountryOfBirthPostcodeV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationHouseholdCompositionPostcodeV1Get200
+} from './schemas/demographicsAndMigrationHouseholdCompositionPostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationHouseholdCompositionPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationHouseholdCompositionPostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationHouseholdSizePostcodeV1Get200
+} from './schemas/demographicsAndMigrationHouseholdSizePostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationHouseholdSizePostcodeV1GetParams
 } from './schemas/demographicsAndMigrationHouseholdSizePostcodeV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1Get200
+} from './schemas/demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationLegalPartnershipStatusPostcodeV1Get200
+} from './schemas/demographicsAndMigrationLegalPartnershipStatusPostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationLegalPartnershipStatusPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationLengthOfResidencePostcodeV1Get200
+} from './schemas/demographicsAndMigrationLengthOfResidencePostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationLengthOfResidencePostcodeV1GetParams
 } from './schemas/demographicsAndMigrationLengthOfResidencePostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationLivingArrangementsPostcodeV1Get200
+} from './schemas/demographicsAndMigrationLivingArrangementsPostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationLivingArrangementsPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationLivingArrangementsPostcodeV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationMigrantIndicatorPostcodeV1Get200
+} from './schemas/demographicsAndMigrationMigrantIndicatorPostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationMigrantIndicatorPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationMigrantIndicatorPostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationNumberOfHouseholdsPostcodeV1Get200
+} from './schemas/demographicsAndMigrationNumberOfHouseholdsPostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationNumberOfHouseholdsPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1Get200
+} from './schemas/demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationPassportsHeldDetailedPostcodeV1Get200
+} from './schemas/demographicsAndMigrationPassportsHeldDetailedPostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationPassportsHeldDetailedPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationPassportsHeldPostcodeV1Get200
+} from './schemas/demographicsAndMigrationPassportsHeldPostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationPassportsHeldPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationPassportsHeldPostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationPopulationCountPostcodeV1Get200
+} from './schemas/demographicsAndMigrationPopulationCountPostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationPopulationCountPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationPopulationCountPostcodeV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationPopulationDensityPostcodeV1Get200
+} from './schemas/demographicsAndMigrationPopulationDensityPostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationPopulationDensityPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationPopulationDensityPostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationSexBySingleYearOfAgePostcodeV1Get200
+} from './schemas/demographicsAndMigrationSexBySingleYearOfAgePostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetParams
 } from './schemas/demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetParams.zod.ts';
 
+import {
+  DemographicsAndMigrationSexPostcodeV1Get200
+} from './schemas/demographicsAndMigrationSexPostcodeV1Get200.zod.ts';
+
 import type {
   DemographicsAndMigrationSexPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationSexPostcodeV1GetParams.zod.ts';
+
+import {
+  DemographicsAndMigrationYearOfArrivalInUkPostcodeV1Get200
+} from './schemas/demographicsAndMigrationYearOfArrivalInUkPostcodeV1Get200.zod.ts';
 
 import type {
   DemographicsAndMigrationYearOfArrivalInUkPostcodeV1GetParams
 } from './schemas/demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetParams.zod.ts';
 
+import {
+  DeprivationIndicesByPostcodeV1Get200
+} from './schemas/deprivationIndicesByPostcodeV1Get200.zod.ts';
+
+import {
+  EducationClosestSchoolsV1Get200
+} from './schemas/educationClosestSchoolsV1Get200.zod.ts';
+
 import type {
   EducationClosestSchoolsV1GetParams
 } from './schemas/educationClosestSchoolsV1GetParams.zod.ts';
+
+import {
+  EducationHighestLevelOfQualificationPostcodeV1Get200
+} from './schemas/educationHighestLevelOfQualificationPostcodeV1Get200.zod.ts';
 
 import type {
   EducationHighestLevelOfQualificationPostcodeV1GetParams
 } from './schemas/educationHighestLevelOfQualificationPostcodeV1GetParams.zod.ts';
 
+import {
+  EducationSchoolchildrenAndFullTimeStudentsPostcodeV1Get200
+} from './schemas/educationSchoolchildrenAndFullTimeStudentsPostcodeV1Get200.zod.ts';
+
 import type {
   EducationSchoolchildrenAndFullTimeStudentsPostcodeV1GetParams
 } from './schemas/educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetParams.zod.ts';
+
+import {
+  EnvironmentClosestGreenSpacesV1Get200
+} from './schemas/environmentClosestGreenSpacesV1Get200.zod.ts';
 
 import type {
   EnvironmentClosestGreenSpacesV1GetParams
@@ -141,206 +281,458 @@ import type {
   EnvironmentFloodRiskInRadiusOverlayV2GetParams
 } from './schemas/environmentFloodRiskInRadiusOverlayV2GetParams.zod.ts';
 
+import {
+  EnvironmentFloodRiskV1Get200
+} from './schemas/environmentFloodRiskV1Get200.zod.ts';
+
+import {
+  EnvironmentFloodRiskV2Get200
+} from './schemas/environmentFloodRiskV2Get200.zod.ts';
+
+import type {
+  ErrorResponse
+} from './schemas/errorResponse.zod.ts';
+
+import {
+  EthnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1Get200.zod.ts';
+
 import type {
   EthnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetParams.zod.ts';
+
+import {
+  EthnicityLanguageAndReligionEthnicGroupPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionEthnicGroupPostcodeV1Get200.zod.ts';
 
 import type {
   EthnicityLanguageAndReligionEthnicGroupPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetParams.zod.ts';
 
+import {
+  EthnicityLanguageAndReligionHouseholdLanguagePostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1Get200.zod.ts';
+
 import type {
   EthnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetParams.zod.ts';
+
+import {
+  EthnicityLanguageAndReligionMainLanguageDetailedPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1Get200.zod.ts';
 
 import type {
   EthnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetParams.zod.ts';
 
+import {
+  EthnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1Get200.zod.ts';
+
 import type {
   EthnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetParams.zod.ts';
+
+import {
+  EthnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1Get200.zod.ts';
 
 import type {
   EthnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetParams.zod.ts';
 
+import {
+  EthnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1Get200.zod.ts';
+
 import type {
   EthnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetParams.zod.ts';
+
+import {
+  EthnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1Get200.zod.ts';
 
 import type {
   EthnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetParams.zod.ts';
 
+import {
+  EthnicityLanguageAndReligionNationalIdentityUkPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1Get200.zod.ts';
+
 import type {
   EthnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetParams.zod.ts';
+
+import {
+  EthnicityLanguageAndReligionProficiencyInEnglishPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1Get200.zod.ts';
 
 import type {
   EthnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetParams.zod.ts';
 
+import {
+  EthnicityLanguageAndReligionReligionByPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionReligionByPostcodeV1Get200.zod.ts';
+
 import type {
   EthnicityLanguageAndReligionReligionByPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionReligionByPostcodeV1GetParams.zod.ts';
+
+import {
+  EthnicityLanguageAndReligionReligionDetailedPostcodeV1Get200
+} from './schemas/ethnicityLanguageAndReligionReligionDetailedPostcodeV1Get200.zod.ts';
 
 import type {
   EthnicityLanguageAndReligionReligionDetailedPostcodeV1GetParams
 } from './schemas/ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetParams.zod.ts';
 
+import {
+  GeographyPostcodeDetailsV1Get200
+} from './schemas/geographyPostcodeDetailsV1Get200.zod.ts';
+
+import {
+  HealthDisabilityPostcodeV1Get200
+} from './schemas/healthDisabilityPostcodeV1Get200.zod.ts';
+
 import type {
   HealthDisabilityPostcodeV1GetParams
 } from './schemas/healthDisabilityPostcodeV1GetParams.zod.ts';
+
+import {
+  HealthGeneralHealthPostcodeV1Get200
+} from './schemas/healthGeneralHealthPostcodeV1Get200.zod.ts';
 
 import type {
   HealthGeneralHealthPostcodeV1GetParams
 } from './schemas/healthGeneralHealthPostcodeV1GetParams.zod.ts';
 
+import {
+  HealthNumberOfDisabledPeopleInTheHouseholdPostcodeV1Get200
+} from './schemas/healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1Get200.zod.ts';
+
 import type {
   HealthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetParams
 } from './schemas/healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetParams.zod.ts';
+
+import {
+  HealthProvisionOfUnpaidCarePostcodeV1Get200
+} from './schemas/healthProvisionOfUnpaidCarePostcodeV1Get200.zod.ts';
 
 import type {
   HealthProvisionOfUnpaidCarePostcodeV1GetParams
 } from './schemas/healthProvisionOfUnpaidCarePostcodeV1GetParams.zod.ts';
 
+import {
+  HousingAccommodationTypePostcodeV1Get200
+} from './schemas/housingAccommodationTypePostcodeV1Get200.zod.ts';
+
 import type {
   HousingAccommodationTypePostcodeV1GetParams
 } from './schemas/housingAccommodationTypePostcodeV1GetParams.zod.ts';
+
+import {
+  HousingCarOrVanAvailabilityPostcodeV1Get200
+} from './schemas/housingCarOrVanAvailabilityPostcodeV1Get200.zod.ts';
 
 import type {
   HousingCarOrVanAvailabilityPostcodeV1GetParams
 } from './schemas/housingCarOrVanAvailabilityPostcodeV1GetParams.zod.ts';
 
+import {
+  HousingCentralHeatingPostcodeV1Get200
+} from './schemas/housingCentralHeatingPostcodeV1Get200.zod.ts';
+
 import type {
   HousingCentralHeatingPostcodeV1GetParams
 } from './schemas/housingCentralHeatingPostcodeV1GetParams.zod.ts';
+
+import {
+  HousingCommunalEstablishmentManagementAndTypePostcodeV1Get200
+} from './schemas/housingCommunalEstablishmentManagementAndTypePostcodeV1Get200.zod.ts';
 
 import type {
   HousingCommunalEstablishmentManagementAndTypePostcodeV1GetParams
 } from './schemas/housingCommunalEstablishmentManagementAndTypePostcodeV1GetParams.zod.ts';
 
+import {
+  HousingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1Get200
+} from './schemas/housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1Get200.zod.ts';
+
 import type {
   HousingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetParams
 } from './schemas/housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetParams.zod.ts';
+
+import {
+  HousingNumberOfBedroomsPostcodeV1Get200
+} from './schemas/housingNumberOfBedroomsPostcodeV1Get200.zod.ts';
 
 import type {
   HousingNumberOfBedroomsPostcodeV1GetParams
 } from './schemas/housingNumberOfBedroomsPostcodeV1GetParams.zod.ts';
 
+import {
+  HousingNumberOfRoomsPostcodeV1Get200
+} from './schemas/housingNumberOfRoomsPostcodeV1Get200.zod.ts';
+
 import type {
   HousingNumberOfRoomsPostcodeV1GetParams
 } from './schemas/housingNumberOfRoomsPostcodeV1GetParams.zod.ts';
+
+import {
+  HousingOccupancyRatingForBedroomsPostcodeV1Get200
+} from './schemas/housingOccupancyRatingForBedroomsPostcodeV1Get200.zod.ts';
 
 import type {
   HousingOccupancyRatingForBedroomsPostcodeV1GetParams
 } from './schemas/housingOccupancyRatingForBedroomsPostcodeV1GetParams.zod.ts';
 
+import {
+  HousingOccupancyRatingForRoomsPostcodeV1Get200
+} from './schemas/housingOccupancyRatingForRoomsPostcodeV1Get200.zod.ts';
+
 import type {
   HousingOccupancyRatingForRoomsPostcodeV1GetParams
 } from './schemas/housingOccupancyRatingForRoomsPostcodeV1GetParams.zod.ts';
+
+import {
+  HousingPurposeOfSecondAddressPostcodeV1Get200
+} from './schemas/housingPurposeOfSecondAddressPostcodeV1Get200.zod.ts';
 
 import type {
   HousingPurposeOfSecondAddressPostcodeV1GetParams
 } from './schemas/housingPurposeOfSecondAddressPostcodeV1GetParams.zod.ts';
 
+import {
+  HousingSecondAddressIndicatorPostcodeV1Get200
+} from './schemas/housingSecondAddressIndicatorPostcodeV1Get200.zod.ts';
+
 import type {
   HousingSecondAddressIndicatorPostcodeV1GetParams
 } from './schemas/housingSecondAddressIndicatorPostcodeV1GetParams.zod.ts';
+
+import {
+  HousingTenurePostcodeV1Get200
+} from './schemas/housingTenurePostcodeV1Get200.zod.ts';
 
 import type {
   HousingTenurePostcodeV1GetParams
 } from './schemas/housingTenurePostcodeV1GetParams.zod.ts';
 
+import {
+  IncomeMeanHouseholdIncomeByPostcodeV1Get200
+} from './schemas/incomeMeanHouseholdIncomeByPostcodeV1Get200.zod.ts';
+
+import {
+  InternetBroadbandAvailabilityV1Get200
+} from './schemas/internetBroadbandAvailabilityV1Get200.zod.ts';
+
+import {
+  NoiseClosestNoiseSourcesV1Get200
+} from './schemas/noiseClosestNoiseSourcesV1Get200.zod.ts';
+
 import type {
   NoiseTransportInRadiusOverlayV1GetParams
 } from './schemas/noiseTransportInRadiusOverlayV1GetParams.zod.ts';
+
+import {
+  PlanningApplicationsByIdV1Get200
+} from './schemas/planningApplicationsByIdV1Get200.zod.ts';
+
+import {
+  PlanningApplicationsClosestV1Get200
+} from './schemas/planningApplicationsClosestV1Get200.zod.ts';
 
 import type {
   PlanningApplicationsClosestV1GetParams
 } from './schemas/planningApplicationsClosestV1GetParams.zod.ts';
 
+import {
+  PlanningApplicationsInTileV1Get200One
+} from './schemas/planningApplicationsInTileV1Get200One.zod.ts';
+
 import type {
   PlanningApplicationsInTileV1GetParams
 } from './schemas/planningApplicationsInTileV1GetParams.zod.ts';
+
+import {
+  SexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1Get200
+} from './schemas/sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1Get200.zod.ts';
 
 import type {
   SexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetParams
 } from './schemas/sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetParams.zod.ts';
 
+import {
+  SexualOrientationAndGenderIdentityGenderIdentityPostcodeV1Get200
+} from './schemas/sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1Get200.zod.ts';
+
 import type {
   SexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetParams
 } from './schemas/sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetParams.zod.ts';
+
+import {
+  SexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1Get200
+} from './schemas/sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1Get200.zod.ts';
 
 import type {
   SexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetParams
 } from './schemas/sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetParams.zod.ts';
 
+import {
+  SexualOrientationAndGenderIdentitySexualOrientationPostcodeV1Get200
+} from './schemas/sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1Get200.zod.ts';
+
 import type {
   SexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetParams
 } from './schemas/sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetParams.zod.ts';
+
+import {
+  TransportClosestBusStopsV1Get200
+} from './schemas/transportClosestBusStopsV1Get200.zod.ts';
 
 import type {
   TransportClosestBusStopsV1GetParams
 } from './schemas/transportClosestBusStopsV1GetParams.zod.ts';
 
+import {
+  TransportClosestLondonTransportStationsV1Get200
+} from './schemas/transportClosestLondonTransportStationsV1Get200.zod.ts';
+
 import type {
   TransportClosestLondonTransportStationsV1GetParams
 } from './schemas/transportClosestLondonTransportStationsV1GetParams.zod.ts';
+
+import {
+  TransportClosestRailStationsV1Get200
+} from './schemas/transportClosestRailStationsV1Get200.zod.ts';
 
 import type {
   TransportClosestRailStationsV1GetParams
 } from './schemas/transportClosestRailStationsV1GetParams.zod.ts';
 
+import {
+  TransportClosestRoadsV1Get200
+} from './schemas/transportClosestRoadsV1Get200.zod.ts';
+
+import {
+  WorkAndTravelDistanceTravelledToWorkPostcodeV1Get200
+} from './schemas/workAndTravelDistanceTravelledToWorkPostcodeV1Get200.zod.ts';
+
 import type {
   WorkAndTravelDistanceTravelledToWorkPostcodeV1GetParams
 } from './schemas/workAndTravelDistanceTravelledToWorkPostcodeV1GetParams.zod.ts';
+
+import {
+  WorkAndTravelEconomicActivityStatusPostcodeV1Get200
+} from './schemas/workAndTravelEconomicActivityStatusPostcodeV1Get200.zod.ts';
 
 import type {
   WorkAndTravelEconomicActivityStatusPostcodeV1GetParams
 } from './schemas/workAndTravelEconomicActivityStatusPostcodeV1GetParams.zod.ts';
 
+import {
+  WorkAndTravelEmploymentHistoryPostcodeV1Get200
+} from './schemas/workAndTravelEmploymentHistoryPostcodeV1Get200.zod.ts';
+
 import type {
   WorkAndTravelEmploymentHistoryPostcodeV1GetParams
 } from './schemas/workAndTravelEmploymentHistoryPostcodeV1GetParams.zod.ts';
+
+import {
+  WorkAndTravelHoursWorkedPostcodeV1Get200
+} from './schemas/workAndTravelHoursWorkedPostcodeV1Get200.zod.ts';
 
 import type {
   WorkAndTravelHoursWorkedPostcodeV1GetParams
 } from './schemas/workAndTravelHoursWorkedPostcodeV1GetParams.zod.ts';
 
+import {
+  WorkAndTravelIndustryPostcodeV1Get200
+} from './schemas/workAndTravelIndustryPostcodeV1Get200.zod.ts';
+
 import type {
   WorkAndTravelIndustryPostcodeV1GetParams
 } from './schemas/workAndTravelIndustryPostcodeV1GetParams.zod.ts';
+
+import {
+  WorkAndTravelMethodUsedToTravelToWorkV1Get200
+} from './schemas/workAndTravelMethodUsedToTravelToWorkV1Get200.zod.ts';
 
 import type {
   WorkAndTravelMethodUsedToTravelToWorkV1GetParams
 } from './schemas/workAndTravelMethodUsedToTravelToWorkV1GetParams.zod.ts';
 
+import {
+  WorkAndTravelNsSecOccupationTypesAffluencePostcodeV1Get200
+} from './schemas/workAndTravelNsSecOccupationTypesAffluencePostcodeV1Get200.zod.ts';
+
 import type {
   WorkAndTravelNsSecOccupationTypesAffluencePostcodeV1GetParams
 } from './schemas/workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetParams.zod.ts';
 
+import {
+  WorkAndTravelOccupationMinorGroupsPostcodeV1Get200
+} from './schemas/workAndTravelOccupationMinorGroupsPostcodeV1Get200.zod.ts';
+
 import type {
   WorkAndTravelOccupationMinorGroupsPostcodeV1GetParams
 } from './schemas/workAndTravelOccupationMinorGroupsPostcodeV1GetParams.zod.ts';
+
+import {
+  WorkAndTravelOccupationPostcodeV1Get200
+} from './schemas/workAndTravelOccupationPostcodeV1Get200.zod.ts';
 
 import type {
   WorkAndTravelOccupationPostcodeV1GetParams
 } from './schemas/workAndTravelOccupationPostcodeV1GetParams.zod.ts';
 
 import { crystalRoofFetch } from '../fetch.ts';
-export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse200 = {
+  data: AmenitiesClosestEatingAndDrinkingEstablishmentsV1Get200
+  status: 200
 }
 
-;
-export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponseError = (amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponseDefault) & {
+export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponseSuccess = (amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse200) & {
+  headers: Headers;
+};
+export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponseError = (amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse401 | amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse402 | amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse403 | amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse404 | amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse429 | amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse500) & {
   headers: Headers;
 };
 
-export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse = (amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponseError)
+export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse = (amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponseSuccess | amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponseError)
 
 export const getAmenitiesClosestEatingAndDrinkingEstablishmentsV1GetUrl = (location: string,
     params?: AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams,) => {
@@ -377,23 +769,56 @@ export const amenitiesClosestEatingAndDrinkingEstablishmentsV1Get = async (locat
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: AmenitiesClosestEatingAndDrinkingEstablishmentsV1Get200
   }
 );}
 
 
 
-export type amenitiesClosestGroceryStoresV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type amenitiesClosestGroceryStoresV1GetResponse200 = {
+  data: AmenitiesClosestGroceryStoresV1Get200
+  status: 200
 }
 
-;
-export type amenitiesClosestGroceryStoresV1GetResponseError = (amenitiesClosestGroceryStoresV1GetResponseDefault) & {
+export type amenitiesClosestGroceryStoresV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type amenitiesClosestGroceryStoresV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type amenitiesClosestGroceryStoresV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type amenitiesClosestGroceryStoresV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type amenitiesClosestGroceryStoresV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type amenitiesClosestGroceryStoresV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type amenitiesClosestGroceryStoresV1GetResponseSuccess = (amenitiesClosestGroceryStoresV1GetResponse200) & {
+  headers: Headers;
+};
+export type amenitiesClosestGroceryStoresV1GetResponseError = (amenitiesClosestGroceryStoresV1GetResponse401 | amenitiesClosestGroceryStoresV1GetResponse402 | amenitiesClosestGroceryStoresV1GetResponse403 | amenitiesClosestGroceryStoresV1GetResponse404 | amenitiesClosestGroceryStoresV1GetResponse429 | amenitiesClosestGroceryStoresV1GetResponse500) & {
   headers: Headers;
 };
 
-export type amenitiesClosestGroceryStoresV1GetResponse = (amenitiesClosestGroceryStoresV1GetResponseError)
+export type amenitiesClosestGroceryStoresV1GetResponse = (amenitiesClosestGroceryStoresV1GetResponseSuccess | amenitiesClosestGroceryStoresV1GetResponseError)
 
 export const getAmenitiesClosestGroceryStoresV1GetUrl = (location: string,
     params?: AmenitiesClosestGroceryStoresV1GetParams,) => {
@@ -430,23 +855,56 @@ export const amenitiesClosestGroceryStoresV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: AmenitiesClosestGroceryStoresV1Get200
   }
 );}
 
 
 
-export type areaClassificationLondonOutputAreaByPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type areaClassificationLondonOutputAreaByPostcodeV1GetResponse200 = {
+  data: AreaClassificationLondonOutputAreaByPostcodeV1Get200
+  status: 200
 }
 
-;
-export type areaClassificationLondonOutputAreaByPostcodeV1GetResponseError = (areaClassificationLondonOutputAreaByPostcodeV1GetResponseDefault) & {
+export type areaClassificationLondonOutputAreaByPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type areaClassificationLondonOutputAreaByPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type areaClassificationLondonOutputAreaByPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type areaClassificationLondonOutputAreaByPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type areaClassificationLondonOutputAreaByPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type areaClassificationLondonOutputAreaByPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type areaClassificationLondonOutputAreaByPostcodeV1GetResponseSuccess = (areaClassificationLondonOutputAreaByPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type areaClassificationLondonOutputAreaByPostcodeV1GetResponseError = (areaClassificationLondonOutputAreaByPostcodeV1GetResponse401 | areaClassificationLondonOutputAreaByPostcodeV1GetResponse402 | areaClassificationLondonOutputAreaByPostcodeV1GetResponse403 | areaClassificationLondonOutputAreaByPostcodeV1GetResponse404 | areaClassificationLondonOutputAreaByPostcodeV1GetResponse429 | areaClassificationLondonOutputAreaByPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type areaClassificationLondonOutputAreaByPostcodeV1GetResponse = (areaClassificationLondonOutputAreaByPostcodeV1GetResponseError)
+export type areaClassificationLondonOutputAreaByPostcodeV1GetResponse = (areaClassificationLondonOutputAreaByPostcodeV1GetResponseSuccess | areaClassificationLondonOutputAreaByPostcodeV1GetResponseError)
 
 export const getAreaClassificationLondonOutputAreaByPostcodeV1GetUrl = (location: string,) => {
 
@@ -469,23 +927,61 @@ export const areaClassificationLondonOutputAreaByPostcodeV1Get = async (location
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: AreaClassificationLondonOutputAreaByPostcodeV1Get200
   }
 );}
 
 
 
-export type councilTaxByAddressV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type councilTaxByAddressV1GetResponse200 = {
+  data: CouncilTaxByAddressV1Get200
+  status: 200
 }
 
-;
-export type councilTaxByAddressV1GetResponseError = (councilTaxByAddressV1GetResponseDefault) & {
+export type councilTaxByAddressV1GetResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type councilTaxByAddressV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type councilTaxByAddressV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type councilTaxByAddressV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type councilTaxByAddressV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type councilTaxByAddressV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type councilTaxByAddressV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type councilTaxByAddressV1GetResponseSuccess = (councilTaxByAddressV1GetResponse200) & {
+  headers: Headers;
+};
+export type councilTaxByAddressV1GetResponseError = (councilTaxByAddressV1GetResponse400 | councilTaxByAddressV1GetResponse401 | councilTaxByAddressV1GetResponse402 | councilTaxByAddressV1GetResponse403 | councilTaxByAddressV1GetResponse404 | councilTaxByAddressV1GetResponse429 | councilTaxByAddressV1GetResponse500) & {
   headers: Headers;
 };
 
-export type councilTaxByAddressV1GetResponse = (councilTaxByAddressV1GetResponseError)
+export type councilTaxByAddressV1GetResponse = (councilTaxByAddressV1GetResponseSuccess | councilTaxByAddressV1GetResponseError)
 
 export const getCouncilTaxByAddressV1GetUrl = (address: string = 'Flat 1 at GND FLR Charlotte Court, Invermead Close, London, W6 0WW',) => {
 
@@ -519,23 +1015,56 @@ export const councilTaxByAddressV1Get = async (address: string = 'Flat 1 at GND 
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: CouncilTaxByAddressV1Get200
   }
 );}
 
 
 
-export type crimeRateByPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type crimeRateByPostcodeV1GetResponse200 = {
+  data: CrimeRateByPostcodeV1Get200
+  status: 200
 }
 
-;
-export type crimeRateByPostcodeV1GetResponseError = (crimeRateByPostcodeV1GetResponseDefault) & {
+export type crimeRateByPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type crimeRateByPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type crimeRateByPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type crimeRateByPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type crimeRateByPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type crimeRateByPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type crimeRateByPostcodeV1GetResponseSuccess = (crimeRateByPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type crimeRateByPostcodeV1GetResponseError = (crimeRateByPostcodeV1GetResponse401 | crimeRateByPostcodeV1GetResponse402 | crimeRateByPostcodeV1GetResponse403 | crimeRateByPostcodeV1GetResponse404 | crimeRateByPostcodeV1GetResponse429 | crimeRateByPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type crimeRateByPostcodeV1GetResponse = (crimeRateByPostcodeV1GetResponseError)
+export type crimeRateByPostcodeV1GetResponse = (crimeRateByPostcodeV1GetResponseSuccess | crimeRateByPostcodeV1GetResponseError)
 
 export const getCrimeRateByPostcodeV1GetUrl = (location: string,
     params?: CrimeRateByPostcodeV1GetParams,) => {
@@ -574,23 +1103,56 @@ export const crimeRateByPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: CrimeRateByPostcodeV1Get200
   }
 );}
 
 
 
-export type crimeHistoricalCrimeRatesByPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type crimeHistoricalCrimeRatesByPostcodeV1GetResponse200 = {
+  data: CrimeHistoricalCrimeRatesByPostcodeV1Get200
+  status: 200
 }
 
-;
-export type crimeHistoricalCrimeRatesByPostcodeV1GetResponseError = (crimeHistoricalCrimeRatesByPostcodeV1GetResponseDefault) & {
+export type crimeHistoricalCrimeRatesByPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type crimeHistoricalCrimeRatesByPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type crimeHistoricalCrimeRatesByPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type crimeHistoricalCrimeRatesByPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type crimeHistoricalCrimeRatesByPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type crimeHistoricalCrimeRatesByPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type crimeHistoricalCrimeRatesByPostcodeV1GetResponseSuccess = (crimeHistoricalCrimeRatesByPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type crimeHistoricalCrimeRatesByPostcodeV1GetResponseError = (crimeHistoricalCrimeRatesByPostcodeV1GetResponse401 | crimeHistoricalCrimeRatesByPostcodeV1GetResponse402 | crimeHistoricalCrimeRatesByPostcodeV1GetResponse403 | crimeHistoricalCrimeRatesByPostcodeV1GetResponse404 | crimeHistoricalCrimeRatesByPostcodeV1GetResponse429 | crimeHistoricalCrimeRatesByPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type crimeHistoricalCrimeRatesByPostcodeV1GetResponse = (crimeHistoricalCrimeRatesByPostcodeV1GetResponseError)
+export type crimeHistoricalCrimeRatesByPostcodeV1GetResponse = (crimeHistoricalCrimeRatesByPostcodeV1GetResponseSuccess | crimeHistoricalCrimeRatesByPostcodeV1GetResponseError)
 
 export const getCrimeHistoricalCrimeRatesByPostcodeV1GetUrl = (location: string,
     params?: CrimeHistoricalCrimeRatesByPostcodeV1GetParams,) => {
@@ -631,23 +1193,56 @@ export const crimeHistoricalCrimeRatesByPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: CrimeHistoricalCrimeRatesByPostcodeV1Get200
   }
 );}
 
 
 
-export type crimeMonthlyCrimesByPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type crimeMonthlyCrimesByPostcodeV1GetResponse200 = {
+  data: CrimeMonthlyCrimesByPostcodeV1Get200
+  status: 200
 }
 
-;
-export type crimeMonthlyCrimesByPostcodeV1GetResponseError = (crimeMonthlyCrimesByPostcodeV1GetResponseDefault) & {
+export type crimeMonthlyCrimesByPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type crimeMonthlyCrimesByPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type crimeMonthlyCrimesByPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type crimeMonthlyCrimesByPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type crimeMonthlyCrimesByPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type crimeMonthlyCrimesByPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type crimeMonthlyCrimesByPostcodeV1GetResponseSuccess = (crimeMonthlyCrimesByPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type crimeMonthlyCrimesByPostcodeV1GetResponseError = (crimeMonthlyCrimesByPostcodeV1GetResponse401 | crimeMonthlyCrimesByPostcodeV1GetResponse402 | crimeMonthlyCrimesByPostcodeV1GetResponse403 | crimeMonthlyCrimesByPostcodeV1GetResponse404 | crimeMonthlyCrimesByPostcodeV1GetResponse429 | crimeMonthlyCrimesByPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type crimeMonthlyCrimesByPostcodeV1GetResponse = (crimeMonthlyCrimesByPostcodeV1GetResponseError)
+export type crimeMonthlyCrimesByPostcodeV1GetResponse = (crimeMonthlyCrimesByPostcodeV1GetResponseSuccess | crimeMonthlyCrimesByPostcodeV1GetResponseError)
 
 export const getCrimeMonthlyCrimesByPostcodeV1GetUrl = (location: string,
     params?: CrimeMonthlyCrimesByPostcodeV1GetParams,) => {
@@ -683,23 +1278,56 @@ export const crimeMonthlyCrimesByPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: CrimeMonthlyCrimesByPostcodeV1Get200
   }
 );}
 
 
 
-export type crimeMonthlyCrimesByRadiusV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type crimeMonthlyCrimesByRadiusV1GetResponse200 = {
+  data: CrimeMonthlyCrimesByRadiusV1Get200
+  status: 200
 }
 
-;
-export type crimeMonthlyCrimesByRadiusV1GetResponseError = (crimeMonthlyCrimesByRadiusV1GetResponseDefault) & {
+export type crimeMonthlyCrimesByRadiusV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type crimeMonthlyCrimesByRadiusV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type crimeMonthlyCrimesByRadiusV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type crimeMonthlyCrimesByRadiusV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type crimeMonthlyCrimesByRadiusV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type crimeMonthlyCrimesByRadiusV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type crimeMonthlyCrimesByRadiusV1GetResponseSuccess = (crimeMonthlyCrimesByRadiusV1GetResponse200) & {
+  headers: Headers;
+};
+export type crimeMonthlyCrimesByRadiusV1GetResponseError = (crimeMonthlyCrimesByRadiusV1GetResponse401 | crimeMonthlyCrimesByRadiusV1GetResponse402 | crimeMonthlyCrimesByRadiusV1GetResponse403 | crimeMonthlyCrimesByRadiusV1GetResponse404 | crimeMonthlyCrimesByRadiusV1GetResponse429 | crimeMonthlyCrimesByRadiusV1GetResponse500) & {
   headers: Headers;
 };
 
-export type crimeMonthlyCrimesByRadiusV1GetResponse = (crimeMonthlyCrimesByRadiusV1GetResponseError)
+export type crimeMonthlyCrimesByRadiusV1GetResponse = (crimeMonthlyCrimesByRadiusV1GetResponseSuccess | crimeMonthlyCrimesByRadiusV1GetResponseError)
 
 export const getCrimeMonthlyCrimesByRadiusV1GetUrl = (location: string,
     params?: CrimeMonthlyCrimesByRadiusV1GetParams,) => {
@@ -731,23 +1359,56 @@ export const crimeMonthlyCrimesByRadiusV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: CrimeMonthlyCrimesByRadiusV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponseError = (demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponseSuccess = (demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponseError = (demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse401 | demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse402 | demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse403 | demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse404 | demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse429 | demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse = (demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponseError)
+export type demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse = (demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponseSuccess | demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetParams,) => {
@@ -779,23 +1440,56 @@ export const demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1Get = async 
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationAgeBySingleYearPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponseError = (demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponseSuccess = (demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponseError = (demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse401 | demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse402 | demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse403 | demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse404 | demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse429 | demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse = (demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponseError)
+export type demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse = (demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponseSuccess | demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationAgeBySingleYearPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationAgeBySingleYearPostcodeV1GetParams,) => {
@@ -827,23 +1521,56 @@ export const demographicsAndMigrationAgeBySingleYearPostcodeV1Get = async (locat
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationAgeBySingleYearPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponseError = (demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponseSuccess = (demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponseError = (demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse401 | demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse402 | demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse403 | demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse404 | demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse429 | demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse = (demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponseError)
+export type demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse = (demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponseSuccess | demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetParams,) => {
@@ -875,23 +1602,56 @@ export const demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1Get = asyn
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponseError = (demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponseSuccess = (demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponseError = (demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse401 | demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse402 | demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse403 | demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse404 | demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse429 | demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse = (demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponseError)
+export type demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse = (demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponseSuccess | demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetParams,) => {
@@ -924,23 +1684,56 @@ export const demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1Get = async (l
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationCountryOfBirthDetailedPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponseError = (demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponseSuccess = (demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponseError = (demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse401 | demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse402 | demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse403 | demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse404 | demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse429 | demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse = (demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponseError)
+export type demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse = (demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponseSuccess | demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetParams,) => {
@@ -972,23 +1765,56 @@ export const demographicsAndMigrationCountryOfBirthDetailedPostcodeV1Get = async
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationCountryOfBirthDetailedPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationCountryOfBirthPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponseError = (demographicsAndMigrationCountryOfBirthPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponseSuccess = (demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponseError = (demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse401 | demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse402 | demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse403 | demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse404 | demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse429 | demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse = (demographicsAndMigrationCountryOfBirthPostcodeV1GetResponseError)
+export type demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse = (demographicsAndMigrationCountryOfBirthPostcodeV1GetResponseSuccess | demographicsAndMigrationCountryOfBirthPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationCountryOfBirthPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationCountryOfBirthPostcodeV1GetParams,) => {
@@ -1020,23 +1846,56 @@ export const demographicsAndMigrationCountryOfBirthPostcodeV1Get = async (locati
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationCountryOfBirthPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationHouseholdCompositionPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponseError = (demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponseSuccess = (demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponseError = (demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse401 | demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse402 | demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse403 | demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse404 | demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse429 | demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse = (demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponseError)
+export type demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse = (demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponseSuccess | demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationHouseholdCompositionPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationHouseholdCompositionPostcodeV1GetParams,) => {
@@ -1069,23 +1928,56 @@ export const demographicsAndMigrationHouseholdCompositionPostcodeV1Get = async (
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationHouseholdCompositionPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationHouseholdSizePostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponseError = (demographicsAndMigrationHouseholdSizePostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponseSuccess = (demographicsAndMigrationHouseholdSizePostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponseError = (demographicsAndMigrationHouseholdSizePostcodeV1GetResponse401 | demographicsAndMigrationHouseholdSizePostcodeV1GetResponse402 | demographicsAndMigrationHouseholdSizePostcodeV1GetResponse403 | demographicsAndMigrationHouseholdSizePostcodeV1GetResponse404 | demographicsAndMigrationHouseholdSizePostcodeV1GetResponse429 | demographicsAndMigrationHouseholdSizePostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponse = (demographicsAndMigrationHouseholdSizePostcodeV1GetResponseError)
+export type demographicsAndMigrationHouseholdSizePostcodeV1GetResponse = (demographicsAndMigrationHouseholdSizePostcodeV1GetResponseSuccess | demographicsAndMigrationHouseholdSizePostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationHouseholdSizePostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationHouseholdSizePostcodeV1GetParams,) => {
@@ -1118,23 +2010,56 @@ export const demographicsAndMigrationHouseholdSizePostcodeV1Get = async (locatio
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationHouseholdSizePostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponseError = (demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponseSuccess = (demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponseError = (demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse401 | demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse402 | demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse403 | demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse404 | demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse429 | demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse = (demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponseError)
+export type demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse = (demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponseSuccess | demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetParams,) => {
@@ -1173,23 +2098,56 @@ export const demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcode
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationLegalPartnershipStatusPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponseError = (demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponseSuccess = (demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponseError = (demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse401 | demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse402 | demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse403 | demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse404 | demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse429 | demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse = (demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponseError)
+export type demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse = (demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponseSuccess | demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationLegalPartnershipStatusPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationLegalPartnershipStatusPostcodeV1GetParams,) => {
@@ -1221,23 +2179,56 @@ export const demographicsAndMigrationLegalPartnershipStatusPostcodeV1Get = async
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationLegalPartnershipStatusPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationLengthOfResidencePostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponseError = (demographicsAndMigrationLengthOfResidencePostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponseSuccess = (demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponseError = (demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse401 | demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse402 | demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse403 | demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse404 | demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse429 | demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse = (demographicsAndMigrationLengthOfResidencePostcodeV1GetResponseError)
+export type demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse = (demographicsAndMigrationLengthOfResidencePostcodeV1GetResponseSuccess | demographicsAndMigrationLengthOfResidencePostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationLengthOfResidencePostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationLengthOfResidencePostcodeV1GetParams,) => {
@@ -1271,23 +2262,56 @@ export const demographicsAndMigrationLengthOfResidencePostcodeV1Get = async (loc
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationLengthOfResidencePostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationLivingArrangementsPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponseError = (demographicsAndMigrationLivingArrangementsPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponseSuccess = (demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponseError = (demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse401 | demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse402 | demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse403 | demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse404 | demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse429 | demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse = (demographicsAndMigrationLivingArrangementsPostcodeV1GetResponseError)
+export type demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse = (demographicsAndMigrationLivingArrangementsPostcodeV1GetResponseSuccess | demographicsAndMigrationLivingArrangementsPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationLivingArrangementsPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationLivingArrangementsPostcodeV1GetParams,) => {
@@ -1320,23 +2344,56 @@ export const demographicsAndMigrationLivingArrangementsPostcodeV1Get = async (lo
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationLivingArrangementsPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationMigrantIndicatorPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponseError = (demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponseSuccess = (demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponseError = (demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse401 | demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse402 | demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse403 | demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse404 | demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse429 | demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse = (demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponseError)
+export type demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse = (demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponseSuccess | demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationMigrantIndicatorPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationMigrantIndicatorPostcodeV1GetParams,) => {
@@ -1369,23 +2426,56 @@ export const demographicsAndMigrationMigrantIndicatorPostcodeV1Get = async (loca
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationMigrantIndicatorPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationNumberOfHouseholdsPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponseError = (demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponseSuccess = (demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponseError = (demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse401 | demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse402 | demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse403 | demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse404 | demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse429 | demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse = (demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponseError)
+export type demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse = (demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponseSuccess | demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationNumberOfHouseholdsPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationNumberOfHouseholdsPostcodeV1GetParams,) => {
@@ -1416,23 +2506,56 @@ export const demographicsAndMigrationNumberOfHouseholdsPostcodeV1Get = async (lo
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationNumberOfHouseholdsPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponseError = (demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponseSuccess = (demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponseError = (demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse401 | demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse402 | demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse403 | demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse404 | demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse429 | demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse = (demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponseError)
+export type demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse = (demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponseSuccess | demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetParams,) => {
@@ -1465,23 +2588,56 @@ export const demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcod
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationPassportsHeldDetailedPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponseError = (demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponseSuccess = (demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponseError = (demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse401 | demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse402 | demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse403 | demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse404 | demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse429 | demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse = (demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponseError)
+export type demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse = (demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponseSuccess | demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationPassportsHeldDetailedPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationPassportsHeldDetailedPostcodeV1GetParams,) => {
@@ -1514,23 +2670,56 @@ export const demographicsAndMigrationPassportsHeldDetailedPostcodeV1Get = async 
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationPassportsHeldDetailedPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationPassportsHeldPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponseError = (demographicsAndMigrationPassportsHeldPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponseSuccess = (demographicsAndMigrationPassportsHeldPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponseError = (demographicsAndMigrationPassportsHeldPostcodeV1GetResponse401 | demographicsAndMigrationPassportsHeldPostcodeV1GetResponse402 | demographicsAndMigrationPassportsHeldPostcodeV1GetResponse403 | demographicsAndMigrationPassportsHeldPostcodeV1GetResponse404 | demographicsAndMigrationPassportsHeldPostcodeV1GetResponse429 | demographicsAndMigrationPassportsHeldPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponse = (demographicsAndMigrationPassportsHeldPostcodeV1GetResponseError)
+export type demographicsAndMigrationPassportsHeldPostcodeV1GetResponse = (demographicsAndMigrationPassportsHeldPostcodeV1GetResponseSuccess | demographicsAndMigrationPassportsHeldPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationPassportsHeldPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationPassportsHeldPostcodeV1GetParams,) => {
@@ -1563,23 +2752,56 @@ export const demographicsAndMigrationPassportsHeldPostcodeV1Get = async (locatio
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationPassportsHeldPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationPopulationCountPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationPopulationCountPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationPopulationCountPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationPopulationCountPostcodeV1GetResponseError = (demographicsAndMigrationPopulationCountPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationPopulationCountPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationPopulationCountPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationPopulationCountPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationPopulationCountPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationPopulationCountPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationPopulationCountPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationPopulationCountPostcodeV1GetResponseSuccess = (demographicsAndMigrationPopulationCountPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationPopulationCountPostcodeV1GetResponseError = (demographicsAndMigrationPopulationCountPostcodeV1GetResponse401 | demographicsAndMigrationPopulationCountPostcodeV1GetResponse402 | demographicsAndMigrationPopulationCountPostcodeV1GetResponse403 | demographicsAndMigrationPopulationCountPostcodeV1GetResponse404 | demographicsAndMigrationPopulationCountPostcodeV1GetResponse429 | demographicsAndMigrationPopulationCountPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationPopulationCountPostcodeV1GetResponse = (demographicsAndMigrationPopulationCountPostcodeV1GetResponseError)
+export type demographicsAndMigrationPopulationCountPostcodeV1GetResponse = (demographicsAndMigrationPopulationCountPostcodeV1GetResponseSuccess | demographicsAndMigrationPopulationCountPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationPopulationCountPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationPopulationCountPostcodeV1GetParams,) => {
@@ -1610,23 +2832,56 @@ export const demographicsAndMigrationPopulationCountPostcodeV1Get = async (locat
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationPopulationCountPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationPopulationDensityPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponseError = (demographicsAndMigrationPopulationDensityPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponseSuccess = (demographicsAndMigrationPopulationDensityPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponseError = (demographicsAndMigrationPopulationDensityPostcodeV1GetResponse401 | demographicsAndMigrationPopulationDensityPostcodeV1GetResponse402 | demographicsAndMigrationPopulationDensityPostcodeV1GetResponse403 | demographicsAndMigrationPopulationDensityPostcodeV1GetResponse404 | demographicsAndMigrationPopulationDensityPostcodeV1GetResponse429 | demographicsAndMigrationPopulationDensityPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponse = (demographicsAndMigrationPopulationDensityPostcodeV1GetResponseError)
+export type demographicsAndMigrationPopulationDensityPostcodeV1GetResponse = (demographicsAndMigrationPopulationDensityPostcodeV1GetResponseSuccess | demographicsAndMigrationPopulationDensityPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationPopulationDensityPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationPopulationDensityPostcodeV1GetParams,) => {
@@ -1657,23 +2912,56 @@ export const demographicsAndMigrationPopulationDensityPostcodeV1Get = async (loc
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationPopulationDensityPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationSexBySingleYearOfAgePostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponseError = (demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponseSuccess = (demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponseError = (demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse401 | demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse402 | demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse403 | demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse404 | demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse429 | demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse = (demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponseError)
+export type demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse = (demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponseSuccess | demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetParams,) => {
@@ -1705,23 +2993,56 @@ export const demographicsAndMigrationSexBySingleYearOfAgePostcodeV1Get = async (
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationSexBySingleYearOfAgePostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationSexPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationSexPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationSexPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationSexPostcodeV1GetResponseError = (demographicsAndMigrationSexPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationSexPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationSexPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationSexPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationSexPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationSexPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationSexPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationSexPostcodeV1GetResponseSuccess = (demographicsAndMigrationSexPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationSexPostcodeV1GetResponseError = (demographicsAndMigrationSexPostcodeV1GetResponse401 | demographicsAndMigrationSexPostcodeV1GetResponse402 | demographicsAndMigrationSexPostcodeV1GetResponse403 | demographicsAndMigrationSexPostcodeV1GetResponse404 | demographicsAndMigrationSexPostcodeV1GetResponse429 | demographicsAndMigrationSexPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationSexPostcodeV1GetResponse = (demographicsAndMigrationSexPostcodeV1GetResponseError)
+export type demographicsAndMigrationSexPostcodeV1GetResponse = (demographicsAndMigrationSexPostcodeV1GetResponseSuccess | demographicsAndMigrationSexPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationSexPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationSexPostcodeV1GetParams,) => {
@@ -1753,23 +3074,56 @@ export const demographicsAndMigrationSexPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationSexPostcodeV1Get200
   }
 );}
 
 
 
-export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse200 = {
+  data: DemographicsAndMigrationYearOfArrivalInUkPostcodeV1Get200
+  status: 200
 }
 
-;
-export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponseError = (demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponseDefault) & {
+export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponseSuccess = (demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponseError = (demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse401 | demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse402 | demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse403 | demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse404 | demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse429 | demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse = (demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponseError)
+export type demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse = (demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponseSuccess | demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponseError)
 
 export const getDemographicsAndMigrationYearOfArrivalInUkPostcodeV1GetUrl = (location: string,
     params?: DemographicsAndMigrationYearOfArrivalInUkPostcodeV1GetParams,) => {
@@ -1802,23 +3156,56 @@ export const demographicsAndMigrationYearOfArrivalInUkPostcodeV1Get = async (loc
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DemographicsAndMigrationYearOfArrivalInUkPostcodeV1Get200
   }
 );}
 
 
 
-export type deprivationIndicesByPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type deprivationIndicesByPostcodeV1GetResponse200 = {
+  data: DeprivationIndicesByPostcodeV1Get200
+  status: 200
 }
 
-;
-export type deprivationIndicesByPostcodeV1GetResponseError = (deprivationIndicesByPostcodeV1GetResponseDefault) & {
+export type deprivationIndicesByPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type deprivationIndicesByPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type deprivationIndicesByPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type deprivationIndicesByPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type deprivationIndicesByPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type deprivationIndicesByPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type deprivationIndicesByPostcodeV1GetResponseSuccess = (deprivationIndicesByPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type deprivationIndicesByPostcodeV1GetResponseError = (deprivationIndicesByPostcodeV1GetResponse401 | deprivationIndicesByPostcodeV1GetResponse402 | deprivationIndicesByPostcodeV1GetResponse403 | deprivationIndicesByPostcodeV1GetResponse404 | deprivationIndicesByPostcodeV1GetResponse429 | deprivationIndicesByPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type deprivationIndicesByPostcodeV1GetResponse = (deprivationIndicesByPostcodeV1GetResponseError)
+export type deprivationIndicesByPostcodeV1GetResponse = (deprivationIndicesByPostcodeV1GetResponseSuccess | deprivationIndicesByPostcodeV1GetResponseError)
 
 export const getDeprivationIndicesByPostcodeV1GetUrl = (location: string,) => {
 
@@ -1875,23 +3262,56 @@ export const deprivationIndicesByPostcodeV1Get = async (location: string, option
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: DeprivationIndicesByPostcodeV1Get200
   }
 );}
 
 
 
-export type educationClosestSchoolsV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type educationClosestSchoolsV1GetResponse200 = {
+  data: EducationClosestSchoolsV1Get200
+  status: 200
 }
 
-;
-export type educationClosestSchoolsV1GetResponseError = (educationClosestSchoolsV1GetResponseDefault) & {
+export type educationClosestSchoolsV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type educationClosestSchoolsV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type educationClosestSchoolsV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type educationClosestSchoolsV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type educationClosestSchoolsV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type educationClosestSchoolsV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type educationClosestSchoolsV1GetResponseSuccess = (educationClosestSchoolsV1GetResponse200) & {
+  headers: Headers;
+};
+export type educationClosestSchoolsV1GetResponseError = (educationClosestSchoolsV1GetResponse401 | educationClosestSchoolsV1GetResponse402 | educationClosestSchoolsV1GetResponse403 | educationClosestSchoolsV1GetResponse404 | educationClosestSchoolsV1GetResponse429 | educationClosestSchoolsV1GetResponse500) & {
   headers: Headers;
 };
 
-export type educationClosestSchoolsV1GetResponse = (educationClosestSchoolsV1GetResponseError)
+export type educationClosestSchoolsV1GetResponse = (educationClosestSchoolsV1GetResponseSuccess | educationClosestSchoolsV1GetResponseError)
 
 export const getEducationClosestSchoolsV1GetUrl = (location: string,
     params?: EducationClosestSchoolsV1GetParams,) => {
@@ -1931,23 +3351,56 @@ export const educationClosestSchoolsV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EducationClosestSchoolsV1Get200
   }
 );}
 
 
 
-export type educationHighestLevelOfQualificationPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type educationHighestLevelOfQualificationPostcodeV1GetResponse200 = {
+  data: EducationHighestLevelOfQualificationPostcodeV1Get200
+  status: 200
 }
 
-;
-export type educationHighestLevelOfQualificationPostcodeV1GetResponseError = (educationHighestLevelOfQualificationPostcodeV1GetResponseDefault) & {
+export type educationHighestLevelOfQualificationPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type educationHighestLevelOfQualificationPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type educationHighestLevelOfQualificationPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type educationHighestLevelOfQualificationPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type educationHighestLevelOfQualificationPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type educationHighestLevelOfQualificationPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type educationHighestLevelOfQualificationPostcodeV1GetResponseSuccess = (educationHighestLevelOfQualificationPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type educationHighestLevelOfQualificationPostcodeV1GetResponseError = (educationHighestLevelOfQualificationPostcodeV1GetResponse401 | educationHighestLevelOfQualificationPostcodeV1GetResponse402 | educationHighestLevelOfQualificationPostcodeV1GetResponse403 | educationHighestLevelOfQualificationPostcodeV1GetResponse404 | educationHighestLevelOfQualificationPostcodeV1GetResponse429 | educationHighestLevelOfQualificationPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type educationHighestLevelOfQualificationPostcodeV1GetResponse = (educationHighestLevelOfQualificationPostcodeV1GetResponseError)
+export type educationHighestLevelOfQualificationPostcodeV1GetResponse = (educationHighestLevelOfQualificationPostcodeV1GetResponseSuccess | educationHighestLevelOfQualificationPostcodeV1GetResponseError)
 
 export const getEducationHighestLevelOfQualificationPostcodeV1GetUrl = (location: string,
     params?: EducationHighestLevelOfQualificationPostcodeV1GetParams,) => {
@@ -1988,23 +3441,56 @@ export const educationHighestLevelOfQualificationPostcodeV1Get = async (location
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EducationHighestLevelOfQualificationPostcodeV1Get200
   }
 );}
 
 
 
-export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse200 = {
+  data: EducationSchoolchildrenAndFullTimeStudentsPostcodeV1Get200
+  status: 200
 }
 
-;
-export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponseError = (educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponseDefault) & {
+export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponseSuccess = (educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponseError = (educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse401 | educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse402 | educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse403 | educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse404 | educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse429 | educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse = (educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponseError)
+export type educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse = (educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponseSuccess | educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponseError)
 
 export const getEducationSchoolchildrenAndFullTimeStudentsPostcodeV1GetUrl = (location: string,
     params?: EducationSchoolchildrenAndFullTimeStudentsPostcodeV1GetParams,) => {
@@ -2037,23 +3523,56 @@ export const educationSchoolchildrenAndFullTimeStudentsPostcodeV1Get = async (lo
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EducationSchoolchildrenAndFullTimeStudentsPostcodeV1Get200
   }
 );}
 
 
 
-export type environmentClosestGreenSpacesV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type environmentClosestGreenSpacesV1GetResponse200 = {
+  data: EnvironmentClosestGreenSpacesV1Get200
+  status: 200
 }
 
-;
-export type environmentClosestGreenSpacesV1GetResponseError = (environmentClosestGreenSpacesV1GetResponseDefault) & {
+export type environmentClosestGreenSpacesV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type environmentClosestGreenSpacesV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type environmentClosestGreenSpacesV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type environmentClosestGreenSpacesV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type environmentClosestGreenSpacesV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type environmentClosestGreenSpacesV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type environmentClosestGreenSpacesV1GetResponseSuccess = (environmentClosestGreenSpacesV1GetResponse200) & {
+  headers: Headers;
+};
+export type environmentClosestGreenSpacesV1GetResponseError = (environmentClosestGreenSpacesV1GetResponse401 | environmentClosestGreenSpacesV1GetResponse402 | environmentClosestGreenSpacesV1GetResponse403 | environmentClosestGreenSpacesV1GetResponse404 | environmentClosestGreenSpacesV1GetResponse429 | environmentClosestGreenSpacesV1GetResponse500) & {
   headers: Headers;
 };
 
-export type environmentClosestGreenSpacesV1GetResponse = (environmentClosestGreenSpacesV1GetResponseError)
+export type environmentClosestGreenSpacesV1GetResponse = (environmentClosestGreenSpacesV1GetResponseSuccess | environmentClosestGreenSpacesV1GetResponseError)
 
 export const getEnvironmentClosestGreenSpacesV1GetUrl = (location: string,
     params?: EnvironmentClosestGreenSpacesV1GetParams,) => {
@@ -2093,23 +3612,56 @@ export const environmentClosestGreenSpacesV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EnvironmentClosestGreenSpacesV1Get200
   }
 );}
 
 
 
-export type environmentFloodRiskV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type environmentFloodRiskV1GetResponse200 = {
+  data: EnvironmentFloodRiskV1Get200
+  status: 200
 }
 
-;
-export type environmentFloodRiskV1GetResponseError = (environmentFloodRiskV1GetResponseDefault) & {
+export type environmentFloodRiskV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type environmentFloodRiskV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type environmentFloodRiskV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type environmentFloodRiskV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type environmentFloodRiskV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type environmentFloodRiskV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type environmentFloodRiskV1GetResponseSuccess = (environmentFloodRiskV1GetResponse200) & {
+  headers: Headers;
+};
+export type environmentFloodRiskV1GetResponseError = (environmentFloodRiskV1GetResponse401 | environmentFloodRiskV1GetResponse402 | environmentFloodRiskV1GetResponse403 | environmentFloodRiskV1GetResponse404 | environmentFloodRiskV1GetResponse429 | environmentFloodRiskV1GetResponse500) & {
   headers: Headers;
 };
 
-export type environmentFloodRiskV1GetResponse = (environmentFloodRiskV1GetResponseError)
+export type environmentFloodRiskV1GetResponse = (environmentFloodRiskV1GetResponseSuccess | environmentFloodRiskV1GetResponseError)
 
 export const getEnvironmentFloodRiskV1GetUrl = (location: string,) => {
 
@@ -2133,23 +3685,56 @@ export const environmentFloodRiskV1Get = async (location: string, options?: Requ
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EnvironmentFloodRiskV1Get200
   }
 );}
 
 
 
-export type environmentFloodRiskV2GetResponseDefault = {
-  data: unknown
-  status: number
+export type environmentFloodRiskV2GetResponse200 = {
+  data: EnvironmentFloodRiskV2Get200
+  status: 200
 }
 
-;
-export type environmentFloodRiskV2GetResponseError = (environmentFloodRiskV2GetResponseDefault) & {
+export type environmentFloodRiskV2GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type environmentFloodRiskV2GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type environmentFloodRiskV2GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type environmentFloodRiskV2GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type environmentFloodRiskV2GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type environmentFloodRiskV2GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type environmentFloodRiskV2GetResponseSuccess = (environmentFloodRiskV2GetResponse200) & {
+  headers: Headers;
+};
+export type environmentFloodRiskV2GetResponseError = (environmentFloodRiskV2GetResponse401 | environmentFloodRiskV2GetResponse402 | environmentFloodRiskV2GetResponse403 | environmentFloodRiskV2GetResponse404 | environmentFloodRiskV2GetResponse429 | environmentFloodRiskV2GetResponse500) & {
   headers: Headers;
 };
 
-export type environmentFloodRiskV2GetResponse = (environmentFloodRiskV2GetResponseError)
+export type environmentFloodRiskV2GetResponse = (environmentFloodRiskV2GetResponseSuccess | environmentFloodRiskV2GetResponseError)
 
 export const getEnvironmentFloodRiskV2GetUrl = (location: string,) => {
 
@@ -2172,23 +3757,56 @@ export const environmentFloodRiskV2Get = async (location: string, options?: Requ
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EnvironmentFloodRiskV2Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponseError = (ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponseError = (ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse401 | ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse402 | ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse403 | ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse404 | ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse429 | ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse = (ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse = (ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetParams,) => {
@@ -2221,23 +3839,56 @@ export const ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1Get = asyn
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionEthnicGroupPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponseError = (ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponseError = (ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse401 | ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse402 | ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse403 | ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse404 | ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse429 | ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse = (ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse = (ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionEthnicGroupPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionEthnicGroupPostcodeV1GetParams,) => {
@@ -2270,23 +3921,56 @@ export const ethnicityLanguageAndReligionEthnicGroupPostcodeV1Get = async (locat
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionEthnicGroupPostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionHouseholdLanguagePostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponseError = (ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponseError = (ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse401 | ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse402 | ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse403 | ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse404 | ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse429 | ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse = (ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse = (ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetParams,) => {
@@ -2318,23 +4002,56 @@ export const ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1Get = async 
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionHouseholdLanguagePostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionMainLanguageDetailedPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponseError = (ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponseError = (ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse401 | ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse402 | ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse403 | ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse404 | ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse429 | ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse = (ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse = (ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetParams,) => {
@@ -2367,23 +4084,56 @@ export const ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1Get = asy
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionMainLanguageDetailedPostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponseError = (ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponseError = (ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse401 | ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse402 | ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse403 | ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse404 | ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse429 | ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse = (ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse = (ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetParams,) => {
@@ -2416,23 +4166,56 @@ export const ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1Get = a
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponseError = (ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponseError = (ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse401 | ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse402 | ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse403 | ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse404 | ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse429 | ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse = (ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse = (ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetParams,) => {
@@ -2465,23 +4248,56 @@ export const ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1Get = asyn
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponseError = (ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponseError = (ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse401 | ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse402 | ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse403 | ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse404 | ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse429 | ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse = (ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse = (ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetParams,) => {
@@ -2514,23 +4330,56 @@ export const ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcod
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponseError = (ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponseError = (ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse401 | ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse402 | ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse403 | ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse404 | ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse429 | ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse = (ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse = (ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetParams,) => {
@@ -2563,23 +4412,56 @@ export const ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1Get =
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionNationalIdentityUkPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponseError = (ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponseError = (ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse401 | ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse402 | ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse403 | ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse404 | ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse429 | ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse = (ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse = (ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetParams,) => {
@@ -2612,23 +4494,56 @@ export const ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1Get = async
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionNationalIdentityUkPostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionProficiencyInEnglishPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponseError = (ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponseError = (ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse401 | ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse402 | ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse403 | ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse404 | ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse429 | ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse = (ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse = (ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetParams,) => {
@@ -2661,23 +4576,56 @@ export const ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1Get = asy
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionProficiencyInEnglishPostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionReligionDetailedPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponseError = (ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponseError = (ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse401 | ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse402 | ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse403 | ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse404 | ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse429 | ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse = (ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse = (ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionReligionDetailedPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionReligionDetailedPostcodeV1GetParams,) => {
@@ -2710,23 +4658,56 @@ export const ethnicityLanguageAndReligionReligionDetailedPostcodeV1Get = async (
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionReligionDetailedPostcodeV1Get200
   }
 );}
 
 
 
-export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse200 = {
+  data: EthnicityLanguageAndReligionReligionByPostcodeV1Get200
+  status: 200
 }
 
-;
-export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponseError = (ethnicityLanguageAndReligionReligionByPostcodeV1GetResponseDefault) & {
+export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponseSuccess = (ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponseError = (ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse401 | ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse402 | ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse403 | ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse404 | ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse429 | ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse = (ethnicityLanguageAndReligionReligionByPostcodeV1GetResponseError)
+export type ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse = (ethnicityLanguageAndReligionReligionByPostcodeV1GetResponseSuccess | ethnicityLanguageAndReligionReligionByPostcodeV1GetResponseError)
 
 export const getEthnicityLanguageAndReligionReligionByPostcodeV1GetUrl = (location: string,
     params?: EthnicityLanguageAndReligionReligionByPostcodeV1GetParams,) => {
@@ -2759,23 +4740,56 @@ export const ethnicityLanguageAndReligionReligionByPostcodeV1Get = async (locati
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: EthnicityLanguageAndReligionReligionByPostcodeV1Get200
   }
 );}
 
 
 
-export type geographyPostcodeDetailsV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type geographyPostcodeDetailsV1GetResponse200 = {
+  data: GeographyPostcodeDetailsV1Get200
+  status: 200
 }
 
-;
-export type geographyPostcodeDetailsV1GetResponseError = (geographyPostcodeDetailsV1GetResponseDefault) & {
+export type geographyPostcodeDetailsV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type geographyPostcodeDetailsV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type geographyPostcodeDetailsV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type geographyPostcodeDetailsV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type geographyPostcodeDetailsV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type geographyPostcodeDetailsV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type geographyPostcodeDetailsV1GetResponseSuccess = (geographyPostcodeDetailsV1GetResponse200) & {
+  headers: Headers;
+};
+export type geographyPostcodeDetailsV1GetResponseError = (geographyPostcodeDetailsV1GetResponse401 | geographyPostcodeDetailsV1GetResponse402 | geographyPostcodeDetailsV1GetResponse403 | geographyPostcodeDetailsV1GetResponse404 | geographyPostcodeDetailsV1GetResponse429 | geographyPostcodeDetailsV1GetResponse500) & {
   headers: Headers;
 };
 
-export type geographyPostcodeDetailsV1GetResponse = (geographyPostcodeDetailsV1GetResponseError)
+export type geographyPostcodeDetailsV1GetResponse = (geographyPostcodeDetailsV1GetResponseSuccess | geographyPostcodeDetailsV1GetResponseError)
 
 export const getGeographyPostcodeDetailsV1GetUrl = (location: string,) => {
 
@@ -2798,23 +4812,56 @@ export const geographyPostcodeDetailsV1Get = async (location: string, options?: 
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: GeographyPostcodeDetailsV1Get200
   }
 );}
 
 
 
-export type healthDisabilityPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type healthDisabilityPostcodeV1GetResponse200 = {
+  data: HealthDisabilityPostcodeV1Get200
+  status: 200
 }
 
-;
-export type healthDisabilityPostcodeV1GetResponseError = (healthDisabilityPostcodeV1GetResponseDefault) & {
+export type healthDisabilityPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type healthDisabilityPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type healthDisabilityPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type healthDisabilityPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type healthDisabilityPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type healthDisabilityPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type healthDisabilityPostcodeV1GetResponseSuccess = (healthDisabilityPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type healthDisabilityPostcodeV1GetResponseError = (healthDisabilityPostcodeV1GetResponse401 | healthDisabilityPostcodeV1GetResponse402 | healthDisabilityPostcodeV1GetResponse403 | healthDisabilityPostcodeV1GetResponse404 | healthDisabilityPostcodeV1GetResponse429 | healthDisabilityPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type healthDisabilityPostcodeV1GetResponse = (healthDisabilityPostcodeV1GetResponseError)
+export type healthDisabilityPostcodeV1GetResponse = (healthDisabilityPostcodeV1GetResponseSuccess | healthDisabilityPostcodeV1GetResponseError)
 
 export const getHealthDisabilityPostcodeV1GetUrl = (location: string,
     params?: HealthDisabilityPostcodeV1GetParams,) => {
@@ -2847,23 +4894,56 @@ export const healthDisabilityPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HealthDisabilityPostcodeV1Get200
   }
 );}
 
 
 
-export type healthGeneralHealthPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type healthGeneralHealthPostcodeV1GetResponse200 = {
+  data: HealthGeneralHealthPostcodeV1Get200
+  status: 200
 }
 
-;
-export type healthGeneralHealthPostcodeV1GetResponseError = (healthGeneralHealthPostcodeV1GetResponseDefault) & {
+export type healthGeneralHealthPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type healthGeneralHealthPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type healthGeneralHealthPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type healthGeneralHealthPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type healthGeneralHealthPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type healthGeneralHealthPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type healthGeneralHealthPostcodeV1GetResponseSuccess = (healthGeneralHealthPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type healthGeneralHealthPostcodeV1GetResponseError = (healthGeneralHealthPostcodeV1GetResponse401 | healthGeneralHealthPostcodeV1GetResponse402 | healthGeneralHealthPostcodeV1GetResponse403 | healthGeneralHealthPostcodeV1GetResponse404 | healthGeneralHealthPostcodeV1GetResponse429 | healthGeneralHealthPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type healthGeneralHealthPostcodeV1GetResponse = (healthGeneralHealthPostcodeV1GetResponseError)
+export type healthGeneralHealthPostcodeV1GetResponse = (healthGeneralHealthPostcodeV1GetResponseSuccess | healthGeneralHealthPostcodeV1GetResponseError)
 
 export const getHealthGeneralHealthPostcodeV1GetUrl = (location: string,
     params?: HealthGeneralHealthPostcodeV1GetParams,) => {
@@ -2896,23 +4976,56 @@ export const healthGeneralHealthPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HealthGeneralHealthPostcodeV1Get200
   }
 );}
 
 
 
-export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse200 = {
+  data: HealthNumberOfDisabledPeopleInTheHouseholdPostcodeV1Get200
+  status: 200
 }
 
-;
-export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponseError = (healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponseDefault) & {
+export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponseSuccess = (healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponseError = (healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse401 | healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse402 | healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse403 | healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse404 | healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse429 | healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse = (healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponseError)
+export type healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse = (healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponseSuccess | healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponseError)
 
 export const getHealthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetUrl = (location: string,
     params?: HealthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetParams,) => {
@@ -2945,23 +5058,56 @@ export const healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1Get = async (lo
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HealthNumberOfDisabledPeopleInTheHouseholdPostcodeV1Get200
   }
 );}
 
 
 
-export type healthProvisionOfUnpaidCarePostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type healthProvisionOfUnpaidCarePostcodeV1GetResponse200 = {
+  data: HealthProvisionOfUnpaidCarePostcodeV1Get200
+  status: 200
 }
 
-;
-export type healthProvisionOfUnpaidCarePostcodeV1GetResponseError = (healthProvisionOfUnpaidCarePostcodeV1GetResponseDefault) & {
+export type healthProvisionOfUnpaidCarePostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type healthProvisionOfUnpaidCarePostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type healthProvisionOfUnpaidCarePostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type healthProvisionOfUnpaidCarePostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type healthProvisionOfUnpaidCarePostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type healthProvisionOfUnpaidCarePostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type healthProvisionOfUnpaidCarePostcodeV1GetResponseSuccess = (healthProvisionOfUnpaidCarePostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type healthProvisionOfUnpaidCarePostcodeV1GetResponseError = (healthProvisionOfUnpaidCarePostcodeV1GetResponse401 | healthProvisionOfUnpaidCarePostcodeV1GetResponse402 | healthProvisionOfUnpaidCarePostcodeV1GetResponse403 | healthProvisionOfUnpaidCarePostcodeV1GetResponse404 | healthProvisionOfUnpaidCarePostcodeV1GetResponse429 | healthProvisionOfUnpaidCarePostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type healthProvisionOfUnpaidCarePostcodeV1GetResponse = (healthProvisionOfUnpaidCarePostcodeV1GetResponseError)
+export type healthProvisionOfUnpaidCarePostcodeV1GetResponse = (healthProvisionOfUnpaidCarePostcodeV1GetResponseSuccess | healthProvisionOfUnpaidCarePostcodeV1GetResponseError)
 
 export const getHealthProvisionOfUnpaidCarePostcodeV1GetUrl = (location: string,
     params?: HealthProvisionOfUnpaidCarePostcodeV1GetParams,) => {
@@ -2995,23 +5141,56 @@ export const healthProvisionOfUnpaidCarePostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HealthProvisionOfUnpaidCarePostcodeV1Get200
   }
 );}
 
 
 
-export type housingAccommodationTypePostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingAccommodationTypePostcodeV1GetResponse200 = {
+  data: HousingAccommodationTypePostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingAccommodationTypePostcodeV1GetResponseError = (housingAccommodationTypePostcodeV1GetResponseDefault) & {
+export type housingAccommodationTypePostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingAccommodationTypePostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingAccommodationTypePostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingAccommodationTypePostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingAccommodationTypePostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingAccommodationTypePostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingAccommodationTypePostcodeV1GetResponseSuccess = (housingAccommodationTypePostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingAccommodationTypePostcodeV1GetResponseError = (housingAccommodationTypePostcodeV1GetResponse401 | housingAccommodationTypePostcodeV1GetResponse402 | housingAccommodationTypePostcodeV1GetResponse403 | housingAccommodationTypePostcodeV1GetResponse404 | housingAccommodationTypePostcodeV1GetResponse429 | housingAccommodationTypePostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingAccommodationTypePostcodeV1GetResponse = (housingAccommodationTypePostcodeV1GetResponseError)
+export type housingAccommodationTypePostcodeV1GetResponse = (housingAccommodationTypePostcodeV1GetResponseSuccess | housingAccommodationTypePostcodeV1GetResponseError)
 
 export const getHousingAccommodationTypePostcodeV1GetUrl = (location: string,
     params?: HousingAccommodationTypePostcodeV1GetParams,) => {
@@ -3062,23 +5241,56 @@ export const housingAccommodationTypePostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingAccommodationTypePostcodeV1Get200
   }
 );}
 
 
 
-export type housingCarOrVanAvailabilityPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingCarOrVanAvailabilityPostcodeV1GetResponse200 = {
+  data: HousingCarOrVanAvailabilityPostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingCarOrVanAvailabilityPostcodeV1GetResponseError = (housingCarOrVanAvailabilityPostcodeV1GetResponseDefault) & {
+export type housingCarOrVanAvailabilityPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingCarOrVanAvailabilityPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingCarOrVanAvailabilityPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingCarOrVanAvailabilityPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingCarOrVanAvailabilityPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingCarOrVanAvailabilityPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingCarOrVanAvailabilityPostcodeV1GetResponseSuccess = (housingCarOrVanAvailabilityPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingCarOrVanAvailabilityPostcodeV1GetResponseError = (housingCarOrVanAvailabilityPostcodeV1GetResponse401 | housingCarOrVanAvailabilityPostcodeV1GetResponse402 | housingCarOrVanAvailabilityPostcodeV1GetResponse403 | housingCarOrVanAvailabilityPostcodeV1GetResponse404 | housingCarOrVanAvailabilityPostcodeV1GetResponse429 | housingCarOrVanAvailabilityPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingCarOrVanAvailabilityPostcodeV1GetResponse = (housingCarOrVanAvailabilityPostcodeV1GetResponseError)
+export type housingCarOrVanAvailabilityPostcodeV1GetResponse = (housingCarOrVanAvailabilityPostcodeV1GetResponseSuccess | housingCarOrVanAvailabilityPostcodeV1GetResponseError)
 
 export const getHousingCarOrVanAvailabilityPostcodeV1GetUrl = (location: string,
     params?: HousingCarOrVanAvailabilityPostcodeV1GetParams,) => {
@@ -3129,23 +5341,56 @@ export const housingCarOrVanAvailabilityPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingCarOrVanAvailabilityPostcodeV1Get200
   }
 );}
 
 
 
-export type housingCentralHeatingPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingCentralHeatingPostcodeV1GetResponse200 = {
+  data: HousingCentralHeatingPostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingCentralHeatingPostcodeV1GetResponseError = (housingCentralHeatingPostcodeV1GetResponseDefault) & {
+export type housingCentralHeatingPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingCentralHeatingPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingCentralHeatingPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingCentralHeatingPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingCentralHeatingPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingCentralHeatingPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingCentralHeatingPostcodeV1GetResponseSuccess = (housingCentralHeatingPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingCentralHeatingPostcodeV1GetResponseError = (housingCentralHeatingPostcodeV1GetResponse401 | housingCentralHeatingPostcodeV1GetResponse402 | housingCentralHeatingPostcodeV1GetResponse403 | housingCentralHeatingPostcodeV1GetResponse404 | housingCentralHeatingPostcodeV1GetResponse429 | housingCentralHeatingPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingCentralHeatingPostcodeV1GetResponse = (housingCentralHeatingPostcodeV1GetResponseError)
+export type housingCentralHeatingPostcodeV1GetResponse = (housingCentralHeatingPostcodeV1GetResponseSuccess | housingCentralHeatingPostcodeV1GetResponseError)
 
 export const getHousingCentralHeatingPostcodeV1GetUrl = (location: string,
     params?: HousingCentralHeatingPostcodeV1GetParams,) => {
@@ -3177,23 +5422,56 @@ export const housingCentralHeatingPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingCentralHeatingPostcodeV1Get200
   }
 );}
 
 
 
-export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse200 = {
+  data: HousingCommunalEstablishmentManagementAndTypePostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponseError = (housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponseDefault) & {
+export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponseSuccess = (housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponseError = (housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse401 | housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse402 | housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse403 | housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse404 | housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse429 | housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse = (housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponseError)
+export type housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse = (housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponseSuccess | housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponseError)
 
 export const getHousingCommunalEstablishmentManagementAndTypePostcodeV1GetUrl = (location: string,
     params?: HousingCommunalEstablishmentManagementAndTypePostcodeV1GetParams,) => {
@@ -3237,23 +5515,56 @@ export const housingCommunalEstablishmentManagementAndTypePostcodeV1Get = async 
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingCommunalEstablishmentManagementAndTypePostcodeV1Get200
   }
 );}
 
 
 
-export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse200 = {
+  data: HousingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponseError = (housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponseDefault) & {
+export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponseSuccess = (housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponseError = (housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse401 | housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse402 | housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse403 | housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse404 | housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse429 | housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse = (housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponseError)
+export type housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse = (housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponseSuccess | housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponseError)
 
 export const getHousingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetUrl = (location: string,
     params?: HousingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetParams,) => {
@@ -3287,23 +5598,56 @@ export const housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1Get = asy
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1Get200
   }
 );}
 
 
 
-export type housingNumberOfBedroomsPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingNumberOfBedroomsPostcodeV1GetResponse200 = {
+  data: HousingNumberOfBedroomsPostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingNumberOfBedroomsPostcodeV1GetResponseError = (housingNumberOfBedroomsPostcodeV1GetResponseDefault) & {
+export type housingNumberOfBedroomsPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingNumberOfBedroomsPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingNumberOfBedroomsPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingNumberOfBedroomsPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingNumberOfBedroomsPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingNumberOfBedroomsPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingNumberOfBedroomsPostcodeV1GetResponseSuccess = (housingNumberOfBedroomsPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingNumberOfBedroomsPostcodeV1GetResponseError = (housingNumberOfBedroomsPostcodeV1GetResponse401 | housingNumberOfBedroomsPostcodeV1GetResponse402 | housingNumberOfBedroomsPostcodeV1GetResponse403 | housingNumberOfBedroomsPostcodeV1GetResponse404 | housingNumberOfBedroomsPostcodeV1GetResponse429 | housingNumberOfBedroomsPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingNumberOfBedroomsPostcodeV1GetResponse = (housingNumberOfBedroomsPostcodeV1GetResponseError)
+export type housingNumberOfBedroomsPostcodeV1GetResponse = (housingNumberOfBedroomsPostcodeV1GetResponseSuccess | housingNumberOfBedroomsPostcodeV1GetResponseError)
 
 export const getHousingNumberOfBedroomsPostcodeV1GetUrl = (location: string,
     params?: HousingNumberOfBedroomsPostcodeV1GetParams,) => {
@@ -3336,23 +5680,56 @@ export const housingNumberOfBedroomsPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingNumberOfBedroomsPostcodeV1Get200
   }
 );}
 
 
 
-export type housingNumberOfRoomsPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingNumberOfRoomsPostcodeV1GetResponse200 = {
+  data: HousingNumberOfRoomsPostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingNumberOfRoomsPostcodeV1GetResponseError = (housingNumberOfRoomsPostcodeV1GetResponseDefault) & {
+export type housingNumberOfRoomsPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingNumberOfRoomsPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingNumberOfRoomsPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingNumberOfRoomsPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingNumberOfRoomsPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingNumberOfRoomsPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingNumberOfRoomsPostcodeV1GetResponseSuccess = (housingNumberOfRoomsPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingNumberOfRoomsPostcodeV1GetResponseError = (housingNumberOfRoomsPostcodeV1GetResponse401 | housingNumberOfRoomsPostcodeV1GetResponse402 | housingNumberOfRoomsPostcodeV1GetResponse403 | housingNumberOfRoomsPostcodeV1GetResponse404 | housingNumberOfRoomsPostcodeV1GetResponse429 | housingNumberOfRoomsPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingNumberOfRoomsPostcodeV1GetResponse = (housingNumberOfRoomsPostcodeV1GetResponseError)
+export type housingNumberOfRoomsPostcodeV1GetResponse = (housingNumberOfRoomsPostcodeV1GetResponseSuccess | housingNumberOfRoomsPostcodeV1GetResponseError)
 
 export const getHousingNumberOfRoomsPostcodeV1GetUrl = (location: string,
     params?: HousingNumberOfRoomsPostcodeV1GetParams,) => {
@@ -3387,23 +5764,56 @@ export const housingNumberOfRoomsPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingNumberOfRoomsPostcodeV1Get200
   }
 );}
 
 
 
-export type housingOccupancyRatingForBedroomsPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingOccupancyRatingForBedroomsPostcodeV1GetResponse200 = {
+  data: HousingOccupancyRatingForBedroomsPostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingOccupancyRatingForBedroomsPostcodeV1GetResponseError = (housingOccupancyRatingForBedroomsPostcodeV1GetResponseDefault) & {
+export type housingOccupancyRatingForBedroomsPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingOccupancyRatingForBedroomsPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingOccupancyRatingForBedroomsPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingOccupancyRatingForBedroomsPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingOccupancyRatingForBedroomsPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingOccupancyRatingForBedroomsPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingOccupancyRatingForBedroomsPostcodeV1GetResponseSuccess = (housingOccupancyRatingForBedroomsPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingOccupancyRatingForBedroomsPostcodeV1GetResponseError = (housingOccupancyRatingForBedroomsPostcodeV1GetResponse401 | housingOccupancyRatingForBedroomsPostcodeV1GetResponse402 | housingOccupancyRatingForBedroomsPostcodeV1GetResponse403 | housingOccupancyRatingForBedroomsPostcodeV1GetResponse404 | housingOccupancyRatingForBedroomsPostcodeV1GetResponse429 | housingOccupancyRatingForBedroomsPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingOccupancyRatingForBedroomsPostcodeV1GetResponse = (housingOccupancyRatingForBedroomsPostcodeV1GetResponseError)
+export type housingOccupancyRatingForBedroomsPostcodeV1GetResponse = (housingOccupancyRatingForBedroomsPostcodeV1GetResponseSuccess | housingOccupancyRatingForBedroomsPostcodeV1GetResponseError)
 
 export const getHousingOccupancyRatingForBedroomsPostcodeV1GetUrl = (location: string,
     params?: HousingOccupancyRatingForBedroomsPostcodeV1GetParams,) => {
@@ -3452,23 +5862,56 @@ export const housingOccupancyRatingForBedroomsPostcodeV1Get = async (location: s
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingOccupancyRatingForBedroomsPostcodeV1Get200
   }
 );}
 
 
 
-export type housingOccupancyRatingForRoomsPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingOccupancyRatingForRoomsPostcodeV1GetResponse200 = {
+  data: HousingOccupancyRatingForRoomsPostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingOccupancyRatingForRoomsPostcodeV1GetResponseError = (housingOccupancyRatingForRoomsPostcodeV1GetResponseDefault) & {
+export type housingOccupancyRatingForRoomsPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingOccupancyRatingForRoomsPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingOccupancyRatingForRoomsPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingOccupancyRatingForRoomsPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingOccupancyRatingForRoomsPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingOccupancyRatingForRoomsPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingOccupancyRatingForRoomsPostcodeV1GetResponseSuccess = (housingOccupancyRatingForRoomsPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingOccupancyRatingForRoomsPostcodeV1GetResponseError = (housingOccupancyRatingForRoomsPostcodeV1GetResponse401 | housingOccupancyRatingForRoomsPostcodeV1GetResponse402 | housingOccupancyRatingForRoomsPostcodeV1GetResponse403 | housingOccupancyRatingForRoomsPostcodeV1GetResponse404 | housingOccupancyRatingForRoomsPostcodeV1GetResponse429 | housingOccupancyRatingForRoomsPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingOccupancyRatingForRoomsPostcodeV1GetResponse = (housingOccupancyRatingForRoomsPostcodeV1GetResponseError)
+export type housingOccupancyRatingForRoomsPostcodeV1GetResponse = (housingOccupancyRatingForRoomsPostcodeV1GetResponseSuccess | housingOccupancyRatingForRoomsPostcodeV1GetResponseError)
 
 export const getHousingOccupancyRatingForRoomsPostcodeV1GetUrl = (location: string,
     params?: HousingOccupancyRatingForRoomsPostcodeV1GetParams,) => {
@@ -3524,23 +5967,56 @@ export const housingOccupancyRatingForRoomsPostcodeV1Get = async (location: stri
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingOccupancyRatingForRoomsPostcodeV1Get200
   }
 );}
 
 
 
-export type housingPurposeOfSecondAddressPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingPurposeOfSecondAddressPostcodeV1GetResponse200 = {
+  data: HousingPurposeOfSecondAddressPostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingPurposeOfSecondAddressPostcodeV1GetResponseError = (housingPurposeOfSecondAddressPostcodeV1GetResponseDefault) & {
+export type housingPurposeOfSecondAddressPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingPurposeOfSecondAddressPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingPurposeOfSecondAddressPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingPurposeOfSecondAddressPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingPurposeOfSecondAddressPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingPurposeOfSecondAddressPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingPurposeOfSecondAddressPostcodeV1GetResponseSuccess = (housingPurposeOfSecondAddressPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingPurposeOfSecondAddressPostcodeV1GetResponseError = (housingPurposeOfSecondAddressPostcodeV1GetResponse401 | housingPurposeOfSecondAddressPostcodeV1GetResponse402 | housingPurposeOfSecondAddressPostcodeV1GetResponse403 | housingPurposeOfSecondAddressPostcodeV1GetResponse404 | housingPurposeOfSecondAddressPostcodeV1GetResponse429 | housingPurposeOfSecondAddressPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingPurposeOfSecondAddressPostcodeV1GetResponse = (housingPurposeOfSecondAddressPostcodeV1GetResponseError)
+export type housingPurposeOfSecondAddressPostcodeV1GetResponse = (housingPurposeOfSecondAddressPostcodeV1GetResponseSuccess | housingPurposeOfSecondAddressPostcodeV1GetResponseError)
 
 export const getHousingPurposeOfSecondAddressPostcodeV1GetUrl = (location: string,
     params?: HousingPurposeOfSecondAddressPostcodeV1GetParams,) => {
@@ -3573,23 +6049,56 @@ export const housingPurposeOfSecondAddressPostcodeV1Get = async (location: strin
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingPurposeOfSecondAddressPostcodeV1Get200
   }
 );}
 
 
 
-export type housingSecondAddressIndicatorPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingSecondAddressIndicatorPostcodeV1GetResponse200 = {
+  data: HousingSecondAddressIndicatorPostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingSecondAddressIndicatorPostcodeV1GetResponseError = (housingSecondAddressIndicatorPostcodeV1GetResponseDefault) & {
+export type housingSecondAddressIndicatorPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingSecondAddressIndicatorPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingSecondAddressIndicatorPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingSecondAddressIndicatorPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingSecondAddressIndicatorPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingSecondAddressIndicatorPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingSecondAddressIndicatorPostcodeV1GetResponseSuccess = (housingSecondAddressIndicatorPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingSecondAddressIndicatorPostcodeV1GetResponseError = (housingSecondAddressIndicatorPostcodeV1GetResponse401 | housingSecondAddressIndicatorPostcodeV1GetResponse402 | housingSecondAddressIndicatorPostcodeV1GetResponse403 | housingSecondAddressIndicatorPostcodeV1GetResponse404 | housingSecondAddressIndicatorPostcodeV1GetResponse429 | housingSecondAddressIndicatorPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingSecondAddressIndicatorPostcodeV1GetResponse = (housingSecondAddressIndicatorPostcodeV1GetResponseError)
+export type housingSecondAddressIndicatorPostcodeV1GetResponse = (housingSecondAddressIndicatorPostcodeV1GetResponseSuccess | housingSecondAddressIndicatorPostcodeV1GetResponseError)
 
 export const getHousingSecondAddressIndicatorPostcodeV1GetUrl = (location: string,
     params?: HousingSecondAddressIndicatorPostcodeV1GetParams,) => {
@@ -3630,23 +6139,56 @@ export const housingSecondAddressIndicatorPostcodeV1Get = async (location: strin
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingSecondAddressIndicatorPostcodeV1Get200
   }
 );}
 
 
 
-export type housingTenurePostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type housingTenurePostcodeV1GetResponse200 = {
+  data: HousingTenurePostcodeV1Get200
+  status: 200
 }
 
-;
-export type housingTenurePostcodeV1GetResponseError = (housingTenurePostcodeV1GetResponseDefault) & {
+export type housingTenurePostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type housingTenurePostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type housingTenurePostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type housingTenurePostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type housingTenurePostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type housingTenurePostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type housingTenurePostcodeV1GetResponseSuccess = (housingTenurePostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type housingTenurePostcodeV1GetResponseError = (housingTenurePostcodeV1GetResponse401 | housingTenurePostcodeV1GetResponse402 | housingTenurePostcodeV1GetResponse403 | housingTenurePostcodeV1GetResponse404 | housingTenurePostcodeV1GetResponse429 | housingTenurePostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type housingTenurePostcodeV1GetResponse = (housingTenurePostcodeV1GetResponseError)
+export type housingTenurePostcodeV1GetResponse = (housingTenurePostcodeV1GetResponseSuccess | housingTenurePostcodeV1GetResponseError)
 
 export const getHousingTenurePostcodeV1GetUrl = (location: string,
     params?: HousingTenurePostcodeV1GetParams,) => {
@@ -3691,23 +6233,56 @@ export const housingTenurePostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: HousingTenurePostcodeV1Get200
   }
 );}
 
 
 
-export type incomeMeanHouseholdIncomeByPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type incomeMeanHouseholdIncomeByPostcodeV1GetResponse200 = {
+  data: IncomeMeanHouseholdIncomeByPostcodeV1Get200
+  status: 200
 }
 
-;
-export type incomeMeanHouseholdIncomeByPostcodeV1GetResponseError = (incomeMeanHouseholdIncomeByPostcodeV1GetResponseDefault) & {
+export type incomeMeanHouseholdIncomeByPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type incomeMeanHouseholdIncomeByPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type incomeMeanHouseholdIncomeByPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type incomeMeanHouseholdIncomeByPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type incomeMeanHouseholdIncomeByPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type incomeMeanHouseholdIncomeByPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type incomeMeanHouseholdIncomeByPostcodeV1GetResponseSuccess = (incomeMeanHouseholdIncomeByPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type incomeMeanHouseholdIncomeByPostcodeV1GetResponseError = (incomeMeanHouseholdIncomeByPostcodeV1GetResponse401 | incomeMeanHouseholdIncomeByPostcodeV1GetResponse402 | incomeMeanHouseholdIncomeByPostcodeV1GetResponse403 | incomeMeanHouseholdIncomeByPostcodeV1GetResponse404 | incomeMeanHouseholdIncomeByPostcodeV1GetResponse429 | incomeMeanHouseholdIncomeByPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type incomeMeanHouseholdIncomeByPostcodeV1GetResponse = (incomeMeanHouseholdIncomeByPostcodeV1GetResponseError)
+export type incomeMeanHouseholdIncomeByPostcodeV1GetResponse = (incomeMeanHouseholdIncomeByPostcodeV1GetResponseSuccess | incomeMeanHouseholdIncomeByPostcodeV1GetResponseError)
 
 export const getIncomeMeanHouseholdIncomeByPostcodeV1GetUrl = (location: string,) => {
 
@@ -3732,23 +6307,56 @@ export const incomeMeanHouseholdIncomeByPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: IncomeMeanHouseholdIncomeByPostcodeV1Get200
   }
 );}
 
 
 
-export type internetBroadbandAvailabilityV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type internetBroadbandAvailabilityV1GetResponse200 = {
+  data: InternetBroadbandAvailabilityV1Get200
+  status: 200
 }
 
-;
-export type internetBroadbandAvailabilityV1GetResponseError = (internetBroadbandAvailabilityV1GetResponseDefault) & {
+export type internetBroadbandAvailabilityV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type internetBroadbandAvailabilityV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type internetBroadbandAvailabilityV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type internetBroadbandAvailabilityV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type internetBroadbandAvailabilityV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type internetBroadbandAvailabilityV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type internetBroadbandAvailabilityV1GetResponseSuccess = (internetBroadbandAvailabilityV1GetResponse200) & {
+  headers: Headers;
+};
+export type internetBroadbandAvailabilityV1GetResponseError = (internetBroadbandAvailabilityV1GetResponse401 | internetBroadbandAvailabilityV1GetResponse402 | internetBroadbandAvailabilityV1GetResponse403 | internetBroadbandAvailabilityV1GetResponse404 | internetBroadbandAvailabilityV1GetResponse429 | internetBroadbandAvailabilityV1GetResponse500) & {
   headers: Headers;
 };
 
-export type internetBroadbandAvailabilityV1GetResponse = (internetBroadbandAvailabilityV1GetResponseError)
+export type internetBroadbandAvailabilityV1GetResponse = (internetBroadbandAvailabilityV1GetResponseSuccess | internetBroadbandAvailabilityV1GetResponseError)
 
 export const getInternetBroadbandAvailabilityV1GetUrl = (location: string,) => {
 
@@ -3768,23 +6376,56 @@ export const internetBroadbandAvailabilityV1Get = async (location: string, optio
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: InternetBroadbandAvailabilityV1Get200
   }
 );}
 
 
 
-export type noiseClosestNoiseSourcesV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type noiseClosestNoiseSourcesV1GetResponse200 = {
+  data: NoiseClosestNoiseSourcesV1Get200
+  status: 200
 }
 
-;
-export type noiseClosestNoiseSourcesV1GetResponseError = (noiseClosestNoiseSourcesV1GetResponseDefault) & {
+export type noiseClosestNoiseSourcesV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type noiseClosestNoiseSourcesV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type noiseClosestNoiseSourcesV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type noiseClosestNoiseSourcesV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type noiseClosestNoiseSourcesV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type noiseClosestNoiseSourcesV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type noiseClosestNoiseSourcesV1GetResponseSuccess = (noiseClosestNoiseSourcesV1GetResponse200) & {
+  headers: Headers;
+};
+export type noiseClosestNoiseSourcesV1GetResponseError = (noiseClosestNoiseSourcesV1GetResponse401 | noiseClosestNoiseSourcesV1GetResponse402 | noiseClosestNoiseSourcesV1GetResponse403 | noiseClosestNoiseSourcesV1GetResponse404 | noiseClosestNoiseSourcesV1GetResponse429 | noiseClosestNoiseSourcesV1GetResponse500) & {
   headers: Headers;
 };
 
-export type noiseClosestNoiseSourcesV1GetResponse = (noiseClosestNoiseSourcesV1GetResponseError)
+export type noiseClosestNoiseSourcesV1GetResponse = (noiseClosestNoiseSourcesV1GetResponseSuccess | noiseClosestNoiseSourcesV1GetResponseError)
 
 export const getNoiseClosestNoiseSourcesV1GetUrl = (location: string,) => {
 
@@ -3812,7 +6453,8 @@ export const noiseClosestNoiseSourcesV1Get = async (location: string, options?: 
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: NoiseClosestNoiseSourcesV1Get200
   }
 );}
 
@@ -3823,12 +6465,44 @@ export type crimeRateInRadiusOverlayV1GetResponse200 = {
   status: 200
 }
 
+export type crimeRateInRadiusOverlayV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type crimeRateInRadiusOverlayV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type crimeRateInRadiusOverlayV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type crimeRateInRadiusOverlayV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type crimeRateInRadiusOverlayV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type crimeRateInRadiusOverlayV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
 export type crimeRateInRadiusOverlayV1GetResponseSuccess = (crimeRateInRadiusOverlayV1GetResponse200) & {
   headers: Headers;
 };
-;
+export type crimeRateInRadiusOverlayV1GetResponseError = (crimeRateInRadiusOverlayV1GetResponse401 | crimeRateInRadiusOverlayV1GetResponse402 | crimeRateInRadiusOverlayV1GetResponse403 | crimeRateInRadiusOverlayV1GetResponse404 | crimeRateInRadiusOverlayV1GetResponse429 | crimeRateInRadiusOverlayV1GetResponse500) & {
+  headers: Headers;
+};
 
-export type crimeRateInRadiusOverlayV1GetResponse = (crimeRateInRadiusOverlayV1GetResponseSuccess)
+export type crimeRateInRadiusOverlayV1GetResponse = (crimeRateInRadiusOverlayV1GetResponseSuccess | crimeRateInRadiusOverlayV1GetResponseError)
 
 export const getCrimeRateInRadiusOverlayV1GetUrl = (location: string,
     params?: CrimeRateInRadiusOverlayV1GetParams,) => {
@@ -3890,12 +6564,49 @@ export type environmentFloodRiskInRadiusOverlayV2GetResponse200 = {
   status: 200
 }
 
+export type environmentFloodRiskInRadiusOverlayV2GetResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type environmentFloodRiskInRadiusOverlayV2GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type environmentFloodRiskInRadiusOverlayV2GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type environmentFloodRiskInRadiusOverlayV2GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type environmentFloodRiskInRadiusOverlayV2GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type environmentFloodRiskInRadiusOverlayV2GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type environmentFloodRiskInRadiusOverlayV2GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
 export type environmentFloodRiskInRadiusOverlayV2GetResponseSuccess = (environmentFloodRiskInRadiusOverlayV2GetResponse200) & {
   headers: Headers;
 };
-;
+export type environmentFloodRiskInRadiusOverlayV2GetResponseError = (environmentFloodRiskInRadiusOverlayV2GetResponse400 | environmentFloodRiskInRadiusOverlayV2GetResponse401 | environmentFloodRiskInRadiusOverlayV2GetResponse402 | environmentFloodRiskInRadiusOverlayV2GetResponse403 | environmentFloodRiskInRadiusOverlayV2GetResponse404 | environmentFloodRiskInRadiusOverlayV2GetResponse429 | environmentFloodRiskInRadiusOverlayV2GetResponse500) & {
+  headers: Headers;
+};
 
-export type environmentFloodRiskInRadiusOverlayV2GetResponse = (environmentFloodRiskInRadiusOverlayV2GetResponseSuccess)
+export type environmentFloodRiskInRadiusOverlayV2GetResponse = (environmentFloodRiskInRadiusOverlayV2GetResponseSuccess | environmentFloodRiskInRadiusOverlayV2GetResponseError)
 
 export const getEnvironmentFloodRiskInRadiusOverlayV2GetUrl = (location: string,
     params?: EnvironmentFloodRiskInRadiusOverlayV2GetParams,) => {
@@ -3950,12 +6661,44 @@ export type noiseTransportInRadiusOverlayV1GetResponse200 = {
   status: 200
 }
 
+export type noiseTransportInRadiusOverlayV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type noiseTransportInRadiusOverlayV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type noiseTransportInRadiusOverlayV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type noiseTransportInRadiusOverlayV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type noiseTransportInRadiusOverlayV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type noiseTransportInRadiusOverlayV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
 export type noiseTransportInRadiusOverlayV1GetResponseSuccess = (noiseTransportInRadiusOverlayV1GetResponse200) & {
   headers: Headers;
 };
-;
+export type noiseTransportInRadiusOverlayV1GetResponseError = (noiseTransportInRadiusOverlayV1GetResponse401 | noiseTransportInRadiusOverlayV1GetResponse402 | noiseTransportInRadiusOverlayV1GetResponse403 | noiseTransportInRadiusOverlayV1GetResponse404 | noiseTransportInRadiusOverlayV1GetResponse429 | noiseTransportInRadiusOverlayV1GetResponse500) & {
+  headers: Headers;
+};
 
-export type noiseTransportInRadiusOverlayV1GetResponse = (noiseTransportInRadiusOverlayV1GetResponseSuccess)
+export type noiseTransportInRadiusOverlayV1GetResponse = (noiseTransportInRadiusOverlayV1GetResponseSuccess | noiseTransportInRadiusOverlayV1GetResponseError)
 
 export const getNoiseTransportInRadiusOverlayV1GetUrl = (location: string,
     params?: NoiseTransportInRadiusOverlayV1GetParams,) => {
@@ -4000,17 +6743,49 @@ export const noiseTransportInRadiusOverlayV1Get = async (location: string,
 
 
 
-export type planningApplicationsClosestV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type planningApplicationsClosestV1GetResponse200 = {
+  data: PlanningApplicationsClosestV1Get200
+  status: 200
 }
 
-;
-export type planningApplicationsClosestV1GetResponseError = (planningApplicationsClosestV1GetResponseDefault) & {
+export type planningApplicationsClosestV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type planningApplicationsClosestV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type planningApplicationsClosestV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type planningApplicationsClosestV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type planningApplicationsClosestV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type planningApplicationsClosestV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type planningApplicationsClosestV1GetResponseSuccess = (planningApplicationsClosestV1GetResponse200) & {
+  headers: Headers;
+};
+export type planningApplicationsClosestV1GetResponseError = (planningApplicationsClosestV1GetResponse401 | planningApplicationsClosestV1GetResponse402 | planningApplicationsClosestV1GetResponse403 | planningApplicationsClosestV1GetResponse404 | planningApplicationsClosestV1GetResponse429 | planningApplicationsClosestV1GetResponse500) & {
   headers: Headers;
 };
 
-export type planningApplicationsClosestV1GetResponse = (planningApplicationsClosestV1GetResponseError)
+export type planningApplicationsClosestV1GetResponse = (planningApplicationsClosestV1GetResponseSuccess | planningApplicationsClosestV1GetResponseError)
 
 export const getPlanningApplicationsClosestV1GetUrl = (location: string,
     params?: PlanningApplicationsClosestV1GetParams,) => {
@@ -4054,23 +6829,56 @@ export const planningApplicationsClosestV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: PlanningApplicationsClosestV1Get200
   }
 );}
 
 
 
-export type planningApplicationsInTileV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type planningApplicationsInTileV1GetResponse200 = {
+  data: PlanningApplicationsInTileV1Get200One
+  status: 200
 }
 
-;
-export type planningApplicationsInTileV1GetResponseError = (planningApplicationsInTileV1GetResponseDefault) & {
+export type planningApplicationsInTileV1GetResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type planningApplicationsInTileV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type planningApplicationsInTileV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type planningApplicationsInTileV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type planningApplicationsInTileV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type planningApplicationsInTileV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type planningApplicationsInTileV1GetResponseSuccess = (planningApplicationsInTileV1GetResponse200) & {
+  headers: Headers;
+};
+export type planningApplicationsInTileV1GetResponseError = (planningApplicationsInTileV1GetResponse400 | planningApplicationsInTileV1GetResponse401 | planningApplicationsInTileV1GetResponse402 | planningApplicationsInTileV1GetResponse403 | planningApplicationsInTileV1GetResponse429 | planningApplicationsInTileV1GetResponse500) & {
   headers: Headers;
 };
 
-export type planningApplicationsInTileV1GetResponse = (planningApplicationsInTileV1GetResponseError)
+export type planningApplicationsInTileV1GetResponse = (planningApplicationsInTileV1GetResponseSuccess | planningApplicationsInTileV1GetResponseError)
 
 export const getPlanningApplicationsInTileV1GetUrl = (params?: PlanningApplicationsInTileV1GetParams,
     z: number = 17,
@@ -4131,23 +6939,56 @@ export const planningApplicationsInTileV1Get = async (params?: PlanningApplicati
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: PlanningApplicationsInTileV1Get200One
   }
 );}
 
 
 
-export type planningApplicationsByIdV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type planningApplicationsByIdV1GetResponse200 = {
+  data: PlanningApplicationsByIdV1Get200
+  status: 200
 }
 
-;
-export type planningApplicationsByIdV1GetResponseError = (planningApplicationsByIdV1GetResponseDefault) & {
+export type planningApplicationsByIdV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type planningApplicationsByIdV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type planningApplicationsByIdV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type planningApplicationsByIdV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type planningApplicationsByIdV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type planningApplicationsByIdV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type planningApplicationsByIdV1GetResponseSuccess = (planningApplicationsByIdV1GetResponse200) & {
+  headers: Headers;
+};
+export type planningApplicationsByIdV1GetResponseError = (planningApplicationsByIdV1GetResponse401 | planningApplicationsByIdV1GetResponse402 | planningApplicationsByIdV1GetResponse403 | planningApplicationsByIdV1GetResponse404 | planningApplicationsByIdV1GetResponse429 | planningApplicationsByIdV1GetResponse500) & {
   headers: Headers;
 };
 
-export type planningApplicationsByIdV1GetResponse = (planningApplicationsByIdV1GetResponseError)
+export type planningApplicationsByIdV1GetResponse = (planningApplicationsByIdV1GetResponseSuccess | planningApplicationsByIdV1GetResponseError)
 
 export const getPlanningApplicationsByIdV1GetUrl = (id: string = '412d4ea97ea12574b24706899f257ebc',) => {
 
@@ -4178,23 +7019,56 @@ export const planningApplicationsByIdV1Get = async (id: string = '412d4ea97ea125
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: PlanningApplicationsByIdV1Get200
   }
 );}
 
 
 
-export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse200 = {
+  data: SexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1Get200
+  status: 200
 }
 
-;
-export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponseError = (sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponseDefault) & {
+export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponseSuccess = (sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponseError = (sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse401 | sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse402 | sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse403 | sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse404 | sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse429 | sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse = (sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponseError)
+export type sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse = (sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponseSuccess | sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponseError)
 
 export const getSexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetUrl = (location: string,
     params?: SexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetParams,) => {
@@ -4226,23 +7100,56 @@ export const sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1G
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: SexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1Get200
   }
 );}
 
 
 
-export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse200 = {
+  data: SexualOrientationAndGenderIdentityGenderIdentityPostcodeV1Get200
+  status: 200
 }
 
-;
-export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponseError = (sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponseDefault) & {
+export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponseSuccess = (sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponseError = (sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse401 | sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse402 | sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse403 | sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse404 | sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse429 | sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse = (sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponseError)
+export type sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse = (sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponseSuccess | sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponseError)
 
 export const getSexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetUrl = (location: string,
     params?: SexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetParams,) => {
@@ -4274,23 +7181,56 @@ export const sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1Get = asy
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: SexualOrientationAndGenderIdentityGenderIdentityPostcodeV1Get200
   }
 );}
 
 
 
-export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse200 = {
+  data: SexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1Get200
+  status: 200
 }
 
-;
-export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponseError = (sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponseDefault) & {
+export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponseSuccess = (sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponseError = (sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse401 | sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse402 | sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse403 | sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse404 | sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse429 | sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse = (sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponseError)
+export type sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse = (sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponseSuccess | sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponseError)
 
 export const getSexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetUrl = (location: string,
     params?: SexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetParams,) => {
@@ -4322,23 +7262,56 @@ export const sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcode
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: SexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1Get200
   }
 );}
 
 
 
-export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse200 = {
+  data: SexualOrientationAndGenderIdentitySexualOrientationPostcodeV1Get200
+  status: 200
 }
 
-;
-export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponseError = (sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponseDefault) & {
+export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponseSuccess = (sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponseError = (sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse401 | sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse402 | sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse403 | sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse404 | sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse429 | sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse = (sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponseError)
+export type sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse = (sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponseSuccess | sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponseError)
 
 export const getSexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetUrl = (location: string,
     params?: SexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetParams,) => {
@@ -4370,23 +7343,56 @@ export const sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1Get = 
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: SexualOrientationAndGenderIdentitySexualOrientationPostcodeV1Get200
   }
 );}
 
 
 
-export type transportClosestBusStopsV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type transportClosestBusStopsV1GetResponse200 = {
+  data: TransportClosestBusStopsV1Get200
+  status: 200
 }
 
-;
-export type transportClosestBusStopsV1GetResponseError = (transportClosestBusStopsV1GetResponseDefault) & {
+export type transportClosestBusStopsV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type transportClosestBusStopsV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type transportClosestBusStopsV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type transportClosestBusStopsV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type transportClosestBusStopsV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type transportClosestBusStopsV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type transportClosestBusStopsV1GetResponseSuccess = (transportClosestBusStopsV1GetResponse200) & {
+  headers: Headers;
+};
+export type transportClosestBusStopsV1GetResponseError = (transportClosestBusStopsV1GetResponse401 | transportClosestBusStopsV1GetResponse402 | transportClosestBusStopsV1GetResponse403 | transportClosestBusStopsV1GetResponse404 | transportClosestBusStopsV1GetResponse429 | transportClosestBusStopsV1GetResponse500) & {
   headers: Headers;
 };
 
-export type transportClosestBusStopsV1GetResponse = (transportClosestBusStopsV1GetResponseError)
+export type transportClosestBusStopsV1GetResponse = (transportClosestBusStopsV1GetResponseSuccess | transportClosestBusStopsV1GetResponseError)
 
 export const getTransportClosestBusStopsV1GetUrl = (location: string,
     params?: TransportClosestBusStopsV1GetParams,) => {
@@ -4449,23 +7455,56 @@ export const transportClosestBusStopsV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: TransportClosestBusStopsV1Get200
   }
 );}
 
 
 
-export type transportClosestLondonTransportStationsV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type transportClosestLondonTransportStationsV1GetResponse200 = {
+  data: TransportClosestLondonTransportStationsV1Get200
+  status: 200
 }
 
-;
-export type transportClosestLondonTransportStationsV1GetResponseError = (transportClosestLondonTransportStationsV1GetResponseDefault) & {
+export type transportClosestLondonTransportStationsV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type transportClosestLondonTransportStationsV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type transportClosestLondonTransportStationsV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type transportClosestLondonTransportStationsV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type transportClosestLondonTransportStationsV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type transportClosestLondonTransportStationsV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type transportClosestLondonTransportStationsV1GetResponseSuccess = (transportClosestLondonTransportStationsV1GetResponse200) & {
+  headers: Headers;
+};
+export type transportClosestLondonTransportStationsV1GetResponseError = (transportClosestLondonTransportStationsV1GetResponse401 | transportClosestLondonTransportStationsV1GetResponse402 | transportClosestLondonTransportStationsV1GetResponse403 | transportClosestLondonTransportStationsV1GetResponse404 | transportClosestLondonTransportStationsV1GetResponse429 | transportClosestLondonTransportStationsV1GetResponse500) & {
   headers: Headers;
 };
 
-export type transportClosestLondonTransportStationsV1GetResponse = (transportClosestLondonTransportStationsV1GetResponseError)
+export type transportClosestLondonTransportStationsV1GetResponse = (transportClosestLondonTransportStationsV1GetResponseSuccess | transportClosestLondonTransportStationsV1GetResponseError)
 
 export const getTransportClosestLondonTransportStationsV1GetUrl = (location: string,
     params?: TransportClosestLondonTransportStationsV1GetParams,) => {
@@ -4514,23 +7553,56 @@ export const transportClosestLondonTransportStationsV1Get = async (location: str
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: TransportClosestLondonTransportStationsV1Get200
   }
 );}
 
 
 
-export type transportClosestRailStationsV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type transportClosestRailStationsV1GetResponse200 = {
+  data: TransportClosestRailStationsV1Get200
+  status: 200
 }
 
-;
-export type transportClosestRailStationsV1GetResponseError = (transportClosestRailStationsV1GetResponseDefault) & {
+export type transportClosestRailStationsV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type transportClosestRailStationsV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type transportClosestRailStationsV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type transportClosestRailStationsV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type transportClosestRailStationsV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type transportClosestRailStationsV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type transportClosestRailStationsV1GetResponseSuccess = (transportClosestRailStationsV1GetResponse200) & {
+  headers: Headers;
+};
+export type transportClosestRailStationsV1GetResponseError = (transportClosestRailStationsV1GetResponse401 | transportClosestRailStationsV1GetResponse402 | transportClosestRailStationsV1GetResponse403 | transportClosestRailStationsV1GetResponse404 | transportClosestRailStationsV1GetResponse429 | transportClosestRailStationsV1GetResponse500) & {
   headers: Headers;
 };
 
-export type transportClosestRailStationsV1GetResponse = (transportClosestRailStationsV1GetResponseError)
+export type transportClosestRailStationsV1GetResponse = (transportClosestRailStationsV1GetResponseSuccess | transportClosestRailStationsV1GetResponseError)
 
 export const getTransportClosestRailStationsV1GetUrl = (location: string,
     params?: TransportClosestRailStationsV1GetParams,) => {
@@ -4559,23 +7631,56 @@ export const transportClosestRailStationsV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: TransportClosestRailStationsV1Get200
   }
 );}
 
 
 
-export type transportClosestRoadsV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type transportClosestRoadsV1GetResponse200 = {
+  data: TransportClosestRoadsV1Get200
+  status: 200
 }
 
-;
-export type transportClosestRoadsV1GetResponseError = (transportClosestRoadsV1GetResponseDefault) & {
+export type transportClosestRoadsV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type transportClosestRoadsV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type transportClosestRoadsV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type transportClosestRoadsV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type transportClosestRoadsV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type transportClosestRoadsV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type transportClosestRoadsV1GetResponseSuccess = (transportClosestRoadsV1GetResponse200) & {
+  headers: Headers;
+};
+export type transportClosestRoadsV1GetResponseError = (transportClosestRoadsV1GetResponse401 | transportClosestRoadsV1GetResponse402 | transportClosestRoadsV1GetResponse403 | transportClosestRoadsV1GetResponse404 | transportClosestRoadsV1GetResponse429 | transportClosestRoadsV1GetResponse500) & {
   headers: Headers;
 };
 
-export type transportClosestRoadsV1GetResponse = (transportClosestRoadsV1GetResponseError)
+export type transportClosestRoadsV1GetResponse = (transportClosestRoadsV1GetResponseSuccess | transportClosestRoadsV1GetResponseError)
 
 export const getTransportClosestRoadsV1GetUrl = (location: string,) => {
 
@@ -4631,23 +7736,56 @@ export const transportClosestRoadsV1Get = async (location: string, options?: Req
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: TransportClosestRoadsV1Get200
   }
 );}
 
 
 
-export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse200 = {
+  data: WorkAndTravelDistanceTravelledToWorkPostcodeV1Get200
+  status: 200
 }
 
-;
-export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponseError = (workAndTravelDistanceTravelledToWorkPostcodeV1GetResponseDefault) & {
+export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponseSuccess = (workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponseError = (workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse401 | workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse402 | workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse403 | workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse404 | workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse429 | workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse = (workAndTravelDistanceTravelledToWorkPostcodeV1GetResponseError)
+export type workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse = (workAndTravelDistanceTravelledToWorkPostcodeV1GetResponseSuccess | workAndTravelDistanceTravelledToWorkPostcodeV1GetResponseError)
 
 export const getWorkAndTravelDistanceTravelledToWorkPostcodeV1GetUrl = (location: string,
     params?: WorkAndTravelDistanceTravelledToWorkPostcodeV1GetParams,) => {
@@ -4682,23 +7820,56 @@ export const workAndTravelDistanceTravelledToWorkPostcodeV1Get = async (location
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: WorkAndTravelDistanceTravelledToWorkPostcodeV1Get200
   }
 );}
 
 
 
-export type workAndTravelEconomicActivityStatusPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type workAndTravelEconomicActivityStatusPostcodeV1GetResponse200 = {
+  data: WorkAndTravelEconomicActivityStatusPostcodeV1Get200
+  status: 200
 }
 
-;
-export type workAndTravelEconomicActivityStatusPostcodeV1GetResponseError = (workAndTravelEconomicActivityStatusPostcodeV1GetResponseDefault) & {
+export type workAndTravelEconomicActivityStatusPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type workAndTravelEconomicActivityStatusPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type workAndTravelEconomicActivityStatusPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type workAndTravelEconomicActivityStatusPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type workAndTravelEconomicActivityStatusPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type workAndTravelEconomicActivityStatusPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type workAndTravelEconomicActivityStatusPostcodeV1GetResponseSuccess = (workAndTravelEconomicActivityStatusPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type workAndTravelEconomicActivityStatusPostcodeV1GetResponseError = (workAndTravelEconomicActivityStatusPostcodeV1GetResponse401 | workAndTravelEconomicActivityStatusPostcodeV1GetResponse402 | workAndTravelEconomicActivityStatusPostcodeV1GetResponse403 | workAndTravelEconomicActivityStatusPostcodeV1GetResponse404 | workAndTravelEconomicActivityStatusPostcodeV1GetResponse429 | workAndTravelEconomicActivityStatusPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type workAndTravelEconomicActivityStatusPostcodeV1GetResponse = (workAndTravelEconomicActivityStatusPostcodeV1GetResponseError)
+export type workAndTravelEconomicActivityStatusPostcodeV1GetResponse = (workAndTravelEconomicActivityStatusPostcodeV1GetResponseSuccess | workAndTravelEconomicActivityStatusPostcodeV1GetResponseError)
 
 export const getWorkAndTravelEconomicActivityStatusPostcodeV1GetUrl = (location: string,
     params?: WorkAndTravelEconomicActivityStatusPostcodeV1GetParams,) => {
@@ -4738,23 +7909,56 @@ export const workAndTravelEconomicActivityStatusPostcodeV1Get = async (location:
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: WorkAndTravelEconomicActivityStatusPostcodeV1Get200
   }
 );}
 
 
 
-export type workAndTravelEmploymentHistoryPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type workAndTravelEmploymentHistoryPostcodeV1GetResponse200 = {
+  data: WorkAndTravelEmploymentHistoryPostcodeV1Get200
+  status: 200
 }
 
-;
-export type workAndTravelEmploymentHistoryPostcodeV1GetResponseError = (workAndTravelEmploymentHistoryPostcodeV1GetResponseDefault) & {
+export type workAndTravelEmploymentHistoryPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type workAndTravelEmploymentHistoryPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type workAndTravelEmploymentHistoryPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type workAndTravelEmploymentHistoryPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type workAndTravelEmploymentHistoryPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type workAndTravelEmploymentHistoryPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type workAndTravelEmploymentHistoryPostcodeV1GetResponseSuccess = (workAndTravelEmploymentHistoryPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type workAndTravelEmploymentHistoryPostcodeV1GetResponseError = (workAndTravelEmploymentHistoryPostcodeV1GetResponse401 | workAndTravelEmploymentHistoryPostcodeV1GetResponse402 | workAndTravelEmploymentHistoryPostcodeV1GetResponse403 | workAndTravelEmploymentHistoryPostcodeV1GetResponse404 | workAndTravelEmploymentHistoryPostcodeV1GetResponse429 | workAndTravelEmploymentHistoryPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type workAndTravelEmploymentHistoryPostcodeV1GetResponse = (workAndTravelEmploymentHistoryPostcodeV1GetResponseError)
+export type workAndTravelEmploymentHistoryPostcodeV1GetResponse = (workAndTravelEmploymentHistoryPostcodeV1GetResponseSuccess | workAndTravelEmploymentHistoryPostcodeV1GetResponseError)
 
 export const getWorkAndTravelEmploymentHistoryPostcodeV1GetUrl = (location: string,
     params?: WorkAndTravelEmploymentHistoryPostcodeV1GetParams,) => {
@@ -4791,23 +7995,56 @@ export const workAndTravelEmploymentHistoryPostcodeV1Get = async (location: stri
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: WorkAndTravelEmploymentHistoryPostcodeV1Get200
   }
 );}
 
 
 
-export type workAndTravelHoursWorkedPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type workAndTravelHoursWorkedPostcodeV1GetResponse200 = {
+  data: WorkAndTravelHoursWorkedPostcodeV1Get200
+  status: 200
 }
 
-;
-export type workAndTravelHoursWorkedPostcodeV1GetResponseError = (workAndTravelHoursWorkedPostcodeV1GetResponseDefault) & {
+export type workAndTravelHoursWorkedPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type workAndTravelHoursWorkedPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type workAndTravelHoursWorkedPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type workAndTravelHoursWorkedPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type workAndTravelHoursWorkedPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type workAndTravelHoursWorkedPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type workAndTravelHoursWorkedPostcodeV1GetResponseSuccess = (workAndTravelHoursWorkedPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type workAndTravelHoursWorkedPostcodeV1GetResponseError = (workAndTravelHoursWorkedPostcodeV1GetResponse401 | workAndTravelHoursWorkedPostcodeV1GetResponse402 | workAndTravelHoursWorkedPostcodeV1GetResponse403 | workAndTravelHoursWorkedPostcodeV1GetResponse404 | workAndTravelHoursWorkedPostcodeV1GetResponse429 | workAndTravelHoursWorkedPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type workAndTravelHoursWorkedPostcodeV1GetResponse = (workAndTravelHoursWorkedPostcodeV1GetResponseError)
+export type workAndTravelHoursWorkedPostcodeV1GetResponse = (workAndTravelHoursWorkedPostcodeV1GetResponseSuccess | workAndTravelHoursWorkedPostcodeV1GetResponseError)
 
 export const getWorkAndTravelHoursWorkedPostcodeV1GetUrl = (location: string,
     params?: WorkAndTravelHoursWorkedPostcodeV1GetParams,) => {
@@ -4839,23 +8076,56 @@ export const workAndTravelHoursWorkedPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: WorkAndTravelHoursWorkedPostcodeV1Get200
   }
 );}
 
 
 
-export type workAndTravelIndustryPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type workAndTravelIndustryPostcodeV1GetResponse200 = {
+  data: WorkAndTravelIndustryPostcodeV1Get200
+  status: 200
 }
 
-;
-export type workAndTravelIndustryPostcodeV1GetResponseError = (workAndTravelIndustryPostcodeV1GetResponseDefault) & {
+export type workAndTravelIndustryPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type workAndTravelIndustryPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type workAndTravelIndustryPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type workAndTravelIndustryPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type workAndTravelIndustryPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type workAndTravelIndustryPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type workAndTravelIndustryPostcodeV1GetResponseSuccess = (workAndTravelIndustryPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type workAndTravelIndustryPostcodeV1GetResponseError = (workAndTravelIndustryPostcodeV1GetResponse401 | workAndTravelIndustryPostcodeV1GetResponse402 | workAndTravelIndustryPostcodeV1GetResponse403 | workAndTravelIndustryPostcodeV1GetResponse404 | workAndTravelIndustryPostcodeV1GetResponse429 | workAndTravelIndustryPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type workAndTravelIndustryPostcodeV1GetResponse = (workAndTravelIndustryPostcodeV1GetResponseError)
+export type workAndTravelIndustryPostcodeV1GetResponse = (workAndTravelIndustryPostcodeV1GetResponseSuccess | workAndTravelIndustryPostcodeV1GetResponseError)
 
 export const getWorkAndTravelIndustryPostcodeV1GetUrl = (location: string,
     params?: WorkAndTravelIndustryPostcodeV1GetParams,) => {
@@ -4888,23 +8158,56 @@ export const workAndTravelIndustryPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: WorkAndTravelIndustryPostcodeV1Get200
   }
 );}
 
 
 
-export type workAndTravelMethodUsedToTravelToWorkV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type workAndTravelMethodUsedToTravelToWorkV1GetResponse200 = {
+  data: WorkAndTravelMethodUsedToTravelToWorkV1Get200
+  status: 200
 }
 
-;
-export type workAndTravelMethodUsedToTravelToWorkV1GetResponseError = (workAndTravelMethodUsedToTravelToWorkV1GetResponseDefault) & {
+export type workAndTravelMethodUsedToTravelToWorkV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type workAndTravelMethodUsedToTravelToWorkV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type workAndTravelMethodUsedToTravelToWorkV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type workAndTravelMethodUsedToTravelToWorkV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type workAndTravelMethodUsedToTravelToWorkV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type workAndTravelMethodUsedToTravelToWorkV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type workAndTravelMethodUsedToTravelToWorkV1GetResponseSuccess = (workAndTravelMethodUsedToTravelToWorkV1GetResponse200) & {
+  headers: Headers;
+};
+export type workAndTravelMethodUsedToTravelToWorkV1GetResponseError = (workAndTravelMethodUsedToTravelToWorkV1GetResponse401 | workAndTravelMethodUsedToTravelToWorkV1GetResponse402 | workAndTravelMethodUsedToTravelToWorkV1GetResponse403 | workAndTravelMethodUsedToTravelToWorkV1GetResponse404 | workAndTravelMethodUsedToTravelToWorkV1GetResponse429 | workAndTravelMethodUsedToTravelToWorkV1GetResponse500) & {
   headers: Headers;
 };
 
-export type workAndTravelMethodUsedToTravelToWorkV1GetResponse = (workAndTravelMethodUsedToTravelToWorkV1GetResponseError)
+export type workAndTravelMethodUsedToTravelToWorkV1GetResponse = (workAndTravelMethodUsedToTravelToWorkV1GetResponseSuccess | workAndTravelMethodUsedToTravelToWorkV1GetResponseError)
 
 export const getWorkAndTravelMethodUsedToTravelToWorkV1GetUrl = (location: string,
     params?: WorkAndTravelMethodUsedToTravelToWorkV1GetParams,) => {
@@ -4939,23 +8242,56 @@ export const workAndTravelMethodUsedToTravelToWorkV1Get = async (location: strin
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: WorkAndTravelMethodUsedToTravelToWorkV1Get200
   }
 );}
 
 
 
-export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse200 = {
+  data: WorkAndTravelNsSecOccupationTypesAffluencePostcodeV1Get200
+  status: 200
 }
 
-;
-export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponseError = (workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponseDefault) & {
+export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponseSuccess = (workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponseError = (workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse401 | workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse402 | workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse403 | workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse404 | workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse429 | workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse = (workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponseError)
+export type workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse = (workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponseSuccess | workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponseError)
 
 export const getWorkAndTravelNsSecOccupationTypesAffluencePostcodeV1GetUrl = (location: string,
     params?: WorkAndTravelNsSecOccupationTypesAffluencePostcodeV1GetParams,) => {
@@ -4989,23 +8325,56 @@ export const workAndTravelNsSecOccupationTypesAffluencePostcodeV1Get = async (lo
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: WorkAndTravelNsSecOccupationTypesAffluencePostcodeV1Get200
   }
 );}
 
 
 
-export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponse200 = {
+  data: WorkAndTravelOccupationMinorGroupsPostcodeV1Get200
+  status: 200
 }
 
-;
-export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponseError = (workAndTravelOccupationMinorGroupsPostcodeV1GetResponseDefault) & {
+export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponseSuccess = (workAndTravelOccupationMinorGroupsPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponseError = (workAndTravelOccupationMinorGroupsPostcodeV1GetResponse401 | workAndTravelOccupationMinorGroupsPostcodeV1GetResponse402 | workAndTravelOccupationMinorGroupsPostcodeV1GetResponse403 | workAndTravelOccupationMinorGroupsPostcodeV1GetResponse404 | workAndTravelOccupationMinorGroupsPostcodeV1GetResponse429 | workAndTravelOccupationMinorGroupsPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponse = (workAndTravelOccupationMinorGroupsPostcodeV1GetResponseError)
+export type workAndTravelOccupationMinorGroupsPostcodeV1GetResponse = (workAndTravelOccupationMinorGroupsPostcodeV1GetResponseSuccess | workAndTravelOccupationMinorGroupsPostcodeV1GetResponseError)
 
 export const getWorkAndTravelOccupationMinorGroupsPostcodeV1GetUrl = (location: string,
     params?: WorkAndTravelOccupationMinorGroupsPostcodeV1GetParams,) => {
@@ -5037,23 +8406,56 @@ export const workAndTravelOccupationMinorGroupsPostcodeV1Get = async (location: 
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: WorkAndTravelOccupationMinorGroupsPostcodeV1Get200
   }
 );}
 
 
 
-export type workAndTravelOccupationPostcodeV1GetResponseDefault = {
-  data: unknown
-  status: number
+export type workAndTravelOccupationPostcodeV1GetResponse200 = {
+  data: WorkAndTravelOccupationPostcodeV1Get200
+  status: 200
 }
 
-;
-export type workAndTravelOccupationPostcodeV1GetResponseError = (workAndTravelOccupationPostcodeV1GetResponseDefault) & {
+export type workAndTravelOccupationPostcodeV1GetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type workAndTravelOccupationPostcodeV1GetResponse402 = {
+  data: ErrorResponse
+  status: 402
+}
+
+export type workAndTravelOccupationPostcodeV1GetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type workAndTravelOccupationPostcodeV1GetResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type workAndTravelOccupationPostcodeV1GetResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type workAndTravelOccupationPostcodeV1GetResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type workAndTravelOccupationPostcodeV1GetResponseSuccess = (workAndTravelOccupationPostcodeV1GetResponse200) & {
+  headers: Headers;
+};
+export type workAndTravelOccupationPostcodeV1GetResponseError = (workAndTravelOccupationPostcodeV1GetResponse401 | workAndTravelOccupationPostcodeV1GetResponse402 | workAndTravelOccupationPostcodeV1GetResponse403 | workAndTravelOccupationPostcodeV1GetResponse404 | workAndTravelOccupationPostcodeV1GetResponse429 | workAndTravelOccupationPostcodeV1GetResponse500) & {
   headers: Headers;
 };
 
-export type workAndTravelOccupationPostcodeV1GetResponse = (workAndTravelOccupationPostcodeV1GetResponseError)
+export type workAndTravelOccupationPostcodeV1GetResponse = (workAndTravelOccupationPostcodeV1GetResponseSuccess | workAndTravelOccupationPostcodeV1GetResponseError)
 
 export const getWorkAndTravelOccupationPostcodeV1GetUrl = (location: string,
     params?: WorkAndTravelOccupationPostcodeV1GetParams,) => {
@@ -5085,6 +8487,7 @@ export const workAndTravelOccupationPostcodeV1Get = async (location: string,
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: WorkAndTravelOccupationPostcodeV1Get200
   }
 );}
