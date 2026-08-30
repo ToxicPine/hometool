@@ -1,6 +1,6 @@
 {
   "workspace": ["packages/*"],
-  "exclude": ["clients", "schemas"],
+  "exclude": ["clients", "schemas", ".agents"],
   "imports": {
     "geojson": "npm:@types/geojson@^7946.0.16",
     "zod": "npm:zod@4.4.3",
