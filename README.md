@@ -9,8 +9,6 @@ the resulting shortlist on a map.
 within a chosen time. `--from` shows where you can get to from a location;
 `--to` shows where you could live and still reach it. Other TravelTime commands
 check exact routes, distances and travel times.
-`fetch-geojson-maps residential-areas` provides polygons marking London’s
-residential land, which can be used to remove irrelevant land from a search.
 
 `geojson-ops` combines results. `geojson-ops intersection` produces the
 geographic area shared by every selected polygon, while `geojson-ops union`
@@ -37,11 +35,10 @@ or after Rightmove because both retain the existing contents.
 flood risk, broadband, planning and area statistics. It works for early area
 comparisons or later checks on shortlisted homes.
 
-A commute-first search can intersect reverse isochrones, restrict the result to
-residential land, then add homes and nearby places. A neighbourhood-first search
-can compare places around several centres before searching Rightmove. A
-market-first search can collect homes across a broad area and later keep only
-those inside stricter travel-time areas.
+A commute-first search can intersect reverse isochrones, then add homes and
+nearby places. A neighbourhood-first search can compare places around several
+centres before searching Rightmove. A market-first search can collect homes
+across a broad area and later keep only those inside stricter travel-time areas.
 
 The viewer opens any intermediate or finished map file without changing it:
 
