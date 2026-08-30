@@ -18,19 +18,27 @@ export function describeError(error: unknown): string {
  * throwing a CliError is the one way for library and command code alike to
  * fail: no stderr plumbing, no ad-hoc `exitCode` properties, and no
  * fabricated ZodErrors to borrow the runner's formatting.
+ *
+ * `message` is this codebase's own vocabulary — never interpolate text a
+ * server or runtime composed into it. Foreign prose (an API error body,
+ * a driver's message) goes in `details`: the boundary that caught the
+ * error delivers it already safe ({@linkcode exciseSecret} where a case
+ * calls for it), and the runner only bounds and indents it.
  */
 export class CliError extends Error {
   readonly exitCode: number;
+  readonly details?: string;
 
   constructor(
     message: string,
-    options: { exitCode?: number; cause?: unknown } = {},
+    options: { exitCode?: number; cause?: unknown; details?: string } = {},
   ) {
     // Passed straight through: Error only installs `cause` when the key is
     // present, so an options object without one leaves it uninstalled.
     super(message, options);
     this.name = "CliError";
     this.exitCode = options.exitCode ?? EXIT_FAILURE;
+    this.details = options.details;
   }
 }
 
@@ -41,4 +49,21 @@ export function renderIssues(error: z.ZodError): string {
       ? `  ${issue.path.map(String).join(".")}: ${issue.message}`
       : `  ${issue.message}`
   ).join("\n");
+}
+
+/**
+ * Removes one known credential from prose about to be relayed, verbatim
+ * and percent-encoded. This is exact-value excision for an enumerated
+ * case — a server echoing back the request URL that carried the
+ * credential — applied by the boundary that knows both the case and the
+ * value. It is not a channel-wide scrubber; text with no such case never
+ * passes through it.
+ */
+export function exciseSecret(text: string, secret: string): string {
+  if (secret === "") {
+    return text;
+  }
+  return text
+    .replaceAll(secret, "[redacted]")
+    .replaceAll(encodeURIComponent(secret), "[redacted]");
 }

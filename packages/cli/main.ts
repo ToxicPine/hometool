@@ -188,23 +188,43 @@ function reservedOptionNames(
     .filter((name) => name === "help" || name === "h");
 }
 
+/** How much foreign prose an error may carry to the terminal. */
+const MAX_DETAILS_LENGTH = 400;
+
+function boundDetails(details: string): string {
+  return details.length > MAX_DETAILS_LENGTH
+    ? `${details.slice(0, MAX_DETAILS_LENGTH)}…`
+    : details;
+}
+
+// The walk stops at the first link that is not a CliError: that link's own
+// message still gives context, but whatever hangs beneath it is the
+// runtime's business — a fetch failure's cause carries the raw request
+// URL, credentials included, and the chain must not follow it there.
 function causeChain(error: Error): string[] {
   const messages: string[] = [];
   let cause = error.cause;
   while (cause !== undefined) {
+    if (cause instanceof CliError) {
+      messages.push(cause.message);
+      cause = cause.cause;
+      continue;
+    }
     messages.push(describeError(cause));
-    cause = cause instanceof Error ? cause.cause : undefined;
+    break;
   }
   return messages;
 }
 
-// Only a CliError's causes are printed. Its links are written for the person
-// running the command, whereas a plain Error's cause is whatever the runtime
-// threw — crystalroof redacts secrets into its own messages precisely because
-// the causes behind them hold raw URLs, and those must not reach stderr.
+// A CliError renders as its authored message, then the foreign detail its
+// boundary already made safe — bounded here, never re-inspected — then the
+// cause chain.
 function renderCliError(error: CliError): string {
   return [
     `error: ${error.message}`,
+    ...(error.details === undefined
+      ? []
+      : [`  ${boundDetails(error.details)}`]),
     ...causeChain(error).map((message) => `  caused by: ${message}`),
     "",
   ].join("\n");

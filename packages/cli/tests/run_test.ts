@@ -143,19 +143,60 @@ Deno.test("a CliError prints its message, its exit code and its causes", async (
   const failing = command(() => {
     throw new CliError("could not save the region", {
       exitCode: 4,
-      cause: new Error("permission denied", { cause: "EACCES" }),
+      cause: new CliError("the tile cache is read-only", {
+        cause: new Error("permission denied", { cause: "EACCES" }),
+      }),
     });
   });
   const { code, stderr } = await run(["demo"], {
     commands: { demo: failing },
   });
   assertEquals(code, 4);
+  // CliError links are ours and the walk continues through them; the first
+  // foreign link still speaks, but nothing beneath it does — a runtime
+  // cause can carry a credentialled URL, and the chain must not go there.
   assertEquals(
     stderr,
     [
       "error: could not save the region",
+      "  caused by: the tile cache is read-only",
       "  caused by: permission denied",
-      "  caused by: EACCES",
+      "",
+    ].join("\n"),
+  );
+});
+
+Deno.test("a foreign cause's own chain is never printed", async () => {
+  const failing = command(() => {
+    throw new CliError("could not fetch listings", {
+      cause: new TypeError("fetch failed", {
+        cause: new Error("https://api.example/v1?api_key=SECRETVALUE failed"),
+      }),
+    });
+  });
+  const { stderr } = await run(["demo"], { commands: { demo: failing } });
+  assertEquals(
+    stderr,
+    [
+      "error: could not fetch listings",
+      "  caused by: fetch failed",
+      "",
+    ].join("\n"),
+  );
+});
+
+Deno.test("details are indented and bounded, and the message is not", async () => {
+  const failing = command(() => {
+    throw new CliError("the API rejected the request", {
+      details: "y".repeat(450),
+    });
+  });
+  const { stderr } = await run(["demo"], { commands: { demo: failing } });
+  assertEquals(
+    stderr,
+    [
+      "error: the API rejected the request",
+      `  ${"y".repeat(400)}…`,
       "",
     ].join("\n"),
   );
