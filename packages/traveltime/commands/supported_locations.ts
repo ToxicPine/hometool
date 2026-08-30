@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { supportedLocations } from "../../../clients/traveltime/generated/client.ts";
-import { SupportedLocationsBody } from "../../../clients/traveltime/generated/schemas/supportedLocationsBody.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+import { supportedLocations } from "@traveltime-client/generated/client.ts";
+import { SupportedLocationsBody } from "@traveltime-client/generated/schemas/supportedLocationsBody.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
 import { locationValue, repeatableOption } from "../lib/options.ts";
@@ -60,9 +60,9 @@ Examples:
   traveltime supported-locations --location 51.507,-0.128 --location 35.68,139.69
   traveltime supported-locations --location office=51.507,-0.128
 
-Note: write --location=<lat,lng> (equals form) when the latitude is negative.
+${ENV_HELP}
 
-${ENV_HELP}`,
+${EXIT_CODES_HELP}`,
   argsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {

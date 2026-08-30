@@ -1,14 +1,15 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { timeFilterGet } from "../../../clients/traveltime/generated/client.ts";
-import { TimeFilterGetParams } from "../../../clients/traveltime/generated/schemas/timeFilterGetParams.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+import { timeFilterGet } from "@traveltime-client/generated/client.ts";
+import { TimeFilterGetParams } from "@traveltime-client/generated/schemas/timeFilterGetParams.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
 import {
   coordsValue,
   repeatableOption,
-  resolveDirection,
+  requireAll,
+  resolveTimedSearch,
   simpleModes,
   stringOption,
   timeValue,
@@ -33,23 +34,15 @@ const argsSchema = z
     }),
   })
   .transform(({ options }, ctx) => {
-    const search = resolveDirection(options, ctx);
+    const search = resolveTimedSearch(options, ctx);
     if (options.location.length === 0) {
       ctx.addIssue({
         code: "custom",
         message: "at least one --location is required",
       });
     }
-    if (options.mode === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --mode",
-      });
-    }
-    if (
-      search === undefined || options.location.length === 0 ||
-      options.mode === undefined
-    ) {
+    const complete = requireAll(options, ctx, ["mode"]);
+    if (search === undefined || !complete || options.location.length === 0) {
       return z.NEVER;
     }
     return {
@@ -111,9 +104,9 @@ Examples:
   traveltime time-filter --to 51.507,-0.128 --arrive 2026-09-01T09:00:00Z \\
       --mode public_transport --location 51.525,-0.088
 
-Note: write --location=<lat,lng> (equals form) when the latitude is negative.
+${ENV_HELP}
 
-${ENV_HELP}`,
+${EXIT_CODES_HELP}`,
   argsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {

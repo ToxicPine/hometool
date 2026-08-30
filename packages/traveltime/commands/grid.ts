@@ -5,16 +5,28 @@ import {
   geohashFast,
   h3,
   h3Fast,
-} from "../../../clients/traveltime/generated/client.ts";
-import { GeohashBody } from "../../../clients/traveltime/generated/schemas/geohashBody.zod.ts";
-import { GeohashFastBody } from "../../../clients/traveltime/generated/schemas/geohashFastBody.zod.ts";
-import { H3Body } from "../../../clients/traveltime/generated/schemas/h3Body.zod.ts";
-import { H3FastBody } from "../../../clients/traveltime/generated/schemas/h3FastBody.zod.ts";
-import { RequestGeohashProperty } from "../../../clients/traveltime/generated/schemas/requestGeohashProperty.zod.ts";
-import { RequestGeohashResolution } from "../../../clients/traveltime/generated/schemas/requestGeohashResolution.zod.ts";
-import { RequestH3Property } from "../../../clients/traveltime/generated/schemas/requestH3Property.zod.ts";
-import { RequestH3Resolution } from "../../../clients/traveltime/generated/schemas/requestH3Resolution.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+} from "@traveltime-client/generated/client.ts";
+import {
+  GeohashBody,
+  geohashBodyDepartureSearchesItemTravelTimeMax,
+} from "@traveltime-client/generated/schemas/geohashBody.zod.ts";
+import {
+  GeohashFastBody,
+  geohashFastBodyArrivalSearchesOneToManyItemTravelTimeMax,
+} from "@traveltime-client/generated/schemas/geohashFastBody.zod.ts";
+import {
+  H3Body,
+  h3BodyDepartureSearchesItemTravelTimeMax,
+} from "@traveltime-client/generated/schemas/h3Body.zod.ts";
+import {
+  H3FastBody,
+  h3FastBodyArrivalSearchesOneToManyItemTravelTimeMax,
+} from "@traveltime-client/generated/schemas/h3FastBody.zod.ts";
+import { RequestGeohashProperty } from "@traveltime-client/generated/schemas/requestGeohashProperty.zod.ts";
+import { RequestGeohashResolution } from "@traveltime-client/generated/schemas/requestGeohashResolution.zod.ts";
+import { RequestH3Property } from "@traveltime-client/generated/schemas/requestH3Property.zod.ts";
+import { RequestH3Resolution } from "@traveltime-client/generated/schemas/requestH3Resolution.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
 import {
@@ -22,38 +34,58 @@ import {
   fullModes,
   pointValue,
   repeatableOption,
-  resolveDirection,
-  resolvePoint,
+  requireAll,
+  resolveTimedSearch,
+  resolveUntimedSearch,
+  type SearchPoint,
   stringOption,
+  type TimedSearch,
   timeValue,
+  travelTimeHelp,
   travelTimeValue,
+  type UntimedSearch,
 } from "../lib/options.ts";
 
-type Point = Record<string, unknown>;
-type PointSchema = z.ZodType<Point, string>;
+// Each grid endpoint comes in two flavours: a live search at a clock time the
+// user gives, and one served from data pre-computed for a fixed arrival time
+// period, which therefore takes no time at all. Travel time caps come from
+// the generated schemas (departure and arrival share a cap) so the parsers
+// and the help text cannot drift from the specification.
+const LIVE_H3_MAX_TRAVEL_TIME = h3BodyDepartureSearchesItemTravelTimeMax;
+const LIVE_GEOHASH_MAX_TRAVEL_TIME =
+  geohashBodyDepartureSearchesItemTravelTimeMax;
+const PRECOMPUTED_H3_MAX_TRAVEL_TIME =
+  h3FastBodyArrivalSearchesOneToManyItemTravelTimeMax;
+const PRECOMPUTED_GEOHASH_MAX_TRAVEL_TIME =
+  geohashFastBodyArrivalSearchesOneToManyItemTravelTimeMax;
 
-interface GridOptions {
-  from?: Point;
-  to?: Point;
+type PointSchema = z.ZodType<SearchPoint, string>;
+type TextSchema = z.ZodType<string, string>;
+
+interface GridOptions<Mode extends string> {
+  from?: SearchPoint;
+  to?: SearchPoint;
   resolution?: string;
   "travel-time"?: number;
+  mode?: Mode;
   depart?: string;
   arrive?: string;
   property: string[];
 }
 
-interface SlowGridOptions extends GridOptions {
-  mode?: z.output<typeof fullModes>;
-}
-
-interface FastGridOptions extends GridOptions {
-  mode?: z.output<typeof fastModes>;
+/** A grid request, once the endpoint's own resolver has settled the search. */
+interface GridRequest<Search> {
+  search: Search;
+  resolution: string;
+  travelTime: number;
+  mode: string;
+  properties: string[];
 }
 
 function gridShape(
   pointSchema: PointSchema,
-  resolutionSchema: z.ZodType<string, string>,
-  propertySchema: z.ZodType<string, string>,
+  resolutionSchema: TextSchema,
+  propertySchema: TextSchema,
   travelTimeMax: number,
 ) {
   return {
@@ -69,59 +101,21 @@ function gridShape(
   };
 }
 
-function requireCore(
-  options: GridOptions,
+/**
+ * Everything both flavours share: whatever the search resolved to, the
+ * options every grid endpoint requires, and the mean-by-default statistics.
+ */
+function gridRequest<Mode extends string, Search>(
+  options: GridOptions<Mode>,
   ctx: z.core.$RefinementCtx,
-): boolean {
-  let complete = true;
-  if (options.resolution === undefined) {
-    ctx.addIssue({
-      code: "custom",
-      message: "missing required option --resolution",
-    });
-    complete = false;
-  }
-  if (options["travel-time"] === undefined) {
-    ctx.addIssue({
-      code: "custom",
-      message: "missing required option --travel-time",
-    });
-    complete = false;
-  }
-  return complete;
-}
-
-function transformSlow(options: SlowGridOptions, ctx: z.core.$RefinementCtx) {
-  const search = resolveDirection(options, ctx);
-  const complete = requireCore(options, ctx);
-  if (options.mode === undefined) {
-    ctx.addIssue({ code: "custom", message: "missing required option --mode" });
-  }
-  if (
-    search === undefined || !complete || options.mode === undefined ||
-    options.resolution === undefined || options["travel-time"] === undefined
-  ) {
-    return z.NEVER;
-  }
-  return {
-    search,
-    resolution: options.resolution,
-    travelTime: options["travel-time"],
-    mode: options.mode,
-    properties: options.property.length > 0 ? options.property : ["mean"],
-  };
-}
-
-function transformFast(options: FastGridOptions, ctx: z.core.$RefinementCtx) {
-  const search = resolvePoint(options, ctx);
-  const complete = requireCore(options, ctx);
-  if (options.mode === undefined) {
-    ctx.addIssue({ code: "custom", message: "missing required option --mode" });
-  }
-  if (
-    search === undefined || !complete || options.mode === undefined ||
-    options.resolution === undefined || options["travel-time"] === undefined
-  ) {
+  search: Search | undefined,
+) {
+  const complete = requireAll(options, ctx, [
+    "resolution",
+    "travel-time",
+    "mode",
+  ]);
+  if (search === undefined || !complete) {
     return z.NEVER;
   }
   return {
@@ -137,10 +131,10 @@ const noPositionals = z.tuple([], {
   error: "this command takes no positional arguments",
 });
 
-function slowArgsSchema(
+function liveArgsSchema(
   pointSchema: PointSchema,
-  resolutionSchema: z.ZodType<string, string>,
-  propertySchema: z.ZodType<string, string>,
+  resolutionSchema: TextSchema,
+  propertySchema: TextSchema,
   travelTimeMax: number,
 ) {
   return z
@@ -158,94 +152,106 @@ function slowArgsSchema(
       }),
       positionals: noPositionals,
     })
-    .transform(({ options }, ctx) => transformSlow(options, ctx));
+    .transform(({ options }, ctx) =>
+      gridRequest(options, ctx, resolveTimedSearch(options, ctx))
+    );
 }
 
-function fastArgsSchema(
+function precomputedArgsSchema(
   pointSchema: PointSchema,
-  resolutionSchema: z.ZodType<string, string>,
-  propertySchema: z.ZodType<string, string>,
+  resolutionSchema: TextSchema,
+  propertySchema: TextSchema,
+  travelTimeMax: number,
 ) {
   return z
     .object({
       options: z.strictObject({
-        ...gridShape(pointSchema, resolutionSchema, propertySchema, 10800),
+        ...gridShape(
+          pointSchema,
+          resolutionSchema,
+          propertySchema,
+          travelTimeMax,
+        ),
         mode: stringOption("mode").pipe(fastModes.optional()),
       }),
       positionals: noPositionals,
     })
-    .transform(({ options }, ctx) => transformFast(options, ctx));
+    .transform(({ options }, ctx) =>
+      gridRequest(options, ctx, resolveUntimedSearch(options, ctx))
+    );
 }
 
-const h3ArgsSchema = slowArgsSchema(
+const h3ArgsSchema = liveArgsSchema(
   pointValue("h3_centroid"),
   RequestH3Resolution,
   RequestH3Property,
-  36000,
+  LIVE_H3_MAX_TRAVEL_TIME,
 );
-const geohashArgsSchema = slowArgsSchema(
+const geohashArgsSchema = liveArgsSchema(
   pointValue("geohash_centroid"),
   RequestGeohashResolution,
   RequestGeohashProperty,
-  14400,
+  LIVE_GEOHASH_MAX_TRAVEL_TIME,
 );
-const h3FastArgsSchema = fastArgsSchema(
+const h3FastArgsSchema = precomputedArgsSchema(
   pointValue("h3_centroid"),
   RequestH3Resolution,
   RequestH3Property,
+  PRECOMPUTED_H3_MAX_TRAVEL_TIME,
 );
-const geohashFastArgsSchema = fastArgsSchema(
+const geohashFastArgsSchema = precomputedArgsSchema(
   pointValue("geohash_centroid"),
   RequestGeohashResolution,
   RequestGeohashProperty,
+  PRECOMPUTED_GEOHASH_MAX_TRAVEL_TIME,
 );
 
-function buildSlowBody(
-  args: ReturnType<typeof transformSlow>,
+function buildLiveBody(
+  { search, ...args }: GridRequest<TimedSearch<SearchPoint>>,
   commandName: string,
-): Record<string, unknown> {
-  const search = {
+) {
+  const grid = { resolution: args.resolution, properties: args.properties };
+  const searchBody = {
     id: commandName,
-    coords: args.search.point,
+    coords: search.point,
     transportation: { type: args.mode },
     travel_time: args.travelTime,
-    [args.search.direction === "departure" ? "departure_time" : "arrival_time"]:
-      args.search.time,
   };
-  return {
-    resolution: args.resolution,
-    properties: args.properties,
-    ...(args.search.direction === "departure"
-      ? { departure_searches: [search] }
-      : { arrival_searches: [search] }),
-  };
+  return search.direction === "departure"
+    ? {
+      ...grid,
+      departure_searches: [{ ...searchBody, departure_time: search.time }],
+    }
+    : {
+      ...grid,
+      arrival_searches: [{ ...searchBody, arrival_time: search.time }],
+    };
 }
 
-function buildFastBody(
-  args: ReturnType<typeof transformFast>,
+function buildPrecomputedBody(
+  { search, ...args }: GridRequest<UntimedSearch<SearchPoint>>,
   commandName: string,
-): Record<string, unknown> {
+) {
+  const searches = [{
+    id: commandName,
+    coords: search.point,
+    transportation: { type: args.mode },
+    travel_time: args.travelTime,
+    arrival_time_period: "weekday_morning" as const,
+  }];
   return {
     resolution: args.resolution,
     properties: args.properties,
-    arrival_searches: {
-      [args.search.direction === "departure" ? "one_to_many" : "many_to_one"]: [
-        {
-          id: commandName,
-          coords: args.search.point,
-          transportation: { type: args.mode },
-          travel_time: args.travelTime,
-          arrival_time_period: "weekday_morning",
-        },
-      ],
-    },
+    arrival_searches: search.direction === "departure"
+      ? { one_to_many: searches }
+      : { many_to_one: searches },
   };
 }
 
-function slowOptions(
+function precomputedOptions(
   cellKind: string,
   resolutions: readonly string[],
-  maxHours: number,
+  travelTimeMax: number,
 ) {
   return {
     from: {
@@ -268,9 +274,28 @@ function slowOptions(
     },
     "travel-time": {
       value: "<duration>",
-      description:
-        `Maximum travel time (60s to ${maxHours}h), e.g. 1800, 45m or 2h`,
+      description: travelTimeHelp(travelTimeMax),
     },
+    mode: {
+      aliases: ["m"],
+      value: "<mode>",
+      description: `One of ${fastModes.options.join(", ")}`,
+    },
+    property: {
+      aliases: ["p"],
+      value: "<name>",
+      description: "Cell statistic (min, max, mean); repeatable, default mean",
+    },
+  } as const;
+}
+
+function liveOptions(
+  cellKind: string,
+  resolutions: readonly string[],
+  travelTimeMax: number,
+) {
+  return {
+    ...precomputedOptions(cellKind, resolutions, travelTimeMax),
     mode: {
       aliases: ["m"],
       value: "<mode>",
@@ -287,59 +312,16 @@ function slowOptions(
       value: "<time>",
       description: 'Arrival time: "now" or ISO 8601 (with --to)',
     },
-    property: {
-      aliases: ["p"],
-      value: "<name>",
-      description: "Cell statistic (min, max, mean); repeatable, default mean",
-    },
   } as const;
 }
-
-function fastOptions(cellKind: string, resolutions: readonly string[]) {
-  return {
-    from: {
-      aliases: ["f"],
-      value: "<lat,lng | cell>",
-      description:
-        `Departure point as coordinates or ${cellKind} cell; cells reachable from here`,
-    },
-    to: {
-      aliases: ["t"],
-      value: "<lat,lng | cell>",
-      description:
-        `Arrival point as coordinates or ${cellKind} cell; cells this can be reached from`,
-    },
-    resolution: {
-      value: "<level>",
-      description: `${cellKind} resolution (${resolutions[0]} to ${
-        resolutions[resolutions.length - 1]
-      })`,
-    },
-    "travel-time": {
-      value: "<duration>",
-      description: "Maximum travel time (60s to 3h), e.g. 1800, 45m or 2h",
-    },
-    mode: {
-      aliases: ["m"],
-      value: "<mode>",
-      description: `One of ${fastModes.options.join(", ")}`,
-    },
-    property: {
-      aliases: ["p"],
-      value: "<name>",
-      description: "Cell statistic (min, max, mean); repeatable, default mean",
-    },
-  } as const;
-}
-
-const commonHelpNotes =
-  `Note: write --from=<lat,lng> (equals form) when the latitude is negative.
-
-${ENV_HELP}`;
 
 export const h3Command = {
   description: "Travel times to H3 grid cells within a catchment area (h3)",
-  options: slowOptions("H3", RequestH3Resolution.options, 10),
+  options: liveOptions(
+    "H3",
+    RequestH3Resolution.options,
+    LIVE_H3_MAX_TRAVEL_TIME,
+  ),
   help: `Calculates min/max/mean travel times for every H3 cell reachable within
 --travel-time of a point. --from and --to accept either <lat,lng>
 coordinates or an H3 cell index whose centroid is used. Without --depart or
@@ -350,12 +332,14 @@ Example:
   traveltime h3 --from 51.507,-0.128 --mode public_transport \\
       --travel-time 30m --resolution 8 --property mean --property max
 
-${commonHelpNotes}`,
+${ENV_HELP}
+
+${EXIT_CODES_HELP}`,
   argsSchema: h3ArgsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    const body = validateRequest(H3Body, buildSlowBody(args, "h3"));
+    const body = validateRequest(H3Body, buildLiveBody(args, "h3"));
     await writeJson(
       stdout,
       await callApi(() => h3(body, { signal }, fetchFn)),
@@ -366,7 +350,11 @@ ${commonHelpNotes}`,
 
 export const h3FastCommand = {
   description: "Travel times to H3 grid cells from pre-computed data (h3/fast)",
-  options: fastOptions("H3", RequestH3Resolution.options),
+  options: precomputedOptions(
+    "H3",
+    RequestH3Resolution.options,
+    PRECOMPUTED_H3_MAX_TRAVEL_TIME,
+  ),
   help: `Like h3, but served from pre-computed data. Searches always use the
 "weekday_morning" arrival time period instead of a clock time. --from builds
 a one_to_many search; --to builds a many_to_one search. See
@@ -376,12 +364,17 @@ Example:
   traveltime h3-fast --to 51.507,-0.128 --mode public_transport \\
       --travel-time 45m --resolution 8
 
-${commonHelpNotes}`,
+${ENV_HELP}
+
+${EXIT_CODES_HELP}`,
   argsSchema: h3FastArgsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    const body = validateRequest(H3FastBody, buildFastBody(args, "h3-fast"));
+    const body = validateRequest(
+      H3FastBody,
+      buildPrecomputedBody(args, "h3-fast"),
+    );
     await writeJson(
       stdout,
       await callApi(() => h3Fast(body, { signal }, fetchFn)),
@@ -393,7 +386,11 @@ ${commonHelpNotes}`,
 export const geohashCommand = {
   description:
     "Travel times to geohash grid cells within a catchment area (geohash)",
-  options: slowOptions("geohash", RequestGeohashResolution.options, 4),
+  options: liveOptions(
+    "geohash",
+    RequestGeohashResolution.options,
+    LIVE_GEOHASH_MAX_TRAVEL_TIME,
+  ),
   help: `Calculates min/max/mean travel times for every geohash cell reachable
 within --travel-time of a point. --from and --to accept either <lat,lng>
 coordinates or a geohash whose centroid is used. Without --depart or
@@ -404,12 +401,14 @@ Example:
   traveltime geohash --from 51.507,-0.128 --mode driving \\
       --travel-time 30m --resolution 5
 
-${commonHelpNotes}`,
+${ENV_HELP}
+
+${EXIT_CODES_HELP}`,
   argsSchema: geohashArgsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    const body = validateRequest(GeohashBody, buildSlowBody(args, "geohash"));
+    const body = validateRequest(GeohashBody, buildLiveBody(args, "geohash"));
     await writeJson(
       stdout,
       await callApi(() => geohash(body, { signal }, fetchFn)),
@@ -421,7 +420,11 @@ ${commonHelpNotes}`,
 export const geohashFastCommand = {
   description:
     "Travel times to geohash grid cells from pre-computed data (geohash/fast)",
-  options: fastOptions("geohash", RequestGeohashResolution.options),
+  options: precomputedOptions(
+    "geohash",
+    RequestGeohashResolution.options,
+    PRECOMPUTED_GEOHASH_MAX_TRAVEL_TIME,
+  ),
   help:
     `Like geohash, but served from pre-computed data. Searches always use the
 "weekday_morning" arrival time period instead of a clock time. --from builds
@@ -432,14 +435,16 @@ Example:
   traveltime geohash-fast --to 51.507,-0.128 --mode public_transport \\
       --travel-time 45m --resolution 5
 
-${commonHelpNotes}`,
+${ENV_HELP}
+
+${EXIT_CODES_HELP}`,
   argsSchema: geohashFastArgsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const body = validateRequest(
       GeohashFastBody,
-      buildFastBody(args, "geohash-fast"),
+      buildPrecomputedBody(args, "geohash-fast"),
     );
     await writeJson(
       stdout,

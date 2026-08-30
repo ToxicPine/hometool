@@ -1,19 +1,26 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { timeMap } from "../../../clients/traveltime/generated/client.ts";
-import { TimeMapBody } from "../../../clients/traveltime/generated/schemas/timeMapBody.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+import { timeMap } from "@traveltime-client/generated/client.ts";
+import {
+  TimeMapBody,
+  timeMapBodyDepartureSearchesItemTravelTimeMax,
+} from "@traveltime-client/generated/schemas/timeMapBody.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
 import { writeJson } from "@hometool/misc/encoding";
 import {
   coordsValue,
   fullModes,
-  resolveDirection,
+  requireAll,
+  resolveTimedSearch,
   stringOption,
   timeValue,
+  travelTimeHelp,
   travelTimeValue,
 } from "../lib/options.ts";
+
+const MAX_TRAVEL_TIME = timeMapBodyDepartureSearchesItemTravelTimeMax;
 
 const argsSchema = z
   .object({
@@ -21,7 +28,7 @@ const argsSchema = z
       from: stringOption("from").pipe(coordsValue.optional()),
       to: stringOption("to").pipe(coordsValue.optional()),
       "travel-time": stringOption("travel-time").pipe(
-        travelTimeValue(14400).optional(),
+        travelTimeValue(MAX_TRAVEL_TIME).optional(),
       ),
       mode: stringOption("mode").pipe(fullModes.optional()),
       depart: stringOption("depart").pipe(timeValue.optional()),
@@ -32,23 +39,9 @@ const argsSchema = z
     }),
   })
   .transform(({ options }, ctx) => {
-    const search = resolveDirection(options, ctx);
-    if (options["travel-time"] === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --travel-time",
-      });
-    }
-    if (options.mode === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --mode",
-      });
-    }
-    if (
-      search === undefined || options["travel-time"] === undefined ||
-      options.mode === undefined
-    ) {
+    const search = resolveTimedSearch(options, ctx);
+    const complete = requireAll(options, ctx, ["travel-time", "mode"]);
+    if (search === undefined || !complete) {
       return z.NEVER;
     }
     return {
@@ -93,7 +86,7 @@ export const timeMapCommand = {
     },
     "travel-time": {
       value: "<duration>",
-      description: "Maximum travel time (60s to 4h), e.g. 1800, 45m or 2h",
+      description: travelTimeHelp(MAX_TRAVEL_TIME),
     },
     mode: {
       aliases: ["m"],
@@ -128,9 +121,9 @@ Examples:
   traveltime time-map --to 51.507,-0.128 --arrive 2026-09-01T09:00:00Z \\
       --mode public_transport --travel-time 45m
 
-Note: write --from=<lat,lng> (equals form) when the latitude is negative.
+${ENV_HELP}
 
-${ENV_HELP}`,
+${EXIT_CODES_HELP}`,
   argsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {

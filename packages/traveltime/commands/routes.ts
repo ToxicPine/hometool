@@ -1,12 +1,13 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { routesGet } from "../../../clients/traveltime/generated/client.ts";
-import { RoutesGetParams } from "../../../clients/traveltime/generated/schemas/routesGetParams.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+import { routesGet } from "@traveltime-client/generated/client.ts";
+import { RoutesGetParams } from "@traveltime-client/generated/schemas/routesGetParams.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
 import {
   coordsValue,
+  requireAll,
   simpleModes,
   stringOption,
   timeValue,
@@ -26,20 +27,7 @@ const argsSchema = z
     }),
   })
   .transform(({ options }, ctx) => {
-    for (
-      const [flag, value] of [
-        ["--from", options.from],
-        ["--to", options.to],
-        ["--mode", options.mode],
-      ] as const
-    ) {
-      if (value === undefined) {
-        ctx.addIssue({
-          code: "custom",
-          message: `missing required option ${flag}`,
-        });
-      }
-    }
+    const complete = requireAll(options, ctx, ["from", "to", "mode"]);
     if (options.depart !== undefined && options.arrive !== undefined) {
       ctx.addIssue({
         code: "custom",
@@ -47,10 +35,7 @@ const argsSchema = z
       });
       return z.NEVER;
     }
-    if (
-      options.from === undefined || options.to === undefined ||
-      options.mode === undefined
-    ) {
+    if (!complete) {
       return z.NEVER;
     }
     return {
@@ -104,9 +89,9 @@ Examples:
   traveltime routes --from 51.507,-0.128 --to 51.532,-0.124 --mode driving \\
       --arrive 2026-09-01T09:00:00Z
 
-Note: write --from=<lat,lng> (equals form) when the latitude is negative.
+${ENV_HELP}
 
-${ENV_HELP}`,
+${EXIT_CODES_HELP}`,
   argsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {

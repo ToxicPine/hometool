@@ -1,9 +1,12 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { timeFilterFast } from "../../../clients/traveltime/generated/client.ts";
-import { RequestTimeFilterFastProperty } from "../../../clients/traveltime/generated/schemas/requestTimeFilterFastProperty.zod.ts";
-import { TimeFilterFastBody } from "../../../clients/traveltime/generated/schemas/timeFilterFastBody.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+import { timeFilterFast } from "@traveltime-client/generated/client.ts";
+import { RequestTimeFilterFastProperty } from "@traveltime-client/generated/schemas/requestTimeFilterFastProperty.zod.ts";
+import {
+  TimeFilterFastBody,
+  timeFilterFastBodyArrivalSearchesOneToManyItemTravelTimeMax,
+} from "@traveltime-client/generated/schemas/timeFilterFastBody.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
 import {
@@ -11,12 +14,17 @@ import {
   fastModes,
   locationValue,
   repeatableOption,
-  resolvePoint,
+  requireAll,
+  resolveUntimedSearch,
   stringOption,
+  travelTimeHelp,
   travelTimeValue,
 } from "../lib/options.ts";
 
 const SEARCH_POINT_ID = "search";
+
+const MAX_TRAVEL_TIME =
+  timeFilterFastBodyArrivalSearchesOneToManyItemTravelTimeMax;
 
 const argsSchema = z
   .object({
@@ -29,7 +37,7 @@ const argsSchema = z
         }),
       ),
       "travel-time": stringOption("travel-time").pipe(
-        travelTimeValue(10800).optional(),
+        travelTimeValue(MAX_TRAVEL_TIME).optional(),
       ),
       mode: stringOption("mode").pipe(fastModes.optional()),
       property: repeatableOption("property").pipe(
@@ -41,25 +49,14 @@ const argsSchema = z
     }),
   })
   .transform(({ options }, ctx) => {
-    const search = resolvePoint(options, ctx);
+    const search = resolveUntimedSearch(options, ctx);
     if (options.location.length === 0) {
       ctx.addIssue({
         code: "custom",
         message: "at least one --location is required",
       });
     }
-    if (options["travel-time"] === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --travel-time",
-      });
-    }
-    if (options.mode === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --mode",
-      });
-    }
+    const complete = requireAll(options, ctx, ["travel-time", "mode"]);
     const ids = new Set<string>([SEARCH_POINT_ID]);
     for (const location of options.location) {
       if (ids.has(location.id)) {
@@ -73,8 +70,7 @@ const argsSchema = z
       ids.add(location.id);
     }
     if (
-      search === undefined || options.location.length === 0 ||
-      options["travel-time"] === undefined || options.mode === undefined ||
+      search === undefined || !complete || options.location.length === 0 ||
       ids.size !== options.location.length + 1
     ) {
       return z.NEVER;
@@ -112,7 +108,7 @@ export const timeFilterFastCommand = {
     },
     "travel-time": {
       value: "<duration>",
-      description: "Maximum travel time (60s to 3h), e.g. 1800, 45m or 2h",
+      description: travelTimeHelp(MAX_TRAVEL_TIME),
     },
     mode: {
       aliases: ["m"],
@@ -144,9 +140,9 @@ Examples:
       --travel-time 2h --location 51.752,-1.257 --property travel_time \\
       --property distance
 
-Note: write --location=<id>=<lat,lng> (equals form) when the latitude is negative.
+${ENV_HELP}
 
-${ENV_HELP}`,
+${EXIT_CODES_HELP}`,
   argsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {

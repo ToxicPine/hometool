@@ -1,15 +1,16 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { distanceMap } from "../../../clients/traveltime/generated/client.ts";
-import { DistanceMapBody } from "../../../clients/traveltime/generated/schemas/distanceMapBody.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+import { distanceMap } from "@traveltime-client/generated/client.ts";
+import { DistanceMapBody } from "@traveltime-client/generated/schemas/distanceMapBody.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
 import {
   coordsValue,
   distanceModes,
   distanceValue,
-  resolveDirection,
+  requireAll,
+  resolveTimedSearch,
   stringOption,
   timeValue,
 } from "../lib/options.ts";
@@ -31,23 +32,9 @@ const argsSchema = z
     }),
   })
   .transform(({ options }, ctx) => {
-    const search = resolveDirection(options, ctx);
-    if (options["travel-distance"] === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --travel-distance",
-      });
-    }
-    if (options.mode === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --mode",
-      });
-    }
-    if (
-      search === undefined || options["travel-distance"] === undefined ||
-      options.mode === undefined
-    ) {
+    const search = resolveTimedSearch(options, ctx);
+    const complete = requireAll(options, ctx, ["travel-distance", "mode"]);
+    if (search === undefined || !complete) {
       return z.NEVER;
     }
     return {
@@ -103,9 +90,9 @@ Examples:
   traveltime distance-map --from 51.507,-0.128 --mode cycling --travel-distance 5km
   traveltime distance-map --to 51.507,-0.128 --mode walking --travel-distance 900m
 
-Note: write --from=<lat,lng> (equals form) when the latitude is negative.
+${ENV_HELP}
 
-${ENV_HELP}`,
+${EXIT_CODES_HELP}`,
   argsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {

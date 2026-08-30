@@ -22,3 +22,6 @@ export const ENV_HELP = `Environment:
   TRAVELTIME_APP_ID   TravelTime application ID (sent as X-Application-Id)
   TRAVELTIME_API_KEY  TravelTime API key (sent as X-Api-Key)
   TRAVELTIME_API_URL  API base URL (default: ${DEFAULT_API_URL})`;
+
+export const EXIT_CODES_HELP = `Exit codes:
+  0 success   1 failure   2 invalid usage   130 interrupted`;

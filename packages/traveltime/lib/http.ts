@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { CliError, renderIssues } from "@hometool/cli/error";
-import { ErrorResponse } from "../../../clients/traveltime/generated/schemas/errorResponse.zod.ts";
+import { CliError, EXIT_USAGE, renderIssues } from "@hometool/cli/error";
+import { ErrorResponse } from "@traveltime-client/generated/schemas/errorResponse.zod.ts";
 import type { TravelTimeEnv } from "./env.ts";
 
 /**
@@ -13,9 +13,9 @@ export function apiFetch(
   env: TravelTimeEnv,
   signal: AbortSignal,
 ): typeof globalThis.fetch {
-  return (input, init) => {
+  const apiUrl = new URL(env.TRAVELTIME_API_URL);
+  return async (input, init) => {
     const value = input instanceof Request ? input.url : String(input);
-    const apiUrl = new URL(env.TRAVELTIME_API_URL);
     const target = URL.canParse(value) ? new URL(value) : new URL(
       `${env.TRAVELTIME_API_URL.replace(/\/+$/, "")}/${
         value.replace(/^\/+/, "")
@@ -29,21 +29,36 @@ export function apiFetch(
     const headers = new Headers(init?.headers);
     headers.set("X-Application-Id", env.TRAVELTIME_APP_ID);
     headers.set("X-Api-Key", env.TRAVELTIME_API_KEY);
-    return fetch(target, { ...init, headers, signal }).then(async (res) => {
-      // The generated client JSON.parses an error body before attaching the
-      // status, so an HTML page from a proxy (502, 504) would surface as
-      // "not valid JSON" with the status lost. Refuse it here, with the
-      // status, while it is still known.
-      const contentType = res.headers.get("content-type") ?? "";
-      if (!res.ok && res.body !== null && !contentType.includes("json")) {
-        await res.body.cancel();
-        throw new CliError(
-          `TravelTime API request failed (HTTP ${res.status}); the response was not JSON`,
-        );
-      }
-      return res;
+    const response = await fetch(target, { ...init, headers, signal });
+    if (response.ok || response.body === null) {
+      return response;
+    }
+    // The generated client JSON.parses an error body before attaching the
+    // status, so an HTML page from a proxy (502, 504) — or a truncated JSON
+    // body — would surface as "not valid JSON" with the status lost. Read it
+    // here, while the status is still known, and hand the client back an
+    // identical response to consume in place of the one drained.
+    const body = await response.text();
+    if (!isJson(body)) {
+      throw new CliError(
+        `TravelTime API request failed (HTTP ${response.status}); the response body was not JSON`,
+      );
+    }
+    return new Response(body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers,
     });
   };
+}
+
+function isJson(body: string): boolean {
+  try {
+    JSON.parse(body);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -69,29 +84,49 @@ export async function callApi<Data>(
         "the TravelTime API returned a response that is not valid JSON",
       );
     }
-    if (error instanceof Error && "status" in error) {
-      const status = (error as { status?: unknown }).status;
-      const info = ErrorResponse.safeParse((error as { info?: unknown }).info);
-      if (info.success) {
-        const documentation = info.data.documentation_link === undefined
+    // The generated client reports an error status by hanging a numeric
+    // `status` and the decoded body on a bare Error. Anything else carrying
+    // a `status` came from elsewhere and is rethrown as it is.
+    const { status, info } = error as { status?: unknown; info?: unknown };
+    if (error instanceof Error && typeof status === "number") {
+      const described = ErrorResponse.safeParse(info);
+      if (described.success) {
+        const { error_code, description, documentation_link } = described.data;
+        const documentation = documentation_link === undefined
           ? ""
-          : `\n  see ${info.data.documentation_link}`;
+          : `\n  see ${documentation_link}`;
         throw new Error(
-          `TravelTime API request failed (HTTP ${status}, error code ${info.data.error_code}): ${info.data.description}${documentation}`,
+          `TravelTime API request failed (HTTP ${status}, error code ${error_code}): ${description}${documentation}`,
         );
       }
-      throw new Error(`TravelTime API request failed (HTTP ${status})`);
+      const detail = describeBody(info);
+      throw new Error(
+        `TravelTime API request failed (HTTP ${status})${
+          detail === undefined ? "" : `: ${detail}`
+        }`,
+      );
     }
     throw error;
   }
 }
 
+/** A short rendering of an error body the documented schema did not match. */
+function describeBody(info: unknown): string | undefined {
+  const text = typeof info === "string" ? info : JSON.stringify(info) ?? "";
+  if (text === "" || text === "{}") {
+    return undefined;
+  }
+  return text.length > 400 ? `${text.slice(0, 400)}…` : text;
+}
+
 /**
- * Validates a request body (built from flags or supplied via --request)
- * against the generated Zod schema for the operation before any network
- * access happens. The original value is returned rather than the parsed
- * copy so the request goes out exactly as written, without schema defaults
- * injected into it.
+ * Validates a request built from the command's options against the generated
+ * Zod schema for the operation, before any network access happens. The
+ * original value is returned rather than the parsed copy so the request goes
+ * out exactly as written, without schema defaults injected into it.
+ *
+ * Every remaining way to fail here is a value the user typed, so it is a
+ * usage error rather than a failure of the run.
  */
 export function validateRequest<Schema extends z.ZodType>(
   schema: Schema,
@@ -99,7 +134,12 @@ export function validateRequest<Schema extends z.ZodType>(
 ): z.input<Schema> {
   const parsed = schema.safeParse(value);
   if (!parsed.success) {
-    throw new Error(`invalid request body\n${renderIssues(parsed.error)}`);
+    throw new CliError(
+      `these options do not build a valid request\n${
+        renderIssues(parsed.error)
+      }`,
+      { exitCode: EXIT_USAGE },
+    );
   }
   return value as z.input<Schema>;
 }

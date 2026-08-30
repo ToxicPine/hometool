@@ -12,10 +12,12 @@ export function withFeatureIds(payload: unknown): InputFeatureCollection {
   return {
     ...collection,
     features: collection.features.map((feature) => {
-      let id = feature.id;
-      while (id === undefined || used.has(String(id))) {
-        id = crypto.randomUUID();
-      }
+      // Ids are compared as text, so the number 1 and the string "1" collide
+      // and the second of them is renamed. A fresh uuid collides with
+      // nothing, so one attempt always settles it.
+      const id = feature.id === undefined || used.has(String(feature.id))
+        ? crypto.randomUUID()
+        : feature.id;
       used.add(String(id));
       return { ...feature, id };
     }),

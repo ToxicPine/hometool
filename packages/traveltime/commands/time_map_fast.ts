@@ -1,8 +1,11 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { timeMapFast } from "../../../clients/traveltime/generated/client.ts";
-import { TimeMapFastBody } from "../../../clients/traveltime/generated/schemas/timeMapFastBody.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+import { timeMapFast } from "@traveltime-client/generated/client.ts";
+import {
+  TimeMapFastBody,
+  timeMapFastBodyArrivalSearchesOneToManyItemTravelTimeMax,
+} from "@traveltime-client/generated/schemas/timeMapFastBody.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
 import { writeJson } from "@hometool/misc/encoding";
@@ -10,10 +13,15 @@ import {
   coordsValue,
   fastModes,
   flagOption,
-  resolvePoint,
+  requireAll,
+  resolveUntimedSearch,
   stringOption,
+  travelTimeHelp,
   travelTimeValue,
 } from "../lib/options.ts";
+
+const MAX_TRAVEL_TIME =
+  timeMapFastBodyArrivalSearchesOneToManyItemTravelTimeMax;
 
 const argsSchema = z
   .object({
@@ -21,7 +29,7 @@ const argsSchema = z
       from: stringOption("from").pipe(coordsValue.optional()),
       to: stringOption("to").pipe(coordsValue.optional()),
       "travel-time": stringOption("travel-time").pipe(
-        travelTimeValue(10800).optional(),
+        travelTimeValue(MAX_TRAVEL_TIME).optional(),
       ),
       mode: stringOption("mode").pipe(fastModes.optional()),
       geojson: flagOption("geojson"),
@@ -31,23 +39,9 @@ const argsSchema = z
     }),
   })
   .transform(({ options }, ctx) => {
-    const search = resolvePoint(options, ctx);
-    if (options["travel-time"] === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --travel-time",
-      });
-    }
-    if (options.mode === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --mode",
-      });
-    }
-    if (
-      search === undefined || options["travel-time"] === undefined ||
-      options.mode === undefined
-    ) {
+    const search = resolveUntimedSearch(options, ctx);
+    const complete = requireAll(options, ctx, ["travel-time", "mode"]);
+    if (search === undefined || !complete) {
       return z.NEVER;
     }
     return {
@@ -74,7 +68,7 @@ export const timeMapFastCommand = {
     },
     "travel-time": {
       value: "<duration>",
-      description: "Maximum travel time (60s to 3h), e.g. 1800, 45m or 2h",
+      description: travelTimeHelp(MAX_TRAVEL_TIME),
     },
     mode: {
       aliases: ["m"],
@@ -100,9 +94,9 @@ Examples:
   traveltime time-map-fast --from 51.507,-0.128 --mode driving+ferry \\
       --travel-time 1h --geojson
 
-Note: write --from=<lat,lng> (equals form) when the latitude is negative.
+${ENV_HELP}
 
-${ENV_HELP}`,
+${EXIT_CODES_HELP}`,
   argsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {

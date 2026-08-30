@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { Coords } from "../../../clients/traveltime/generated/schemas/coords.zod.ts";
-import { RequestTransportation } from "../../../clients/traveltime/generated/schemas/requestTransportation.zod.ts";
-import { RequestTransportationDistanceMap } from "../../../clients/traveltime/generated/schemas/requestTransportationDistanceMap.zod.ts";
-import { RequestTransportationFast } from "../../../clients/traveltime/generated/schemas/requestTransportationFast.zod.ts";
-import { TimeMapGetParams } from "../../../clients/traveltime/generated/schemas/timeMapGetParams.zod.ts";
+import { Coords } from "@traveltime-client/generated/schemas/coords.zod.ts";
+import { RequestTransportation } from "@traveltime-client/generated/schemas/requestTransportation.zod.ts";
+import { RequestTransportationDistanceMap } from "@traveltime-client/generated/schemas/requestTransportationDistanceMap.zod.ts";
+import { RequestTransportationFast } from "@traveltime-client/generated/schemas/requestTransportationFast.zod.ts";
+import { TimeMapGetParams } from "@traveltime-client/generated/schemas/timeMapGetParams.zod.ts";
 
 // Transportation mode enums, reused from the generated Zod schemas so the CLI
 // can never drift from the OpenAPI specification.
@@ -16,9 +16,35 @@ export const simpleModes = TimeMapGetParams.shape.type;
 // follows are the TravelTime-specific value parsers.
 export {
   flagOption,
+  rangedIntegerOption,
   repeatableOption,
   stringOption,
 } from "@hometool/misc/options";
+
+/**
+ * Reports every missing option in `flags`, one issue each, and narrows them
+ * away so a transform can read them straight off `options` afterwards.
+ */
+export function requireAll<
+  Options extends object,
+  const Flag extends Extract<keyof Options, string>,
+>(
+  options: Options,
+  ctx: z.core.$RefinementCtx,
+  flags: readonly Flag[],
+): options is Options & { [Key in Flag]-?: NonNullable<Options[Key]> } {
+  let complete = true;
+  for (const flag of flags) {
+    if (options[flag] === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        message: `missing required option --${flag}`,
+      });
+      complete = false;
+    }
+  }
+  return complete;
+}
 
 function parseNumberPair(text: string): [number, number] | undefined {
   const match = text.match(
@@ -38,8 +64,7 @@ export const coordsValue = z
     if (pair === undefined) {
       ctx.addIssue({
         code: "custom",
-        message:
-          `expected coordinates as <lat>,<lng> (use --flag=<lat>,<lng> for negative latitudes), got "${text}"`,
+        message: `expected coordinates as <lat>,<lng>, got "${text}"`,
       });
       return z.NEVER;
     }
@@ -47,11 +72,21 @@ export const coordsValue = z
   })
   .pipe(Coords);
 
+export type Coordinates = z.output<typeof Coords>;
+
+/** Where a grid search starts or ends: coordinates, or a cell's centroid. */
+export type SearchPoint =
+  | Coordinates
+  | { h3_centroid: string }
+  | { geohash_centroid: string };
+
 /**
  * A location for the H3 and geohash endpoints: either "lat,lng" coordinates
  * or a bare cell index, which is sent as the given centroid property.
  */
-export function pointValue(centroidKey: "h3_centroid" | "geohash_centroid") {
+export function pointValue(
+  centroidKey: "h3_centroid" | "geohash_centroid",
+): z.ZodType<SearchPoint, string> {
   return z.string().transform((text, ctx) => {
     if (text.includes(",")) {
       const parsed = coordsValue.safeParse(text);
@@ -61,7 +96,7 @@ export function pointValue(centroidKey: "h3_centroid" | "geohash_centroid") {
         }
         return z.NEVER;
       }
-      return parsed.data as Record<string, unknown>;
+      return parsed.data;
     }
     if (!/^[0-9a-z]+$/i.test(text)) {
       ctx.addIssue({
@@ -72,7 +107,9 @@ export function pointValue(centroidKey: "h3_centroid" | "geohash_centroid") {
       });
       return z.NEVER;
     }
-    return { [centroidKey]: text } as Record<string, unknown>;
+    return centroidKey === "h3_centroid"
+      ? { h3_centroid: text }
+      : { geohash_centroid: text };
   });
 }
 
@@ -121,18 +158,29 @@ export const durationValue = z.string().transform((text, ctx) => {
   );
 });
 
+const MIN_TRAVEL_TIME = 60;
+
 /** A travel time bounded to the given endpoint's documented limit. */
 export function travelTimeValue(maxSeconds: number) {
   return durationValue.pipe(
     z
       .number()
-      .min(60, { error: "travel time must be at least 60 seconds" })
+      .min(MIN_TRAVEL_TIME, {
+        error: `travel time must be at least ${MIN_TRAVEL_TIME} seconds`,
+      })
       .max(maxSeconds, {
         error: `travel time may not exceed ${maxSeconds} seconds (${
           maxSeconds / 3600
         } hours) on this endpoint`,
       }),
   );
+}
+
+/** The --travel-time help line, derived from the same cap as the parser. */
+export function travelTimeHelp(maxSeconds: number): string {
+  return `Maximum travel time (${MIN_TRAVEL_TIME}s to ${
+    maxSeconds / 3600
+  }h), e.g. 1800, 45m or 2h`;
 }
 
 /** "800", "800m" or "5km" -> whole meters, bounded per the specification. */
@@ -173,18 +221,6 @@ export const timeValue = z
     }),
   );
 
-/** A whole number, further bounded by the generated schema it is piped into. */
-export const integerValue = z.string().transform((text, ctx) => {
-  if (!/^\s*\d+\s*$/.test(text)) {
-    ctx.addIssue({
-      code: "custom",
-      message: `expected a whole number, got "${text}"`,
-    });
-    return z.NEVER;
-  }
-  return Number(text);
-});
-
 /** "0.1" -> 0..1 share of postcodes that must be reachable. */
 export const thresholdValue = z
   .string()
@@ -207,21 +243,43 @@ export const thresholdValue = z
 
 /** "min-lat,min-lng,max-lat,max-lng" bounding box for geocoding. */
 export const boundsValue = z.string().transform((text, ctx) => {
-  const parts = text.split(",").map((part) => Number(part.trim()));
-  if (parts.length !== 4 || parts.some((part) => Number.isNaN(part))) {
-    ctx.addIssue({
-      code: "custom",
-      message:
-        `expected bounds as <min-lat>,<min-lng>,<max-lat>,<max-lng>, got "${text}"`,
-    });
+  const reject = (message: string) => {
+    ctx.addIssue({ code: "custom", message });
     return z.NEVER;
+  };
+  const parts = text.split(",").map((part) => part.trim());
+  const numbers = parts.map(Number);
+  if (
+    parts.length !== 4 || parts.some((part) => part === "") ||
+    numbers.some((value) => !Number.isFinite(value))
+  ) {
+    return reject(
+      `expected bounds as <min-lat>,<min-lng>,<max-lat>,<max-lng>, got "${text}"`,
+    );
+  }
+  const [minLat, minLng, maxLat, maxLng] = numbers;
+  if (Math.abs(minLat) > 90 || Math.abs(maxLat) > 90) {
+    return reject(`bounds latitudes must be within -90 to 90, got "${text}"`);
+  }
+  if (Math.abs(minLng) > 180 || Math.abs(maxLng) > 180) {
+    return reject(
+      `bounds longitudes must be within -180 to 180, got "${text}"`,
+    );
+  }
+  if (minLat >= maxLat || minLng >= maxLng) {
+    return reject(
+      `bounds must run south-west to north-east: <min-lat> below <max-lat> and <min-lng> below <max-lng>, got "${text}"`,
+    );
   }
   return parts.join(",");
 });
 
-export interface DirectedSearch<Point> {
+export interface UntimedSearch<Point> {
   direction: "departure" | "arrival";
   point: Point;
+}
+
+export interface TimedSearch<Point> extends UntimedSearch<Point> {
   time: string;
 }
 
@@ -231,7 +289,7 @@ export interface DirectedSearch<Point> {
  * pairs with --to; when no time is given the search defaults to leaving or
  * arriving now.
  */
-export function resolveDirection<Point>(
+export function resolveTimedSearch<Point>(
   options: {
     from?: Point;
     to?: Point;
@@ -239,14 +297,14 @@ export function resolveDirection<Point>(
     arrive?: string;
   },
   ctx: z.core.$RefinementCtx,
-): DirectedSearch<Point> | undefined {
+): TimedSearch<Point> | undefined {
   const issue = (message: string) => ctx.addIssue({ code: "custom", message });
   if (options.from !== undefined && options.to !== undefined) {
     issue("options --from and --to are mutually exclusive");
     return undefined;
   }
   if (options.from === undefined && options.to === undefined) {
-    issue("either --from or --to is required (or pass --request)");
+    issue("either --from or --to is required");
     return undefined;
   }
   if (options.depart !== undefined && options.arrive !== undefined) {
@@ -280,10 +338,10 @@ export function resolveDirection<Point>(
  * which have no departure or arrival time (they always use a pre-computed
  * arrival time period).
  */
-export function resolvePoint<Point>(
+export function resolveUntimedSearch<Point>(
   options: { from?: Point; to?: Point },
   ctx: z.core.$RefinementCtx,
-): { direction: "departure" | "arrival"; point: Point } | undefined {
+): UntimedSearch<Point> | undefined {
   if (options.from !== undefined && options.to !== undefined) {
     ctx.addIssue({
       code: "custom",
@@ -299,7 +357,7 @@ export function resolvePoint<Point>(
   }
   ctx.addIssue({
     code: "custom",
-    message: "either --from or --to is required (or pass --request)",
+    message: "either --from or --to is required",
   });
   return undefined;
 }

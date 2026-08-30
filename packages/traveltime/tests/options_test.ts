@@ -1,4 +1,6 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
+import type { z } from "zod";
+import { parseArgv } from "@hometool/cli/main";
 import { envSchema } from "../lib/env.ts";
 import { distanceMapCommand } from "../commands/distance_map.ts";
 import { geocodeCommand } from "../commands/geocoding.ts";
@@ -15,12 +17,9 @@ function raw(
   return { options, positionals };
 }
 
-function messagesOf(
-  result: { success: boolean; error?: { issues: { message: string }[] } },
-): string[] {
-  return result.success
-    ? []
-    : result.error!.issues.map((issue) => issue.message);
+function messagesOf(result: z.ZodSafeParseResult<unknown>): string[] {
+  assert(!result.success, "expected the arguments to be rejected");
+  return result.error.issues.map((issue) => issue.message);
 }
 
 Deno.test("time-map accepts a departure search with durations and defaults", () => {
@@ -285,6 +284,67 @@ Deno.test("geocode requires a query and bounds four numbers", () => {
   assertEquals(parsed.query, "London");
   assertEquals(parsed.countries, ["GB", "FR"]);
   assertEquals(parsed.limit, 5);
+});
+
+// A bounding box the API would reject is a typo, and saying so here beats
+// spending a request to be told the same thing.
+Deno.test("geocode rejects bounds that are out of range or inverted", () => {
+  for (
+    const bounds of [
+      "999,-500,1000,500",
+      "51.6,-0.2,51.4,0.1",
+      "51.4,0.1,51.6,-0.2",
+      "51.4,-0.2,51.4,0.1",
+      "51.4,-0.2,51.6",
+      "51.4,-0.2,51.6,0.1,2",
+      "51.4,-0.2,51.6,",
+      "north,-0.2,51.6,0.1",
+    ]
+  ) {
+    const result = geocodeCommand.argsSchema.safeParse(
+      raw({ bounds: [bounds] }, ["London"]),
+    );
+    assertFalse(result.success, `accepted bounds ${bounds}`);
+  }
+  const parsed = geocodeCommand.argsSchema.parse(
+    raw({ bounds: ["-33.9,18.3,-33.8,18.5"] }, ["Cape Town"]),
+  );
+  assertEquals(parsed.bounds, "-33.9,18.3,-33.8,18.5");
+});
+
+// --limit is bounded where it is parsed, so an unusable value is a usage
+// error rather than a request the API refuses.
+Deno.test("geocode bounds --limit to the documented range", () => {
+  for (const limit of ["0", "51", "2.5", "-1"]) {
+    const result = geocodeCommand.argsSchema.safeParse(
+      raw({ limit: [limit] }, ["London"]),
+    );
+    assertFalse(result.success, `accepted limit ${limit}`);
+    assert(
+      messagesOf(result).some((message) =>
+        message.includes("between 1 and 50")
+      ),
+    );
+  }
+  assertEquals(
+    geocodeCommand.argsSchema.parse(raw({ limit: ["50"] }, ["London"])).limit,
+    50,
+  );
+});
+
+// The tokenizer hands a required option its next token whatever it looks
+// like, so a negative latitude needs no equals-sign workaround.
+Deno.test("a dash-leading coordinate parses as one option value", () => {
+  const parsed = timeMapCommand.argsSchema.parse(parseArgv([
+    "--from",
+    "-0.5,51.2",
+    "--travel-time",
+    "30m",
+    "--mode",
+    "walking",
+  ], timeMapCommand.options));
+  assertEquals(parsed.search.point, { lat: -0.5, lng: 51.2 });
+  assertEquals(parsed.search.direction, "departure");
 });
 
 Deno.test("environment requires credentials and defaults the API URL", () => {
