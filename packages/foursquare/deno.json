@@ -1,0 +1,11 @@
+{
+  "name": "@hometool/foursquare",
+  "version": "0.1.0",
+  "exports": "./main.ts",
+  "imports": {
+    "hyparquet": "npm:hyparquet@^1.29.2",
+    "hyparquet-compressors": "npm:hyparquet-compressors@^1.1.1",
+    "hyparquet-writer": "npm:hyparquet-writer@0.16",
+    "@std/path": "jsr:@std/path@^1"
+  }
+}
