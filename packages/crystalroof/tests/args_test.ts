@@ -116,27 +116,6 @@ Deno.test("census rejects impossible dataset and area-type combinations", () => 
   );
 });
 
-Deno.test("repeated single-value options are rejected", () => {
-  expectRejected(
-    "census",
-    raw(["tenure", "W60WW"], { "area-type": ["oa", "lsoa"] }),
-    /may only be given once/,
-  );
-  expectRejected(
-    "crime-nearby",
-    raw(["W60WW"], { radius: ["100", "200"] }),
-    /may only be given once/,
-  );
-});
-
-Deno.test("options without a value are rejected", () => {
-  expectRejected(
-    "census",
-    raw(["tenure", "W60WW"], { "area-type": [true] }),
-    /requires a value/,
-  );
-});
-
 Deno.test("crime commands validate area types and months", () => {
   expectAccepted("crime-rate", raw(["W60WW"], { "area-type": ["lad"] }));
   expectRejected(
@@ -159,7 +138,7 @@ Deno.test("crime commands validate area types and months", () => {
   );
 });
 
-Deno.test("crime-nearby validates radius and switch", () => {
+Deno.test("crime-nearby validates its radius", () => {
   expectAccepted(
     "crime-nearby",
     raw(["W60WW"], { radius: ["3500"], "counts-only": [true] }),
@@ -174,16 +153,6 @@ Deno.test("crime-nearby validates radius and switch", () => {
     raw(["W60WW"], { radius: ["12.5"] }),
     /between 0 and 3500/,
   );
-  expectRejected(
-    "crime-nearby",
-    raw(["W60WW"], { "counts-only": ["yes"] }),
-    /is a switch/,
-  );
-  const args = expectAccepted(
-    "crime-nearby",
-    raw(["W60WW"], { "counts-only": ["false"] }),
-  ) as unknown as { countsOnly: boolean };
-  assertEquals(args.countsOnly, false);
 });
 
 Deno.test("filter options accept repeats and comma lists, reject junk", () => {

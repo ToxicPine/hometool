@@ -39,27 +39,3 @@ export const commands = {
   "map-info": mapInfoCommand,
   "supported-locations": supportedLocationsCommand,
 } satisfies Record<string, CommandDescriptor>;
-
-/** OpenAPI operation IDs reached by each command. */
-export const operationCoverage: Record<
-  keyof typeof commands,
-  readonly string[]
-> = {
-  "time-map": ["timeMapGet", "timeMap"],
-  "time-map-fast": ["timeMapFast"],
-  "distance-map": ["distanceMap"],
-  "time-filter": ["timeFilterGet", "timeFilter"],
-  "time-filter-fast": ["timeFilterFast"],
-  "routes": ["routesGet", "routes"],
-  "postcodes": ["timeFilterPostcodes"],
-  "postcode-districts": ["timeFilterPostcodeDistricts"],
-  "postcode-sectors": ["timeFilterPostcodeSectors"],
-  "h3": ["h3"],
-  "h3-fast": ["h3Fast"],
-  "geohash": ["geohash"],
-  "geohash-fast": ["geohashFast"],
-  "geocode": ["geocodingSearch"],
-  "geocode-reverse": ["reverseGeocoding"],
-  "map-info": ["mapInfo"],
-  "supported-locations": ["supportedLocations"],
-};

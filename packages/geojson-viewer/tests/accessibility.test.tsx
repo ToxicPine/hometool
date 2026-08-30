@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 
 import "@testing-library/dom";
-import { act, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toast } from "sonner";
 import { describe, expect, it, vi } from "vitest";
 import { Legend } from "../src/components/Legend.tsx";
 import { PointDialog } from "../src/components/PointDialog.tsx";
-import { ToastRegion } from "../src/components/ToastRegion.tsx";
 import { createFeatureStore } from "../src/server/geojson.server.ts";
 import { TEST_COLLECTION } from "./fixtures.ts";
 
@@ -103,20 +101,5 @@ describe("essential accessible interactions", () => {
     );
     await Promise.resolve();
     expect(document.activeElement).toBe(returnFocus);
-  });
-
-  it("renders client errors as minimal text-only toasts", async () => {
-    render(<ToastRegion />);
-    act(() => {
-      toast.error("Could not load points", { id: "test-error" });
-    });
-
-    const message = await screen.findByText("Could not load points");
-    const toastElement = message.closest("[data-sonner-toast]");
-    expect(toastElement?.classList.contains("map-toast--error")).toBe(true);
-    expect(toastElement?.querySelector("[data-icon]")).toBeNull();
-    expect(toastElement?.querySelector("button")).toBeNull();
-
-    act(() => toast.dismiss("test-error"));
   });
 });

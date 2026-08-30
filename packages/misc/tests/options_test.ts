@@ -8,7 +8,7 @@ import {
   numberChoiceOption,
   repeatableOption,
   stringOption,
-} from "./options.ts";
+} from "../options.ts";
 
 function reason(
   result: { success: boolean; error?: { issues: { message: string }[] } },

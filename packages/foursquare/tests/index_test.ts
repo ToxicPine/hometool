@@ -48,22 +48,6 @@ function roundTrip(records: PlaceRecord[]) {
   );
 }
 
-Deno.test("a place survives the round trip through the packed file", () => {
-  const index = roundTrip(places);
-  assertEquals(index.count, 3);
-  assertEquals(index.countries, ["GB"]);
-  const all = Array.from(
-    { length: index.count },
-    (_, i) => readRecord(index, i),
-  );
-  const cafe = all.find((place) => place.id === "a");
-  assertEquals(cafe?.name, "Cafe");
-  assertEquals(cafe?.categories, ["Dining and Drinking > Cafe"]);
-  // fixed-point coordinates keep 1e-7 degrees, far finer than the source data
-  assertEquals(cafe?.latitude, 51.5);
-  assertEquals(cafe?.longitude, -0.1);
-});
-
 Deno.test("a bounding box reads only the cells it covers", () => {
   const index = roundTrip(places);
   const spans = pointsInBox(index, {
@@ -209,6 +193,8 @@ Deno.test("every carried field survives the round trip", () => {
     closed: "2024-01-01",
   };
   const index = roundTrip([full]);
+  assertEquals(index.count, 1);
+  assertEquals(index.countries, ["GB"]);
   assertEquals(readRecord(index, 0), full);
   // absent fields come back absent, not as empty strings
   const sparse = roundTrip([{

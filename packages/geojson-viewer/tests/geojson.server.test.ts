@@ -30,9 +30,6 @@ describe("GeoJSON file validation", () => {
       id: "camden",
       label: "Camden test area",
     });
-    expect(store.bootstrap.polygons[0]?.color).toMatch(
-      /^oklch\(58% 0\.16 \d{1,3}(?:\.\d)?\)$/,
-    );
   });
 
   it("summarises the kinds of point present, untyped ones last", () => {

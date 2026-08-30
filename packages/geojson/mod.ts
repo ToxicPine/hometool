@@ -9,7 +9,6 @@ import { z } from "zod";
 import {
   GeoJSONFeatureCollectionSchema,
   GeoJSONFeatureSchema,
-  GeoJSONGeometrySchema,
 } from "zod-geojson";
 
 // Every feature carries an id so that regions can be selected as path#id and
@@ -25,11 +24,8 @@ export type InputFeatureCollection =
   & { features: InputFeature[] }
   & Record<string, unknown>;
 
-const preservingGeometrySchema = GeoJSONGeometrySchema.and(z.looseObject({}));
-
 const inputFeatureSchema = GeoJSONFeatureSchema.safeExtend({
   id: z.union([z.string(), z.number()]),
-  geometry: preservingGeometrySchema,
 }).loose();
 
 const inputFeatureCollectionSchema: z.ZodType<InputFeatureCollection, unknown> =
@@ -49,6 +45,37 @@ const inputFeatureCollectionSchema: z.ZodType<InputFeatureCollection, unknown> =
       ids.add(id);
     }
   });
+
+export type ParsedFeatureCollection = z.output<
+  typeof GeoJSONFeatureCollectionSchema
+>;
+
+function parseGeoJSON<Output>(
+  schema: z.ZodType<Output>,
+  document: unknown,
+  source?: string,
+): Output {
+  const parsed = schema.safeParse(document);
+  if (parsed.success) {
+    return parsed.data;
+  }
+  const issue = parsed.error.issues[0];
+  const message = issue === undefined
+    ? "invalid GeoJSON"
+    : issue.path.length === 0
+    ? issue.message
+    : `${issue.path.map(String).join(".")}: ${issue.message}`;
+  throw new Error(
+    `invalid GeoJSON${source === undefined ? "" : ` in ${source}`}: ${message}`,
+  );
+}
+
+export function parseFeatureCollection(
+  document: unknown,
+  source?: string,
+): ParsedFeatureCollection {
+  return parseGeoJSON(GeoJSONFeatureCollectionSchema, document, source);
+}
 
 export type RegionFeature = Feature<Polygon | MultiPolygon> & {
   id: InputFeature["id"];
@@ -116,17 +143,7 @@ export async function readFeatureCollection(
       }`,
     );
   }
-  const parsed = inputFeatureCollectionSchema.safeParse(document);
-  if (!parsed.success) {
-    const issue = parsed.error.issues[0];
-    const message = issue === undefined
-      ? "invalid GeoJSON"
-      : issue.path.length === 0
-      ? issue.message
-      : `${issue.path.map(String).join(".")}: ${issue.message}`;
-    throw new Error(`invalid GeoJSON in ${path}: ${message}`);
-  }
-  return parsed.data;
+  return parseGeoJSON(inputFeatureCollectionSchema, document, path);
 }
 
 export async function resolveRegionInputs(

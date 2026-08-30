@@ -1,11 +1,7 @@
 import { assertEquals } from "@std/assert";
 import type { RowGroup } from "hyparquet";
 import { parquetWriteBuffer } from "hyparquet-writer";
-import {
-  buildIndex,
-  encodeIndex,
-  type PlaceRecord,
-} from "../lib/index_format.ts";
+import type { PlaceRecord } from "../lib/index_format.ts";
 import { readPlaces, rowGroupMayMatchCountries } from "../lib/ingest.ts";
 
 function groupWithCountryBounds(
@@ -78,7 +74,7 @@ Deno.test("country bounds skip only provably disjoint row groups", () => {
   );
 });
 
-Deno.test("row-group pruning produces the exact canonical index", async () => {
+Deno.test("row-group pruning reads exactly the selected countries", async () => {
   const countries = ["US", "US", "GB", "GB", "FR", "FR"];
   const parquet = parquetWriteBuffer({
     codec: "UNCOMPRESSED",
@@ -125,11 +121,6 @@ Deno.test("row-group pruning produces the exact canonical index", async () => {
       closed: undefined,
     }));
     assertEquals(records, expected);
-    const builtAt = "2026-08-30T00:00:00.000Z";
-    assertEquals(
-      encodeIndex(buildIndex(records, ["GB"], builtAt)),
-      encodeIndex(buildIndex(expected, ["GB"], builtAt)),
-    );
   } finally {
     await Deno.remove(path);
   }

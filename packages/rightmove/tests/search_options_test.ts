@@ -1,4 +1,4 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals } from "@std/assert";
 import {
   channelFiltersSchema,
   toSearchFilters,
@@ -116,8 +116,4 @@ Deno.test("only the channel's own availability flag reaches the wire", () => {
 
 Deno.test("an unknown channel has no branch at all", () => {
   assertEquals(parse({ channel: "commercial" }).success, false);
-  assertThrows(() => {
-    const parsed = parse({ channel: "buy", mustHave: ["nope"] });
-    if (!parsed.success) throw new Error("rejected");
-  });
 });

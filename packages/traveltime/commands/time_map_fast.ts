@@ -155,11 +155,10 @@ ${ENV_HELP}`,
           }],
         },
       });
+    const response = await callApi(() => timeMapFast(body, options, fetchFn));
     return await writeJson(
       stdout,
-      withFeatureIds(
-        await callApi(() => timeMapFast(body, options, fetchFn)),
-      ),
+      args.geojson ? withFeatureIds(response) : response,
     );
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

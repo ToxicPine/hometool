@@ -1,58 +1,47 @@
-import { assert, assertEquals } from "@std/assert";
+import { assertEquals, assertNotEquals, assertThrows } from "@std/assert";
 import { withFeatureIds } from "../lib/geojson.ts";
-import { flagOption } from "../lib/options.ts";
 
-const collection = {
-  type: "FeatureCollection",
-  features: [
-    { type: "Feature", properties: { a: 1 }, geometry: null },
-    { type: "Feature", properties: { b: 2 }, geometry: null },
-  ],
+const polygon = {
+  type: "Polygon" as const,
+  coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]],
 };
 
-Deno.test("every feature comes out with a unique id", () => {
-  const result = withFeatureIds(collection) as {
-    features: { id?: string; properties: unknown }[];
-  };
-  const ids = result.features.map((feature) => feature.id);
-  assertEquals(ids.filter((id) => typeof id === "string").length, 2);
-  assertEquals(new Set(ids).size, 2);
-  // the payload is otherwise untouched
-  assertEquals(result.features[0].properties, { a: 1 });
-});
-
-Deno.test("ids the API already supplied are kept", () => {
+Deno.test("features receive unique ids without losing API data", () => {
   const result = withFeatureIds({
     type: "FeatureCollection",
+    source: "TravelTime",
     features: [
-      { type: "Feature", id: "given", properties: {}, geometry: null },
-      { type: "Feature", properties: {}, geometry: null },
+      {
+        type: "Feature",
+        id: "given",
+        properties: { searchId: "one" },
+        geometry: polygon,
+      },
+      {
+        type: "Feature",
+        id: "given",
+        properties: { searchId: "two" },
+        geometry: polygon,
+      },
+      {
+        type: "Feature",
+        properties: { searchId: "three" },
+        geometry: polygon,
+      },
     ],
-  }) as { features: { id?: string }[] };
+  });
+
+  assertEquals(result.source, "TravelTime");
   assertEquals(result.features[0].id, "given");
-  assert(typeof result.features[1].id === "string");
-  assert(result.features[1].id !== "given");
+  assertNotEquals(result.features[1].id, "given");
+  assertEquals(new Set(result.features.map(({ id }) => String(id))).size, 3);
+  assertEquals(result.features[2].properties, { searchId: "three" });
 });
 
-Deno.test("payloads that are not FeatureCollections pass straight through", () => {
-  const shapes = { results: [{ shapes: [] }] };
-  assertEquals(withFeatureIds(shapes), shapes);
-  assertEquals(withFeatureIds(null), null);
-  assertEquals(withFeatureIds("text"), "text");
-  const malformed = { type: "FeatureCollection", features: "nope" };
-  assertEquals(withFeatureIds(malformed), malformed);
-});
-
-Deno.test("a switch takes a bare flag or an explicit value", () => {
-  const flag = flagOption("geojson");
-  assertEquals(flag.parse([true]), true);
-  assertEquals(flag.parse(["true"]), true);
-  assertEquals(flag.parse(["false"]), false);
-  assertEquals(flag.parse(undefined), false);
-  const rejected = flag.safeParse(["yes"]);
-  assertEquals(rejected.success, false);
-  assertEquals(
-    rejected.success ? "" : rejected.error.issues[0]?.message,
-    "option --geojson must be true or false",
+Deno.test("invalid GeoJSON is rejected before transformation", () => {
+  assertThrows(
+    () => withFeatureIds({ type: "FeatureCollection", features: "nope" }),
+    Error,
+    "invalid GeoJSON in TravelTime API response",
   );
 });

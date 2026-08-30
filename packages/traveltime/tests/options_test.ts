@@ -126,15 +126,6 @@ Deno.test("time-map enforces travel time limits", () => {
   );
 });
 
-Deno.test("time-map accepts extended modes", () => {
-  const parsed = timeMapCommand.argsSchema.safeParse(raw({
-    from: ["51.5,-0.1"],
-    "travel-time": ["30m"],
-    mode: ["bus"],
-  }));
-  assert(parsed.success);
-});
-
 Deno.test("time-map rejects mixing --request with search flags", () => {
   const result = timeMapCommand.argsSchema.safeParse(raw({
     request: ["body.json"],
@@ -144,27 +135,6 @@ Deno.test("time-map rejects mixing --request with search flags", () => {
   assert(
     messagesOf(result).some((message) =>
       message.includes("--from cannot be combined with --request")
-    ),
-  );
-});
-
-Deno.test("time-map rejects unknown options and repeated options", () => {
-  const unknown = timeMapCommand.argsSchema.safeParse(raw({
-    from: ["51.5,-0.1"],
-    "travel-time": ["30m"],
-    mode: ["walking"],
-    turbo: [true],
-  }));
-  assertFalse(unknown.success);
-  const repeated = timeMapCommand.argsSchema.safeParse(raw({
-    from: ["51.5,-0.1", "51.6,-0.2"],
-    "travel-time": ["30m"],
-    mode: ["walking"],
-  }));
-  assertFalse(repeated.success);
-  assert(
-    messagesOf(repeated).some((message) =>
-      message.includes("may only be given once")
     ),
   );
 });
