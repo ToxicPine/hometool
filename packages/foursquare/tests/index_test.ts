@@ -170,6 +170,52 @@ Deno.test("an index built from another field list is rejected", () => {
   );
 });
 
+Deno.test("sections that disagree with each other are rejected", async (t) => {
+  // Every query indexes across sections — cellStarts one past a cellIds hit,
+  // categoryValues into the vocabulary, offsets one past a position — so a
+  // file whose sections disagree must fail on decode, not answer garbage.
+  const built = () => buildIndex(places, ["GB"], "2026-08-30T00:00:00.000Z");
+
+  await t.step("a count the sections cannot honour", () => {
+    const bytes = withEditedHeader(
+      encodeIndex(built()),
+      (header) => header.replace('"count":3', '"count":9'),
+    );
+    assertThrows(() => decodeIndex(bytes), CliError, "for 9 places");
+  });
+
+  await t.step("a category outside the vocabulary", () => {
+    const index = built();
+    index.categoryValues[0] = 60000;
+    assertThrows(
+      () => decodeIndex(encodeIndex(index)),
+      CliError,
+      "vocabulary",
+    );
+  });
+
+  await t.step("cell ids out of order", () => {
+    const index = built();
+    index.cellIds.reverse();
+    assertThrows(
+      () => decodeIndex(encodeIndex(index)),
+      CliError,
+      "cell ids are not sorted",
+    );
+  });
+
+  await t.step("text offsets running backwards", () => {
+    const index = built();
+    const offsets = index.text[1].offsets;
+    offsets[1] = offsets[offsets.length - 1];
+    assertThrows(
+      () => decodeIndex(encodeIndex(index)),
+      CliError,
+      "runs backwards",
+    );
+  });
+});
+
 Deno.test("an unreadable index names the file and the fix", async () => {
   await withTempDir(async (dir) => {
     const garbage = `${dir}/garbage.idx`;

@@ -331,7 +331,7 @@ export function decodeIndex(bytes: Uint8Array): PlacesIndex {
       section.length / ArrayType.BYTES_PER_ELEMENT,
     );
   };
-  return {
+  return requireCoherentSections({
     count: header.count,
     countries: header.countries,
     categories: header.categories,
@@ -346,7 +346,88 @@ export function decodeIndex(bytes: Uint8Array): PlacesIndex {
       offsets: readSection(`${field}.offsets`, Uint32Array),
       bytes: readSection(`${field}.bytes`, Uint8Array),
     })),
+  });
+}
+
+/**
+ * The sections must agree with each other before the query code may index
+ * across them: every lookup here reads position + 1 of an offsets array or
+ * trusts a value as an index into another section, and a file whose
+ * sections disagree would answer queries with garbage instead of failing.
+ */
+function requireCoherentSections(index: PlacesIndex): PlacesIndex {
+  const corrupt = (what: string): never => {
+    throw new CliError(`foursquare index is corrupt: ${what}`);
   };
+  const requireOffsets = (
+    name: string,
+    offsets: Uint32Array,
+    total: number,
+  ) => {
+    if (offsets.length !== index.count + 1) {
+      corrupt(
+        `${name} holds ${offsets.length} offsets for ${index.count} places`,
+      );
+    }
+    if (offsets[0] !== 0 || offsets[index.count] !== total) {
+      corrupt(`${name} does not span its section`);
+    }
+    for (let i = 1; i < offsets.length; i++) {
+      if (offsets[i] < offsets[i - 1]) {
+        corrupt(`${name} runs backwards at entry ${i}`);
+      }
+    }
+  };
+  if (
+    index.latitudes.length !== index.count ||
+    index.longitudes.length !== index.count
+  ) {
+    corrupt(
+      `${index.latitudes.length}×${index.longitudes.length} coordinates for ${index.count} places`,
+    );
+  }
+  // pointsInBox binary-searches cellIds and reads cellStarts one past the
+  // matching cell, so the ids must ascend and the starts must bracket every
+  // cell and end at the place count.
+  if (index.cellStarts.length !== index.cellIds.length + 1) {
+    corrupt("cellStarts does not bracket every cell");
+  }
+  if (
+    index.cellStarts[0] !== 0 ||
+    index.cellStarts[index.cellIds.length] !== index.count
+  ) {
+    corrupt("cellStarts does not span the places");
+  }
+  for (let i = 1; i < index.cellIds.length; i++) {
+    if (index.cellIds[i] <= index.cellIds[i - 1]) {
+      corrupt(`cell ids are not sorted at entry ${i}`);
+    }
+    if (index.cellStarts[i] < index.cellStarts[i - 1]) {
+      corrupt(`cellStarts runs backwards at entry ${i}`);
+    }
+  }
+  requireOffsets(
+    "categoryOffsets",
+    index.categoryOffsets,
+    index.categoryValues.length,
+  );
+  for (let i = 0; i < index.categoryValues.length; i++) {
+    if (index.categoryValues[i] >= index.categories.length) {
+      corrupt(
+        `category ${
+          index.categoryValues[i]
+        } is out of the ${index.categories.length}-label vocabulary`,
+      );
+    }
+  }
+  TEXT_FIELDS.forEach((field, i) => {
+    requireOffsets(
+      `${field}.offsets`,
+      index.text[i].offsets,
+      index.text[i].bytes.length,
+    );
+  });
+  return index;
 }
 
 function lowerBound(values: Uint32Array, target: number): number {
