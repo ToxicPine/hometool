@@ -4,15 +4,15 @@ import type {
   Feature,
   FeatureCollection,
   GeoJsonProperties,
-  MultiPoint,
-  MultiPolygon,
   Point,
-  Polygon,
 } from "geojson";
 import Supercluster from "supercluster";
 import { z } from "zod";
-import { GeoJSONFeatureCollectionSchema } from "zod-geojson";
-import { LONDON_BOUNDS } from "../shared/london.ts";
+import {
+  GeoJSONFeatureCollectionSchema,
+  GeoJSONFeatureSchema,
+} from "zod-geojson";
+import { containsCoordinate, LONDON_BOUNDS } from "../shared/london.ts";
 import {
   colorForPointType,
   readPointType,
@@ -42,17 +42,30 @@ interface ClusterColor {
 
 type PointIndexFeature = Feature<Point, PointIndexProperties>;
 type PointIndex = Supercluster<PointIndexProperties, ClusterColor>;
+
+// What getClusters returns: either a cluster supercluster built, or one of the
+// leaves that went in. A union rather than an intersection, so "a cluster
+// without a point count" and "a point without an id" are unwritable.
 type ClusterFeature = Feature<
   Point,
-  Supercluster.ClusterProperties & Partial<PointIndexProperties> & ClusterColor
+  (Supercluster.ClusterProperties & ClusterColor) | PointIndexProperties
 >;
 
 // One index per set of hidden types, built when the legend first asks for it.
-// A viewer only reaches new combinations by clicking, so a handful of recent
-// ones is plenty; the index that hides nothing is never evicted.
+// A viewer only reaches new combinations by clicking, so a handful is plenty;
+// the index that hides nothing is never evicted.
 const MAX_CACHED_POINT_INDEXES = 8;
 
-const UNFILTERED_KEY = JSON.stringify([]);
+/**
+ * The cache key for an index that hides `hiddenTypes`. JSON rather than a
+ * join, so that hiding the untyped bucket — whose label is the empty string —
+ * cannot read back as hiding nothing at all.
+ */
+export function pointIndexKey(hiddenTypes: Iterable<string>): string {
+  return JSON.stringify([...new Set(hiddenTypes)].sort());
+}
+
+const UNFILTERED_KEY = pointIndexKey([]);
 
 export interface FeatureStore {
   bootstrap: MapBootstrap;
@@ -61,18 +74,37 @@ export interface FeatureStore {
   pointIndexes: Map<string, PointIndex>;
 }
 
-function isUsableSourceId(value: unknown): value is string | number {
-  return (typeof value === "string" && value.trim().length > 0) ||
-    (typeof value === "number" && Number.isFinite(value));
-}
+// Every feature carries an id: the map indexes points by it and the point API
+// addresses them by it, so a feature without one has nothing to serve.
+const featureIdSchema = z.custom<string | number>(
+  (id) =>
+    (typeof id === "string" && id.trim().length > 0) ||
+    (typeof id === "number" && Number.isFinite(id)),
+  { error: "expected a non-empty string or finite number" },
+);
 
-function formatFirstValidationIssue(error: z.ZodError): string {
-  const issue = error.issues[0];
-  if (issue === undefined) return "invalid GeoJSON";
-  return issue.path.length === 0
-    ? issue.message
-    : `${issue.path.map(String).join(".")}: ${issue.message}`;
-}
+/** A FeatureCollection every feature of which is addressable by its id. */
+export type KeyedFeatureCollection =
+  & Omit<FeatureCollection, "features">
+  & { features: (Feature & { id: string | number })[] };
+
+const keyedFeatureCollectionSchema: z.ZodType<KeyedFeatureCollection, unknown> =
+  GeoJSONFeatureCollectionSchema.safeExtend({
+    features: z.array(GeoJSONFeatureSchema.safeExtend({ id: featureIdSchema })),
+  }).superRefine(({ features }, ctx) => {
+    const seen = new Set<string>();
+    features.forEach(({ id }, index) => {
+      const key = String(id);
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["features", index, "id"],
+          message: `duplicate feature id ${JSON.stringify(key)}`,
+        });
+      }
+      seen.add(key);
+    });
+  });
 
 function colorForPolygon(index: number): string {
   const hue = Math.round(((25 + index * 137.508) % 360) * 10) / 10;
@@ -94,46 +126,19 @@ function polygonLabel(properties: GeoJsonProperties, id: string): string {
 export function parseFeatureCollection(
   document: unknown,
   sourceName = "GeoJSON",
-): FeatureCollection {
-  if (
-    typeof document === "object" && document !== null &&
-    "features" in document &&
-    Array.isArray(document.features)
-  ) {
-    const featureIds = new Set<string>();
-    document.features.forEach((feature, index) => {
-      if (typeof feature !== "object" || feature === null) return;
-      const id = "id" in feature ? feature.id : undefined;
-      if (!isUsableSourceId(id)) {
-        throw new Error(
-          `invalid GeoJSON in ${sourceName}: features.${index}.id: ` +
-            "expected a non-empty string or finite number",
-        );
-      }
-      const normalized = String(id);
-      if (featureIds.has(normalized)) {
-        throw new Error(
-          `invalid GeoJSON in ${sourceName}: features.${index}.id: ` +
-            `duplicate feature id ${JSON.stringify(normalized)}`,
-        );
-      }
-      featureIds.add(normalized);
-    });
-  }
-  const validationResult = GeoJSONFeatureCollectionSchema.safeParse(document);
-  if (!validationResult.success) {
-    throw new Error(
-      `invalid GeoJSON in ${sourceName}: ${
-        formatFirstValidationIssue(validationResult.error)
-      }`,
-    );
-  }
-  return validationResult.data as FeatureCollection;
+): KeyedFeatureCollection {
+  const parsed = keyedFeatureCollectionSchema.safeParse(document);
+  if (parsed.success) return parsed.data;
+  // Every issue, not just the first: a missing id must not hide the
+  // coordinate error that is actually worth fixing.
+  throw new Error(
+    `invalid GeoJSON in ${sourceName}:\n${z.prettifyError(parsed.error)}`,
+  );
 }
 
 export async function readFeatureCollectionFile(
   filePath: string,
-): Promise<FeatureCollection> {
+): Promise<KeyedFeatureCollection> {
   let text: string;
   try {
     text = await readFile(filePath, "utf8");
@@ -170,7 +175,7 @@ function createPointIndex(features: readonly PointIndexFeature[]): PointIndex {
 }
 
 export function createFeatureStore(
-  collection: FeatureCollection,
+  collection: KeyedFeatureCollection,
   sourceName = "GeoJSON",
 ): FeatureStore {
   const pointDetails = new Map<string, PointDetail>();
@@ -178,18 +183,13 @@ export function createFeatureStore(
   const polygons: PolygonSummary[] = [];
   const pointTypes = new Map<string, PointTypeSummary>();
   let ignoredGeometryCount = 0;
+  let outOfBoundsPointCount = 0;
 
   for (const feature of collection.features) {
-    if (!isUsableSourceId(feature.id)) {
-      throw new Error("feature collection was not validated before indexing");
-    }
     const id = String(feature.id);
     const properties = feature.properties ?? null;
-    if (
-      feature.geometry?.type === "Polygon" ||
-      feature.geometry?.type === "MultiPolygon"
-    ) {
-      const geometry = feature.geometry as Polygon | MultiPolygon;
+    const { geometry } = feature;
+    if (geometry.type === "Polygon" || geometry.type === "MultiPolygon") {
       polygons.push({
         id,
         label: polygonLabel(properties, id),
@@ -199,41 +199,47 @@ export function createFeatureStore(
       });
       continue;
     }
-    if (
-      feature.geometry?.type === "Point" ||
-      feature.geometry?.type === "MultiPoint"
-    ) {
-      const geometry = feature.geometry as Point | MultiPoint;
-      const coordinates = geometry.type === "Point"
-        ? [geometry.coordinates]
-        : geometry.coordinates;
-      const type = readPointType(properties) ?? UNTYPED_POINT_TYPE;
-      const color = colorForPointType(type);
-      coordinates.forEach((coordinate, coordinateIndex) => {
-        const pointId = geometry.type === "Point"
-          ? id
-          : `${id}:point:${coordinateIndex + 1}`;
-        const pair: [number, number] = [coordinate[0], coordinate[1]];
-        pointDetails.set(pointId, {
-          id: pointId,
-          sourceFeatureId: id,
-          coordinates: pair,
-          properties,
-        });
-        pointFeatures.push({
-          type: "Feature",
-          id: pointId,
-          properties: { id: pointId, type, color },
-          geometry: { type: "Point", coordinates: pair },
-        });
-        const summary = pointTypes.get(type);
-        if (summary === undefined) {
-          pointTypes.set(type, { label: type, color, count: 1 });
-        } else summary.count++;
-      });
+    if (geometry.type !== "Point" && geometry.type !== "MultiPoint") {
+      ignoredGeometryCount++;
       continue;
     }
-    ignoredGeometryCount++;
+    const coordinates = geometry.type === "Point"
+      ? [geometry.coordinates]
+      : geometry.coordinates;
+    const type = readPointType(properties) ?? UNTYPED_POINT_TYPE;
+    const color = colorForPointType(type);
+    coordinates.forEach((coordinate, coordinateIndex) => {
+      const pointId = geometry.type === "Point"
+        ? id
+        : `${id}:point:${coordinateIndex + 1}`;
+      // Unique feature ids do not make the numbered MultiPoint ids unique: a
+      // file may also hold a feature literally called "somewhere:point:1".
+      if (pointDetails.has(pointId)) {
+        throw new Error(
+          `invalid GeoJSON in ${sourceName}: two features claim the point id ${
+            JSON.stringify(pointId)
+          }`,
+        );
+      }
+      const pair: [number, number] = [coordinate[0], coordinate[1]];
+      if (!containsCoordinate(LONDON_BOUNDS, pair)) outOfBoundsPointCount++;
+      pointDetails.set(pointId, {
+        id: pointId,
+        sourceFeatureId: id,
+        coordinates: pair,
+        properties,
+      });
+      pointFeatures.push({
+        type: "Feature",
+        id: pointId,
+        properties: { id: pointId, type, color },
+        geometry: { type: "Point", coordinates: pair },
+      });
+      const summary = pointTypes.get(type);
+      if (summary === undefined) {
+        pointTypes.set(type, { label: type, color, count: 1 });
+      } else summary.count++;
+    });
   }
 
   return {
@@ -253,6 +259,7 @@ export function createFeatureStore(
         featureCount: collection.features.length,
         polygonCount: polygons.length,
         pointCount: pointFeatures.length,
+        outOfBoundsPointCount,
         ignoredGeometryCount,
       },
     },
@@ -271,22 +278,29 @@ export async function loadFeatureStore(
   );
 }
 
-function pointIndexHiding(
+function pointIndexForHiddenTypes(
   store: FeatureStore,
   hiddenTypes: readonly string[],
 ): PointIndex {
-  const hidden = new Set(hiddenTypes);
-  // JSON rather than a join, so that hiding the untyped bucket — whose
-  // label is the empty string — cannot read back as hiding nothing at all.
-  const key = JSON.stringify([...hidden].sort());
+  // Hiding a type this file has never heard of hides nothing, so it must not
+  // key an index of its own either: `?hide=` is client-controlled, and every
+  // distinct spelling would otherwise cost a rebuild and a cache slot.
+  const present = new Set(store.bootstrap.pointTypes.map(({ label }) => label));
+  const hidden = new Set(hiddenTypes.filter((type) => present.has(type)));
+  const key = pointIndexKey(hidden);
   const cached = store.pointIndexes.get(key);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) {
+    // Re-inserted so that the Map's insertion order reads oldest-used first.
+    store.pointIndexes.delete(key);
+    store.pointIndexes.set(key, cached);
+    return cached;
+  }
   const index = createPointIndex(
     store.pointFeatures.filter(({ properties }) =>
       !hidden.has(properties.type)
     ),
   );
-  for (const evictable of store.pointIndexes.keys()) {
+  for (const evictable of [...store.pointIndexes.keys()]) {
     if (store.pointIndexes.size < MAX_CACHED_POINT_INDEXES) break;
     if (evictable !== UNFILTERED_KEY) store.pointIndexes.delete(evictable);
   }
@@ -298,9 +312,9 @@ export function getPointFeaturesInViewport(
   store: FeatureStore,
   bounds: Bounds,
   zoom: number,
-  hiddenTypes: readonly string[] = [],
+  hiddenTypes: readonly string[],
 ): FeatureCollection<Point, ViewportProperties> {
-  const pointIndex = pointIndexHiding(store, hiddenTypes);
+  const pointIndex = pointIndexForHiddenTypes(store, hiddenTypes);
   const clusters = pointIndex.getClusters(
     [...bounds],
     zoom,
@@ -308,7 +322,7 @@ export function getPointFeaturesInViewport(
   return {
     type: "FeatureCollection",
     features: clusters.map((feature) => {
-      if (feature.properties.cluster === true) {
+      if ("cluster" in feature.properties) {
         const clusterId = feature.properties.cluster_id;
         return {
           type: "Feature",
@@ -324,9 +338,6 @@ export function getPointFeaturesInViewport(
         };
       }
       const { id, type, color } = feature.properties;
-      if (typeof id !== "string" || typeof type !== "string") {
-        throw new Error("point index returned a feature without an id");
-      }
       return {
         type: "Feature",
         id,

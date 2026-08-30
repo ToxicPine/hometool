@@ -18,6 +18,40 @@ interface LegendProps {
   onTogglePointType: (label: string) => void;
 }
 
+function plural(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+/** What the map is showing, so that a file with more in it than the map can
+ * draw says so rather than quietly losing the difference. */
+function LegendSummary({ bootstrap }: { bootstrap: MapBootstrap }) {
+  const {
+    featureCount,
+    polygonCount,
+    pointCount,
+    outOfBoundsPointCount,
+    ignoredGeometryCount,
+  } = bootstrap.summary;
+  const notShown = [
+    outOfBoundsPointCount > 0 && `${outOfBoundsPointCount} outside London`,
+    ignoredGeometryCount > 0 && `${ignoredGeometryCount} unsupported`,
+  ].filter((entry) => entry !== false);
+
+  return (
+    <footer className="legend__summary">
+      <p className="legend__source">{bootstrap.sourceName}</p>
+      <p>
+        {[
+          plural(featureCount, "feature"),
+          plural(polygonCount, "area"),
+          plural(pointCount, "point"),
+        ].join(" · ")}
+      </p>
+      {notShown.length > 0 && <p>not shown: {notShown.join(", ")}</p>}
+    </footer>
+  );
+}
+
 export function Legend(
   {
     bootstrap,
@@ -28,7 +62,6 @@ export function Legend(
   }: LegendProps,
 ) {
   const { polygons, pointTypes } = bootstrap;
-  if (polygons.length === 0 && pointTypes.length === 0) return null;
 
   return (
     <aside className="legend" aria-label="Map legend">
@@ -134,6 +167,7 @@ export function Legend(
           </ol>
         </section>
       )}
+      <LegendSummary bootstrap={bootstrap} />
     </aside>
   );
 }

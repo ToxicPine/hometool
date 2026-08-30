@@ -1,4 +1,7 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createFeatureStore,
   type FeatureStore,
@@ -6,7 +9,7 @@ import {
 import {
   createPointDetailResponse,
   createPointViewportResponse,
-  parseViewport,
+  parseLondonViewport,
 } from "../src/server/point-api.server.ts";
 import type { ViewportPointProperties } from "../src/shared/types.ts";
 import { TEST_COLLECTION } from "./fixtures.ts";
@@ -103,10 +106,10 @@ describe("point API", () => {
 
   it("clamps valid viewports to London and reports invalid bounds", () => {
     expect(
-      parseViewport(
+      parseLondonViewport(
         "http://localhost/api/points?west=-1&south=51&east=1&north=52&zoom=9.8",
       ),
-    ).toMatchObject({ zoom: 9 });
+    ).toMatchObject({ ok: true, zoom: 9 });
     expect(
       createPointViewportResponse(
         store,
@@ -132,5 +135,50 @@ describe("point API", () => {
       expect(response.status).toBe(400);
       expect((await response.json()).error).toContain("expected a number");
     }
+  });
+});
+
+describe("store failures reaching the client", () => {
+  const configuredPath = process.env.HOMETOOL_GEOJSON_PATH;
+
+  afterEach(() => {
+    if (configuredPath === undefined) delete process.env.HOMETOOL_GEOJSON_PATH;
+    else process.env.HOMETOOL_GEOJSON_PATH = configuredPath;
+  });
+
+  async function respondToLoadFailure(): Promise<{
+    status: number;
+    error: unknown;
+  }> {
+    vi.resetModules();
+    const { withFeatureStore } = await import(
+      "../src/server/point-api.server.ts"
+    );
+    const response = await withFeatureStore(() => {
+      throw new Error("the handler must not run without a store");
+    });
+    return { status: response.status, error: (await response.json()).error };
+  }
+
+  it("says the app was started without an input file", async () => {
+    delete process.env.HOMETOOL_GEOJSON_PATH;
+
+    expect(await respondToLoadFailure()).toMatchObject({
+      status: 500,
+      error: expect.stringContaining("not configured"),
+    });
+  });
+
+  it("names the file it could not read", async () => {
+    const path = join(
+      await mkdtemp(join(tmpdir(), "point-api-")),
+      "absent.geojson",
+    );
+    process.env.HOMETOOL_GEOJSON_PATH = path;
+
+    expect(await respondToLoadFailure()).toMatchObject({
+      status: 500,
+      error: expect.stringContaining(`could not read ${path}`),
+    });
   });
 });

@@ -2,7 +2,7 @@ import { type FeatureStore, loadFeatureStore } from "./geojson.server.ts";
 
 let featureStorePromise: Promise<FeatureStore> | undefined;
 
-export function getFeatureStore(): Promise<FeatureStore> {
+export async function getFeatureStore(): Promise<FeatureStore> {
   const featureCollectionPath = process.env.HOMETOOL_GEOJSON_PATH;
   if (
     featureCollectionPath === undefined || featureCollectionPath.length === 0

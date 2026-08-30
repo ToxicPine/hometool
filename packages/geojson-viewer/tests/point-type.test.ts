@@ -1,11 +1,14 @@
+import type { GeoJsonProperties } from "geojson";
 import { describe, expect, it } from "vitest";
 import {
   colorForPointType,
   inkForColor,
-  pointColor,
   readPointType,
   UNTYPED_POINT_COLOR,
 } from "../src/shared/point-type.ts";
+
+const pointColor = (properties: GeoJsonProperties) =>
+  colorForPointType(readPointType(properties));
 
 describe("point type colours", () => {
   it("gives a type the same colour whatever else is in the file", () => {

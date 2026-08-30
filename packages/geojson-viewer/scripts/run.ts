@@ -51,7 +51,13 @@ const serverProcess = spawn(process.execPath, [
   ...(serverMode === "dev" ? ["dev"] : []),
 ], {
   cwd: packageDirectory,
-  env: { ...process.env, HOMETOOL_GEOJSON_PATH: featureCollectionPath },
+  env: {
+    // /api/points/:id serves every property in the file, so the map is for
+    // this machine unless HOST says otherwise.
+    HOST: "127.0.0.1",
+    ...process.env,
+    HOMETOOL_GEOJSON_PATH: featureCollectionPath,
+  },
   stdio: "inherit",
 });
 

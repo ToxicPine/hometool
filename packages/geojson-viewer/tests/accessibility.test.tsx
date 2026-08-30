@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/dom";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Legend } from "../src/components/Legend.tsx";
@@ -9,15 +9,16 @@ import { PointDialog } from "../src/components/PointDialog.tsx";
 import { createFeatureStore } from "../src/server/geojson.server.ts";
 import { TEST_COLLECTION } from "./fixtures.ts";
 
+const bootstrapOf = (sourceName = "fixture.geojson") =>
+  createFeatureStore(TEST_COLLECTION, sourceName).bootstrap;
+
 describe("essential accessible interactions", () => {
   it("separates areas from point collections and discloses polygon properties", async () => {
     const user = userEvent.setup();
     const onTogglePolygon = vi.fn();
-    const bootstrap =
-      createFeatureStore(TEST_COLLECTION, "fixture.geojson").bootstrap;
     render(
       <Legend
-        bootstrap={bootstrap}
+        bootstrap={bootstrapOf()}
         hiddenPolygonIds={new Set()}
         hiddenPointTypes={new Set()}
         onTogglePolygon={onTogglePolygon}
@@ -29,7 +30,7 @@ describe("essential accessible interactions", () => {
       .toBeTruthy();
     expect(screen.getByRole("heading", { name: "Areas" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Points" })).toBeTruthy();
-    expect(screen.queryByText("fixture.geojson")).toBeNull();
+    // The legend names kinds of thing, never the things themselves.
     expect(screen.queryByText("1 Test Street")).toBeNull();
     expect(screen.queryByText("near-a")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Camden test area" }));
@@ -46,13 +47,9 @@ describe("essential accessible interactions", () => {
   it("names every kind of point in the legend, untyped ones included", async () => {
     const user = userEvent.setup();
     const onTogglePointType = vi.fn();
-    const bootstrap =
-      createFeatureStore(TEST_COLLECTION, "fixture.geojson").bootstrap;
-    // Rendered into its own container: this suite has no auto-cleanup, so the
-    // earlier legend is still in the document.
-    const view = render(
+    render(
       <Legend
-        bootstrap={bootstrap}
+        bootstrap={bootstrapOf()}
         hiddenPolygonIds={new Set()}
         hiddenPointTypes={new Set(["station"])}
         onTogglePolygon={vi.fn()}
@@ -60,9 +57,7 @@ describe("essential accessible interactions", () => {
       />,
     );
 
-    const rows = within(view.container).getAllByRole("button", {
-      name: /points \(1\)$/,
-    });
+    const rows = screen.getAllByRole("button", { name: /points \(1\)$/ });
     expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
       "Hide property points (1)",
       "Show station points (1)",
@@ -71,6 +66,31 @@ describe("essential accessible interactions", () => {
     expect(rows[1].getAttribute("aria-pressed")).toBe("false");
     await user.click(rows[2]);
     expect(onTogglePointType).toHaveBeenCalledWith("");
+  });
+
+  it("accounts for the whole file, including what the map cannot show", () => {
+    const bootstrap = bootstrapOf();
+    render(
+      <Legend
+        bootstrap={{
+          ...bootstrap,
+          summary: {
+            ...bootstrap.summary,
+            outOfBoundsPointCount: 2,
+            ignoredGeometryCount: 1,
+          },
+        }}
+        hiddenPolygonIds={new Set()}
+        hiddenPointTypes={new Set()}
+        onTogglePolygon={vi.fn()}
+        onTogglePointType={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("fixture.geojson")).toBeTruthy();
+    expect(screen.getByText("4 features · 1 area · 3 points")).toBeTruthy();
+    expect(screen.getByText("not shown: 2 outside London, 1 unsupported"))
+      .toBeTruthy();
   });
 
   it("opens point metadata as a labelled dialog and restores focus on close", async () => {
@@ -86,7 +106,8 @@ describe("essential accessible interactions", () => {
     );
 
     expect(await screen.findByRole("dialog", { name: "near-a" })).toBeTruthy();
-    expect(screen.queryByText("Point feature")).toBeNull();
+    // A point that is its own feature has no second id worth showing.
+    expect(screen.queryByText(/from feature/)).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Properties" }).nextElementSibling
         ?.textContent,
@@ -101,5 +122,27 @@ describe("essential accessible interactions", () => {
     );
     await Promise.resolve();
     expect(document.activeElement).toBe(returnFocus);
+  });
+
+  it("says which feature a numbered MultiPoint coordinate came from", () => {
+    const point = createFeatureStore({
+      type: "FeatureCollection",
+      features: [{
+        type: "Feature",
+        id: "pair",
+        properties: null,
+        geometry: {
+          type: "MultiPoint",
+          coordinates: [[-0.1, 51.5], [-0.11, 51.51]],
+        },
+      }],
+    }).pointDetails.get("pair:point:2")!;
+
+    render(
+      <PointDialog point={point} returnFocus={null} onClose={vi.fn()} />,
+    );
+
+    expect(screen.getByRole("dialog", { name: "pair:point:2" })).toBeTruthy();
+    expect(screen.getByText("from feature pair")).toBeTruthy();
   });
 });

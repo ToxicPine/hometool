@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [viteReact()],
   test: {
     environment: "node",
+    setupFiles: ["./tests/setup.ts"],
     coverage: { include: ["src/**/*.{ts,tsx}"] },
   },
 });

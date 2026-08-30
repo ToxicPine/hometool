@@ -5,6 +5,7 @@ import {
   type FeatureStore,
   getPointFeaturesInViewport,
 } from "./geojson.server.ts";
+import { getFeatureStore } from "./store.server.ts";
 
 // Number("") is 0, so z.coerce would read a blank parameter as the
 // Greenwich meridian (or zoom 0); insist on an actual number first.
@@ -22,40 +23,46 @@ const viewportSchema = z.object({
   north: numberParam.pipe(z.number().finite().min(-90).max(90)),
   zoom: numberParam.pipe(z.number().finite().min(0).max(24)),
 }).refine(({ west, east }) => west < east, {
-  message: "west must be less than east",
+  message: "must be less than east",
   path: ["west"],
 }).refine(({ south, north }) => south < north, {
-  message: "south must be less than north",
+  message: "must be less than north",
   path: ["south"],
 });
+
+/** A viewport the map can actually be asked for, or why it cannot. */
+export type ViewportRequest =
+  | {
+    ok: true;
+    /** The requested box clipped to London, or null once nothing is left. */
+    bounds: Bounds | null;
+    /** Floored: supercluster indexes integer zoom levels. */
+    zoom: number;
+    hiddenTypes: string[];
+  }
+  | { ok: false; message: string };
 
 function createJsonErrorResponse(message: string, status: number): Response {
   return Response.json({ error: message }, { status });
 }
 
-export function parseViewport(
-  requestUrl: string,
-): { bounds: Bounds | null; zoom: number; hiddenTypes: string[] } {
+/**
+ * Reads `?west=…&south=…&east=…&north=…&zoom=…&hide=…` as a viewport clipped
+ * to {@linkcode LONDON_BOUNDS}. Unknown query parameters are ignored.
+ */
+export function parseLondonViewport(requestUrl: string): ViewportRequest {
   const searchParameters = new URL(requestUrl).searchParams;
-  const { hide: _hide, ...viewport } = Object.fromEntries(searchParameters);
-  const validationResult = viewportSchema.safeParse(viewport);
-  if (!validationResult.success) {
-    const issue = validationResult.error.issues[0];
-    throw new Error(
-      issue === undefined
-        ? "invalid viewport"
-        : `${issue.path.map(String).join(".") || "viewport"}: ${issue.message}`,
-    );
+  const parsed = viewportSchema.safeParse(
+    Object.fromEntries(searchParameters),
+  );
+  if (!parsed.success) {
+    return { ok: false, message: z.prettifyError(parsed.error) };
   }
-  const requestedBounds: Bounds = [
-    validationResult.data.west,
-    validationResult.data.south,
-    validationResult.data.east,
-    validationResult.data.north,
-  ];
+  const { west, south, east, north, zoom } = parsed.data;
   return {
-    bounds: intersectBounds(requestedBounds, LONDON_BOUNDS),
-    zoom: Math.floor(validationResult.data.zoom),
+    ok: true,
+    bounds: intersectBounds([west, south, east, north], LONDON_BOUNDS),
+    zoom: Math.floor(zoom),
     // Legend labels are arbitrary producer strings, so a hidden type that names
     // nothing in this file is not an error, it is simply nothing hidden. An
     // empty one is not nothing either: it is the untyped points.
@@ -63,21 +70,34 @@ export function parseViewport(
   };
 }
 
+/**
+ * Runs `handler` against the loaded store. The store's failures name the file
+ * that could not be read, and the framework would turn a thrown one into an
+ * unlabelled 500, so they are handed to the client as a body it can show.
+ */
+export async function withFeatureStore(
+  handler: (store: FeatureStore) => Response,
+): Promise<Response> {
+  let store: FeatureStore;
+  try {
+    store = await getFeatureStore();
+  } catch (error: unknown) {
+    return createJsonErrorResponse(
+      error instanceof Error ? error.message : String(error),
+      500,
+    );
+  }
+  return handler(store);
+}
+
 export function createPointViewportResponse(
   store: FeatureStore,
   requestUrl: string,
 ): Response {
+  const viewport = parseLondonViewport(requestUrl);
   // Only the viewport parse is the client's fault; a failure in the
   // clustering below is a server bug and must surface as one, not as 400.
-  let viewport: ReturnType<typeof parseViewport>;
-  try {
-    viewport = parseViewport(requestUrl);
-  } catch (error: unknown) {
-    return createJsonErrorResponse(
-      error instanceof Error ? error.message : String(error),
-      400,
-    );
-  }
+  if (!viewport.ok) return createJsonErrorResponse(viewport.message, 400);
   const { bounds, zoom, hiddenTypes } = viewport;
   return Response.json(
     bounds === null

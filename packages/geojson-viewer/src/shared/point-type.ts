@@ -82,10 +82,6 @@ export function readPointType(
   return trimmed.length === 0 ? undefined : trimmed;
 }
 
-export function pointColor(properties: GeoJsonProperties): string {
-  return colorForPointType(readPointType(properties));
-}
-
 /**
  * Ink that stays legible on a swatch of `color`. A cluster prints its size
  * inside its own colour, and generated colours vary in luminance, so the
