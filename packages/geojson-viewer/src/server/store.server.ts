@@ -11,6 +11,13 @@ export function getFeatureStore(): Promise<FeatureStore> {
       "GeoJSON input is not configured; start the app with 'npm run dev -- <feature-collection.geojson>'",
     );
   }
-  featureStorePromise ??= loadFeatureStore(featureCollectionPath);
+  // Never memoize a rejection: one bad read at startup must not turn into
+  // a permanent 500 that outlives the problem.
+  featureStorePromise ??= loadFeatureStore(featureCollectionPath).catch(
+    (error: unknown) => {
+      featureStorePromise = undefined;
+      throw error;
+    },
+  );
   return featureStorePromise;
 }

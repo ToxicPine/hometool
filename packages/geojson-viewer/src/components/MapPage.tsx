@@ -34,6 +34,23 @@ function toggled(key: string) {
   };
 }
 
+// The API goes to some trouble to say what was wrong ({"error": ...});
+// surface that instead of just the status code.
+async function describeFailure(
+  response: Response,
+  fallback: string,
+): Promise<string> {
+  try {
+    const body = await response.json() as { error?: unknown };
+    if (typeof body.error === "string" && body.error !== "") {
+      return `${fallback} (${response.status}): ${body.error}`;
+    }
+  } catch {
+    // not a JSON body; the status is all we have
+  }
+  return `${fallback} (${response.status})`;
+}
+
 function buildPointViewportUrl(
   map: LeafletMap,
   hiddenPointTypes: ReadonlySet<string>,
@@ -133,7 +150,9 @@ export function MapPage({ bootstrap }: MapPageProps) {
         try {
           const response = await fetch(`/api/points/${encodeURIComponent(id)}`);
           if (!response.ok) {
-            throw new Error(`point detail request failed (${response.status})`);
+            throw new Error(
+              await describeFailure(response, "point detail request failed"),
+            );
           }
           setSelectedPoint(await response.json() as PointDetail);
           setMapStatus("Point details open");
@@ -222,7 +241,9 @@ export function MapPage({ bootstrap }: MapPageProps) {
             { signal: viewportRequestController.signal },
           );
           if (!response.ok) {
-            throw new Error(`point request failed (${response.status})`);
+            throw new Error(
+              await describeFailure(response, "point request failed"),
+            );
           }
           const points = await response.json() as FeatureCollection<
             Point,

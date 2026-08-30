@@ -114,4 +114,23 @@ describe("point API", () => {
       ).status,
     ).toBe(400);
   });
+
+  it("rejects blank coordinates instead of coercing them to zero", async () => {
+    // Number("") === 0: an empty west must not silently become the meridian.
+    for (
+      const query of [
+        "west=&south=51&east=1&north=52&zoom=9",
+        "west=-1&south=51&east=1&north=52&zoom=",
+        "west=%20&south=51&east=1&north=52&zoom=9",
+        "south=51&east=1&north=52&zoom=9",
+      ]
+    ) {
+      const response = createPointViewportResponse(
+        store,
+        `http://localhost/api/points?${query}`,
+      );
+      expect(response.status).toBe(400);
+      expect((await response.json()).error).toContain("expected a number");
+    }
+  });
 });

@@ -6,12 +6,21 @@ import {
   getPointFeaturesInViewport,
 } from "./geojson.server.ts";
 
+// Number("") is 0, so z.coerce would read a blank parameter as the
+// Greenwich meridian (or zoom 0); insist on an actual number first.
+const numberParam = z
+  .string({ message: "expected a number" })
+  .refine((value) => value.trim() !== "" && !Number.isNaN(Number(value)), {
+    message: "expected a number",
+  })
+  .transform(Number);
+
 const viewportSchema = z.object({
-  west: z.coerce.number().finite().min(-180).max(180),
-  south: z.coerce.number().finite().min(-90).max(90),
-  east: z.coerce.number().finite().min(-180).max(180),
-  north: z.coerce.number().finite().min(-90).max(90),
-  zoom: z.coerce.number().finite().min(0).max(24),
+  west: numberParam.pipe(z.number().finite().min(-180).max(180)),
+  south: numberParam.pipe(z.number().finite().min(-90).max(90)),
+  east: numberParam.pipe(z.number().finite().min(-180).max(180)),
+  north: numberParam.pipe(z.number().finite().min(-90).max(90)),
+  zoom: numberParam.pipe(z.number().finite().min(0).max(24)),
 }).refine(({ west, east }) => west < east, {
   message: "west must be less than east",
   path: ["west"],
@@ -58,20 +67,24 @@ export function createPointViewportResponse(
   store: FeatureStore,
   requestUrl: string,
 ): Response {
+  // Only the viewport parse is the client's fault; a failure in the
+  // clustering below is a server bug and must surface as one, not as 400.
+  let viewport: ReturnType<typeof parseViewport>;
   try {
-    const { bounds, zoom, hiddenTypes } = parseViewport(requestUrl);
-    return Response.json(
-      bounds === null
-        ? { type: "FeatureCollection", features: [] }
-        : getPointFeaturesInViewport(store, bounds, zoom, hiddenTypes),
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    viewport = parseViewport(requestUrl);
   } catch (error: unknown) {
     return createJsonErrorResponse(
       error instanceof Error ? error.message : String(error),
       400,
     );
   }
+  const { bounds, zoom, hiddenTypes } = viewport;
+  return Response.json(
+    bounds === null
+      ? { type: "FeatureCollection", features: [] }
+      : getPointFeaturesInViewport(store, bounds, zoom, hiddenTypes),
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export function createPointDetailResponse(
