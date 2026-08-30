@@ -16,8 +16,15 @@ const compatible = `    if (Symbol.iterator in Object(h)) {
       );
     }
     return h as Record<string, string | readonly string[]>;`;
-const patched = source.replaceAll(incompatible, compatible);
 
-if (patched !== source) {
-  await Deno.writeTextFile(path, patched);
+if (source.includes(compatible)) {
+  Deno.exit();
 }
+
+if (!source.includes(incompatible)) {
+  throw new Error(
+    "generated client does not contain the expected Orval HeadersInit helper",
+  );
+}
+
+await Deno.writeTextFile(path, source.replaceAll(incompatible, compatible));
