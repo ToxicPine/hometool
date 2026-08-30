@@ -25,6 +25,55 @@ Deno.test("a value option is taken at most once", () => {
   );
 });
 
+// The tokenizer pushes `true` for a bare option; every value-taking helper
+// must say "requires a value" rather than leak a type error or coerce it.
+Deno.test("a bare value option is rejected by name", () => {
+  assertEquals(
+    reason(stringOption("location").safeParse([true])),
+    "option --location requires a value",
+  );
+  assertEquals(
+    reason(integerOption("page").safeParse([true])),
+    "option --page requires a value",
+  );
+  assertEquals(
+    reason(numberChoiceOption("radius", [0.5, 1]).safeParse([true])),
+    "option --radius requires a value",
+  );
+  assertEquals(
+    reason(repeatableOption("region").safeParse([true])),
+    "option --region requires a value",
+  );
+  assertEquals(
+    reason(commaListOption("keywords").safeParse([true])),
+    "option --keywords requires a value",
+  );
+  assertEquals(
+    reason(commaListEnumOption("type", ["flat"]).safeParse([true])),
+    "option --type requires a value",
+  );
+});
+
+// Number("") is 0, so empty and blank values must not slip through as zero.
+Deno.test("numeric options reject empty and non-numeric values", () => {
+  assertEquals(
+    reason(integerOption("page").safeParse([""])),
+    "option --page must be a number",
+  );
+  assertEquals(
+    reason(integerOption("page").safeParse([" "])),
+    "option --page must be a number",
+  );
+  assertEquals(
+    reason(integerOption("page").safeParse(["three"])),
+    "option --page must be a number",
+  );
+  assertEquals(
+    reason(numberChoiceOption("radius", [0.5, 1]).safeParse([""])),
+    "option --radius must be a number",
+  );
+});
+
 Deno.test("a switch takes a bare flag or an explicit boolean", () => {
   const flag = flagOption("geojson");
   assertEquals(flag.parse([true]), true);

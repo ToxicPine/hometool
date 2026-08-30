@@ -5,12 +5,39 @@ import { z } from "zod";
 // actually want. Pass the bare option name — the helper writes the dashes, so
 // the name always matches the key in the command's `options` descriptor.
 
+// The tokenizer pushes `true` for an option given without a value, so every
+// value-taking helper must reject it by name rather than letting the item
+// schema produce a raw type error (or, worse, coerce it: Number(true) is 1).
+function suppliedValue(flag: string) {
+  return z.unknown().transform((value, ctx) => {
+    if (value === true) {
+      ctx.addIssue({
+        code: "custom",
+        message: `option --${flag} requires a value`,
+      });
+      return z.NEVER;
+    }
+    return value;
+  });
+}
+
 function atMostOnce<Schema extends z.ZodType>(flag: string, item: Schema) {
   return z
-    .array(item, { error: `option --${flag} requires a value` })
+    .array(suppliedValue(flag).pipe(item))
     .max(1, { error: `option --${flag} may only be given once` })
     .optional()
     .transform((values) => values?.[0]);
+}
+
+// Number() turns "" and whitespace into 0, so numeric options insist on a
+// digit being present before coercing.
+function numericValue(flag: string) {
+  return z
+    .string({ error: `option --${flag} must be a number` })
+    .refine((value) => value.trim() !== "" && !Number.isNaN(Number(value)), {
+      error: `option --${flag} must be a number`,
+    })
+    .transform(Number);
 }
 
 export function stringOption(
@@ -24,10 +51,12 @@ export function integerOption(
 ): z.ZodType<number | undefined, unknown[] | undefined> {
   return atMostOnce(
     flag,
-    z.coerce
-      .number({ error: `option --${flag} must be a number` })
-      .int({ error: `option --${flag} must be an integer` })
-      .nonnegative({ error: `option --${flag} must not be negative` }),
+    numericValue(flag).pipe(
+      z
+        .number()
+        .int({ error: `option --${flag} must be an integer` })
+        .nonnegative({ error: `option --${flag} must not be negative` }),
+    ),
   );
 }
 
@@ -49,14 +78,12 @@ export function numberChoiceOption<Value extends number>(
 ): z.ZodType<Value | undefined, unknown[] | undefined> {
   return atMostOnce(
     flag,
-    z.coerce
-      .number({ error: `option --${flag} must be a number` })
-      .refine(
-        (value): value is Value => values.some((allowed) => allowed === value),
-        {
-          error: `option --${flag} must be one of: ${values.join(", ")}`,
-        },
-      ),
+    numericValue(flag).refine(
+      (value): value is Value => values.some((allowed) => allowed === value),
+      {
+        error: `option --${flag} must be one of: ${values.join(", ")}`,
+      },
+    ),
   );
 }
 
@@ -93,7 +120,7 @@ export function repeatableOption(
   flag: string,
 ): z.ZodType<string[], unknown[] | undefined> {
   return z
-    .array(z.string(), { error: `option --${flag} requires a value` })
+    .array(suppliedValue(flag).pipe(z.string()))
     .optional()
     .transform((values) => values ?? []);
 }
@@ -114,7 +141,7 @@ export function commaListOption(
   flag: string,
 ): z.ZodType<string[], unknown[] | undefined> {
   return z
-    .array(z.string(), { error: `option --${flag} requires a value` })
+    .array(suppliedValue(flag).pipe(z.string()))
     .optional()
     .transform(splitList);
 }
@@ -126,7 +153,7 @@ export function commaListEnumOption<
   values: Values,
 ): z.ZodType<Values[number][], unknown[] | undefined> {
   return z
-    .array(z.string(), { error: `option --${flag} requires a value` })
+    .array(suppliedValue(flag).pipe(z.string()))
     .optional()
     .transform(splitList)
     .pipe(
