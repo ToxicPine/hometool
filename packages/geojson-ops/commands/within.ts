@@ -5,14 +5,12 @@ import type { Feature, MultiPoint, Point } from "geojson";
 import { z } from "zod";
 import { CliError } from "@hometool/cli/error";
 import {
+  collectSourceMetadata,
   readFeatureCollection,
   regionSelectionSchema,
   resolveRegionInputs,
-} from "@hometool/geojson";
-import {
-  collectSourceMetadata,
   writeFeatureCollection,
-} from "../lib/output.ts";
+} from "@hometool/geojson";
 
 const argsSchema = z.object({
   options: z.strictObject({

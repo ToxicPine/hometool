@@ -1,10 +1,10 @@
 import {
   type InputFeatureCollection,
-  parseFeatureCollection,
+  parseUnkeyedFeatureCollection,
 } from "@hometool/geojson";
 
 export function withFeatureIds(payload: unknown): InputFeatureCollection {
-  const collection = parseFeatureCollection(
+  const collection = parseUnkeyedFeatureCollection(
     payload,
     "TravelTime API response",
   );

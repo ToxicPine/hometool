@@ -4,6 +4,12 @@ import type { z } from "zod";
 // above these (and document them in their exit-codes help).
 export const EXIT_FAILURE = 1;
 export const EXIT_USAGE = 2;
+export const EXIT_INTERRUPTED = 130;
+
+/** The message a thrown value carries, whatever it turned out to be. */
+export function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 
 /**
  * An error whose message is written for the person running the command.
@@ -20,7 +26,9 @@ export class CliError extends Error {
     message: string,
     options: { exitCode?: number; cause?: unknown } = {},
   ) {
-    super(message, options.cause === undefined ? {} : { cause: options.cause });
+    // Passed straight through: Error only installs `cause` when the key is
+    // present, so an options object without one leaves it uninstalled.
+    super(message, options);
     this.name = "CliError";
     this.exitCode = options.exitCode ?? EXIT_FAILURE;
   }

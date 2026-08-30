@@ -2,14 +2,12 @@ import type { CommandDescriptor } from "@hometool/cli/command";
 import { z } from "zod";
 import { CliError, EXIT_USAGE } from "@hometool/cli/error";
 import {
+  collectSourceMetadata,
   type InputFeatureCollection,
   readFeatureCollection,
-} from "@hometool/geojson";
-import {
-  collectSourceMetadata,
   requireUniqueFeatureIds,
   writeFeatureCollection,
-} from "../lib/output.ts";
+} from "@hometool/geojson";
 
 const argsSchema = z.object({
   options: z.strictObject({

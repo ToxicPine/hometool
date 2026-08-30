@@ -4,12 +4,13 @@ import type { CommandDescriptor } from "@hometool/cli/command";
 import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
 import { CliError } from "@hometool/cli/error";
-import { regionSelectionSchema, resolveRegionInputs } from "@hometool/geojson";
 import {
   collectSourceMetadata,
+  regionSelectionSchema,
   requireUniqueFeatureIds,
+  resolveRegionInputs,
   writeFeatureCollection,
-} from "../lib/output.ts";
+} from "@hometool/geojson";
 
 const argsSchema = z.object({
   options: z.strictObject({
