@@ -1,0 +1,139 @@
+import { z } from "zod";
+
+// Raw option values arrive from @hometool/cli as arrays, one entry per
+// occurrence on the command line. These collapse them to the shapes commands
+// actually want. Pass the bare option name — the helper writes the dashes, so
+// the name always matches the key in the command's `options` descriptor.
+
+function atMostOnce<Schema extends z.ZodType>(flag: string, item: Schema) {
+  return z
+    .array(item, { error: `option --${flag} requires a value` })
+    .max(1, { error: `option --${flag} may only be given once` })
+    .optional()
+    .transform((values) => values?.[0]);
+}
+
+export function stringOption(
+  flag: string,
+): z.ZodType<string | undefined, unknown[] | undefined> {
+  return atMostOnce(flag, z.string());
+}
+
+export function integerOption(
+  flag: string,
+): z.ZodType<number | undefined, unknown[] | undefined> {
+  return atMostOnce(
+    flag,
+    z.coerce
+      .number({ error: `option --${flag} must be a number` })
+      .int({ error: `option --${flag} must be an integer` })
+      .nonnegative({ error: `option --${flag} must not be negative` }),
+  );
+}
+
+export function enumOption<const Values extends readonly [string, ...string[]]>(
+  flag: string,
+  values: Values,
+): z.ZodType<Values[number] | undefined, unknown[] | undefined> {
+  return atMostOnce(
+    flag,
+    z.enum(values, {
+      error: `option --${flag} must be one of: ${values.join(", ")}`,
+    }),
+  );
+}
+
+export function numberChoiceOption<Value extends number>(
+  flag: string,
+  values: readonly Value[],
+): z.ZodType<Value | undefined, unknown[] | undefined> {
+  return atMostOnce(
+    flag,
+    z.coerce
+      .number({ error: `option --${flag} must be a number` })
+      .refine(
+        (value): value is Value => values.some((allowed) => allowed === value),
+        {
+          error: `option --${flag} must be one of: ${values.join(", ")}`,
+        },
+      ),
+  );
+}
+
+/**
+ * A switch, given at most once: bare `--flag`, or with an explicit value as
+ * `--flag true` / `--flag=false`, so it can be turned off as plainly as on.
+ */
+export function flagOption(
+  flag: string,
+): z.ZodType<boolean, unknown[] | undefined> {
+  return z
+    .array(
+      z.unknown().transform((value, ctx) => {
+        if (value === true || value === "true") {
+          return true;
+        }
+        if (value === "false") {
+          return false;
+        }
+        ctx.addIssue({
+          code: "custom",
+          message: `option --${flag} must be true or false`,
+        });
+        return z.NEVER;
+      }),
+    )
+    .max(1, { error: `option --${flag} may only be given once` })
+    .optional()
+    .transform((values) => values?.[0] ?? false);
+}
+
+/** One value per occurrence, kept verbatim — values may contain commas. */
+export function repeatableOption(
+  flag: string,
+): z.ZodType<string[], unknown[] | undefined> {
+  return z
+    .array(z.string(), { error: `option --${flag} requires a value` })
+    .optional()
+    .transform((values) => values ?? []);
+}
+
+function splitList(values: readonly string[] | undefined): string[] {
+  return (values ?? [])
+    .flatMap((value) => value.split(","))
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0);
+}
+
+/**
+ * Repeatable, and each occurrence may itself be a comma-separated list. Only
+ * for vocabularies that cannot contain a comma — never for paths or
+ * coordinates.
+ */
+export function commaListOption(
+  flag: string,
+): z.ZodType<string[], unknown[] | undefined> {
+  return z
+    .array(z.string(), { error: `option --${flag} requires a value` })
+    .optional()
+    .transform(splitList);
+}
+
+export function commaListEnumOption<
+  const Values extends readonly [string, ...string[]],
+>(
+  flag: string,
+  values: Values,
+): z.ZodType<Values[number][], unknown[] | undefined> {
+  return z
+    .array(z.string(), { error: `option --${flag} requires a value` })
+    .optional()
+    .transform(splitList)
+    .pipe(
+      z.array(
+        z.enum(values, {
+          error: `option --${flag} must be one of: ${values.join(", ")}`,
+        }),
+      ),
+    );
+}

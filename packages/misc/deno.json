@@ -1,0 +1,8 @@
+{
+  "name": "@hometool/misc",
+  "version": "0.1.0",
+  "exports": {
+    "./options": "./options.ts",
+    "./encoding": "./encoding.ts"
+  }
+}
