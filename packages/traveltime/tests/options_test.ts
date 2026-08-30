@@ -126,20 +126,13 @@ Deno.test("time-map enforces travel time limits", () => {
   );
 });
 
-Deno.test("time-map restricts extended modes to the POST endpoint", () => {
-  const rejected = timeMapCommand.argsSchema.safeParse(raw({
+Deno.test("time-map accepts extended modes", () => {
+  const parsed = timeMapCommand.argsSchema.safeParse(raw({
     from: ["51.5,-0.1"],
     "travel-time": ["30m"],
     mode: ["bus"],
   }));
-  assertFalse(rejected.success);
-  const accepted = timeMapCommand.argsSchema.safeParse(raw({
-    from: ["51.5,-0.1"],
-    "travel-time": ["30m"],
-    mode: ["bus"],
-    geojson: [true],
-  }));
-  assert(accepted.success);
+  assert(parsed.success);
 });
 
 Deno.test("time-map rejects mixing --request with search flags", () => {

@@ -1,21 +1,16 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import {
-  timeMap,
-  timeMapGet,
-} from "../../../clients/traveltime/generated/client.ts";
+import { timeMap } from "../../../clients/traveltime/generated/client.ts";
 import { TimeMapBody } from "../../../clients/traveltime/generated/schemas/timeMapBody.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
 import { readRequestBody, writeJson } from "../lib/io.ts";
 import {
-  booleanOption,
   coordsValue,
   fullModes,
   rejectWithRequest,
   resolveDirection,
-  simpleModes,
   stringOption,
   timeValue,
   travelTimeValue,
@@ -24,16 +19,15 @@ import {
 const argsSchema = z
   .object({
     options: z.strictObject({
-      from: stringOption("--from (-f)").pipe(coordsValue.optional()),
-      to: stringOption("--to (-t)").pipe(coordsValue.optional()),
-      "travel-time": stringOption("--travel-time").pipe(
+      from: stringOption("from").pipe(coordsValue.optional()),
+      to: stringOption("to").pipe(coordsValue.optional()),
+      "travel-time": stringOption("travel-time").pipe(
         travelTimeValue(14400).optional(),
       ),
-      mode: stringOption("--mode (-m)").pipe(fullModes.optional()),
-      depart: stringOption("--depart (-d)").pipe(timeValue.optional()),
-      arrive: stringOption("--arrive (-a)").pipe(timeValue.optional()),
-      geojson: booleanOption("--geojson"),
-      request: stringOption("--request (-r)"),
+      mode: stringOption("mode").pipe(fullModes.optional()),
+      depart: stringOption("depart").pipe(timeValue.optional()),
+      arrive: stringOption("arrive").pipe(timeValue.optional()),
+      request: stringOption("request"),
     }),
     positionals: z.tuple([], {
       error: "time-map takes no positional arguments",
@@ -56,7 +50,6 @@ const argsSchema = z
       return {
         kind: "request" as const,
         source: options.request,
-        geojson: options.geojson,
       };
     }
     const search = resolveDirection(options, ctx);
@@ -78,24 +71,11 @@ const argsSchema = z
     ) {
       return z.NEVER;
     }
-    if (
-      !options.geojson && !simpleModes.options.includes(options.mode as never)
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        message:
-          `mode "${options.mode}" is only available with --geojson or --request; the simple endpoint supports ${
-            simpleModes.options.join(", ")
-          }`,
-      });
-      return z.NEVER;
-    }
     return {
       kind: "search" as const,
       search,
       travelTime: options["travel-time"],
       mode: options.mode,
-      geojson: options.geojson,
     };
   });
 
@@ -133,10 +113,6 @@ export const timeMapCommand = {
       value: "<time>",
       description: 'Arrival time: "now" or ISO 8601 (with --to)',
     },
-    geojson: {
-      description:
-        "Return a GeoJSON FeatureCollection (uses the POST endpoint)",
-    },
     request: {
       aliases: ["r"],
       value: "<file>",
@@ -149,22 +125,15 @@ shape covers everywhere you can reach when leaving that point; with --to it
 covers everywhere you can start from and still arrive there in time. Without
 --depart or --arrive the search uses the current time.
 
-Simple searches use GET /v4/time-map, which supports ${
-      simpleModes.options.join(", ")
-    }.
-With --geojson or --request the command uses POST /v4/time-map, which also
-accepts the remaining modes (${
-      fullModes.options.filter((mode) =>
-        !simpleModes.options.includes(mode as never)
-      ).join(", ")
-    })
-plus multi-search bodies with unions, intersections, ranges and level_of_detail.
-See https://docs.traveltime.com/api/reference/isochrones for the body format.
+The command returns a GeoJSON FeatureCollection. It uses POST /v4/time-map and
+supports all transport modes. Use --request for multi-search bodies with
+unions, intersections, ranges and level_of_detail. See
+https://docs.traveltime.com/api/reference/isochrones for the body format.
 
 Examples:
   traveltime time-map --from 51.507,-0.128 --mode walking --travel-time 30m
   traveltime time-map --to 51.507,-0.128 --arrive 2026-09-01T09:00:00Z \\
-      --mode public_transport --travel-time 45m --geojson
+      --mode public_transport --travel-time 45m
   traveltime time-map --request body.json
   echo '{"departure_searches":[...]}' | traveltime time-map --request -
 
@@ -175,9 +144,7 @@ ${ENV_HELP}`,
   envSchema,
   async run({ args, env, signal, stdin, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    const options = args.geojson
-      ? { signal, headers: { Accept: "application/geo+json" } }
-      : { signal };
+    const options = { signal, headers: { Accept: "application/geo+json" } };
     if (args.kind === "request") {
       const body = validateRequest(
         TimeMapBody,
@@ -191,45 +158,25 @@ ${ENV_HELP}`,
       );
     }
     const { search, travelTime, mode } = args;
-    if (args.geojson) {
-      const searchBody = {
-        id: "time-map",
-        coords: search.point,
-        transportation: { type: mode },
-        travel_time: travelTime,
-        [search.direction === "departure" ? "departure_time" : "arrival_time"]:
-          search.time,
-      };
-      const body = validateRequest(
-        TimeMapBody,
-        search.direction === "departure"
-          ? { departure_searches: [searchBody] }
-          : { arrival_searches: [searchBody] },
-      );
-      return await writeJson(
-        stdout,
-        withFeatureIds(
-          await callApi(() => timeMap(body, options, fetchFn)),
-        ),
-      );
-    }
-    const data = await callApi(() =>
-      timeMapGet(
-        {
-          app_id: env.TRAVELTIME_APP_ID,
-          api_key: env.TRAVELTIME_API_KEY,
-          type: mode as (typeof simpleModes.options)[number],
-          travel_time: travelTime,
-          lat: search.point.lat,
-          lng: search.point.lng,
-          ...(search.direction === "departure"
-            ? { departure_time: search.time }
-            : { arrival_time: search.time }),
-        },
-        options,
-        fetchFn,
-      )
+    const searchBody = {
+      id: "time-map",
+      coords: search.point,
+      transportation: { type: mode },
+      travel_time: travelTime,
+      [search.direction === "departure" ? "departure_time" : "arrival_time"]:
+        search.time,
+    };
+    const body = validateRequest(
+      TimeMapBody,
+      search.direction === "departure"
+        ? { departure_searches: [searchBody] }
+        : { arrival_searches: [searchBody] },
     );
-    return await writeJson(stdout, data);
+    return await writeJson(
+      stdout,
+      withFeatureIds(
+        await callApi(() => timeMap(body, options, fetchFn)),
+      ),
+    );
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

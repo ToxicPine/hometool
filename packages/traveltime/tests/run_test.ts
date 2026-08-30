@@ -109,15 +109,14 @@ function makeContext<Args>(
   };
 }
 
-const timeMapResult = {
-  results: [{
-    search_id: "time-map",
-    shapes: [{ shell: [{ lat: 51.5, lng: -0.1 }], holes: [] }],
-  }],
-};
+const timeMapCollection = { type: "FeatureCollection", features: [] };
 
-Deno.test("time-map simple search sends credentials in query and headers", async () => {
-  const server = serve(() => Response.json(timeMapResult));
+Deno.test("time-map posts a built search and asks for GeoJSON", async () => {
+  const server = serve(() =>
+    Response.json(timeMapCollection, {
+      headers: { "content-type": "application/geo+json" },
+    })
+  );
   try {
     const args = timeMapCommand.argsSchema.parse({
       options: {
@@ -132,28 +131,29 @@ Deno.test("time-map simple search sends credentials in query and headers", async
     await timeMapCommand.run(context);
     assertEquals(server.requests.length, 1);
     const request = server.requests[0];
-    assertEquals(request.method, "GET");
+    assertEquals(request.method, "POST");
     assertEquals(request.path, "/v4/time-map");
-    assertEquals(request.query.get("app_id"), "test-app-id");
-    assertEquals(request.query.get("api_key"), "test-api-key");
-    assertEquals(request.query.get("type"), "walking");
-    assertEquals(request.query.get("travel_time"), "1800");
-    assertEquals(request.query.get("lat"), "51.507");
-    assertEquals(request.query.get("lng"), "-0.128");
-    assertEquals(request.query.get("departure_time"), "2026-09-01T08:30:00Z");
-    assertEquals(request.query.get("arrival_time"), null);
+    assertEquals(request.headers.get("accept"), "application/geo+json");
     assertEquals(request.headers.get("x-application-id"), "test-app-id");
     assertEquals(request.headers.get("x-api-key"), "test-api-key");
-    assertEquals(JSON.parse(context.stdoutText()), timeMapResult);
+    assertEquals(request.body, {
+      departure_searches: [{
+        id: "time-map",
+        coords: { lat: 51.507, lng: -0.128 },
+        transportation: { type: "walking" },
+        travel_time: 1800,
+        departure_time: "2026-09-01T08:30:00Z",
+      }],
+    });
+    assertEquals(JSON.parse(context.stdoutText()), timeMapCollection);
   } finally {
     await server.shutdown();
   }
 });
 
-Deno.test("time-map --geojson posts a built search and asks for GeoJSON", async () => {
-  const collection = { type: "FeatureCollection", features: [] };
+Deno.test("time-map supports an arrival search with an extended mode", async () => {
   const server = serve(() =>
-    Response.json(collection, {
+    Response.json(timeMapCollection, {
       headers: { "content-type": "application/geo+json" },
     })
   );
@@ -164,7 +164,6 @@ Deno.test("time-map --geojson posts a built search and asks for GeoJSON", async 
         arrive: ["2026-09-01T09:00:00Z"],
         "travel-time": ["45m"],
         mode: ["bus"],
-        geojson: [true],
       },
       positionals: [],
     });
@@ -184,7 +183,7 @@ Deno.test("time-map --geojson posts a built search and asks for GeoJSON", async 
         arrival_time: "2026-09-01T09:00:00Z",
       }],
     });
-    assertEquals(JSON.parse(context.stdoutText()), collection);
+    assertEquals(JSON.parse(context.stdoutText()), timeMapCollection);
   } finally {
     await server.shutdown();
   }
