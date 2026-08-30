@@ -2152,14 +2152,14 @@
           "npm:devalue@^5.6.1"
         ]
       },
-      "packages/transform-map": {
+      "packages/geojson-ops": {
         "dependencies": [
           "npm:@turf/boolean-point-in-polygon@^7.4.0",
           "npm:@turf/intersect@^7.4.0",
           "npm:@turf/union@^7.4.0"
         ]
       },
-      "packages/view-map": {
+      "packages/geojson-viewer": {
         "packageJson": {
           "dependencies": [
             "npm:@ariakit/react@0.4.38",

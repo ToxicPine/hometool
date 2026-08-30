@@ -1,7 +1,7 @@
 {
   "workspace": ["packages/*"],
   "exclude": ["clients", "schemas", ".agents"],
-  "test": { "exclude": ["packages/view-map"] },
+  "test": { "exclude": ["packages/geojson-viewer"] },
   "imports": {
     "@std/assert": "jsr:@std/assert@1.0.14",
     "geojson": "npm:@types/geojson@^7946.0.16",

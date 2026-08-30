@@ -109,7 +109,7 @@ describe("GeoJSON file validation", () => {
   });
 
   it("reports malformed JSON with the input path", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "view-map-test-"));
+    const directory = await mkdtemp(join(tmpdir(), "geojson-viewer-test-"));
     const path = join(directory, "broken.geojson");
     await writeFile(path, "{broken", "utf8");
 

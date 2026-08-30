@@ -13,5 +13,5 @@ const commands = {
 } satisfies Record<string, CommandDescriptor>;
 
 if (import.meta.main) {
-  await runCli("transform-map", commands);
+  await runCli("geojson-ops", commands);
 }

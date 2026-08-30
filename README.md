@@ -12,12 +12,12 @@ check exact routes, distances and travel times.
 `fetch-geojson-maps residential-areas` provides polygons marking London’s
 residential land, which can be used to remove irrelevant land from a search.
 
-`transform-map` combines results. `transform-map intersection` produces the
-geographic area shared by every selected polygon, while `transform-map union`
-produces the total area covered by any of them. `transform-map merge` combines
-map files, and `transform-map within` keeps only property or place locations
-inside selected polygons. `path.geojson#feature-id` selects one polygon from a
-file containing several.
+`geojson-ops` combines results. `geojson-ops intersection` produces the
+geographic area shared by every selected polygon, while `geojson-ops union`
+produces the total area covered by any of them. `geojson-ops merge` combines map
+files, and `geojson-ops within` keeps only property or place locations inside
+selected polygons. `path.geojson#feature-id` selects one polygon from a file
+containing several.
 
 `rightmove search-map` searches one or more polygon areas using buy or rent,
 price, bedroom, property-type and feature filters. Its output keeps the searched
@@ -46,7 +46,7 @@ those inside stricter travel-time areas.
 The viewer opens any intermediate or finished map file without changing it:
 
 ```sh
-cd packages/view-map
+cd packages/geojson-viewer
 npm install
 npm run dev -- /path/to/map.geojson
 ```

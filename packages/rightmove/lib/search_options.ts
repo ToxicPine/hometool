@@ -186,7 +186,7 @@ export function toSearchFilters(
   };
 }
 
-// Region inputs follow the transform-map convention: a FeatureCollection whose
+// Region inputs follow the geojson-ops convention: a FeatureCollection whose
 // features carry unique ids, with #id selecting one when a file holds several.
 export const regionOptionDescriptor: CommandOptionDescriptor = {
   aliases: ["r"],
