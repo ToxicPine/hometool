@@ -12,7 +12,7 @@ import { createFeatureStore } from "../src/server/geojson.server.ts";
 import { TEST_COLLECTION } from "./fixtures.ts";
 
 describe("essential accessible interactions", () => {
-  it("keeps points out of the legend and discloses raw polygon properties", async () => {
+  it("separates areas from point collections and discloses polygon properties", async () => {
     const user = userEvent.setup();
     const onTogglePolygon = vi.fn();
     const bootstrap =
@@ -29,6 +29,8 @@ describe("essential accessible interactions", () => {
 
     expect(screen.getByRole("complementary", { name: "Map legend" }))
       .toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Areas" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Points" })).toBeTruthy();
     expect(screen.queryByText("fixture.geojson")).toBeNull();
     expect(screen.queryByText("1 Test Street")).toBeNull();
     expect(screen.queryByText("near-a")).toBeNull();

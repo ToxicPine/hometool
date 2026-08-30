@@ -126,6 +126,21 @@ summary {
   border-top: 1px solid rgb(0 0 0 / 8%);
 }
 
+.legend__section + .legend__section {
+  border-top: 1px solid rgb(0 0 0 / 18%);
+}
+
+.legend__heading {
+  margin: 0;
+  padding: 0.42rem 0.55rem 0.22rem;
+  color: #666;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
 .legend__row {
   display: flex;
   align-items: center;
@@ -203,10 +218,6 @@ summary {
 /* Round, because these stand for the round pins rather than for an area. */
 .legend__swatch-dot {
   border-radius: 50%;
-}
-
-.legend__items--types {
-  border-top: 1px solid rgb(0 0 0 / 14%);
 }
 
 .legend__type {
