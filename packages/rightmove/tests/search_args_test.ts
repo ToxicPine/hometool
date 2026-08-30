@@ -1,0 +1,143 @@
+import { assertEquals } from "@std/assert";
+import type { z } from "zod";
+import { search } from "../commands/search.ts";
+import { searchMap } from "../commands/search_map.ts";
+
+type RawOptions = Record<string, (string | true)[]>;
+
+function parseSearch(options: RawOptions) {
+  return search.argsSchema.safeParse({ options, positionals: [] });
+}
+
+// The runner labels issues by option, so the path is half the message.
+function issue(
+  parsed: z.ZodSafeParseResult<unknown>,
+): { path: string; message: string } {
+  if (parsed.success) {
+    throw new Error("expected the arguments to be rejected");
+  }
+  const [first] = parsed.error.issues;
+  const path = [...first.path];
+  // an issue about one occurrence is an issue about the option
+  while (typeof path.at(-1) === "number") {
+    path.pop();
+  }
+  return { path: path.map(String).join("."), message: first.message };
+}
+
+Deno.test("a search without --channel searches the buy channel", () => {
+  const parsed = parseSearch({ location: ["region:274"] });
+  if (!parsed.success) {
+    throw new Error("expected the arguments to parse");
+  }
+  assertEquals(parsed.data.filters.channel, "BUY");
+  assertEquals(parsed.data.page, 1);
+  assertEquals(parsed.data.pages, 1);
+});
+
+Deno.test("--location is parsed into a specifier where it is given", () => {
+  const parsed = parseSearch({ location: ["point:0.1218,52.2053"] });
+  if (!parsed.success) {
+    throw new Error("expected the arguments to parse");
+  }
+  assertEquals(parsed.data.location, {
+    kind: "point",
+    longitude: 0.1218,
+    latitude: 52.2053,
+  });
+  assertEquals(issue(parseSearch({ location: ["cambridge"] })), {
+    path: "options.location",
+    message:
+      'location "cambridge" is not a <form>:<value> specifier or raw TYPE^ID identifier',
+  });
+});
+
+Deno.test("a search area is asked for once, in one of the two ways", () => {
+  assertEquals(
+    issue(parseSearch({})).message,
+    "provide --location, or one or more --region options",
+  );
+  assertEquals(
+    issue(parseSearch({ location: ["region:274"], region: ["areas.json"] }))
+      .message,
+    "provide either --location or --region options, not both: a search covers one area or the other",
+  );
+});
+
+Deno.test("a rent search cannot ask about sold-STC either way", () => {
+  assertEquals(
+    issue(parseSearch({
+      location: ["region:274"],
+      channel: ["rent"],
+      "include-sstc": ["false"],
+    })),
+    {
+      path: "options.include-sstc",
+      message: "option --include-sstc only applies to --channel buy",
+    },
+  );
+  // absent is not the same answer, and defaults to no
+  const parsed = parseSearch({ location: ["region:274"], channel: ["rent"] });
+  if (!parsed.success) {
+    throw new Error("expected the arguments to parse");
+  }
+  assertEquals(parsed.data.filters, {
+    channel: "RENT",
+    includeLetAgreed: false,
+    minPrice: undefined,
+    maxPrice: undefined,
+    minBedrooms: undefined,
+    maxBedrooms: undefined,
+    propertyTypes: [],
+    maxDaysSinceAdded: undefined,
+    keywords: [],
+    mustHave: [],
+    dontShow: [],
+    sortType: undefined,
+    radius: undefined,
+  });
+});
+
+Deno.test("pages are counted from one", () => {
+  assertEquals(issue(parseSearch({ location: ["region:274"], page: ["0"] })), {
+    path: "options.page",
+    message: "option --page must be at least 1",
+  });
+  assertEquals(
+    issue(parseSearch({ location: ["region:274"], pages: ["0"] })).message,
+    "option --pages must be at least 1",
+  );
+});
+
+Deno.test("the radius reaches the wire only where it means something", () => {
+  const typed = parseSearch({ location: ["region:274"], radius: ["3"] });
+  const drawn = parseSearch({
+    location: ["saved-perimeter:lakes"],
+    radius: ["3"],
+  });
+  if (!typed.success || !drawn.success) {
+    throw new Error("expected the arguments to parse");
+  }
+  assertEquals(typed.data.filters.radius, 3);
+  assertEquals(drawn.data.filters.radius, undefined);
+  // still available to size a point's circle
+  assertEquals(drawn.data.radius, 3);
+});
+
+Deno.test("search-map needs a region and counts pages from one", () => {
+  const parsed = searchMap.argsSchema.safeParse({
+    options: {},
+    positionals: ["out.json"],
+  });
+  assertEquals(issue(parsed), {
+    path: "options.region",
+    message: "expected at least one --region (-r) option",
+  });
+  assertEquals(
+    issue(searchMap.argsSchema.safeParse({
+      options: { region: ["areas.json"], "max-pages": ["0"] },
+      positionals: ["out.json"],
+    })).message,
+    "option --max-pages must be at least 1",
+  );
+});
