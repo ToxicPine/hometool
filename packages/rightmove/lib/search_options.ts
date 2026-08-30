@@ -1,13 +1,13 @@
 import type { CommandOptionDescriptor } from "@hometool/cli/command";
 import { z } from "zod";
 import {
+  commaListEnumOption,
+  commaListOption,
   enumOption,
   flagOption,
   integerOption,
   numberChoiceOption,
-  repeatableEnumOption,
-  repeatableOption,
-} from "./options.ts";
+} from "@hometool/misc/options";
 import type { SearchFilters } from "./property_search_api.ts";
 
 // The filter vocabulary is shared by every command that runs a search, so the
@@ -75,8 +75,11 @@ export const rentDontShow = [
 function vocabulary(
   ...sets: readonly (readonly string[])[]
 ): [string, ...string[]] {
-  const values = [...new Set(sets.flat())];
-  return values as [string, ...string[]];
+  const [first, ...rest] = [...new Set(sets.flat())];
+  if (first === undefined) {
+    throw new Error("a filter vocabulary needs at least one value");
+  }
+  return [first, ...rest];
 }
 
 // Parsed loosely here, then narrowed to the channel's vocabulary by
@@ -87,19 +90,19 @@ export const filterOptionSchemas = {
   "max-price": integerOption("max-price"),
   "min-bedrooms": integerOption("min-bedrooms"),
   "max-bedrooms": integerOption("max-bedrooms"),
-  type: repeatableEnumOption("type", propertyTypes),
+  type: commaListEnumOption("type", propertyTypes),
   "days-since-added": numberChoiceOption("days-since-added", daysSinceAdded),
   "include-sstc": flagOption("include-sstc"),
   "include-let-agreed": flagOption("include-let-agreed"),
-  "must-have": repeatableEnumOption(
+  "must-have": commaListEnumOption(
     "must-have",
     vocabulary(buyMustHave, rentMustHave),
   ),
-  "dont-show": repeatableEnumOption(
+  "dont-show": commaListEnumOption(
     "dont-show",
     vocabulary(buyDontShow, rentDontShow),
   ),
-  keywords: repeatableOption("keywords"),
+  keywords: commaListOption("keywords"),
 };
 
 export type FilterOptions = {

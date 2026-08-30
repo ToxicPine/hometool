@@ -1,5 +1,4 @@
-import { assertEquals, assertRejects, assertThrows } from "@std/assert";
-import { RightmoveError } from "../lib/http.ts";
+import { assertEquals, assertThrows } from "@std/assert";
 import {
   circlePolyline,
   parseLocationSpecifier,

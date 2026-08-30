@@ -21,17 +21,17 @@ import {
 const argsSchema = z
   .object({
     options: z.strictObject({
-      from: stringOption("--from (-f)").pipe(coordsValue.optional()),
-      to: stringOption("--to (-t)").pipe(coordsValue.optional()),
-      location: repeatableOption("--location (-l)").pipe(
+      from: stringOption("from").pipe(coordsValue.optional()),
+      to: stringOption("to").pipe(coordsValue.optional()),
+      location: repeatableOption("location").pipe(
         z.array(coordsValue).max(2000, {
           error: "at most 2000 --location values are allowed",
         }),
       ),
-      mode: stringOption("--mode (-m)").pipe(simpleModes.optional()),
-      depart: stringOption("--depart (-d)").pipe(timeValue.optional()),
-      arrive: stringOption("--arrive (-a)").pipe(timeValue.optional()),
-      request: stringOption("--request (-r)"),
+      mode: stringOption("mode").pipe(simpleModes.optional()),
+      depart: stringOption("depart").pipe(timeValue.optional()),
+      arrive: stringOption("arrive").pipe(timeValue.optional()),
+      request: stringOption("request"),
     }),
     positionals: z.tuple([], {
       error: "time-filter takes no positional arguments",

@@ -15,10 +15,10 @@ import {
 const argsSchema = z
   .object({
     options: z.strictObject({
-      location: repeatableOption("--location (-l)").pipe(
+      location: repeatableOption("location").pipe(
         z.array(locationValue),
       ),
-      request: stringOption("--request (-r)"),
+      request: stringOption("request"),
     }),
     positionals: z.tuple([], {
       error: "supported-locations takes no positional arguments",

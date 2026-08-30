@@ -7,7 +7,7 @@ import {
   envSchema,
   exitCodesHelp,
 } from "../lib/env.ts";
-import { stringOption } from "../lib/options.ts";
+import { stringOption } from "@hometool/misc/options";
 import { perimeterToPolylines } from "../lib/perimeter.ts";
 import { regionOptionDescriptor } from "../lib/search_options.ts";
 import {
@@ -20,7 +20,7 @@ import {
   renameSavedPerimeter,
   requireSavedPerimeter,
 } from "../lib/saved_perimeter.ts";
-import { encoder } from "../lib/encoding.ts";
+import { encoder } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({

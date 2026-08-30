@@ -13,47 +13,13 @@ export const distanceModes = RequestTransportationDistanceMap.shape.type;
 export const simpleModes = TimeMapGetParams.shape.type;
 
 /** An option that takes a value and may be given at most once. */
-export function stringOption(flag: string) {
-  return z
-    .array(z.string({ error: `option ${flag} requires a value` }))
-    .max(1, { error: `option ${flag} may only be given once` })
-    .optional()
-    .transform((values) => values?.[0]);
-}
-
-/**
- * A switch, given at most once: bare `--flag`, or with an explicit value as
- * `--flag true` / `--flag=false`, so it can be turned off as plainly as on.
- */
-export function booleanOption(flag: string) {
-  return z
-    .array(
-      z.unknown().transform((value, ctx) => {
-        if (value === true || value === "true") {
-          return true;
-        }
-        if (value === "false") {
-          return false;
-        }
-        ctx.addIssue({
-          code: "custom",
-          message: `option ${flag} must be true or false`,
-        });
-        return z.NEVER;
-      }),
-    )
-    .max(1, { error: `option ${flag} may only be given once` })
-    .optional()
-    .transform((values) => values?.[0] ?? false);
-}
-
-/** An option that takes a value and may be repeated. */
-export function repeatableOption(flag: string) {
-  return z
-    .array(z.string({ error: `option ${flag} requires a value` }))
-    .optional()
-    .transform((values) => values ?? []);
-}
+// The generic option shapes are shared with every other CLI here; what
+// follows are the TravelTime-specific value parsers.
+export {
+  flagOption,
+  repeatableOption,
+  stringOption,
+} from "@hometool/misc/options";
 
 function parseNumberPair(text: string): [number, number] | undefined {
   const match = text.match(

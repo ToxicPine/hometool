@@ -59,16 +59,16 @@ function gridShape(
   travelTimeMax: number,
 ) {
   return {
-    from: stringOption("--from (-f)").pipe(pointSchema.optional()),
-    to: stringOption("--to (-t)").pipe(pointSchema.optional()),
-    resolution: stringOption("--resolution").pipe(resolutionSchema.optional()),
-    "travel-time": stringOption("--travel-time").pipe(
+    from: stringOption("from").pipe(pointSchema.optional()),
+    to: stringOption("to").pipe(pointSchema.optional()),
+    resolution: stringOption("resolution").pipe(resolutionSchema.optional()),
+    "travel-time": stringOption("travel-time").pipe(
       travelTimeValue(travelTimeMax).optional(),
     ),
-    property: repeatableOption("--property (-p)").pipe(
+    property: repeatableOption("property").pipe(
       z.array(propertySchema),
     ),
-    request: stringOption("--request (-r)"),
+    request: stringOption("request"),
   };
 }
 
@@ -189,9 +189,9 @@ function slowArgsSchema(
           propertySchema,
           travelTimeMax,
         ),
-        mode: stringOption("--mode (-m)").pipe(fullModes.optional()),
-        depart: stringOption("--depart (-d)").pipe(timeValue.optional()),
-        arrive: stringOption("--arrive (-a)").pipe(timeValue.optional()),
+        mode: stringOption("mode").pipe(fullModes.optional()),
+        depart: stringOption("depart").pipe(timeValue.optional()),
+        arrive: stringOption("arrive").pipe(timeValue.optional()),
       }),
       positionals: noPositionals,
     })
@@ -207,7 +207,7 @@ function fastArgsSchema(
     .object({
       options: z.strictObject({
         ...gridShape(pointSchema, resolutionSchema, propertySchema, 10800),
-        mode: stringOption("--mode (-m)").pipe(fastModes.optional()),
+        mode: stringOption("mode").pipe(fastModes.optional()),
       }),
       positionals: noPositionals,
     })

@@ -27,18 +27,18 @@ import {
 
 function commonShape(propertySchema: z.ZodType<string, string>) {
   return {
-    from: stringOption("--from (-f)").pipe(coordsValue.optional()),
-    to: stringOption("--to (-t)").pipe(coordsValue.optional()),
-    "travel-time": stringOption("--travel-time").pipe(
+    from: stringOption("from").pipe(coordsValue.optional()),
+    to: stringOption("to").pipe(coordsValue.optional()),
+    "travel-time": stringOption("travel-time").pipe(
       travelTimeValue(14400).optional(),
     ),
-    mode: stringOption("--mode (-m)").pipe(fullModes.optional()),
-    depart: stringOption("--depart (-d)").pipe(timeValue.optional()),
-    arrive: stringOption("--arrive (-a)").pipe(timeValue.optional()),
-    property: repeatableOption("--property (-p)").pipe(
+    mode: stringOption("mode").pipe(fullModes.optional()),
+    depart: stringOption("depart").pipe(timeValue.optional()),
+    arrive: stringOption("arrive").pipe(timeValue.optional()),
+    property: repeatableOption("property").pipe(
       z.array(propertySchema),
     ),
-    request: stringOption("--request (-r)"),
+    request: stringOption("request"),
   };
 }
 
@@ -113,7 +113,7 @@ const districtSectorArgsSchema = z
   .object({
     options: z.strictObject({
       ...commonShape(RequestTimeFilterPostcodeDistrictsProperty),
-      threshold: stringOption("--threshold").pipe(thresholdValue.optional()),
+      threshold: stringOption("threshold").pipe(thresholdValue.optional()),
     }),
     positionals: noPositionals,
   })

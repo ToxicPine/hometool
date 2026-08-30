@@ -18,15 +18,15 @@ import {
 const argsSchema = z
   .object({
     options: z.strictObject({
-      from: stringOption("--from (-f)").pipe(coordsValue.optional()),
-      to: stringOption("--to (-t)").pipe(coordsValue.optional()),
-      "travel-distance": stringOption("--travel-distance").pipe(
+      from: stringOption("from").pipe(coordsValue.optional()),
+      to: stringOption("to").pipe(coordsValue.optional()),
+      "travel-distance": stringOption("travel-distance").pipe(
         distanceValue.optional(),
       ),
-      mode: stringOption("--mode (-m)").pipe(distanceModes.optional()),
-      depart: stringOption("--depart (-d)").pipe(timeValue.optional()),
-      arrive: stringOption("--arrive (-a)").pipe(timeValue.optional()),
-      request: stringOption("--request (-r)"),
+      mode: stringOption("mode").pipe(distanceModes.optional()),
+      depart: stringOption("depart").pipe(timeValue.optional()),
+      arrive: stringOption("arrive").pipe(timeValue.optional()),
+      request: stringOption("request"),
     }),
     positionals: z.tuple([], {
       error: "distance-map takes no positional arguments",

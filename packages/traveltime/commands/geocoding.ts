@@ -10,9 +10,9 @@ import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
 import { writeJson } from "../lib/io.ts";
 import {
-  booleanOption,
   boundsValue,
   coordsValue,
+  flagOption,
   integerValue,
   repeatableOption,
   stringOption,
@@ -21,12 +21,12 @@ import {
 const geocodeArgsSchema = z
   .object({
     options: z.strictObject({
-      country: repeatableOption("--country (-c)"),
-      limit: stringOption("--limit (-n)").pipe(integerValue.optional()),
-      bounds: stringOption("--bounds").pipe(boundsValue.optional()),
-      "add-postcode": booleanOption("--add-postcode"),
-      "format-name": booleanOption("--format-name"),
-      "exclude-country": booleanOption("--exclude-country"),
+      country: repeatableOption("country"),
+      limit: stringOption("limit").pipe(integerValue.optional()),
+      bounds: stringOption("bounds").pipe(boundsValue.optional()),
+      "add-postcode": flagOption("add-postcode"),
+      "format-name": flagOption("format-name"),
+      "exclude-country": flagOption("exclude-country"),
     }),
     positionals: z.tuple(
       [z.string({ error: "expected exactly one <query> argument" })],

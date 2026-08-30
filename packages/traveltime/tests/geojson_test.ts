@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { withFeatureIds } from "../lib/geojson.ts";
-import { booleanOption } from "../lib/options.ts";
+import { flagOption } from "../lib/options.ts";
 
 const collection = {
   type: "FeatureCollection",
@@ -44,7 +44,7 @@ Deno.test("payloads that are not FeatureCollections pass straight through", () =
 });
 
 Deno.test("a switch takes a bare flag or an explicit value", () => {
-  const flag = booleanOption("--geojson");
+  const flag = flagOption("geojson");
   assertEquals(flag.parse([true]), true);
   assertEquals(flag.parse(["true"]), true);
   assertEquals(flag.parse(["false"]), false);

@@ -7,9 +7,9 @@ import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
 import { readRequestBody, writeJson } from "../lib/io.ts";
 import {
-  booleanOption,
   coordsValue,
   fastModes,
+  flagOption,
   rejectWithRequest,
   resolvePoint,
   stringOption,
@@ -19,14 +19,14 @@ import {
 const argsSchema = z
   .object({
     options: z.strictObject({
-      from: stringOption("--from (-f)").pipe(coordsValue.optional()),
-      to: stringOption("--to (-t)").pipe(coordsValue.optional()),
-      "travel-time": stringOption("--travel-time").pipe(
+      from: stringOption("from").pipe(coordsValue.optional()),
+      to: stringOption("to").pipe(coordsValue.optional()),
+      "travel-time": stringOption("travel-time").pipe(
         travelTimeValue(10800).optional(),
       ),
-      mode: stringOption("--mode (-m)").pipe(fastModes.optional()),
-      geojson: booleanOption("--geojson"),
-      request: stringOption("--request (-r)"),
+      mode: stringOption("mode").pipe(fastModes.optional()),
+      geojson: flagOption("geojson"),
+      request: stringOption("request"),
     }),
     positionals: z.tuple([], {
       error: "time-map-fast takes no positional arguments",

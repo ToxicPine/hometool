@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { flagOption } from "../lib/options.ts";
+import { flagOption } from "@hometool/misc/options";
 
 const geojson = flagOption("geojson");
 

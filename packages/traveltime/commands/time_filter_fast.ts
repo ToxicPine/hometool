@@ -22,21 +22,21 @@ const SEARCH_POINT_ID = "search";
 const argsSchema = z
   .object({
     options: z.strictObject({
-      from: stringOption("--from (-f)").pipe(coordsValue.optional()),
-      to: stringOption("--to (-t)").pipe(coordsValue.optional()),
-      location: repeatableOption("--location (-l)").pipe(
+      from: stringOption("from").pipe(coordsValue.optional()),
+      to: stringOption("to").pipe(coordsValue.optional()),
+      location: repeatableOption("location").pipe(
         z.array(locationValue).max(100000, {
           error: "at most 100000 --location values are allowed",
         }),
       ),
-      "travel-time": stringOption("--travel-time").pipe(
+      "travel-time": stringOption("travel-time").pipe(
         travelTimeValue(10800).optional(),
       ),
-      mode: stringOption("--mode (-m)").pipe(fastModes.optional()),
-      property: repeatableOption("--property (-p)").pipe(
+      mode: stringOption("mode").pipe(fastModes.optional()),
+      property: repeatableOption("property").pipe(
         z.array(RequestTimeFilterFastProperty),
       ),
-      request: stringOption("--request (-r)"),
+      request: stringOption("request"),
     }),
     positionals: z.tuple([], {
       error: "time-filter-fast takes no positional arguments",

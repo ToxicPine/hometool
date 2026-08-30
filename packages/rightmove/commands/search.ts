@@ -1,7 +1,7 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { regionSelectionSchema, resolveRegionInputs } from "@hometool/geojson";
 import { z } from "zod";
-import { encoder } from "../lib/encoding.ts";
+import { encoder } from "@hometool/misc/encoding";
 import {
   clientFromEnv,
   envHelp,
@@ -20,7 +20,7 @@ import {
   integerOption,
   numberChoiceOption,
   stringOption,
-} from "../lib/options.ts";
+} from "@hometool/misc/options";
 import {
   perimeterToPolylines,
   userDefinedAreaIdentifier,

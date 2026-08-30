@@ -11,7 +11,7 @@ import {
   listSavedPerimeters,
   requireSavedPerimeter,
 } from "../lib/saved_perimeter.ts";
-import { encoder } from "../lib/encoding.ts";
+import { encoder } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({

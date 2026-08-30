@@ -7,8 +7,8 @@ import {
   envSchema,
   exitCodesHelp,
 } from "../lib/env.ts";
-import { integerOption } from "../lib/options.ts";
-import { encoder } from "../lib/encoding.ts";
+import { integerOption } from "@hometool/misc/options";
+import { encoder } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({
