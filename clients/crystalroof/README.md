@@ -24,7 +24,7 @@ by [orval](https://orval.dev) from `schemas/crystalroof.json`.
 From the repository root:
 
 ```sh
-deno task codegen:crystalroof
+deno task --filter @hometool/crystalroof codegen
 ```
 
 Regeneration is deterministic: orval is pinned to an exact version in the

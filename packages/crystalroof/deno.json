@@ -2,6 +2,9 @@
   "name": "@hometool/crystalroof",
   "version": "0.1.0",
   "exports": "./main.ts",
+  "tasks": {
+    "codegen": "deno run -A npm:orval@8.27.0 --config ../../clients/crystalroof/orval.config.ts"
+  },
   "imports": {
     "@crystalroof-client/": "../../clients/crystalroof/"
   }

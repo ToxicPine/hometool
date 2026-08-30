@@ -4,7 +4,7 @@ Command-line interface to the
 [Crystal Roof Customer API](https://crystalroof.co.uk/products/api): area
 statistics, crime, schools, transport, flood risk, planning applications and
 more for UK locations. Built on the generated client in `clients/crystalroof`
-(regenerate with `deno task codegen:crystalroof`).
+(regenerate with `deno task --filter @hometool/crystalroof codegen`).
 
 ## Usage
 
