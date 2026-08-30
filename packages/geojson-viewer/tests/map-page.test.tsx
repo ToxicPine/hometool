@@ -1,7 +1,228 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it } from "vitest";
-import { markerLabel, pointViewportUrl } from "../src/components/MapPage.tsx";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  describeFailure,
+  MapPage,
+  markerLabel,
+  pointViewportUrl,
+} from "../src/components/MapPage.tsx";
+import type { MapBootstrap } from "../src/shared/types.ts";
+
+// Just enough Leaflet for MapPage's lifecycle: layers remember their data,
+// markers remember their handlers, and nothing draws. addData runs the same
+// pointToLayer/onEachFeature contract the real library does, so the click
+// handlers under test are the production ones.
+vi.mock("leaflet", () => {
+  interface FakeMarker {
+    handlers: Map<string, () => void>;
+    on: (event: string, handler: () => void) => void;
+    getElement: () => null;
+  }
+  const markers: FakeMarker[] = [];
+  const geoJSONLayers: Array<{
+    clearLayers: () => void;
+    cleared: number;
+    added: unknown[];
+  }> = [];
+  const chain = { addTo: () => chain, removeFrom: () => chain };
+  return {
+    __markers: markers,
+    __geoJSONLayers: geoJSONLayers,
+    latLngBounds: () => ({ getCenter: () => [51.5, -0.1] }),
+    point: () => ({}),
+    map: () => ({
+      getBoundsZoom: () => 10,
+      setView: () => {},
+      setMinZoom: () => {},
+      attributionControl: { setPrefix: () => {} },
+      on: () => {},
+      getBounds: () => ({
+        getWest: () => -0.2,
+        getSouth: () => 51.4,
+        getEast: () => 0.1,
+        getNorth: () => 51.6,
+      }),
+      getZoom: () => 12,
+      hasLayer: () => false,
+      addLayer: () => {},
+      remove: () => {},
+    }),
+    control: { zoom: () => chain },
+    tileLayer: () => chain,
+    divIcon: (options: unknown) => options,
+    marker: (): FakeMarker => {
+      const marker: FakeMarker = {
+        handlers: new Map(),
+        on(event, handler) {
+          this.handlers.set(event, handler);
+        },
+        getElement: () => null,
+      };
+      markers.push(marker);
+      return marker;
+    },
+    geoJSON: (
+      _data: unknown,
+      options?: {
+        pointToLayer?: (feature: unknown, position: unknown) => unknown;
+      },
+    ) => {
+      const layer = {
+        cleared: 0,
+        added: [] as unknown[],
+        addTo() {
+          return layer;
+        },
+        removeFrom() {
+          return layer;
+        },
+        clearLayers() {
+          layer.cleared++;
+        },
+        addData(collection: {
+          features: Array<{ geometry: { coordinates: unknown } }>;
+        }) {
+          layer.added.push(collection);
+          for (const feature of collection.features) {
+            options?.pointToLayer?.(feature, feature.geometry.coordinates);
+          }
+        },
+      };
+      geoJSONLayers.push(layer);
+      return layer;
+    },
+  };
+});
+
+const leafletMock = await import("leaflet") as unknown as {
+  __markers: Array<{ handlers: Map<string, () => void> }>;
+  __geoJSONLayers: Array<{ cleared: number; added: unknown[] }>;
+};
+
+const BOOTSTRAP: MapBootstrap = {
+  sourceName: "fixture.geojson",
+  bounds: [-0.51, 51.28, 0.33, 51.7],
+  polygons: [],
+  pointTypes: [{ label: "station", color: "#1cb0ba", count: 1 }],
+  summary: {
+    featureCount: 1,
+    polygonCount: 0,
+    pointCount: 1,
+    outOfBoundsPointCount: 0,
+    ignoredGeometryCount: 0,
+  },
+};
+
+const VIEWPORT_PAYLOAD = {
+  type: "FeatureCollection",
+  features: [{
+    type: "Feature",
+    id: "near-a",
+    geometry: { type: "Point", coordinates: [-0.1, 51.5] },
+    properties: {
+      id: "near-a",
+      cluster: false,
+      type: "station",
+      color: "#1cb0ba",
+    },
+  }],
+};
+
+const DETAIL_PAYLOAD = {
+  id: "near-a",
+  sourceFeatureId: "near-a",
+  coordinates: [-0.1, 51.5],
+  properties: { address: "1 Test Street" },
+};
+
+function clickOnlyMarker() {
+  const marker = leafletMock.__markers.at(-1);
+  expect(marker).toBeDefined();
+  act(() => marker?.handlers.get("click")?.());
+}
+
+describe("map lifecycle", () => {
+  beforeEach(() => {
+    leafletMock.__markers.length = 0;
+    leafletMock.__geoJSONLayers.length = 0;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the markers it has when a viewport payload is malformed", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(Response.json({
+          type: "FeatureCollection",
+          features: [{ bogus: true }],
+        }))
+      ),
+    );
+
+    render(<MapPage bootstrap={BOOTSTRAP} />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe(
+        "the server's point payload does not match what this viewer expects",
+      )
+    );
+    for (const layer of leafletMock.__geoJSONLayers) {
+      expect(layer.cleared).toBe(0);
+    }
+  });
+
+  it("clears a failed selection so clicking the marker again retries", async () => {
+    const detailResponses = [
+      new Response(JSON.stringify({ error: "boom" }), { status: 500 }),
+      Response.json(DETAIL_PAYLOAD),
+    ];
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/points/")) {
+        return Promise.resolve(detailResponses.shift() ?? new Response("", {
+          status: 404,
+        }));
+      }
+      return Promise.resolve(Response.json(VIEWPORT_PAYLOAD));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<MapPage bootstrap={BOOTSTRAP} />);
+    await waitFor(() => expect(leafletMock.__markers.length).toBe(1));
+
+    clickOnlyMarker();
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe(
+        "point detail request failed (500): boom",
+      )
+    );
+
+    // Without the id cleared on failure this second click would be a no-op:
+    // same id, no state change, no new request.
+    clickOnlyMarker();
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe("Point details open")
+    );
+    const detailRequests = fetchMock.mock.calls.filter(([input]) =>
+      String(input).includes("/api/points/")
+    );
+    expect(detailRequests.length).toBe(2);
+  });
+
+  it("lets an abort during the error body escape as an abort", async () => {
+    const response = {
+      status: 502,
+      json: () => Promise.reject(new DOMException("aborted", "AbortError")),
+    } as unknown as Response;
+    await expect(describeFailure(response, "point request failed")).rejects
+      .toMatchObject({ name: "AbortError" });
+  });
+});
 
 describe("map markers", () => {
   it("labels a marker the same way for the pointer and for a screen reader", () => {

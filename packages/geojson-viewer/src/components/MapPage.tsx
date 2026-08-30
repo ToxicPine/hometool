@@ -1,19 +1,17 @@
-import type { Feature, FeatureCollection, Geometry, Point } from "geojson";
-import type {
-  GeoJSON as LeafletGeoJSON,
-  Map as LeafletMap,
-  Marker,
-} from "leaflet";
+import type { Feature, FeatureCollection, Point } from "geojson";
+import type { GeoJSON as LeafletGeoJSON, Map as LeafletMap } from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { inkForColor } from "../shared/point-type.ts";
-import type {
-  Bounds,
-  MapBootstrap,
-  PointDetail,
-  PolygonSummary,
-  ViewportPointProperties,
-  ViewportProperties,
+import {
+  type Bounds,
+  type MapBootstrap,
+  type PointDetail,
+  pointDetailSchema,
+  type PolygonSummary,
+  viewportFeatureCollectionSchema,
+  type ViewportPointProperties,
+  type ViewportProperties,
 } from "../shared/types.ts";
 import { Legend } from "./Legend.tsx";
 import { PointDialog } from "./PointDialog.tsx";
@@ -49,16 +47,21 @@ function isAbort(error: unknown): boolean {
 
 // The API goes to some trouble to say what was wrong ({"error": ...});
 // surface that instead of just the status code.
-async function describeFailure(
+export async function describeFailure(
   response: Response,
   fallback: string,
 ): Promise<string> {
   try {
-    const body = await response.json() as { error?: unknown };
-    if (typeof body.error === "string" && body.error !== "") {
+    const body: unknown = await response.json();
+    if (
+      typeof body === "object" && body !== null && "error" in body &&
+      typeof body.error === "string" && body.error !== ""
+    ) {
       return `${fallback} (${response.status}): ${body.error}`;
     }
-  } catch {
+  } catch (error: unknown) {
+    // An abort mid-read is the caller's navigation, not this failure's shape.
+    if (isAbort(error)) throw error;
     // not a JSON body; the status is all we have
   }
   return `${fallback} (${response.status})`;
@@ -158,12 +161,15 @@ function createMarkerLayer(
     marker: HTMLElement | null,
   ) => void,
 ): LeafletGeoJSON {
+  // Each marker is wired where it is created: pointToLayer holds the
+  // concrete Marker, so no later callback has to cast Leaflet's generic
+  // Layer back into one.
   return leaflet.geoJSON<ViewportProperties, Point>(EMPTY_POINTS, {
-    pointToLayer: ({ properties }, position) => {
+    pointToLayer: ({ properties, geometry }, position) => {
       const size = properties.cluster
         ? clusterMarkerSize(properties.pointCount)
         : 24;
-      return leaflet.marker(position, {
+      const marker = leaflet.marker(position, {
         title: markerLabel(properties),
         icon: leaflet.divIcon({
           className: properties.cluster ? "point-cluster" : "point-dot",
@@ -174,9 +180,6 @@ function createMarkerLayer(
           iconAnchor: [size / 2, size / 2],
         }),
       });
-    },
-    onEachFeature: ({ properties, geometry }, layer) => {
-      const marker = layer as Marker;
       marker.on("add", () => {
         const element = marker.getElement();
         element?.setAttribute("aria-label", markerLabel(properties));
@@ -198,6 +201,7 @@ function createMarkerLayer(
           animate: true,
         });
       });
+      return marker;
     },
   }).addTo(map);
 }
@@ -224,6 +228,9 @@ export function MapPage({ bootstrap }: MapPageProps) {
   // an effect of state rather than a callback reaching back into the map.
   const [viewportVersion, setViewportVersion] = useState(0);
   const [mapStatus, setMapStatus] = useState("Loading map");
+  const readyStatus = bootstrap.summary.pointCount === 0
+    ? "Map ready; no points"
+    : "Map ready";
 
   useEffect(() => {
     const container = mapContainerRef.current;
@@ -299,15 +306,19 @@ export function MapPage({ bootstrap }: MapPageProps) {
             await describeFailure(response, "point request failed"),
           );
         }
+        // Decoded in full before the old markers go, so a payload that turns
+        // out malformed leaves the map showing what it showed.
+        const payload = viewportFeatureCollectionSchema.safeParse(
+          await response.json(),
+        );
+        if (!payload.success) {
+          throw new Error(
+            "the server's point payload does not match what this viewer expects",
+          );
+        }
         markerLayer.clearLayers();
-        markerLayer.addData(
-          await response.json() as FeatureCollection<Geometry>,
-        );
-        setMapStatus(
-          bootstrap.summary.pointCount === 0
-            ? "Map ready; no points"
-            : "Map ready",
-        );
+        markerLayer.addData(payload.data);
+        setMapStatus(readyStatus);
       } catch (error: unknown) {
         if (isAbort(error)) return;
         const message = error instanceof Error
@@ -321,7 +332,7 @@ export function MapPage({ bootstrap }: MapPageProps) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [map, hiddenPointTypes, viewportVersion, bootstrap.summary.pointCount]);
+  }, [map, hiddenPointTypes, viewportVersion, readyStatus]);
 
   // The metadata behind the marker the viewer just clicked.
   useEffect(() => {
@@ -339,10 +350,19 @@ export function MapPage({ bootstrap }: MapPageProps) {
             await describeFailure(response, "point detail request failed"),
           );
         }
-        setSelectedPoint(await response.json() as PointDetail);
+        const payload = pointDetailSchema.safeParse(await response.json());
+        if (!payload.success) {
+          throw new Error(
+            "the server's point detail does not match what this viewer expects",
+          );
+        }
+        setSelectedPoint(payload.data);
         setMapStatus("Point details open");
       } catch (error: unknown) {
         if (isAbort(error)) return;
+        // This click is over: with the id cleared, clicking the marker again
+        // asks again instead of doing nothing.
+        setSelectedPointId(null);
         const message = error instanceof Error
           ? error.message
           : "Could not load point details";
@@ -379,7 +399,7 @@ export function MapPage({ bootstrap }: MapPageProps) {
         onClose={() => {
           setSelectedPointId(null);
           setSelectedPoint(null);
-          setMapStatus("Map ready");
+          setMapStatus(readyStatus);
         }}
       />
     </main>

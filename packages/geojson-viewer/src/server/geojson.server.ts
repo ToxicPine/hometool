@@ -43,14 +43,6 @@ interface ClusterColor {
 type PointIndexFeature = Feature<Point, PointIndexProperties>;
 type PointIndex = Supercluster<PointIndexProperties, ClusterColor>;
 
-// What getClusters returns: either a cluster supercluster built, or one of the
-// leaves that went in. A union rather than an intersection, so "a cluster
-// without a point count" and "a point without an id" are unwritable.
-type ClusterFeature = Feature<
-  Point,
-  (Supercluster.ClusterProperties & ClusterColor) | PointIndexProperties
->;
-
 // One index per set of hidden types, built when the legend first asks for it.
 // A viewer only reaches new combinations by clicking, so a handful is plenty;
 // the index that hides nothing is never evicted.
@@ -165,7 +157,10 @@ export async function readFeatureCollectionFile(
 function createPointIndex(features: readonly PointIndexFeature[]): PointIndex {
   return new Supercluster<PointIndexProperties, ClusterColor>({
     minZoom: 0,
-    maxZoom: 20,
+    // One below the deepest zoom the map can reach (the OSM tile layer caps
+    // Leaflet at 18): a cluster's expansion zoom is at most maxZoom + 1, so
+    // every cluster the viewer sees is one they can actually zoom into.
+    maxZoom: 17,
     radius: 44,
     map: ({ color }) => ({ color }),
     reduce: (accumulated, { color }) => {
@@ -315,33 +310,33 @@ export function getPointFeaturesInViewport(
   hiddenTypes: readonly string[],
 ): FeatureCollection<Point, ViewportProperties> {
   const pointIndex = pointIndexForHiddenTypes(store, hiddenTypes);
-  const clusters = pointIndex.getClusters(
-    [...bounds],
-    zoom,
-  ) as ClusterFeature[];
+  const clusters = pointIndex.getClusters([...bounds], zoom);
   return {
     type: "FeatureCollection",
-    features: clusters.map((feature) => {
-      if ("cluster" in feature.properties) {
-        const clusterId = feature.properties.cluster_id;
+    // Destructured so `in` can tell the two property shapes apart: the
+    // union lives on `properties`, and supercluster only marks the clusters
+    // it built with a `cluster` member.
+    features: clusters.map(({ geometry, properties }) => {
+      if ("cluster" in properties) {
+        const clusterId = properties.cluster_id;
         return {
           type: "Feature",
           id: `cluster:${clusterId}`,
-          geometry: feature.geometry,
+          geometry,
           properties: {
             id: `cluster:${clusterId}`,
             cluster: true,
-            pointCount: feature.properties.point_count,
+            pointCount: properties.point_count,
             expansionZoom: pointIndex.getClusterExpansionZoom(clusterId),
-            color: feature.properties.color,
+            color: properties.color,
           },
         };
       }
-      const { id, type, color } = feature.properties;
+      const { id, type, color } = properties;
       return {
         type: "Feature",
         id,
-        geometry: feature.geometry,
+        geometry,
         properties: { id, cluster: false, type, color },
       };
     }),

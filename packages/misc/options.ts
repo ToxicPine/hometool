@@ -213,10 +213,13 @@ export function commaListEnumOption<
   const Values extends readonly [string, ...string[]],
 >(flag: string, values: Values): OptionSchema<Values[number][]> {
   return commaListOption(flag).transform((parts, ctx) => {
-    const invalid = parts.filter((part) => !values.includes(part));
-    if (invalid.length === 0) {
-      return parts as Values[number][];
+    const isAllowed = (part: string): part is Values[number] =>
+      values.includes(part);
+    const allowed = parts.filter(isAllowed);
+    if (allowed.length === parts.length) {
+      return allowed;
     }
+    const invalid = parts.filter((part) => !isAllowed(part));
     ctx.addIssue({
       code: "custom",
       message: `option --${flag} has invalid value${
