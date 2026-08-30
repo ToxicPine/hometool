@@ -156,16 +156,19 @@ Deno.test("intersection replaces regions and refuses a null result", async (t) =
       assertEquals([Math.min(...ys), Math.max(...ys)], [1, 2]);
     });
 
-    await t.step("disjoint squares are an error, not an empty shape", async () => {
-      const far = await writeCollection(dir, "far.json", [
-        square("far", 10, 10, 1),
-      ]);
-      await assertRejects(
-        () => runOp(intersectionCommand, { input: [`${a}#a`, far] }, out),
-        CliError,
-        "do not intersect",
-      );
-    });
+    await t.step(
+      "disjoint squares are an error, not an empty shape",
+      async () => {
+        const far = await writeCollection(dir, "far.json", [
+          square("far", 10, 10, 1),
+        ]);
+        await assertRejects(
+          () => runOp(intersectionCommand, { input: [`${a}#a`, far] }, out),
+          CliError,
+          "do not intersect",
+        );
+      },
+    );
   } finally {
     await Deno.remove(dir, { recursive: true });
   }

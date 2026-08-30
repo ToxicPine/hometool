@@ -9,7 +9,10 @@ import {
   regionSelectionSchema,
   resolveRegionInputs,
 } from "@hometool/geojson";
-import { collectSourceMetadata, writeFeatureCollection } from "../lib/output.ts";
+import {
+  collectSourceMetadata,
+  writeFeatureCollection,
+} from "../lib/output.ts";
 
 const argsSchema = z.object({
   options: z.strictObject({
