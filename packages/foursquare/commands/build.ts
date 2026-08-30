@@ -1,13 +1,9 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { dirname } from "@std/path";
 import { z } from "zod";
-import { encoder } from "@hometool/misc/encoding";
-import {
-  envHelp,
-  envSchema,
-  exitCodesHelp,
-  NO_INDEX_LOCATION,
-} from "../lib/env.ts";
+import { encoder, writeJson } from "@hometool/misc/encoding";
+import { envHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
+import { resolveIndexPath } from "../lib/load_index.ts";
 import {
   buildIndex,
   encodeIndex,
@@ -97,7 +93,7 @@ commands never rebuild it, so a query can never turn into a download.
 Get the source data first — it is ~10.6 GB of parquet across 25 files,
 Apache 2.0, at s3://fsq-os-places-us-east-1/release/dt=.../places/parquet
 (also mirrored on Hugging Face). Only the columns this index carries are
-read, so the untouched ones — including the WKB geometry — never leave
+read, so the untouched ones — including the WKB geometry — never leave the disk.
 
 ${envHelp}
 
@@ -105,11 +101,7 @@ ${exitCodesHelp}`,
   argsSchema,
   envSchema,
   async run({ args, env, signal, stdout, stderr }) {
-    const indexPath = args.index ?? env.defaultIndexPath;
-    if (indexPath === undefined) {
-      await stderr.write(encoder.encode(`error: ${NO_INDEX_LOCATION}\n`));
-      return 1;
-    }
+    const indexPath = resolveIndexPath(args.index, env);
     const countries = new Set(args.countries);
     const records: PlaceRecord[] = [];
     for (const input of args.inputs) {
@@ -142,22 +134,14 @@ ${exitCodesHelp}`,
     const bytes = encodeIndex(index);
     await Deno.mkdir(dirname(indexPath), { recursive: true });
     await Deno.writeFile(indexPath, bytes, { signal });
-    await stdout.write(
-      encoder.encode(
-        JSON.stringify(
-          {
-            index: indexPath,
-            places: index.count,
-            countries: index.countries,
-            categories: index.categories.length,
-            cells: index.cellIds.length,
-            bytes: bytes.length,
-          },
-          null,
-          2,
-        ) + "\n",
-      ),
-    );
+    await writeJson(stdout, {
+      index: indexPath,
+      places: index.count,
+      countries: index.countries,
+      categories: index.categories.length,
+      cells: index.cellIds.length,
+      bytes: bytes.length,
+    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

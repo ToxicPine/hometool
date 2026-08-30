@@ -125,3 +125,65 @@ Deno.test("row-group pruning reads exactly the selected countries", async () => 
     await Deno.remove(path);
   }
 });
+
+// The release files type date_closed as a parquet DATE column, which
+// hyparquet hands back as JS Date objects — a string-only read would treat
+// every closed place as open.
+Deno.test("date_closed filters closed places when typed as a DATE column", async () => {
+  // The writer's typed API has no DATE shorthand, so spell the schema out;
+  // hyparquet reads INT32/DATE columns back as JS Date objects.
+  const parquet = parquetWriteBuffer({
+    codec: "UNCOMPRESSED",
+    schema: [
+      { name: "root", num_children: 5 },
+      {
+        name: "fsq_place_id",
+        type: "BYTE_ARRAY",
+        converted_type: "UTF8",
+        repetition_type: "REQUIRED",
+      },
+      { name: "latitude", type: "DOUBLE", repetition_type: "REQUIRED" },
+      { name: "longitude", type: "DOUBLE", repetition_type: "REQUIRED" },
+      {
+        name: "country",
+        type: "BYTE_ARRAY",
+        converted_type: "UTF8",
+        repetition_type: "REQUIRED",
+      },
+      {
+        name: "date_closed",
+        type: "INT32",
+        converted_type: "DATE",
+        repetition_type: "OPTIONAL",
+      },
+    ],
+    columnData: [
+      { name: "fsq_place_id", data: ["open", "closed"] },
+      { name: "latitude", data: [50.1, 50.2] },
+      { name: "longitude", data: [-1.1, -1.2] },
+      { name: "country", data: ["GB", "GB"] },
+      { name: "date_closed", data: [null, new Date("2019-05-01T00:00:00Z")] },
+    ],
+  });
+  const path = await Deno.makeTempFile({ suffix: ".parquet" });
+  try {
+    await Deno.writeFile(path, new Uint8Array(parquet));
+    const open = await readPlaces(path, {
+      countries: new Set(["GB"]),
+      includeClosed: false,
+      signal: new AbortController().signal,
+    });
+    assertEquals(open.map((record) => record.id), ["open"]);
+    const all = await readPlaces(path, {
+      countries: new Set(["GB"]),
+      includeClosed: true,
+      signal: new AbortController().signal,
+    });
+    assertEquals(all.map((record) => record.closed), [
+      undefined,
+      "2019-05-01",
+    ]);
+  } finally {
+    await Deno.remove(path);
+  }
+});

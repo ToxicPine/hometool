@@ -35,6 +35,18 @@ function text(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
+// hyparquet hands DATE logical columns back as JS Date objects, while a
+// subset re-exported through another tool may carry them as strings; a
+// string-only read would silently treat every closed place as open.
+function date(value: unknown): string | undefined {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime())
+      ? undefined
+      : value.toISOString().slice(0, 10);
+  }
+  return text(value);
+}
+
 function coordinate(value: unknown): number | undefined {
   const numeric = typeof value === "bigint" ? Number(value) : value;
   return typeof numeric === "number" && Number.isFinite(numeric)
@@ -184,7 +196,7 @@ function keepMatching(
     if (country === undefined || !options.countries.has(country)) {
       continue;
     }
-    if (!options.includeClosed && text(row.date_closed) !== undefined) {
+    if (!options.includeClosed && date(row.date_closed) !== undefined) {
       continue;
     }
     const id = text(row.fsq_place_id);
@@ -205,7 +217,7 @@ function keepMatching(
       postcode: text(row.postcode),
       website: text(row.website),
       tel: text(row.tel),
-      closed: text(row.date_closed),
+      closed: date(row.date_closed),
     });
   }
 }
