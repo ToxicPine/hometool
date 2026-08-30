@@ -302,11 +302,13 @@ Deno.test("API failures are reported with status and description", async () => {
     const context = makeContext(args, server.env);
     const error = await assertRejects(
       () => routesCommand.run(context),
-      Error,
+      CliError,
       "HTTP 401",
     );
-    assert(error.message.includes("The application id or key is invalid"));
     assert(error.message.includes("error code 2"));
+    assert(
+      (error.details ?? "").includes("The application id or key is invalid"),
+    );
   } finally {
     await server.shutdown();
   }
@@ -631,10 +633,12 @@ Deno.test("an unrecognised error body is quoted alongside the status", async () 
     });
     const error = await assertRejects(
       () => timeMapCommand.run(makeContext(args, server.env)),
-      Error,
+      CliError,
       "HTTP 429",
     );
-    assert(error.message.includes("rate limited, retry later"));
+    // The body's words are foreign prose: they ride in `details`, not the
+    // authored message.
+    assert((error.details ?? "").includes("rate limited, retry later"));
   } finally {
     await server.shutdown();
   }

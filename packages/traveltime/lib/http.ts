@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { CliError, EXIT_USAGE, renderIssues } from "@hometool/cli/error";
+import {
+  CliError,
+  exciseSecret,
+  EXIT_USAGE,
+  renderIssues,
+} from "@hometool/cli/error";
 import { ErrorResponse } from "@traveltime-client/generated/schemas/errorResponse.zod.ts";
 import type { TravelTimeEnv } from "./env.ts";
 
@@ -38,7 +43,15 @@ export function apiFetch(
     // body — would surface as "not valid JSON" with the status lost. Read it
     // here, while the status is still known, and hand the client back an
     // identical response to consume in place of the one drained.
-    const body = await response.text();
+    // Enumerated leak case: GET requests carry app_id and api_key as query
+    // parameters, and a server or proxy may echo the request URL into the
+    // error body. This is the one place both the body and the credentials
+    // are in hand, so the excision happens here — everything downstream
+    // (the generated client, callApi's errors) sees only the safe text.
+    const body = exciseSecret(
+      exciseSecret(await response.text(), env.TRAVELTIME_API_KEY),
+      env.TRAVELTIME_APP_ID,
+    );
     if (!isJson(body)) {
       throw new CliError(
         `TravelTime API request failed (HTTP ${response.status}); the response body was not JSON`,
@@ -87,36 +100,39 @@ export async function callApi<Data>(
     // The generated client reports an error status by hanging a numeric
     // `status` and the decoded body on a bare Error. Anything else carrying
     // a `status` came from elsewhere and is rethrown as it is.
-    const { status, info } = error as { status?: unknown; info?: unknown };
-    if (error instanceof Error && typeof status === "number") {
+    if (
+      error instanceof Error && "status" in error &&
+      typeof error.status === "number"
+    ) {
+      const { status } = error;
+      const info: unknown = "info" in error ? error.info : undefined;
+      // The API's own words about the failure are foreign prose (already
+      // credential-free: apiFetch excised the body), so they ride in the
+      // error's `details` slot rather than the authored message.
       const described = ErrorResponse.safeParse(info);
       if (described.success) {
         const { error_code, description, documentation_link } = described.data;
         const documentation = documentation_link === undefined
           ? ""
           : `\n  see ${documentation_link}`;
-        throw new Error(
-          `TravelTime API request failed (HTTP ${status}, error code ${error_code}): ${description}${documentation}`,
+        throw new CliError(
+          `TravelTime API request failed (HTTP ${status}, error code ${error_code})`,
+          { details: `${description}${documentation}` },
         );
       }
-      const detail = describeBody(info);
-      throw new Error(
-        `TravelTime API request failed (HTTP ${status})${
-          detail === undefined ? "" : `: ${detail}`
-        }`,
+      throw new CliError(
+        `TravelTime API request failed (HTTP ${status})`,
+        { details: describeBody(info) },
       );
     }
     throw error;
   }
 }
 
-/** A short rendering of an error body the documented schema did not match. */
+/** A rendering of an error body the documented schema did not match. */
 function describeBody(info: unknown): string | undefined {
   const text = typeof info === "string" ? info : JSON.stringify(info) ?? "";
-  if (text === "" || text === "{}") {
-    return undefined;
-  }
-  return text.length > 400 ? `${text.slice(0, 400)}…` : text;
+  return text === "" || text === "{}" ? undefined : text;
 }
 
 /**

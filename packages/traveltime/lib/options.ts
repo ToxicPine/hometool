@@ -326,9 +326,16 @@ export function resolveTimedSearch<Point>(
     issue("--depart cannot be combined with --to; use --arrive");
     return undefined;
   }
+  // --from is settled above and "neither given" already returned, so --to is
+  // present here; the compiler cannot correlate the two optionals, so say it
+  // as a guard rather than a cast.
+  if (options.to === undefined) {
+    issue("either --from or --to is required");
+    return undefined;
+  }
   return {
     direction: "arrival",
-    point: options.to as Point,
+    point: options.to,
     time: options.arrive ?? new Date().toISOString(),
   };
 }
