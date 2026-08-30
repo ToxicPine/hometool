@@ -41,6 +41,37 @@ Deno.test("searchListings builds the recorded query and parses results", async (
   assertEquals(page.properties.length, 2);
 });
 
+// toFixed(1) would send the quarter mile as "0.3", which is not in
+// Rightmove's radius vocabulary; whole and half miles keep one decimal.
+Deno.test("every advertised radius survives serialization", async () => {
+  const sent: (string | null)[] = [];
+  const client = mockClient((url) => {
+    sent.push(url.searchParams.get("radius"));
+    return new Response(fixture("search_response.json"));
+  });
+  for (const radius of [0, 0.25, 0.5, 1, 3]) {
+    await searchListings(client, "REGION^274", "BUY", 0, { radius });
+  }
+  assertEquals(sent, ["0.0", "0.25", "0.5", "1.0", "3.0"]);
+});
+
+Deno.test("the session cookie stays on the main origin", async () => {
+  const cookies: (string | undefined)[] = [];
+  const client = mockClient((url, init) => {
+    cookies.push(
+      (init?.headers as Record<string, string> | undefined)?.cookie,
+    );
+    return new Response(
+      url.pathname === "/typeahead"
+        ? fixture("typeahead.json")
+        : fixture("search_response.json"),
+    );
+  });
+  await searchListings(client, "REGION^274", "BUY", 0, {});
+  await lookupLocations(client, "Cambridge", 10);
+  assertEquals(cookies, ["sso2=test-token", undefined]);
+});
+
 Deno.test("a rent search asks for let-agreed, never sold-STC", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {

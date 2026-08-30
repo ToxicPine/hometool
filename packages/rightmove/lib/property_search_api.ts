@@ -70,7 +70,14 @@ function setFilterParams(url: URL, filters: SearchFilters): void {
     }
   }
   if (filters.radius !== undefined) {
-    url.searchParams.set("radius", filters.radius.toFixed(1));
+    // The site sends whole and half miles with one decimal ("0.0", "3.0") but
+    // the quarter mile as "0.25" — toFixed(1) would corrupt it to "0.3".
+    url.searchParams.set(
+      "radius",
+      Number.isInteger(filters.radius * 2)
+        ? filters.radius.toFixed(1)
+        : String(filters.radius),
+    );
   }
   const lists: Record<string, readonly string[] | undefined> = {
     propertyTypes: filters.propertyTypes,

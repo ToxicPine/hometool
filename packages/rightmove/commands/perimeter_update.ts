@@ -20,7 +20,20 @@ import {
   renameSavedPerimeter,
   requireSavedPerimeter,
 } from "../lib/saved_perimeter.ts";
-import { encoder } from "@hometool/misc/encoding";
+import { writeJson } from "@hometool/misc/encoding";
+import { RightmoveError } from "../lib/http.ts";
+
+// Wraps a failure with recovery guidance while keeping its status/exit code.
+function amendMessage(error: unknown, context: string): Error {
+  const detail = error instanceof Error ? error.message : String(error);
+  if (error instanceof RightmoveError) {
+    return new RightmoveError(`${context} (${detail})`, {
+      status: error.status,
+      exitCode: error.exitCode,
+    });
+  }
+  return new Error(`${context} (${detail})`);
+}
 
 const argsSchema = z
   .object({
@@ -107,19 +120,35 @@ ${exitCodesHelp}`,
         perimeterToPolylines(region.geometry)
       );
       expectedParts = polylines.length;
-      await createSavedPerimeter(client, finalName, polylines);
-      await deleteSavedPerimeter(client, existing);
+      // Create before delete so a failure cannot lose the perimeter — but a
+      // partial create (or a failed delete) leaves old and new parts
+      // coexisting under names that perimeter-list groups together, so say
+      // exactly what was left behind instead of failing opaquely.
+      try {
+        await createSavedPerimeter(client, finalName, polylines);
+      } catch (error) {
+        throw amendMessage(
+          error,
+          `replacing "${existing.name}" failed while creating the new parts; the old parts are untouched, but some new parts named "${finalName}" may exist — run perimeter-list and delete strays before retrying`,
+        );
+      }
+      try {
+        await deleteSavedPerimeter(client, existing);
+      } catch (error) {
+        throw amendMessage(
+          error,
+          `the replacement parts for "${finalName}" were created, but deleting the old parts failed; perimeter-list now groups old and new parts together — delete the old part ids (${
+            existing.partIds.join(", ")
+          }) before searching`,
+        );
+      }
     }
     const updated = await findSavedPerimeterAfterWrite(
       client,
       finalName,
       expectedParts,
     );
-    await stdout.write(
-      encoder.encode(
-        JSON.stringify(updated ?? { name: finalName }, null, 2) + "\n",
-      ),
-    );
+    await writeJson(stdout, updated ?? { name: finalName });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

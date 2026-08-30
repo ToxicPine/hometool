@@ -6,7 +6,7 @@ import {
 } from "@hometool/geojson";
 import type { Feature, FeatureCollection, Geometry, Point } from "geojson";
 import { z } from "zod";
-import { encoder } from "@hometool/misc/encoding";
+import { encoder, writeJson } from "@hometool/misc/encoding";
 import {
   clientFromEnv,
   envHelp,
@@ -157,7 +157,8 @@ Searches every selected region, walks the pagination to the end and
 de-duplicates by listing id, then writes a FeatureCollection holding
 every feature of the input files plus one Point per listing. Point
 features are keyed ${FEATURE_ID_PREFIX}<listing-id>, so re-running over a
-previous output refreshes those points instead of duplicating them.
+previous output replaces those points wholesale: still-listed properties
+are refreshed and ones that no longer match the search are dropped.
 Listings Rightmove returns without coordinates are counted on stderr and
 left out, since they cannot be placed.
 
@@ -240,9 +241,20 @@ ${exitCodesHelp}`,
     const found = mergeSearchResults(pages);
 
     const featuresById = new Map<string, InputFeature | Feature<Geometry>>();
+    // Points from an earlier run are not seeded: the ones still listed come
+    // back from this search, and the rest are stale — carrying them forward
+    // would keep sold or filtered-out listings on the map forever.
+    const previousRunIds = new Set<string>();
     for (const file of files) {
       for (const feature of file.collection.features) {
-        featuresById.set(String(feature.id), feature);
+        const id = String(feature.id);
+        if (
+          id.startsWith(FEATURE_ID_PREFIX) && feature.geometry.type === "Point"
+        ) {
+          previousRunIds.add(id);
+          continue;
+        }
+        featuresById.set(id, feature);
       }
     }
     let placed = 0;
@@ -277,9 +289,22 @@ ${exitCodesHelp}`,
         ),
       );
     }
+    const staleRemoved = [...previousRunIds]
+      .filter((id) => !featuresById.has(id)).length;
+    if (staleRemoved > 0) {
+      await stderr.write(
+        encoder.encode(
+          `note: ${staleRemoved} point(s) from an earlier run no longer match this search and were removed\n`,
+        ),
+      );
+    }
     const sourceCollectionMetadata = files.flatMap(({ collection }) => {
       const { type: _type, features: _features, ...metadata } = collection;
-      return Object.keys(metadata).length === 0 ? [] : [metadata];
+      // A previous run's output carries its own `sources`; re-emit those
+      // entries rather than wrapping them one level deeper on every re-run.
+      const { sources, ...rest } = metadata;
+      const inherited = Array.isArray(sources) ? sources : [];
+      return [...inherited, ...(Object.keys(rest).length === 0 ? [] : [rest])];
     });
     const output: FeatureCollection<Geometry> = {
       ...(sourceCollectionMetadata.length === 0
@@ -293,23 +318,15 @@ ${exitCodesHelp}`,
       JSON.stringify(output, null, 2) + "\n",
       { signal },
     );
-    await stdout.write(
-      encoder.encode(
-        JSON.stringify(
-          {
-            resultCount,
-            channel: args.channel,
-            polygons: polylines.length,
-            listings: found.length,
-            points: placed,
-            savedPerimeter: args.saveAs,
-            outputFile: args.outputFile,
-          },
-          null,
-          2,
-        ) + "\n",
-      ),
-    );
+    await writeJson(stdout, {
+      resultCount,
+      channel: args.channel,
+      polygons: polylines.length,
+      listings: found.length,
+      points: placed,
+      savedPerimeter: args.saveAs,
+      outputFile: args.outputFile,
+    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

@@ -7,7 +7,7 @@ import {
   envSchema,
   exitCodesHelp,
 } from "../lib/env.ts";
-import { encoder } from "@hometool/misc/encoding";
+import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({
@@ -43,9 +43,7 @@ ${exitCodesHelp}`,
       clientFromEnv(env, signal),
       args.propertyId,
     );
-    await stdout.write(
-      encoder.encode(JSON.stringify(property, null, 2) + "\n"),
-    );
+    await writeJson(stdout, property);
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

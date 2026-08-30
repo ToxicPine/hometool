@@ -1,7 +1,7 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { regionSelectionSchema, resolveRegionInputs } from "@hometool/geojson";
 import { z } from "zod";
-import { encoder } from "@hometool/misc/encoding";
+import { writeJson } from "@hometool/misc/encoding";
 import {
   clientFromEnv,
   envHelp,
@@ -210,9 +210,7 @@ ${exitCodesHelp}`,
       locations: identifiers,
       properties: mergeSearchResults(pages),
     };
-    await stdout.write(
-      encoder.encode(JSON.stringify(output, null, 2) + "\n"),
-    );
+    await writeJson(stdout, output);
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

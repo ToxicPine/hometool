@@ -17,7 +17,7 @@ import {
   listSavedPerimeters,
   perimeterNameSchema,
 } from "../lib/saved_perimeter.ts";
-import { encoder } from "@hometool/misc/encoding";
+import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({
@@ -94,12 +94,7 @@ ${exitCodesHelp}`,
       args.name,
       partIds.length,
     );
-    await stdout.write(
-      encoder.encode(
-        JSON.stringify(created ?? { name: args.name, partIds }, null, 2) +
-          "\n",
-      ),
-    );
+    await writeJson(stdout, created ?? { name: args.name, partIds });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

@@ -11,7 +11,7 @@ import {
   listSavedPerimeters,
   requireSavedPerimeter,
 } from "../lib/saved_perimeter.ts";
-import { encoder } from "@hometool/misc/encoding";
+import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({
@@ -42,15 +42,9 @@ ${exitCodesHelp}`,
       args.name,
     );
     await deleteSavedPerimeter(client, perimeter);
-    await stdout.write(
-      encoder.encode(
-        JSON.stringify(
-          { deleted: { name: perimeter.name, partIds: perimeter.partIds } },
-          null,
-          2,
-        ) + "\n",
-      ),
-    );
+    await writeJson(stdout, {
+      deleted: { name: perimeter.name, partIds: perimeter.partIds },
+    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

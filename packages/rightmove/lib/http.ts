@@ -1,22 +1,20 @@
 import type { z } from "zod";
+import { CliError, EXIT_FAILURE } from "@hometool/cli/error";
 
-// @hometool/cli exits with an error's `exitCode` when it carries one.
-export const EXIT_FAILURE = 1;
+export { EXIT_FAILURE };
 export const EXIT_AUTH = 3;
 export const EXIT_NOT_FOUND = 4;
 
-export class RightmoveError extends Error {
+export class RightmoveError extends CliError {
   readonly status?: number;
-  readonly exitCode: number;
 
   constructor(
     message: string,
     details: { status?: number; exitCode?: number } = {},
   ) {
-    super(message);
+    super(message, { exitCode: details.exitCode ?? EXIT_FAILURE });
     this.name = "RightmoveError";
     this.status = details.status;
-    this.exitCode = details.exitCode ?? EXIT_FAILURE;
   }
 }
 
@@ -39,8 +37,13 @@ export async function request(
   const headers: Record<string, string> = {
     accept,
     "user-agent": client.userAgent,
-    cookie: client.cookie,
   };
+  // The session cookie belongs to the main site only: the typeahead origin
+  // does not need it, and both origins are configurable, so a misdirected
+  // base URL must not receive a live credential.
+  if (url.origin === new URL(client.baseUrl).origin) {
+    headers.cookie = client.cookie;
+  }
   if (init !== undefined) {
     // mutating endpoints reject requests without a same-site origin/referer
     headers.origin = client.baseUrl;

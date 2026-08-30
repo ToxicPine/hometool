@@ -8,7 +8,7 @@ import {
   exitCodesHelp,
 } from "../lib/env.ts";
 import { integerOption } from "@hometool/misc/options";
-import { encoder } from "@hometool/misc/encoding";
+import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({
@@ -50,9 +50,7 @@ ${exitCodesHelp}`,
       args.query,
       args.limit,
     );
-    await stdout.write(
-      encoder.encode(JSON.stringify(matches, null, 2) + "\n"),
-    );
+    await writeJson(stdout, matches);
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;
