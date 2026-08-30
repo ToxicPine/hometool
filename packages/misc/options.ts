@@ -60,6 +60,36 @@ export function integerOption(
   );
 }
 
+/**
+ * An integer option constrained to an inclusive range. Every failure —
+ * not a number, fractional, out of range, off the grid — gets the same
+ * message, because the user's fix is the same: read the allowed range.
+ */
+export function rangedIntegerOption(
+  flag: string,
+  constraints: { min: number; max: number; multipleOf?: number },
+): z.ZodType<number | undefined, unknown[] | undefined> {
+  const { min, max, multipleOf } = constraints;
+  const message =
+    `option --${flag} must be an integer between ${min} and ${max}${
+      multipleOf === undefined ? "" : ` and a multiple of ${multipleOf}`
+    }`;
+  return atMostOnce(
+    flag,
+    z.string({ error: message }).transform((value, ctx) => {
+      const parsed = Number(value);
+      if (
+        value.trim() === "" || !Number.isInteger(parsed) || parsed < min ||
+        parsed > max || (multipleOf !== undefined && parsed % multipleOf !== 0)
+      ) {
+        ctx.addIssue({ code: "custom", message });
+        return z.NEVER;
+      }
+      return parsed;
+    }),
+  );
+}
+
 export function enumOption<const Values extends readonly [string, ...string[]]>(
   flag: string,
   values: Values,

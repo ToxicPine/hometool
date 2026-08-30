@@ -18,11 +18,10 @@ import {
 } from "../lib/api.ts";
 import {
   enumValues,
-  multiValue,
-  rawOptions,
-  singleValue,
-} from "../lib/args.ts";
-import { locationSchema } from "../lib/location.ts";
+  generatedEnumListOption,
+  locationPositional,
+  rangedIntegerOption,
+} from "../lib/options.ts";
 
 type ClosestOperation = (
   location: string,
@@ -51,79 +50,28 @@ interface ClosestSpec {
   readonly notes?: string;
 }
 
+const LIMIT_RANGE = { min: 0, max: 100 };
+
 /**
  * Shared shape of the "closest …" API family: one location, optional
  * repeatable enum filters, and an optional result limit. Filter values are
  * validated against the enums of the generated zod schemas, so they always
- * match the OpenAPI document.
+ * match the OpenAPI document. A spec with neither filters nor a limit maps
+ * to a generated operation that takes (location, options) only.
  */
 function closestCommand(spec: ClosestSpec) {
   const filters = spec.filters ?? {};
-  const optionNames = [
-    ...Object.keys(filters),
-    ...(spec.defaultLimit === undefined ? [] : ["limit"]),
-  ];
-  const argsSchema = z
-    .object({
-      options: rawOptions(optionNames),
-      positionals: z.tuple([z.string()], {
-        error: "expected exactly one <location> argument",
-      }),
-    })
-    .transform(({ options, positionals }, ctx) => {
-      const params: Record<string, unknown> = {};
-      for (const [flag, filter] of Object.entries(filters)) {
-        const values = multiValue(
-          (options as Record<string, unknown[] | undefined>)[flag],
-          flag,
-          ctx,
-        );
-        if (values === undefined) {
-          continue;
-        }
-        for (const value of values) {
-          if (!filter.values.includes(value)) {
-            ctx.addIssue({
-              code: "custom",
-              path: ["options", flag],
-              message: `invalid value "${value}"; allowed: ${
-                filter.values.join(", ")
-              }`,
-            });
-          }
-        }
-        params[filter.param] = values;
-      }
-      if (spec.defaultLimit !== undefined) {
-        const raw = singleValue(
-          (options as Record<string, unknown[] | undefined>).limit,
-          "limit",
-          ctx,
-        );
-        if (raw !== undefined) {
-          const limit = Number(raw);
-          if (!Number.isInteger(limit) || limit < 0 || limit > 100) {
-            ctx.addIssue({
-              code: "custom",
-              path: ["options", "limit"],
-              message:
-                "option --limit must be an integer between 0 and 100 (0 returns metadata only)",
-            });
-          } else {
-            params.limit = limit;
-          }
-        }
-      }
-      return { location: positionals[0], params };
-    })
-    .pipe(z.object({
-      location: locationSchema,
-      params: z.record(z.string(), z.unknown()),
-    }));
+  const takesParams = Object.keys(filters).length > 0 ||
+    spec.defaultLimit !== undefined;
 
-  const options: Record<string, CommandOptionDescriptor> = {};
+  const optionSchemas: Record<
+    string,
+    z.ZodType<string[] | number | undefined, unknown[] | undefined>
+  > = {};
+  const optionDescriptors: Record<string, CommandOptionDescriptor> = {};
   for (const [flag, filter] of Object.entries(filters)) {
-    options[flag] = {
+    optionSchemas[flag] = generatedEnumListOption(flag, filter.values);
+    optionDescriptors[flag] = {
       ...(filter.aliases === undefined ? {} : { aliases: filter.aliases }),
       value: "<value[,value]>",
       description: `${filter.description}: ${
@@ -132,17 +80,36 @@ function closestCommand(spec: ClosestSpec) {
     };
   }
   if (spec.defaultLimit !== undefined) {
-    options.limit = {
+    optionSchemas.limit = rangedIntegerOption("limit", LIMIT_RANGE);
+    optionDescriptors.limit = {
       aliases: ["n"],
       value: "<count>",
       description:
-        `Number of results, 0 to 100; 0 returns metadata only (default: ${spec.defaultLimit})`,
+        `Number of results, ${LIMIT_RANGE.min} to ${LIMIT_RANGE.max}; 0 returns metadata only (default: ${spec.defaultLimit})`,
     };
   }
 
+  const argsSchema = z
+    .object({
+      options: z.strictObject(optionSchemas),
+      positionals: locationPositional,
+    })
+    .transform(({ options, positionals }) => {
+      const params: Record<string, unknown> = {};
+      for (const [flag, filter] of Object.entries(filters)) {
+        if (options[flag] !== undefined) {
+          params[filter.param] = options[flag];
+        }
+      }
+      if (options.limit !== undefined) {
+        params.limit = options.limit;
+      }
+      return { location: positionals[0], params };
+    });
+
   return {
     description: spec.description,
-    options,
+    options: optionDescriptors,
     help: `${locationArgumentHelp}
 ${spec.notes === undefined ? "" : `\n${spec.notes}\n`}
 ${environmentHelp}`,
@@ -150,11 +117,10 @@ ${environmentHelp}`,
     envSchema,
     async run(context) {
       const { location, params } = context.args;
-      // Operations without any query parameter take (location, options).
       return await callAndEmit(
         context,
         (requestInit) =>
-          optionNames.length > 0
+          takesParams
             ? (spec.operation as ClosestOperation)(
               location,
               params,

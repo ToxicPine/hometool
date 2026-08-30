@@ -12,8 +12,12 @@ import {
   envSchema,
   locationArgumentHelp,
 } from "../lib/api.ts";
-import { enumValues, maybe, rawOptions, singleValue } from "../lib/args.ts";
-import { locationSchema } from "../lib/location.ts";
+import {
+  enumValues,
+  generatedEnumOption,
+  givenParams,
+  locationPositional,
+} from "../lib/options.ts";
 
 type OverlayOperation = (
   location: string,
@@ -37,26 +41,16 @@ interface OverlaySpec {
 function overlayCommand(spec: OverlaySpec) {
   const argsSchema = z
     .object({
-      options: rawOptions(["variant", "radius"]),
-      positionals: z.tuple([z.string()], {
-        error: "expected exactly one <location> argument",
+      options: z.strictObject({
+        variant: generatedEnumOption("variant", spec.variants),
+        radius: generatedEnumOption("radius", spec.radii),
       }),
+      positionals: locationPositional,
     })
-    .transform(({ options, positionals }, ctx) => ({
+    .transform(({ options, positionals }) => ({
       location: positionals[0],
-      variant: singleValue(options.variant, "variant", ctx),
-      radius: singleValue(options.radius, "radius", ctx),
-    }))
-    .pipe(z.object({
-      location: locationSchema,
-      variant: maybe(
-        z.enum(spec.variants),
-        `option --variant must be one of: ${spec.variants.join(", ")}`,
-      ),
-      radius: maybe(
-        z.enum(spec.radii),
-        `option --radius must be one of: ${spec.radii.join(", ")}`,
-      ),
+      variant: options.variant,
+      radius: options.radius,
     }));
 
   return {
@@ -84,14 +78,14 @@ ${environmentHelp}`,
     envSchema,
     async run(context) {
       const { location, variant, radius } = context.args;
-      const params = {
-        ...(variant === undefined ? {} : { variant }),
-        ...(radius === undefined ? {} : { radius }),
-      };
       return await callAndEmit(
         context,
         (options) =>
-          (spec.operation as OverlayOperation)(location, params, options),
+          (spec.operation as OverlayOperation)(
+            location,
+            givenParams({ variant, radius }),
+            options,
+          ),
       );
     },
   } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

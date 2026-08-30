@@ -8,17 +8,12 @@ import {
   envSchema,
   locationArgumentHelp,
 } from "../lib/api.ts";
-import { rawOptions, singleValue } from "../lib/args.ts";
-import {
-  locationSchema,
-  postcodeOrCoordinatesSchema,
-} from "../lib/location.ts";
+import { locationPositional, stringOption } from "../lib/options.ts";
+import { postcodeOrCoordinatesSchema } from "../lib/location.ts";
 
 const locationArgsSchema = z.object({
-  options: rawOptions([]),
-  positionals: z.tuple([locationSchema], {
-    error: "expected exactly one <location> argument",
-  }),
+  options: z.strictObject({}),
+  positionals: locationPositional,
 }).transform(({ positionals }) => ({ location: positionals[0] }));
 
 /** Single-location lookups that take no options. */
@@ -69,7 +64,7 @@ export const areaClassification = locationCommand(
 );
 
 const postcodeDetailsArgsSchema = z.object({
-  options: rawOptions([]),
+  options: z.strictObject({}),
   positionals: z.tuple([postcodeOrCoordinatesSchema], {
     error: "expected exactly one <location> argument",
   }),
@@ -99,7 +94,7 @@ ${environmentHelp}`,
 >;
 
 const councilTaxArgsSchema = z.object({
-  options: rawOptions([]),
+  options: z.strictObject({}),
   positionals: z.tuple([
     z.string().min(5, {
       error:
@@ -129,20 +124,18 @@ ${environmentHelp}`,
 
 const floodRiskArgsSchema = z
   .object({
-    options: rawOptions(["api-version"]),
-    positionals: z.tuple([z.string()], {
-      error: "expected exactly one <location> argument",
+    options: z.strictObject({
+      "api-version": stringOption("api-version").refine(
+        (version) =>
+          version === undefined || version === "1" || version === "2",
+        { error: "option --api-version must be 1 or 2" },
+      ),
     }),
+    positionals: locationPositional,
   })
-  .transform(({ options, positionals }, ctx) => ({
+  .transform(({ options, positionals }) => ({
     location: positionals[0],
-    apiVersion: singleValue(options["api-version"], "api-version", ctx) ?? "2",
-  }))
-  .pipe(z.object({
-    location: locationSchema,
-    apiVersion: z.enum(["1", "2"], {
-      error: "option --api-version must be 1 or 2",
-    }),
+    apiVersion: options["api-version"] ?? "2",
   }));
 
 export const floodRisk = {

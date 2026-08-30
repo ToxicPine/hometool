@@ -1,7 +1,11 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import * as client from "@crystalroof-client/generated/client.ts";
-import { PlanningApplicationsClosestV1GetParams } from "@crystalroof-client/generated/schemas/planningApplicationsClosestV1GetParams.zod.ts";
+import {
+  PlanningApplicationsClosestV1GetParams,
+  planningApplicationsClosestV1GetParamsUpdatedWithinDaysMax,
+  planningApplicationsClosestV1GetParamsUpdatedWithinDaysMin,
+} from "@crystalroof-client/generated/schemas/planningApplicationsClosestV1GetParams.zod.ts";
 import { PlanningApplicationsInTileV1GetParams } from "@crystalroof-client/generated/schemas/planningApplicationsInTileV1GetParams.zod.ts";
 import {
   callAndEmit,
@@ -11,14 +15,13 @@ import {
 } from "../lib/api.ts";
 import {
   enumValues,
-  integerValue,
-  maybe,
-  multiValue,
-  rawOptions,
-  singleValue,
-  toggle,
-} from "../lib/args.ts";
-import { locationSchema } from "../lib/location.ts";
+  flagOption,
+  generatedEnumListOption,
+  generatedEnumOption,
+  givenParams,
+  locationPositional,
+  rangedIntegerOption,
+} from "../lib/options.ts";
 
 const statuses = enumValues(
   PlanningApplicationsClosestV1GetParams.shape.status,
@@ -30,78 +33,63 @@ const tileSizes = enumValues(
 );
 const formats = enumValues(PlanningApplicationsInTileV1GetParams.shape.format);
 
-function enumListSchema(allowed: readonly string[], name: string) {
-  return maybe(z.array(z.enum(allowed)), (issue) => {
-    const given = Array.isArray(issue.input) ? issue.input : [issue.input];
-    const invalid = given.filter((value) => !allowed.includes(String(value)));
-    return `option --${name} has invalid value${
-      invalid.length === 1 ? "" : "s"
-    } ${invalid.map((value) => `"${value}"`).join(", ")}; allowed: ${
-      allowed.join(", ")
-    }`;
-  });
-}
+const UPDATED_WITHIN_DAYS = {
+  min: planningApplicationsClosestV1GetParamsUpdatedWithinDaysMin,
+  max: planningApplicationsClosestV1GetParamsUpdatedWithinDaysMax,
+};
 
-const UPDATED_WITHIN_DAYS = { min: 7, max: 36500 };
+const statusOptionDescriptor = {
+  aliases: ["s"],
+  value: "<status[,status]>",
+  description: `Application status: ${
+    statuses.join(", ")
+  } (repeatable; default: all)`,
+};
+
+const typeOptionDescriptor = {
+  aliases: ["t"],
+  value: "<type[,type]>",
+  description: `Application type: ${
+    types.join(", ")
+  } (repeatable; default: all)`,
+};
+
+const updatedWithinDaysOptionDescriptor = {
+  value: "<days>",
+  description:
+    `Only applications updated within this many days, ${UPDATED_WITHIN_DAYS.min} to ${UPDATED_WITHIN_DAYS.max} (default: 3650)`,
+};
 
 const planningArgsSchema = z
   .object({
-    options: rawOptions([
-      "status",
-      "type",
-      "updated-within-days",
-      "documents",
-      "limit",
-    ]),
-    positionals: z.tuple([z.string()], {
-      error: "expected exactly one <location> argument",
+    options: z.strictObject({
+      status: generatedEnumListOption("status", statuses),
+      type: generatedEnumListOption("type", types),
+      "updated-within-days": rangedIntegerOption(
+        "updated-within-days",
+        UPDATED_WITHIN_DAYS,
+      ),
+      documents: flagOption("documents"),
+      limit: rangedIntegerOption("limit", { min: 0, max: 100 }),
     }),
+    positionals: locationPositional,
   })
-  .transform(({ options, positionals }, ctx) => ({
+  .transform(({ options, positionals }) => ({
     location: positionals[0],
-    status: multiValue(options.status, "status", ctx),
-    type: multiValue(options.type, "type", ctx),
-    updatedWithinDays: integerValue(
-      options["updated-within-days"],
-      "updated-within-days",
-      ctx,
-      UPDATED_WITHIN_DAYS,
-    ),
-    documents: toggle(options.documents, "documents", ctx),
-    limit: integerValue(options.limit, "limit", ctx, { min: 0, max: 100 }),
-  }))
-  .pipe(z.object({
-    location: locationSchema,
-    status: enumListSchema(statuses, "status"),
-    type: enumListSchema(types, "type"),
-    updatedWithinDays: maybe(z.number()),
-    documents: z.boolean(),
-    limit: maybe(z.number()),
+    status: options.status,
+    type: options.type,
+    updatedWithinDays: options["updated-within-days"],
+    documents: options.documents,
+    limit: options.limit,
   }));
 
 export const planning = {
   description:
     "Closest planning applications, filterable by status, type and age",
   options: {
-    status: {
-      aliases: ["s"],
-      value: "<status[,status]>",
-      description: `Application status: ${
-        statuses.join(", ")
-      } (repeatable; default: all)`,
-    },
-    type: {
-      aliases: ["t"],
-      value: "<type[,type]>",
-      description: `Application type: ${
-        types.join(", ")
-      } (repeatable; default: all)`,
-    },
-    "updated-within-days": {
-      value: "<days>",
-      description:
-        "Only applications updated within this many days, 7 to 36500 (default: 3650)",
-    },
+    status: statusOptionDescriptor,
+    type: typeOptionDescriptor,
+    "updated-within-days": updatedWithinDaysOptionDescriptor,
     documents: {
       description: "Include application documents in the response",
     },
@@ -124,15 +112,13 @@ ${environmentHelp}`,
       (options) =>
         client.planningApplicationsClosestV1Get(
           args.location,
-          PlanningApplicationsClosestV1GetParams.partial().parse({
-            ...(args.status === undefined ? {} : { status: args.status }),
-            ...(args.type === undefined ? {} : { type: args.type }),
-            ...(args.updatedWithinDays === undefined
-              ? {}
-              : { updated_within_days: args.updatedWithinDays }),
-            ...(args.documents ? { documents: true } : {}),
-            ...(args.limit === undefined ? {} : { limit: args.limit }),
-          }),
+          PlanningApplicationsClosestV1GetParams.partial().parse(givenParams({
+            status: args.status,
+            type: args.type,
+            updated_within_days: args.updatedWithinDays,
+            documents: args.documents,
+            limit: args.limit,
+          })),
           options,
         ),
     );
@@ -140,7 +126,7 @@ ${environmentHelp}`,
 } satisfies CommandDescriptor<typeof planningArgsSchema, typeof envSchema>;
 
 const planningDetailsArgsSchema = z.object({
-  options: rawOptions([]),
+  options: z.strictObject({}),
   positionals: z.tuple([
     z.string().regex(/^[A-Za-z0-9_-]+$/, {
       error:
@@ -172,96 +158,77 @@ ${environmentHelp}`,
   typeof envSchema
 >;
 
+/** A slippy-map tile coordinate; the zoom-dependent bound comes later. */
+const tileCoordinate = z.string().transform((raw, ctx) => {
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 0) {
+    ctx.addIssue({
+      code: "custom",
+      message: `tile coordinate "${raw}" must be a non-negative integer`,
+    });
+    return z.NEVER;
+  }
+  return value;
+});
+
+const zoomLevel = tileCoordinate.refine(
+  (zoom) => zoom >= 13 && zoom <= 20,
+  { error: "zoom must be between 13 and 20" },
+);
+
 const planningTileArgsSchema = z
   .object({
-    options: rawOptions([
-      "epsg",
-      "tile-size",
-      "format",
-      "updated-within-days",
-      "status",
-      "type",
-      "limit",
-    ]),
-    positionals: z.tuple([z.string(), z.string(), z.string()], {
-      error: "expected exactly three arguments: <zoom> <x> <y>",
-    }),
-  })
-  .transform(({ options, positionals }, ctx) => {
-    const coordinates = positionals.map((raw, index) => {
-      const value = Number(raw);
-      if (!Number.isInteger(value) || value < 0) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["positionals", index],
-          message: `tile coordinate "${raw}" must be a non-negative integer`,
-        });
-        return 0;
-      }
-      return value;
-    });
-    return {
-      zoom: coordinates[0],
-      x: coordinates[1],
-      y: coordinates[2],
-      epsg: singleValue(options.epsg, "epsg", ctx),
-      tileSize: singleValue(options["tile-size"], "tile-size", ctx),
-      format: singleValue(options.format, "format", ctx),
-      updatedWithinDays: integerValue(
-        options["updated-within-days"],
+    options: z.strictObject({
+      epsg: generatedEnumOption("epsg", epsgValues),
+      "tile-size": generatedEnumOption("tile-size", tileSizes),
+      format: generatedEnumOption("format", formats),
+      "updated-within-days": rangedIntegerOption(
         "updated-within-days",
-        ctx,
         UPDATED_WITHIN_DAYS,
       ),
-      status: multiValue(options.status, "status", ctx),
-      type: multiValue(options.type, "type", ctx),
-      limit: integerValue(options.limit, "limit", ctx, {
+      status: generatedEnumListOption("status", statuses),
+      type: generatedEnumListOption("type", types),
+      limit: rangedIntegerOption("limit", {
         min: 0,
         max: 2000,
         multipleOf: 10,
       }),
-    };
+    }),
+    positionals: z.tuple([zoomLevel, tileCoordinate, tileCoordinate], {
+      error: "expected exactly three arguments: <zoom> <x> <y>",
+    }),
   })
-  .pipe(z.object({
-    zoom: z.number().min(13, { error: "zoom must be between 13 and 20" }).max(
-      20,
-      { error: "zoom must be between 13 and 20" },
-    ),
-    x: z.number(),
-    y: z.number(),
-    epsg: maybe(
-      z.enum(epsgValues),
-      `option --epsg must be one of: ${epsgValues.join(", ")}`,
-    ),
-    tileSize: maybe(
-      z.enum(tileSizes),
-      `option --tile-size must be one of: ${tileSizes.join(", ")}`,
-    ),
-    format: maybe(
-      z.enum(formats),
-      `option --format must be one of: ${formats.join(", ")}`,
-    ),
-    updatedWithinDays: maybe(z.number()),
-    status: enumListSchema(statuses, "status"),
-    type: enumListSchema(types, "type"),
-    limit: maybe(z.number()),
-  }))
-  .superRefine((args, ctx) => {
+  .transform(({ options, positionals }, ctx) => {
+    const [zoom, x, y] = positionals;
     // A slippy-map tile grid at zoom z is 2^z tiles wide and tall.
-    const gridSize = 2 ** args.zoom;
-    for (const axis of ["x", "y"] as const) {
-      if (args[axis] >= gridSize) {
+    const gridSize = 2 ** zoom;
+    for (const [axis, value] of [["x", x], ["y", y]] as const) {
+      if (value >= gridSize) {
         ctx.addIssue({
           code: "custom",
           path: [axis],
-          message: `tile ${axis}=${
-            args[axis]
-          } does not exist at zoom ${args.zoom} (valid range: 0 to ${
-            gridSize - 1
-          })`,
+          message:
+            `tile ${axis}=${value} does not exist at zoom ${zoom} (valid range: 0 to ${
+              gridSize - 1
+            })`,
         });
       }
     }
+    if (x >= gridSize || y >= gridSize) {
+      return z.NEVER;
+    }
+    return {
+      zoom,
+      x,
+      y,
+      epsg: options.epsg,
+      tileSize: options["tile-size"],
+      format: options.format,
+      updatedWithinDays: options["updated-within-days"],
+      status: options.status,
+      type: options.type,
+      limit: options.limit,
+    };
   });
 
 export const planningTile = {
@@ -282,25 +249,9 @@ export const planningTile = {
       description:
         "Response format: json, or mvt for a binary Mapbox vector tile written raw to stdout (default: json)",
     },
-    "updated-within-days": {
-      value: "<days>",
-      description:
-        "Only applications updated within this many days, 7 to 36500 (default: 3650)",
-    },
-    status: {
-      aliases: ["s"],
-      value: "<status[,status]>",
-      description: `Application status: ${
-        statuses.join(", ")
-      } (repeatable; default: all)`,
-    },
-    type: {
-      aliases: ["t"],
-      value: "<type[,type]>",
-      description: `Application type: ${
-        types.join(", ")
-      } (repeatable; default: all)`,
-    },
+    "updated-within-days": updatedWithinDaysOptionDescriptor,
+    status: statusOptionDescriptor,
+    type: typeOptionDescriptor,
     limit: {
       aliases: ["n"],
       value: "<count>",
@@ -321,19 +272,15 @@ ${environmentHelp}`,
       context,
       (options) =>
         client.planningApplicationsInTileV1Get(
-          PlanningApplicationsInTileV1GetParams.partial().parse({
-            ...(args.epsg === undefined ? {} : { epsg: args.epsg }),
-            ...(args.tileSize === undefined
-              ? {}
-              : { tile_size: args.tileSize }),
-            ...(args.format === undefined ? {} : { format: args.format }),
-            ...(args.updatedWithinDays === undefined
-              ? {}
-              : { updated_within_days: args.updatedWithinDays }),
-            ...(args.status === undefined ? {} : { status: args.status }),
-            ...(args.type === undefined ? {} : { type: args.type }),
-            ...(args.limit === undefined ? {} : { limit: args.limit }),
-          }),
+          PlanningApplicationsInTileV1GetParams.partial().parse(givenParams({
+            epsg: args.epsg,
+            tile_size: args.tileSize,
+            format: args.format,
+            updated_within_days: args.updatedWithinDays,
+            status: args.status,
+            type: args.type,
+            limit: args.limit,
+          })),
           args.zoom,
           args.x,
           args.y,

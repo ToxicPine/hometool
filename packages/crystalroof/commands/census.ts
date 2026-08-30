@@ -8,7 +8,7 @@ import {
   environmentHelp,
   envSchema,
 } from "../lib/api.ts";
-import { maybe, rawOptions, singleValue } from "../lib/args.ts";
+import { stringOption } from "../lib/options.ts";
 import { locationSchema } from "../lib/location.ts";
 
 /**
@@ -393,40 +393,32 @@ function datasetCatalogue(): string {
 
 const argsSchema = z
   .object({
-    options: rawOptions(["area-type"]),
-    positionals: z.tuple([z.string(), z.string()], {
-      error: "expected exactly two arguments: <dataset> <location>",
-    }),
+    options: z.strictObject({ "area-type": stringOption("area-type") }),
+    positionals: z.tuple([
+      z.string().refine((name) => name in censusDatasets, {
+        error: (issue) =>
+          `unknown dataset "${issue.input}"; run 'crystalroof census --help' for the catalogue`,
+      }),
+      locationSchema,
+    ], { error: "expected exactly two arguments: <dataset> <location>" }),
   })
-  .transform(({ options, positionals }, ctx) => ({
-    dataset: positionals[0],
-    location: positionals[1],
-    areaType: singleValue(options["area-type"], "area-type", ctx),
-  }))
-  .pipe(z.object({
-    dataset: z.string().refine((name) => name in censusDatasets, {
-      error: (issue) =>
-        `unknown dataset "${issue.input}"; run 'crystalroof census --help' for the catalogue`,
-    }),
-    location: locationSchema,
-    areaType: maybe(z.string()),
-  }))
-  .superRefine((args, ctx) => {
-    // The unknown-dataset refine above flags but does not abort, so this
-    // still runs; guard the lookup or the crash masks the friendly error.
-    const dataset = censusDatasets[args.dataset];
-    if (
-      dataset !== undefined && args.areaType !== undefined &&
-      !dataset.areaTypes.includes(args.areaType)
-    ) {
+  .transform(({ options, positionals }, ctx) => {
+    // The transform only runs once the dataset name and location parsed, so
+    // the catalogue lookup cannot miss.
+    const [dataset, location] = positionals;
+    const areaType = options["area-type"];
+    const areaTypes = censusDatasets[dataset]?.areaTypes ?? [];
+    if (areaType !== undefined && !areaTypes.includes(areaType)) {
       ctx.addIssue({
         code: "custom",
         path: ["options", "area-type"],
-        message: `dataset ${args.dataset} accepts --area-type values ${
-          dataset.areaTypes.join(", ")
-        } (default: ${dataset.areaTypes[0]})`,
+        message: `dataset ${dataset} accepts --area-type values ${
+          areaTypes.join(", ")
+        } (default: ${areaTypes[0]})`,
       });
+      return z.NEVER;
     }
+    return { dataset, location, areaType };
   });
 
 export const censusCommand = {

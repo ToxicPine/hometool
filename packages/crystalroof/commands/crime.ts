@@ -3,7 +3,11 @@ import type { CommandDescriptor } from "@hometool/cli/command";
 import * as client from "@crystalroof-client/generated/client.ts";
 import { CrimeHistoricalCrimeRatesByPostcodeV1GetParams } from "@crystalroof-client/generated/schemas/crimeHistoricalCrimeRatesByPostcodeV1GetParams.zod.ts";
 import { CrimeMonthlyCrimesByPostcodeV1GetParams } from "@crystalroof-client/generated/schemas/crimeMonthlyCrimesByPostcodeV1GetParams.zod.ts";
-import { CrimeMonthlyCrimesByRadiusV1GetParams } from "@crystalroof-client/generated/schemas/crimeMonthlyCrimesByRadiusV1GetParams.zod.ts";
+import {
+  CrimeMonthlyCrimesByRadiusV1GetParams,
+  crimeMonthlyCrimesByRadiusV1GetParamsRadiusMax,
+  crimeMonthlyCrimesByRadiusV1GetParamsRadiusMin,
+} from "@crystalroof-client/generated/schemas/crimeMonthlyCrimesByRadiusV1GetParams.zod.ts";
 import { CrimeRateByPostcodeV1GetParams } from "@crystalroof-client/generated/schemas/crimeRateByPostcodeV1GetParams.zod.ts";
 import {
   callAndEmit,
@@ -13,13 +17,13 @@ import {
 } from "../lib/api.ts";
 import {
   enumValues,
-  integerValue,
-  maybe,
-  rawOptions,
-  singleValue,
-  toggle,
-} from "../lib/args.ts";
-import { locationSchema } from "../lib/location.ts";
+  flagOption,
+  generatedEnumOption,
+  givenParams,
+  locationPositional,
+  rangedIntegerOption,
+  stringOption,
+} from "../lib/options.ts";
 
 const rateAreaTypes = enumValues(
   CrimeRateByPostcodeV1GetParams.shape.area_type,
@@ -34,46 +38,43 @@ const nearbyMonths = enumValues(
   CrimeMonthlyCrimesByRadiusV1GetParams.shape.month,
 );
 
-function areaTypeSchema(allowed: readonly string[]) {
-  return maybe(
-    z.enum(allowed),
-    `option --area-type must be one of: ${allowed.join(", ")}`,
-  );
-}
-
-function monthSchema(allowed: readonly string[]) {
+function monthOption(allowed: readonly string[]) {
   // allowed[0] is "latest"; the rest run newest to oldest. The vendored
   // enum is frozen at codegen time, so months published after its newest
   // entry must still pass: check only the form and the floor here and let
   // the server own the moving upper bound.
   const oldest = allowed.at(-1) ?? "";
-  const message =
-    `option --month must be "latest" or a month in YYYY-MM format from ${oldest} onwards`;
-  return maybe(
-    z.string().refine(
-      (month) =>
-        month === "latest" ||
-        (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month >= oldest),
-      { error: message },
-    ),
-    message,
+  return stringOption("month").refine(
+    (month) =>
+      month === undefined || month === "latest" ||
+      (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month >= oldest),
+    {
+      error:
+        `option --month must be "latest" or a month in YYYY-MM format from ${oldest} onwards`,
+    },
   );
+}
+
+function monthOptionDescriptor(allowed: readonly string[]) {
+  return {
+    aliases: ["m"],
+    value: "<YYYY-MM>",
+    description: `Month to report, or "latest"; data reaches back to ${
+      allowed.at(-1)
+    } (default: latest)`,
+  };
 }
 
 const crimeRateArgsSchema = z
   .object({
-    options: rawOptions(["area-type"]),
-    positionals: z.tuple([z.string()], {
-      error: "expected exactly one <location> argument",
+    options: z.strictObject({
+      "area-type": generatedEnumOption("area-type", rateAreaTypes),
     }),
+    positionals: locationPositional,
   })
-  .transform(({ options, positionals }, ctx) => ({
+  .transform(({ options, positionals }) => ({
     location: positionals[0],
-    areaType: singleValue(options["area-type"], "area-type", ctx),
-  }))
-  .pipe(z.object({
-    location: locationSchema,
-    areaType: areaTypeSchema(rateAreaTypes),
+    areaType: options["area-type"],
   }));
 
 export const crimeRate = {
@@ -111,18 +112,14 @@ ${environmentHelp}`,
 
 const crimeHistoryArgsSchema = z
   .object({
-    options: rawOptions(["area-type"]),
-    positionals: z.tuple([z.string()], {
-      error: "expected exactly one <location> argument",
+    options: z.strictObject({
+      "area-type": generatedEnumOption("area-type", historyAreaTypes),
     }),
+    positionals: locationPositional,
   })
-  .transform(({ options, positionals }, ctx) => ({
+  .transform(({ options, positionals }) => ({
     location: positionals[0],
-    areaType: singleValue(options["area-type"], "area-type", ctx),
-  }))
-  .pipe(z.object({
-    location: locationSchema,
-    areaType: areaTypeSchema(historyAreaTypes),
+    areaType: options["area-type"],
   }));
 
 export const crimeHistory = {
@@ -161,32 +158,18 @@ ${environmentHelp}`,
 
 const crimeMonthlyArgsSchema = z
   .object({
-    options: rawOptions(["month"]),
-    positionals: z.tuple([z.string()], {
-      error: "expected exactly one <location> argument",
-    }),
+    options: z.strictObject({ month: monthOption(monthlyMonths) }),
+    positionals: locationPositional,
   })
-  .transform(({ options, positionals }, ctx) => ({
+  .transform(({ options, positionals }) => ({
     location: positionals[0],
-    month: singleValue(options.month, "month", ctx),
-  }))
-  .pipe(z.object({
-    location: locationSchema,
-    month: monthSchema(monthlyMonths),
+    month: options.month,
   }));
 
 export const crimeMonthly = {
   description:
     "Crimes recorded in one month in the LSOA around a location, by type",
-  options: {
-    month: {
-      aliases: ["m"],
-      value: "<YYYY-MM>",
-      description: `Month to report, or "latest"; data reaches back to ${
-        monthlyMonths.at(-1)
-      } (default: latest)`,
-    },
-  },
+  options: { month: monthOptionDescriptor(monthlyMonths) },
   help: `${locationArgumentHelp}
 
 ${environmentHelp}`,
@@ -210,22 +193,21 @@ ${environmentHelp}`,
 
 const crimeNearbyArgsSchema = z
   .object({
-    options: rawOptions(["radius", "month", "counts-only"]),
-    positionals: z.tuple([z.string()], {
-      error: "expected exactly one <location> argument",
+    options: z.strictObject({
+      radius: rangedIntegerOption("radius", {
+        min: crimeMonthlyCrimesByRadiusV1GetParamsRadiusMin,
+        max: crimeMonthlyCrimesByRadiusV1GetParamsRadiusMax,
+      }),
+      month: monthOption(nearbyMonths),
+      "counts-only": flagOption("counts-only"),
     }),
+    positionals: locationPositional,
   })
-  .transform(({ options, positionals }, ctx) => ({
+  .transform(({ options, positionals }) => ({
     location: positionals[0],
-    radius: integerValue(options.radius, "radius", ctx, { min: 0, max: 3500 }),
-    month: singleValue(options.month, "month", ctx),
-    countsOnly: toggle(options["counts-only"], "counts-only", ctx),
-  }))
-  .pipe(z.object({
-    location: locationSchema,
-    radius: maybe(z.number()),
-    month: monthSchema(nearbyMonths),
-    countsOnly: z.boolean(),
+    radius: options.radius,
+    month: options.month,
+    countsOnly: options["counts-only"],
   }));
 
 export const crimeNearby = {
@@ -236,15 +218,9 @@ export const crimeNearby = {
       aliases: ["r"],
       value: "<metres>",
       description:
-        "Radius around the location, 0 to 3500 metres (default: 1609, one mile)",
+        `Radius around the location, ${crimeMonthlyCrimesByRadiusV1GetParamsRadiusMin} to ${crimeMonthlyCrimesByRadiusV1GetParamsRadiusMax} metres (default: 1609, one mile)`,
     },
-    month: {
-      aliases: ["m"],
-      value: "<YYYY-MM>",
-      description: `Month to report, or "latest"; data reaches back to ${
-        nearbyMonths.at(-1)
-      } (default: latest)`,
-    },
+    month: monthOptionDescriptor(nearbyMonths),
     "counts-only": {
       description: "Return only counts per crime type, not individual crimes",
     },
@@ -256,17 +232,14 @@ ${environmentHelp}`,
   envSchema,
   async run(context) {
     const { location, radius, month, countsOnly } = context.args;
-    const params = {
-      ...(radius === undefined ? {} : { radius }),
-      ...(month === undefined ? {} : { month }),
-      ...(countsOnly ? { counts_only: true } : {}),
-    };
     return await callAndEmit(
       context,
       (options) =>
         client.crimeMonthlyCrimesByRadiusV1Get(
           location,
-          CrimeMonthlyCrimesByRadiusV1GetParams.partial().parse(params),
+          CrimeMonthlyCrimesByRadiusV1GetParams.partial().parse(
+            givenParams({ radius, month, counts_only: countsOnly }),
+          ),
           options,
         ),
     );
