@@ -2,10 +2,10 @@ import type { CommandDescriptor } from "@hometool/cli/command";
 import type { Feature, FeatureCollection } from "geojson";
 import { z } from "zod";
 import {
-  authedEnvHelp,
   clientFromEnv,
+  envHelp,
+  envSchema,
   exitCodesHelp,
-  optionalAuthEnvSchema,
 } from "../lib/env.ts";
 import { flagOption } from "../lib/options.ts";
 import {
@@ -64,11 +64,11 @@ Search inside one with:
 name/partIds/updatedAt as feature properties. It round-trips: feed it
 back as --region <file>#<name> to perimeter-create, search or search-map.
 
-${authedEnvHelp}
+${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
-  envSchema: optionalAuthEnvSchema,
+  envSchema,
   async run({ args, env, signal, stdout }) {
     const perimeters = await listSavedPerimeters(clientFromEnv(env, signal));
     const output = args.asGeoJson
@@ -79,4 +79,4 @@ ${exitCodesHelp}`,
     );
     return 0;
   },
-} satisfies CommandDescriptor<typeof argsSchema, typeof optionalAuthEnvSchema>;
+} satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

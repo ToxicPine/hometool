@@ -3,9 +3,9 @@ import { z } from "zod";
 import { lookupLocations } from "../lib/property_search_api.ts";
 import {
   clientFromEnv,
+  envHelp,
+  envSchema,
   exitCodesHelp,
-  publicEnvHelp,
-  publicEnvSchema,
 } from "../lib/env.ts";
 import { integerOption } from "../lib/options.ts";
 import { encoder } from "../lib/encoding.ts";
@@ -39,11 +39,11 @@ export const lookup = {
 Prints a JSON array of matches; pass a match's specifier (e.g.
 region:274) to search --location.
 
-${publicEnvHelp}
+${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
-  envSchema: publicEnvSchema,
+  envSchema,
   async run({ args, env, signal, stdout }) {
     const matches = await lookupLocations(
       clientFromEnv(env, signal),
@@ -55,4 +55,4 @@ ${exitCodesHelp}`,
     );
     return 0;
   },
-} satisfies CommandDescriptor<typeof argsSchema, typeof publicEnvSchema>;
+} satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

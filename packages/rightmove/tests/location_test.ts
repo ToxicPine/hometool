@@ -99,21 +99,6 @@ Deno.test("saved-perimeter names resolve to one identifier per part", async () =
   );
 });
 
-Deno.test("saved-perimeter names need credentials (exit code 3)", async () => {
-  const client = mockClient(() => new Response("{}"));
-  const error = await assertRejects(
-    () =>
-      resolveLocationIdentifiers(
-        parseLocationSpecifier("saved-perimeter:lakes"),
-        client,
-        undefined,
-      ),
-    RightmoveError,
-    "requires RIGHTMOVE_SSO2",
-  );
-  assertEquals(error.exitCode, 3);
-});
-
 Deno.test("point resolves to a circle of the requested radius", async () => {
   const client = mockClient(() => new Response("{}"));
   const [identifier] = await resolveLocationIdentifiers(

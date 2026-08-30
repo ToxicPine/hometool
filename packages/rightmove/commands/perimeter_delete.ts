@@ -1,10 +1,10 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { z } from "zod";
 import {
-  authedEnvHelp,
   clientFromEnv,
+  envHelp,
+  envSchema,
   exitCodesHelp,
-  optionalAuthEnvSchema,
 } from "../lib/env.ts";
 import {
   deleteSavedPerimeter,
@@ -30,11 +30,11 @@ export const perimeterDelete = {
 
 Deletes every part of the perimeter and prints the removed record.
 
-${authedEnvHelp}
+${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
-  envSchema: optionalAuthEnvSchema,
+  envSchema,
   async run({ args, env, signal, stdout }) {
     const client = clientFromEnv(env, signal);
     const perimeter = requireSavedPerimeter(
@@ -53,4 +53,4 @@ ${exitCodesHelp}`,
     );
     return 0;
   },
-} satisfies CommandDescriptor<typeof argsSchema, typeof optionalAuthEnvSchema>;
+} satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

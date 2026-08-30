@@ -3,7 +3,6 @@ import {
   expectOk,
   parseJsonResponse,
   request,
-  requireAuthenticated,
   type RightmoveClient,
 } from "./http.ts";
 import { propertyNoteResponseSchema } from "./schemas.ts";
@@ -16,7 +15,6 @@ export async function setPropertyNote(
   propertyId: number,
   note: string,
 ): Promise<string> {
-  requireAuthenticated(client);
   const url = new URL("/properties/api/user/note", client.baseUrl);
   const response = await request(client, url, "application/json", {
     method: "POST",

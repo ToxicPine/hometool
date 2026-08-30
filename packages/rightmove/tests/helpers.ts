@@ -8,7 +8,7 @@ export function mockClient(
     baseUrl: "https://rightmove.invalid",
     typeaheadUrl: "https://los.invalid",
     userAgent: "test",
-    cookie: options.cookie,
+    cookie: options.cookie ?? "sso2=test-token",
     signal: new AbortController().signal,
     fetchImpl:
       ((input: URL | Request | string, init?: RequestInit) =>

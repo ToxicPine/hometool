@@ -32,16 +32,6 @@ Deno.test("removing a note stores an empty one", async () => {
   assertEquals(body, '{"propertyId":"91209810","note":""}');
 });
 
-Deno.test("notes refuse to run without a cookie", async () => {
-  const client = mockClient(() => new Response("{}"));
-  const error = await assertRejects(
-    () => setPropertyNote(client, 91209810, "x"),
-    RightmoveError,
-    "requires RIGHTMOVE_SSO2",
-  );
-  assertEquals(error.exitCode, 3);
-});
-
 Deno.test("setPropertyNote maps 401 to an expired-session error", async () => {
   const client = mockClient(() => new Response("", { status: 401 }), {
     cookie,

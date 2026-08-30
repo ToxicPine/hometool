@@ -1,10 +1,10 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { z } from "zod";
 import {
-  authedEnvHelp,
   clientFromEnv,
+  envHelp,
+  envSchema,
   exitCodesHelp,
-  optionalAuthEnvSchema,
 } from "../lib/env.ts";
 import { setPropertyNote } from "../lib/note_api.ts";
 import { encoder } from "../lib/encoding.ts";
@@ -42,11 +42,11 @@ overwrites rather than appends. Prints the note as stored by Rightmove.
 The listing page is cached for a while after a write, so a details run
 straight afterwards can still report the previous note.
 
-${authedEnvHelp}
+${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
-  envSchema: optionalAuthEnvSchema,
+  envSchema,
   async run({ args, env, signal, stdout }) {
     const note = await setPropertyNote(
       clientFromEnv(env, signal),
@@ -60,4 +60,4 @@ ${exitCodesHelp}`,
     );
     return 0;
   },
-} satisfies CommandDescriptor<typeof argsSchema, typeof optionalAuthEnvSchema>;
+} satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

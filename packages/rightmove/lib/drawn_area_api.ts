@@ -3,7 +3,6 @@ import {
   expectOk,
   parseJsonResponse,
   request,
-  requireAuthenticated,
   type RightmoveClient,
 } from "./http.ts";
 import {
@@ -28,7 +27,6 @@ async function checkDrawnAreaResponse(
 export async function listDrawnAreas(
   client: RightmoveClient,
 ): Promise<DrawnArea[]> {
-  requireAuthenticated(client);
   const url = new URL("/api/property-search/map/drawnAreas", client.baseUrl);
   const response = await request(client, url, "application/json");
   await checkDrawnAreaResponse(response, "listing saved areas");
@@ -45,7 +43,6 @@ export async function createDrawnArea(
   name: string,
   polylines: readonly string[],
 ): Promise<number> {
-  requireAuthenticated(client);
   const url = new URL("/api/property-search/map/saveDrawnArea", client.baseUrl);
   const response = await request(client, url, "application/json", {
     method: "POST",
@@ -65,7 +62,6 @@ export async function renameDrawnArea(
   id: number,
   name: string,
 ): Promise<void> {
-  requireAuthenticated(client);
   const url = new URL(
     `/api/property-search/map/updateDrawnArea/${id}`,
     client.baseUrl,
@@ -82,7 +78,6 @@ export async function deleteDrawnArea(
   client: RightmoveClient,
   id: number,
 ): Promise<void> {
-  requireAuthenticated(client);
   const url = new URL(
     `/api/property-search/map/deleteDrawnArea/${id}`,
     client.baseUrl,

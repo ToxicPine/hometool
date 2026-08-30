@@ -1,4 +1,4 @@
-import { EXIT_AUTH, type RightmoveClient, RightmoveError } from "./http.ts";
+import type { RightmoveClient } from "./http.ts";
 import {
   listSavedPerimeters,
   requireSavedPerimeter,
@@ -102,12 +102,6 @@ export async function resolveLocationIdentifiers(
     case "saved-id":
       return [savedAreaIdentifier(specifier.id)];
     case "saved-name": {
-      if (client.cookie === undefined) {
-        throw new RightmoveError(
-          "resolving a saved perimeter by name requires RIGHTMOVE_SSO2 (or use saved-perimeter:<id>)",
-          { exitCode: EXIT_AUTH },
-        );
-      }
       const perimeter = requireSavedPerimeter(
         await listSavedPerimeters(client),
         specifier.name,

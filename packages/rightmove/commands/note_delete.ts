@@ -1,10 +1,10 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { z } from "zod";
 import {
-  authedEnvHelp,
   clientFromEnv,
+  envHelp,
+  envSchema,
   exitCodesHelp,
-  optionalAuthEnvSchema,
 } from "../lib/env.ts";
 import { setPropertyNote } from "../lib/note_api.ts";
 import { encoder } from "../lib/encoding.ts";
@@ -32,11 +32,11 @@ export const noteDelete = {
 Rightmove has no delete endpoint for notes, so this stores an empty one.
 Removing a note that was never there succeeds and changes nothing.
 
-${authedEnvHelp}
+${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
-  envSchema: optionalAuthEnvSchema,
+  envSchema,
   async run({ args, env, signal, stdout }) {
     await setPropertyNote(clientFromEnv(env, signal), args.propertyId, "");
     await stdout.write(
@@ -47,4 +47,4 @@ ${exitCodesHelp}`,
     );
     return 0;
   },
-} satisfies CommandDescriptor<typeof argsSchema, typeof optionalAuthEnvSchema>;
+} satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

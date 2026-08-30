@@ -2,10 +2,10 @@ import type { CommandDescriptor } from "@hometool/cli/command";
 import { regionSelectionSchema, resolveRegionInputs } from "@hometool/geojson";
 import { z } from "zod";
 import {
-  authedEnvHelp,
   clientFromEnv,
+  envHelp,
+  envSchema,
   exitCodesHelp,
-  optionalAuthEnvSchema,
 } from "../lib/env.ts";
 import { stringOption } from "../lib/options.ts";
 import { perimeterToPolylines } from "../lib/perimeter.ts";
@@ -71,11 +71,11 @@ Region files must be GeoJSON FeatureCollections whose features each carry
 a unique id; add #id to pick one when a file holds several. Repeat
 --region to combine several into one perimeter.
 
-${authedEnvHelp}
+${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
-  envSchema: optionalAuthEnvSchema,
+  envSchema,
   async run({ args, env, signal, stdout }) {
     const client = clientFromEnv(env, signal);
     const existing = await listSavedPerimeters(client);
@@ -102,4 +102,4 @@ ${exitCodesHelp}`,
     );
     return 0;
   },
-} satisfies CommandDescriptor<typeof argsSchema, typeof optionalAuthEnvSchema>;
+} satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

@@ -33,16 +33,6 @@ Deno.test("listDrawnAreas maps 401 to an expired-session error", async () => {
   assertEquals(error.exitCode, 3);
 });
 
-Deno.test("drawn-area calls refuse to run without a cookie", async () => {
-  const client = mockClient(() => new Response("{}"));
-  const error = await assertRejects(
-    () => listDrawnAreas(client),
-    RightmoveError,
-    "requires RIGHTMOVE_SSO2",
-  );
-  assertEquals(error.exitCode, 3);
-});
-
 Deno.test("createDrawnArea posts the recorded wire format", async () => {
   const client = mockClient((url, init) => {
     assertEquals(url.pathname, "/api/property-search/map/saveDrawnArea");

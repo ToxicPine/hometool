@@ -24,7 +24,7 @@ export interface RightmoveClient {
   baseUrl: string;
   typeaheadUrl: string;
   userAgent: string;
-  cookie?: string;
+  cookie: string;
   signal: AbortSignal;
   fetchImpl?: typeof fetch;
 }
@@ -39,10 +39,8 @@ export async function request(
   const headers: Record<string, string> = {
     accept,
     "user-agent": client.userAgent,
+    cookie: client.cookie,
   };
-  if (client.cookie !== undefined) {
-    headers.cookie = client.cookie;
-  }
   if (init !== undefined) {
     // mutating endpoints reject requests without a same-site origin/referer
     headers.origin = client.baseUrl;
@@ -67,14 +65,6 @@ export async function request(
         error instanceof Error ? error.message : String(error)
       }`,
     );
-  }
-}
-
-export function requireAuthenticated(client: RightmoveClient): void {
-  if (client.cookie === undefined) {
-    throw new RightmoveError("this command requires RIGHTMOVE_SSO2", {
-      exitCode: EXIT_AUTH,
-    });
   }
 }
 

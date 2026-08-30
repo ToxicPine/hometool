@@ -4,9 +4,9 @@ import { z } from "zod";
 import { encoder } from "../lib/encoding.ts";
 import {
   clientFromEnv,
+  envHelp,
+  envSchema,
   exitCodesHelp,
-  optionalAuthEnvSchema,
-  publicEnvHelp,
 } from "../lib/env.ts";
 import {
   locationFormsHelp,
@@ -157,12 +157,11 @@ totalPages is reported only for single-polygon searches.
 Region files must be GeoJSON FeatureCollections whose features each carry
 a unique id; add #id to pick one when a file holds several.
 
-${publicEnvHelp}
-  RIGHTMOVE_SSO2           Only needed to resolve saved-perimeter:<name>
+${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
-  envSchema: optionalAuthEnvSchema,
+  envSchema,
   async run({ args, env, signal, stdout }) {
     const client = clientFromEnv(env, signal);
     const filters: SearchFilters = {
@@ -216,4 +215,4 @@ ${exitCodesHelp}`,
     );
     return 0;
   },
-} satisfies CommandDescriptor<typeof argsSchema, typeof optionalAuthEnvSchema>;
+} satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

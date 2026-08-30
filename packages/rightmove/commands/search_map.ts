@@ -8,10 +8,10 @@ import type { Feature, FeatureCollection, Geometry, Point } from "geojson";
 import { z } from "zod";
 import { encoder } from "../lib/encoding.ts";
 import {
-  authedEnvHelp,
   clientFromEnv,
+  envHelp,
+  envSchema,
   exitCodesHelp,
-  optionalAuthEnvSchema,
 } from "../lib/env.ts";
 import { integerOption, stringOption } from "../lib/options.ts";
 import {
@@ -160,15 +160,15 @@ Pages hold ${SEARCH_PAGE_SIZE} listings per polygon, and Rightmove stops
 serving a search past 1000 listings — narrow the filters rather than
 raising --max-pages if you hit that.
 
---save-as additionally stores the regions as a named saved perimeter
-(reusable via search --location saved-perimeter:<name>) and needs
-RIGHTMOVE_SSO2; without it nothing is written to your account.
+--save-as additionally stores the regions as a named saved perimeter,
+reusable via search --location saved-perimeter:<name>. Without it the
+search writes nothing to your account.
 
-${authedEnvHelp}
+${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
-  envSchema: optionalAuthEnvSchema,
+  envSchema,
   async run({ args, env, signal, stdout, stderr }) {
     const client = clientFromEnv(env, signal);
     const { files, regions } = await resolveRegionInputs(args.regions, signal);
@@ -298,4 +298,4 @@ ${exitCodesHelp}`,
     );
     return 0;
   },
-} satisfies CommandDescriptor<typeof argsSchema, typeof optionalAuthEnvSchema>;
+} satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

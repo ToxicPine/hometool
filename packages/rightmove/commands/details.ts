@@ -3,9 +3,9 @@ import { z } from "zod";
 import { fetchPropertyDetails } from "../lib/property_search_api.ts";
 import {
   clientFromEnv,
+  envHelp,
+  envSchema,
   exitCodesHelp,
-  publicEnvHelp,
-  publicEnvSchema,
 } from "../lib/env.ts";
 import { encoder } from "../lib/encoding.ts";
 
@@ -33,11 +33,11 @@ export const details = {
 Prints the validated property record as JSON. Removed listings fail with
 "no longer listed" (Rightmove answers 410 Gone).
 
-${publicEnvHelp}
+${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
-  envSchema: publicEnvSchema,
+  envSchema,
   async run({ args, env, signal, stdout }) {
     const property = await fetchPropertyDetails(
       clientFromEnv(env, signal),
@@ -48,4 +48,4 @@ ${exitCodesHelp}`,
     );
     return 0;
   },
-} satisfies CommandDescriptor<typeof argsSchema, typeof publicEnvSchema>;
+} satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;
