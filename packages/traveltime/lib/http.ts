@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { renderIssues } from "@hometool/cli/error";
+import { CliError, renderIssues } from "@hometool/cli/error";
 import { ErrorResponse } from "../../../clients/traveltime/generated/schemas/errorResponse.zod.ts";
 import type { TravelTimeEnv } from "./env.ts";
 
@@ -29,7 +29,20 @@ export function apiFetch(
     const headers = new Headers(init?.headers);
     headers.set("X-Application-Id", env.TRAVELTIME_APP_ID);
     headers.set("X-Api-Key", env.TRAVELTIME_API_KEY);
-    return fetch(target, { ...init, headers, signal });
+    return fetch(target, { ...init, headers, signal }).then(async (res) => {
+      // The generated client JSON.parses an error body before attaching the
+      // status, so an HTML page from a proxy (502, 504) would surface as
+      // "not valid JSON" with the status lost. Refuse it here, with the
+      // status, while it is still known.
+      const contentType = res.headers.get("content-type") ?? "";
+      if (!res.ok && res.body !== null && !contentType.includes("json")) {
+        await res.body.cancel();
+        throw new CliError(
+          `TravelTime API request failed (HTTP ${res.status}); the response was not JSON`,
+        );
+      }
+      return res;
+    });
   };
 }
 

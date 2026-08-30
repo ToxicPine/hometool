@@ -5,6 +5,7 @@ import {
   routesGet,
 } from "../../../clients/traveltime/generated/client.ts";
 import { RoutesBody } from "../../../clients/traveltime/generated/schemas/routesBody.zod.ts";
+import { RoutesGetParams } from "../../../clients/traveltime/generated/schemas/routesGetParams.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { readRequestBody } from "../lib/io.ts";
@@ -151,22 +152,17 @@ ${ENV_HELP}`,
         await callApi(() => routes(body, { signal }, fetchFn)),
       );
     }
-    const data = await callApi(() =>
-      routesGet(
-        {
-          app_id: env.TRAVELTIME_APP_ID,
-          api_key: env.TRAVELTIME_API_KEY,
-          type: args.mode,
-          origin_lat: args.origin.lat,
-          origin_lng: args.origin.lng,
-          destination_lat: args.destination.lat,
-          destination_lng: args.destination.lng,
-          ...args.time,
-        },
-        { signal },
-        fetchFn,
-      )
-    );
+    const params = validateRequest(RoutesGetParams, {
+      app_id: env.TRAVELTIME_APP_ID,
+      api_key: env.TRAVELTIME_API_KEY,
+      type: args.mode,
+      origin_lat: args.origin.lat,
+      origin_lng: args.origin.lng,
+      destination_lat: args.destination.lat,
+      destination_lng: args.destination.lng,
+      ...args.time,
+    });
+    const data = await callApi(() => routesGet(params, { signal }, fetchFn));
     return await writeJson(stdout, data);
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

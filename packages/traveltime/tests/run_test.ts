@@ -343,6 +343,34 @@ Deno.test("API failures are reported with status and description", async () => {
   }
 });
 
+Deno.test("a non-JSON error body still reports the HTTP status", async () => {
+  const server = serve(() =>
+    new Response("<html>Bad Gateway</html>", {
+      status: 502,
+      headers: { "content-type": "text/html" },
+    })
+  );
+  try {
+    const args = routesCommand.argsSchema.parse({
+      options: {
+        from: ["51.507,-0.128"],
+        to: ["51.532,-0.124"],
+        mode: ["driving"],
+        depart: ["2026-09-01T08:00:00Z"],
+      },
+      positionals: [],
+    });
+    const error = await assertRejects(
+      () => routesCommand.run(makeContext(args, server.env)),
+      Error,
+      "HTTP 502",
+    );
+    assert(!error.message.includes("not valid JSON"));
+  } finally {
+    await server.shutdown();
+  }
+});
+
 Deno.test("requests are cancelled when the command signal aborts", async () => {
   const gate = Promise.withResolvers<void>();
   const server = serve(() => {

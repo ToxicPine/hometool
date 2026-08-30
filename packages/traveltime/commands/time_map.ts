@@ -80,6 +80,25 @@ const argsSchema = z
     };
   });
 
+type SearchArgs = Extract<z.output<typeof argsSchema>, { kind: "search" }>;
+
+function buildRequestBody({ search, travelTime, mode }: SearchArgs) {
+  const searchBody = {
+    id: "time-map",
+    coords: search.point,
+    transportation: { type: mode },
+    travel_time: travelTime,
+    [search.direction === "departure" ? "departure_time" : "arrival_time"]:
+      search.time,
+  };
+  return validateRequest(
+    TimeMapBody,
+    search.direction === "departure"
+      ? { departure_searches: [searchBody] }
+      : { arrival_searches: [searchBody] },
+  );
+}
+
 export const timeMapCommand = {
   description:
     "Isochrones: the area reachable within a maximum travel time (time-map)",
@@ -146,33 +165,15 @@ ${ENV_HELP}`,
   async run({ args, env, signal, stdin, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const options = { signal, headers: { Accept: "application/geo+json" } };
+    let body: ReturnType<typeof buildRequestBody>;
     if (args.kind === "request") {
-      const body = validateRequest(
+      body = validateRequest(
         TimeMapBody,
         await readRequestBody(args.source, stdin, signal),
       );
-      return await writeJson(
-        stdout,
-        withFeatureIds(
-          await callApi(() => timeMap(body, options, fetchFn)),
-        ),
-      );
+    } else {
+      body = buildRequestBody(args);
     }
-    const { search, travelTime, mode } = args;
-    const searchBody = {
-      id: "time-map",
-      coords: search.point,
-      transportation: { type: mode },
-      travel_time: travelTime,
-      [search.direction === "departure" ? "departure_time" : "arrival_time"]:
-        search.time,
-    };
-    const body = validateRequest(
-      TimeMapBody,
-      search.direction === "departure"
-        ? { departure_searches: [searchBody] }
-        : { arrival_searches: [searchBody] },
-    );
     return await writeJson(
       stdout,
       withFeatureIds(

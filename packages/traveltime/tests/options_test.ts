@@ -108,6 +108,25 @@ Deno.test("time-map rejects malformed coordinates and durations", () => {
   assertFalse(badDuration.success);
 });
 
+// Every endpoint requires a timezone; a naive local time must fail here,
+// not at (or past) the server.
+Deno.test("time-map rejects a timestamp without a timezone", () => {
+  const naive = timeMapCommand.argsSchema.safeParse(raw({
+    from: ["51.5,-0.1"],
+    "travel-time": ["30m"],
+    mode: ["walking"],
+    depart: ["2026-09-01T08:30:00"],
+  }));
+  assertFalse(naive.success);
+  const zoned = timeMapCommand.argsSchema.safeParse(raw({
+    from: ["51.5,-0.1"],
+    "travel-time": ["30m"],
+    mode: ["walking"],
+    depart: ["2026-09-01T08:30:00+01:00"],
+  }));
+  assert(zoned.success);
+});
+
 Deno.test("time-map enforces travel time limits", () => {
   const tooShort = timeMapCommand.argsSchema.safeParse(raw({
     from: ["51.5,-0.1"],

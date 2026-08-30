@@ -5,6 +5,7 @@ import {
   timeFilterGet,
 } from "../../../clients/traveltime/generated/client.ts";
 import { TimeFilterBody } from "../../../clients/traveltime/generated/schemas/timeFilterBody.zod.ts";
+import { TimeFilterGetParams } from "../../../clients/traveltime/generated/schemas/timeFilterGetParams.zod.ts";
 import { ENV_HELP, envSchema } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { readRequestBody } from "../lib/io.ts";
@@ -159,24 +160,21 @@ ${ENV_HELP}`,
         await callApi(() => timeFilter(body, { signal }, fetchFn)),
       );
     }
+    const params = validateRequest(TimeFilterGetParams, {
+      app_id: env.TRAVELTIME_APP_ID,
+      api_key: env.TRAVELTIME_API_KEY,
+      type: args.mode,
+      search_lat: args.search.point.lat,
+      search_lng: args.search.point.lng,
+      locations: args.locations
+        .map(({ lat, lng }) => `${lat}_${lng}`)
+        .join(","),
+      ...(args.search.direction === "departure"
+        ? { departure_time: args.search.time }
+        : { arrival_time: args.search.time }),
+    });
     const data = await callApi(() =>
-      timeFilterGet(
-        {
-          app_id: env.TRAVELTIME_APP_ID,
-          api_key: env.TRAVELTIME_API_KEY,
-          type: args.mode,
-          search_lat: args.search.point.lat,
-          search_lng: args.search.point.lng,
-          locations: args.locations
-            .map(({ lat, lng }) => `${lat}_${lng}`)
-            .join(","),
-          ...(args.search.direction === "departure"
-            ? { departure_time: args.search.time }
-            : { arrival_time: args.search.time }),
-        },
-        { signal },
-        fetchFn,
-      )
+      timeFilterGet(params, { signal }, fetchFn)
     );
     return await writeJson(stdout, data);
   },

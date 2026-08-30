@@ -12,7 +12,6 @@ export const fastModes = RequestTransportationFast.shape.type;
 export const distanceModes = RequestTransportationDistanceMap.shape.type;
 export const simpleModes = TimeMapGetParams.shape.type;
 
-/** An option that takes a value and may be given at most once. */
 // The generic option shapes are shared with every other CLI here; what
 // follows are the TravelTime-specific value parsers.
 export {
@@ -158,15 +157,19 @@ export const distanceValue = z
       .max(800000, { error: "travel distance may not exceed 800000 meters" }),
   );
 
-/** "now" or an ISO 8601 timestamp. */
+/**
+ * "now" or an ISO 8601 timestamp. The timezone is required: every endpoint
+ * rejects a naive local time, so accepting one here would only move the
+ * failure to the server (or worse, past it).
+ */
 export const timeValue = z
   .string()
   .transform((text) => text === "now" ? new Date().toISOString() : text)
   .pipe(
     z.iso.datetime({
       offset: true,
-      local: true,
-      error: 'expected "now" or an ISO 8601 time such as 2026-09-01T08:30:00Z',
+      error:
+        'expected "now" or an ISO 8601 time with timezone such as 2026-09-01T08:30:00Z',
     }),
   );
 
