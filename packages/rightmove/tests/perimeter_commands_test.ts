@@ -1,5 +1,6 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { perimeterCreate } from "../commands/perimeter_create.ts";
+import { perimeterDelete } from "../commands/perimeter_delete.ts";
 import { perimeterUpdate } from "../commands/perimeter_update.ts";
 import { RightmoveError } from "../lib/http.ts";
 import { type FakeRightmove, fakeRightmove, runCommand } from "./helpers.ts";
@@ -93,5 +94,22 @@ Deno.test("perimeter-update reports a rename in the same shape", async () => {
     assertEquals(record.visibility, "visible");
     assertEquals(record.expectedPartIds, [10500001]);
     assertEquals(record.partIds, [10500001]);
+  });
+});
+
+Deno.test("perimeter-delete is silent after removing the perimeter", async () => {
+  await withRightmove(async (rightmove, regionFile) => {
+    await runCommand(perimeterCreate, rightmove, {
+      name: ["cambridge"],
+      region: [regionFile],
+    });
+    const run = await runCommand(
+      perimeterDelete,
+      rightmove,
+      {},
+      ["cambridge"],
+    );
+    assertEquals(run, { code: 0, stdout: "", stderr: "" });
+    assertEquals(rightmove.savedAreas, []);
   });
 });

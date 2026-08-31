@@ -8,7 +8,6 @@ import {
 } from "../lib/env.ts";
 import { setPropertyNote } from "../lib/note_api.ts";
 import { propertyIdSchema } from "../lib/property_id.ts";
-import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({
@@ -33,9 +32,8 @@ ${envHelp}
 ${exitCodesHelp}`,
   argsSchema,
   envSchema,
-  async run({ args, env, signal, stdout }) {
+  async run({ args, env, signal }) {
     await setPropertyNote(clientFromEnv(env, signal), args.propertyId, "");
-    await writeJson(stdout, { deleted: { propertyId: args.propertyId } });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

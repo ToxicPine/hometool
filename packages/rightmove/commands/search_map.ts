@@ -12,7 +12,7 @@ import {
   writeFeatureCollection,
 } from "@hometool/geojson";
 import { z } from "zod";
-import { writeJson, writeText } from "@hometool/misc/encoding";
+import { writeText } from "@hometool/misc/encoding";
 import {
   clientFromEnv,
   envHelp,
@@ -178,7 +178,7 @@ ${envHelp}
 ${exitCodesHelp}`,
   argsSchema,
   envSchema,
-  async run({ args, env, signal, stdout, stderr }) {
+  async run({ args, env, signal, stderr }) {
     const client = clientFromEnv(env, signal);
     const { files, regions } = await resolveRegionInputs(args.regions, signal);
     const collections: InputFeatureCollection[] = files.map(
@@ -194,7 +194,7 @@ ${exitCodesHelp}`,
       requireNameAvailable(await listSavedPerimeters(client), args.saveAs);
     }
 
-    const { pages, resultCount } = await searchAllAreas(
+    const { pages } = await searchAllAreas(
       client,
       polylines.map(userDefinedAreaIdentifier),
       1,
@@ -225,15 +225,6 @@ ${exitCodesHelp}`,
       found: found.length,
       placed: points.length,
       staleRemoved,
-    });
-    await writeJson(stdout, {
-      resultCount,
-      channel: args.filters.channel,
-      polygons: polylines.length,
-      listings: found.length,
-      points: points.length,
-      savedPerimeter: args.saveAs,
-      outputFile: args.outputFile,
     });
     return 0;
   },

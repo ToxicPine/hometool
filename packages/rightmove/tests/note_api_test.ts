@@ -1,7 +1,8 @@
 import { assertEquals, assertRejects } from "@std/assert";
+import { noteDelete } from "../commands/note_delete.ts";
 import { RightmoveError } from "../lib/http.ts";
 import { setPropertyNote } from "../lib/note_api.ts";
-import { mockClient } from "./helpers.ts";
+import { fakeRightmove, mockClient, runCommand } from "./helpers.ts";
 
 const cookie = "sso2=test-token";
 
@@ -51,4 +52,16 @@ Deno.test("setPropertyNote rejects an unexpected response shape", async () => {
     RightmoveError,
     "unexpected note shape",
   );
+});
+
+Deno.test("note-delete is silent after removing the note", async () => {
+  const rightmove = fakeRightmove();
+  try {
+    rightmove.propertyNotes.set(91209810, "by the park");
+    const run = await runCommand(noteDelete, rightmove, {}, ["91209810"]);
+    assertEquals(run, { code: 0, stdout: "", stderr: "" });
+    assertEquals(rightmove.propertyNotes.get(91209810), "");
+  } finally {
+    await rightmove.shutdown();
+  }
 });

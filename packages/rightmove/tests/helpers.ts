@@ -44,6 +44,7 @@ export interface FakeRightmove {
   serveListings(ids: readonly number[]): void;
   failSearches(): void;
   savedAreas: SavedArea[];
+  propertyNotes: Map<number, string>;
   shutdown(): Promise<void>;
 }
 
@@ -53,6 +54,7 @@ export function fakeRightmove(): FakeRightmove {
   );
   let searchesFail = false;
   const savedAreas: SavedArea[] = [];
+  const propertyNotes = new Map<number, string>();
   const server = Deno.serve(
     { hostname: "127.0.0.1", port: 0, onListen: () => {} },
     async (request) => {
@@ -85,6 +87,11 @@ export function fakeRightmove(): FakeRightmove {
         savedAreas.push(area);
         return Response.json({ drawnAreaId: area.id });
       }
+      if (pathname === "/properties/api/user/note") {
+        const { propertyId, note } = await request.json();
+        propertyNotes.set(Number(propertyId), note);
+        return Response.json({ propertyNote: note });
+      }
       const write = pathname.match(
         /^\/api\/property-search\/map\/(updateDrawnArea|deleteDrawnArea)\/(\d+)$/,
       );
@@ -115,6 +122,7 @@ export function fakeRightmove(): FakeRightmove {
       searchesFail = true;
     },
     savedAreas,
+    propertyNotes,
     shutdown: () => server.shutdown(),
   };
 }

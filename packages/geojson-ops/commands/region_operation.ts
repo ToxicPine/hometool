@@ -14,7 +14,7 @@ import {
   resolveRegionInputs,
   writeFeatureCollection,
 } from "@hometool/geojson";
-import { encoder, writeJson } from "@hometool/misc/encoding";
+import { encoder } from "@hometool/misc/encoding";
 import { envSchema, exitCodesHelp } from "../lib/env.ts";
 
 const argsSchema = z.object({
@@ -141,7 +141,7 @@ function createRegionOperationCommand({
     help: helpForOperation(operationName),
     argsSchema,
     envSchema,
-    async run({ args, signal, stdout }) {
+    async run({ args, signal }) {
       const { files, regions } = await resolveRegionInputs(args.inputs, signal);
       const collections = files.map(({ collection }) => collection);
       requireUniqueFeatureIds(collections);
@@ -184,12 +184,6 @@ function createRegionOperationCommand({
         }],
         signal,
       );
-      await writeJson(stdout, {
-        consumedRegions: consumedIds,
-        featureId,
-        preservedFeatures: preserved.length,
-        outputFile: args.outputFile,
-      });
       return 0;
     },
   } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

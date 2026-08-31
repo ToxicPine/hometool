@@ -8,7 +8,6 @@ import {
   requireUniqueFeatureIds,
   writeFeatureCollection,
 } from "@hometool/geojson";
-import { writeJson } from "@hometool/misc/encoding";
 import { repeatableOption } from "@hometool/misc/options";
 import { envSchema, exitCodesHelp } from "../lib/env.ts";
 
@@ -57,7 +56,7 @@ never nests them deeper.
 ${exitCodesHelp}`,
   argsSchema,
   envSchema,
-  async run({ args, signal, stdout }) {
+  async run({ args, signal }) {
     const collectionsByPath = new Map<string, InputFeatureCollection>();
     for (const path of args.inputs) {
       let canonicalPath: string;
@@ -87,11 +86,6 @@ ${exitCodesHelp}`,
       features,
       signal,
     );
-    await writeJson(stdout, {
-      inputs: collections.length,
-      features: features.length,
-      outputFile: args.outputFile,
-    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

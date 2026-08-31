@@ -20,7 +20,6 @@ import {
   resolveRegionInputs,
   writeFeatureCollection,
 } from "@hometool/geojson";
-import { writeJson } from "@hometool/misc/encoding";
 import { stringOption } from "@hometool/misc/options";
 import { envSchema, exitCodesHelp } from "../lib/env.ts";
 
@@ -110,7 +109,7 @@ regions produced it.
 ${exitCodesHelp}`,
   argsSchema,
   envSchema,
-  async run({ args, signal, stdout }) {
+  async run({ args, signal }) {
     const [subject, regionInputs] = await Promise.all([
       readFeatureCollection(args.input, signal),
       resolveRegionInputs(args.regions, signal),
@@ -153,12 +152,6 @@ ${exitCodesHelp}`,
         : [subject, ...regionCollections],
     );
     await writeFeatureCollection(args.outputFile, sources, kept, signal);
-    await writeJson(stdout, {
-      pointFeatures: pointFeatures.length,
-      kept: kept.length,
-      dropped: pointFeatures.length - kept.length,
-      outputFile: args.outputFile,
-    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

@@ -71,13 +71,9 @@ function captureWriter(
 interface OpResult {
   /** The collection written to the output file. */
   output: Record<string, unknown>;
-  /** The summary written to stdout. */
-  summary: Record<string, unknown>;
 }
 
-// Runs a command the way the CLI runner would, against real temp files. The
-// two streams are kept apart: a summary written to the wrong one is a bug
-// the harness has to be able to see.
+// Runs a command the way the CLI runner would, against real temp files.
 async function runOp(
   command: CommandDescriptor,
   options: Record<string, unknown[]>,
@@ -93,10 +89,10 @@ async function runOp(
     stderr: captureWriter(err),
   });
   assertEquals(code, 0);
+  assertEquals(out.join(""), "", "a successful command says nothing on stdout");
   assertEquals(err.join(""), "", "a successful command says nothing on stderr");
   return {
     output: JSON.parse(await Deno.readTextFile(outputFile)),
-    summary: JSON.parse(out.join("")),
   };
 }
 
@@ -140,19 +136,13 @@ Deno.test("merge combines features and refuses clashes", async (t) => {
       assertEquals(output.sources, [{ name: "first" }]);
     });
 
-    await t.step("stdout says what was read and written", async () => {
-      const { summary } = await runOp(mergeCommand, { input: [a, b] }, out);
-      assertEquals(summary, { inputs: 2, features: 2, outputFile: out });
-    });
-
     await t.step("one input is a normalising pass, not an error", async () => {
-      const { output, summary } = await runOp(
+      const { output } = await runOp(
         mergeCommand,
         { input: [a] },
         out,
       );
       assertEquals(featureIds(output), ["p1"]);
-      assertEquals(summary.inputs, 1);
     });
 
     await t.step("the same file twice is refused, not deduped", async () => {
@@ -215,20 +205,6 @@ Deno.test("intersection replaces regions and refuses a null result", async (t) =
       assertEquals([Math.min(...ys), Math.max(...ys)], [1, 2]);
     });
 
-    await t.step("stdout says what it consumed and produced", async () => {
-      const { summary } = await runOp(
-        intersectionCommand,
-        { input: [`${a}#a`, b] },
-        out,
-      );
-      assertEquals(summary, {
-        consumedRegions: ["a", "b"],
-        featureId: "intersection:a+b",
-        preservedFeatures: 1,
-        outputFile: out,
-      });
-    });
-
     await t.step(
       "disjoint squares are an error, not an empty shape",
       async () => {
@@ -286,23 +262,23 @@ Deno.test("the new feature's id is derived from what produced it", async (t) => 
       async () => {
         const first = await runOp(unionCommand, { input: [a, b] }, out);
         const again = await runOp(unionCommand, { input: [b, a] }, other);
-        assertEquals(first.summary.featureId, "union:a+b");
-        assertEquals(again.summary.featureId, "union:a+b");
+        assertEquals(newFeature(first.output).id, "union:a+b");
+        assertEquals(newFeature(again.output).id, "union:a+b");
       },
     );
 
     await t.step("other regions give another id", async () => {
-      const { summary } = await runOp(unionCommand, { input: [a, c] }, out);
-      assertEquals(summary.featureId, "union:a+c");
+      const { output } = await runOp(unionCommand, { input: [a, c] }, out);
+      assertEquals(newFeature(output).id, "union:a+c");
     });
 
     await t.step("the operation is part of it", async () => {
-      const { summary } = await runOp(
+      const { output } = await runOp(
         intersectionCommand,
         { input: [a, b] },
         out,
       );
-      assertEquals(summary.featureId, "intersection:a+b");
+      assertEquals(newFeature(output).id, "intersection:a+b");
     });
 
     await t.step('an id containing "+" cannot forge another pair', async () => {
@@ -312,12 +288,12 @@ Deno.test("the new feature's id is derived from what produced it", async (t) => 
         square("a+b", 0, 0, 2),
         square("c", 1, 0, 2),
       ]);
-      const { summary } = await runOp(
+      const { output } = await runOp(
         unionCommand,
         { input: [`${forged}#a+b`, `${forged}#c`] },
         out,
       );
-      assertEquals(summary.featureId, "union:a%2Bb+c");
+      assertEquals(newFeature(output).id, "union:a%2Bb+c");
     });
 
     await t.step("unwieldy id lists collapse to a stable hash", async () => {
@@ -330,8 +306,9 @@ Deno.test("the new feature's id is derived from what produced it", async (t) => 
       const inputs = { input: [`${long}#${west}`, `${long}#${east}`] };
       const first = await runOp(unionCommand, inputs, out);
       const again = await runOp(unionCommand, inputs, other);
-      assertMatch(String(first.summary.featureId), /^union:[0-9a-f]{12}$/);
-      assertEquals(again.summary.featureId, first.summary.featureId);
+      const firstId = newFeature(first.output).id;
+      assertMatch(String(firstId), /^union:[0-9a-f]{12}$/);
+      assertEquals(newFeature(again.output).id, firstId);
     });
 
     await t.step("an id another feature already holds is refused", async () => {
@@ -409,18 +386,12 @@ Deno.test("within keeps inside points and applies MultiPoint all-or-nothing", as
       },
       square("not-a-point", 1, 1, 1),
     ]);
-    const { output, summary } = await runOp(
+    const { output } = await runOp(
       withinCommand,
       { input: [subject], region: [region] },
       out,
     );
     assertEquals(featureIds(output), ["inside", "boundary"]);
-    assertEquals(summary, {
-      pointFeatures: 5,
-      kept: 2,
-      dropped: 3,
-      outputFile: out,
-    });
   } finally {
     await Deno.remove(dir, { recursive: true });
   }

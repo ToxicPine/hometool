@@ -57,6 +57,7 @@ async function runSearchMap(
 ): Promise<MapRun> {
   const run = await runCommand(searchMap, rightmove, options, [outputFile]);
   assertEquals(run.code, 0);
+  assertEquals(run.stdout, "");
   const output = JSON.parse(await Deno.readTextFile(outputFile));
   return {
     sources: output.sources,
