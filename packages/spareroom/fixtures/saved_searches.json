@@ -1,0 +1,23 @@
+{
+  "count": 2,
+  "saved_searches": [
+    {
+      "search_id": "1485851642",
+      "search_name": "hometool-test",
+      "search_type": "offered",
+      "where": "Hackney, London",
+      "daily_email_alerts_activated": "N",
+      "instant_email_alerts_activated": "N",
+      "params": ["Hackney, London"]
+    },
+    {
+      "search_id": "1396949965",
+      "search_name": "E26HR",
+      "search_type": "offered",
+      "where": "E26HR",
+      "daily_email_alerts_activated": "Y",
+      "instant_email_alerts_activated": "N",
+      "location_options": { "miles_from_max": "2.0", "location_type": "area" }
+    }
+  ]
+}

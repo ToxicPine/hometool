@@ -1,0 +1,21 @@
+{
+  "success": 1,
+  "ad_type": "offered",
+  "conversation_with_first_name": "Sam",
+  "conversation_with_last_name": "Agent",
+  "conversation": [
+    {
+      "message_id": "986527509",
+      "advert_id": "18406741",
+      "direction": "out",
+      "message_plaintext": "Hi, is the room still available?",
+      "message": "<p>Hi, is the room still available?</p>",
+      "date_sent_iso": "2026-08-31T02:14:37Z",
+      "delivery_status": "sent",
+      "delivery_status_extended": "Delivered",
+      "user_id_from": "24707073",
+      "user_id_to": "16481449",
+      "last_message_in_thread": 1
+    }
+  ]
+}

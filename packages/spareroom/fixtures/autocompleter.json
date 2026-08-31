@@ -1,0 +1,16 @@
+{
+  "list": [
+    {
+      "search_string": "Hackney",
+      "display_name": "Hackney",
+      "location_type": "area",
+      "gs_ids": [1, 4]
+    },
+    {
+      "search_string": "Hackney Wick",
+      "display_name": "Hackney Wick",
+      "location_type": "area",
+      "gs_ids": [4]
+    }
+  ]
+}

@@ -23,6 +23,12 @@ areas and existing information, then adds the locations and summaries of
 matching homes. Re-running it refreshes the Rightmove results. Other commands
 provide full listing details, notes and saved search perimeters.
 
+`spareroom search-map` searches selected map areas for room shares and adds
+matching ads to the map. `spareroom search` also finds rooms wanted and buddy
+ups, with filters for budget, availability and preferences. Other commands
+manage saved searches and email alerts, shortlist ads, show full details and
+message advertisers.
+
 `foursquare within` searches a local Foursquare OS Places index for any selected
 category of place or point of interest. To search within a travel distance of a
 neighbourhood, first make an isochrone around its centre with TravelTime, then
