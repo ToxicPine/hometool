@@ -45,9 +45,10 @@ const DEFAULT_BOX_COVERAGE = 80;
 
 const FEATURE_ID_PREFIX = "spareroom:";
 
-// One label for every point this command adds, so a viewer can colour them
-// apart from what other tools contribute to the same file.
-const POINT_TYPE = "Room";
+// A source-qualified label lets viewers distinguish these points from property
+// listings contributed by other search tools. SpareRoom's more specific
+// vocabulary (accom_type, property_type) still rides along untouched.
+const POINT_TYPE = "Property - SpareRoom";
 
 const argsSchema = z
   .object({

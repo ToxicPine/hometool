@@ -1,10 +1,10 @@
 import type { GeoJsonProperties } from "geojson";
 
 // A point feature may carry a `type` string saying what kind of thing it is —
-// "property" from a Rightmove search, whatever a POI index calls its kinds. The
-// vocabulary is open, because a viewer only buckets and colours by the label,
-// it never interprets it. Producers write the label and nothing else; choosing
-// how it is drawn is this app's job alone.
+// "Property - Rightmove", "Property - SpareRoom", or whatever a POI index
+// calls its kinds. The vocabulary is open, because a viewer only buckets and
+// colours by the label; it never interprets it. Producers write the label and
+// nothing else; choosing how it is drawn is this app's job alone.
 
 /** What a point with no type is drawn as. */
 export const UNTYPED_POINT_COLOR = "#262626";

@@ -19,10 +19,10 @@ function recordedListing(overrides: Record<string, unknown> = {}) {
   });
 }
 
-Deno.test("every point is typed as a property", () => {
+Deno.test("every point has a source-qualified property type", () => {
   const properties = listingToFeature(recordedListing())?.properties;
 
-  assertEquals(properties?.type, "Property");
+  assertEquals(properties?.type, "Property - Rightmove");
 });
 
 Deno.test("the listing's own metadata rides along untouched", () => {
@@ -95,7 +95,7 @@ const landmark = {
 const soldLastTime = {
   type: "Feature",
   id: "rightmove:11111111",
-  properties: { type: "Property" },
+  properties: { type: "Property - Rightmove" },
   geometry: { type: "Point", coordinates: [0.12, 52.2] },
 };
 

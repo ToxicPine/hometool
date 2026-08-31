@@ -61,7 +61,7 @@ Deno.test("search-map points preserve SpareRoom listing metadata", () => {
     api_field_added_later: "kept",
   });
   const properties = listingToFeature(listing)?.properties;
-  assertEquals(properties?.type, "Room");
+  assertEquals(properties?.type, "Property - SpareRoom");
   assertEquals(properties?.ad_type, "offered");
   assertEquals(properties?.accom_type, "Double room");
   assertEquals(properties?.property_type, "Flat");
@@ -90,7 +90,7 @@ Deno.test("search-map keeps only listings inside the region", async () => {
     // 18400001 has no coordinates and is counted on stderr
     assertEquals(points.length, 1);
     assertEquals(points[0].id, "spareroom:18170073");
-    assertEquals(points[0].properties.type, "Room");
+    assertEquals(points[0].properties.type, "Property - SpareRoom");
     assertEquals(points[0].geometry.coordinates, [-0.043677, 51.546898]);
     assertEquals(
       output.features.some(({ id }: { id: string }) => id === "iso"),

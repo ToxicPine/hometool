@@ -48,12 +48,10 @@ const DEFAULT_MAX_PAGES = 42;
 
 const FEATURE_ID_PREFIX = "rightmove:";
 
-// What these points are, for viewers that colour by kind. One label for the
-// whole command: a listing's own vocabulary (propertySubType, channel) already
-// rides along untouched in the properties, and splitting on it here would only
-// tell a map that Rightmove points differ from each other, when what a map
-// needs to say is that they differ from everything else on it.
-const POINT_TYPE = "Property";
+// A source-qualified label lets viewers distinguish these points from property
+// listings contributed by other search tools. Rightmove's more specific
+// vocabulary (propertySubType, channel) still rides along untouched.
+const POINT_TYPE = "Property - Rightmove";
 
 const argsSchema = z
   .object({
