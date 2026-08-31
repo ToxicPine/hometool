@@ -18,17 +18,13 @@ const argsSchema = z.object({
   positionals: z.tuple([z.string()], {
     error: "expected exactly one <output-file> argument",
   }),
-}).transform(({ options, positionals }, ctx) => {
-  if (options.input.length === 0) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["options", "input"],
-      message: "expected at least one --input (-i) option",
-    });
-    return z.NEVER;
-  }
-  return { inputs: options.input, outputFile: positionals[0] };
-});
+}).refine(({ options }) => options.input.length > 0, {
+  path: ["options", "input"],
+  error: "expected at least one --input (-i) option",
+}).transform(({ options, positionals }) => ({
+  inputs: options.input,
+  outputFile: positionals[0],
+}));
 
 export const mergeCommand = {
   description: "Combine every feature from one or more files",

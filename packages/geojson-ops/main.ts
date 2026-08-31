@@ -5,6 +5,7 @@ import {
   intersectionCommand,
   unionCommand,
 } from "./commands/region_operation.ts";
+import { selectCommand } from "./commands/select.ts";
 import { withinCommand } from "./commands/within.ts";
 
 const commands = {
@@ -12,6 +13,7 @@ const commands = {
   union: unionCommand,
   intersection: intersectionCommand,
   within: withinCommand,
+  select: selectCommand,
 } satisfies Record<string, CommandDescriptor>;
 
 if (import.meta.main) {

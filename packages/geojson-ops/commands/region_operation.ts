@@ -8,8 +8,8 @@ import {
   collectSourceMetadata,
   type RegionFeature,
   regionHelp,
-  regionOption,
   regionOptionDescriptor,
+  requiredRegionOption,
   requireUniqueFeatureIds,
   resolveRegionInputs,
   writeFeatureCollection,
@@ -17,22 +17,19 @@ import {
 import { encoder } from "@hometool/misc/encoding";
 import { envSchema, exitCodesHelp } from "../lib/env.ts";
 
+const inputsOption = requiredRegionOption("input", "i").refine(
+  (inputs) => inputs.length >= 2,
+  { error: "expected at least two --input (-i) options" },
+);
+
 const argsSchema = z.object({
   options: z.strictObject({
-    input: regionOption("input"),
+    input: inputsOption,
   }),
   positionals: z.tuple([z.string()], {
     error: "expected exactly one <output-file> argument",
   }),
-}).transform(({ options, positionals }, ctx) => {
-  if (options.input.length < 2) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["options", "input"],
-      message: "expected at least two --input (-i) options",
-    });
-    return z.NEVER;
-  }
+}).transform(({ options, positionals }) => {
   return { inputs: options.input, outputFile: positionals[0] };
 });
 
