@@ -14,7 +14,7 @@ export const TransportClosestBusStopsV1Get200 = zod.object({
   "busStopType": zod.string().optional(),
   "distance": zod.number().optional(),
   "latitude": zod.number().optional(),
-  "localityCentre": zod.null().optional(),
+  "localityCentre": zod.union([zod.boolean(),zod.null()]).optional(),
   "localityName": zod.string().optional(),
   "longitude": zod.number().optional(),
   "name": zod.string().optional(),

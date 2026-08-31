@@ -136,6 +136,106 @@ Deno.test("successful responses print formatted JSON on stdout", async () => {
   });
 });
 
+Deno.test("postcode details accepts the API's numeric coordinates", async () => {
+  const payload = {
+    data: {
+      postcode: "W6 0WW",
+      latitude: 51.496106,
+      longitude: -0.242898,
+    },
+    dataDate: "2026-05",
+    refreshedDate: "2026-07-06",
+  };
+  const { stdoutText } = await runCommand(
+    commands["postcode-details"],
+    raw(["W6 0WW"]),
+    { response: () => Response.json(payload) },
+  );
+  assertEquals(JSON.parse(stdoutText), payload);
+});
+
+Deno.test("crime rate responses accept fractional aggregate rates", async () => {
+  const cases = [
+    {
+      command: commands["crime-rate"],
+      responseData: { rank: { Drugs: 104 }, rate: { Drugs: 3.25 } },
+    },
+    {
+      command: commands["crime-history"],
+      responseData: { "2011": { Drugs: 3.25 } },
+    },
+  ] as const;
+  for (const { command, responseData } of cases) {
+    const payload = {
+      data: responseData,
+      dataDate: "2026-05",
+      refreshedDate: "2026-07-06",
+    };
+    const { stdoutText } = await runCommand(command, raw(["W6 0WW"]), {
+      response: () => Response.json(payload),
+    });
+    assertEquals(JSON.parse(stdoutText), payload);
+  }
+});
+
+Deno.test("nearby responses accept the API's nullable measurements", async () => {
+  const cases = [
+    {
+      command: commands["bus-stops"],
+      responseData: [{ localityCentre: false, distance: 89.1 }],
+    },
+    {
+      command: commands["noise-sources"],
+      responseData: {
+        aircraft: {
+          distanceToClosestPoint: 1031.3,
+          noiseClass: null,
+          noiseLevel: null,
+        },
+        rail: {
+          distanceToClosestPoint: 728.8,
+          noiseClass: null,
+          noiseLevel: null,
+        },
+        road: {
+          distanceToClosestPoint: 0,
+          noiseClass: "60.0-64.9",
+          noiseLevel: 60,
+        },
+      },
+    },
+  ] as const;
+  for (const { command, responseData } of cases) {
+    const payload = {
+      data: responseData,
+      dataDate: "2026-05",
+      refreshedDate: "2026-07-06",
+    };
+    const { stdoutText } = await runCommand(command, raw(["W6 0WW"]), {
+      response: () => Response.json(payload),
+    });
+    assertEquals(JSON.parse(stdoutText), payload);
+  }
+});
+
+Deno.test("planning responses accept applications without a UPRN", async () => {
+  const payload = {
+    data: [{
+      id: "a".repeat(32),
+      uprn: null,
+      status: "Pending",
+      decided: null,
+      decision: null,
+    }],
+  };
+  const { stdoutText } = await runCommand(
+    commands["planning"],
+    raw(["W6 0WW"]),
+    { response: () => Response.json(payload) },
+  );
+  assertEquals(JSON.parse(stdoutText), payload);
+});
+
 Deno.test("a response that breaks its schema is reported as the API's fault", async () => {
   const error = await assertRejects(
     () =>

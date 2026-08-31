@@ -16,9 +16,9 @@ export const NoiseClosestNoiseSourcesV1Get200 = zod.object({
   "latitude": zod.number().optional(),
   "longitude": zod.number().optional()
 }).optional(),
-  "distanceToClosestPoint": zod.int().optional(),
-  "noiseClass": zod.string().optional(),
-  "noiseLevel": zod.int().optional()
+  "distanceToClosestPoint": zod.number().optional(),
+  "noiseClass": zod.union([zod.null(),zod.string()]).optional(),
+  "noiseLevel": zod.union([zod.int(),zod.null()]).optional()
 }).optional(),
   "ambulances": zod.array(zod.object({
   "address": zod.string().optional(),
@@ -59,17 +59,17 @@ export const NoiseClosestNoiseSourcesV1Get200 = zod.object({
   "longitude": zod.number().optional()
 }).optional(),
   "distanceToClosestPoint": zod.number().optional(),
-  "noiseClass": zod.null().optional(),
-  "noiseLevel": zod.null().optional()
+  "noiseClass": zod.union([zod.null(),zod.string()]).optional(),
+  "noiseLevel": zod.union([zod.int(),zod.null()]).optional()
 }).optional(),
   "road": zod.object({
   "closestPoint": zod.object({
   "latitude": zod.number().optional(),
   "longitude": zod.number().optional()
 }).optional(),
-  "distanceToClosestPoint": zod.int().optional(),
-  "noiseClass": zod.string().optional(),
-  "noiseLevel": zod.int().optional()
+  "distanceToClosestPoint": zod.number().optional(),
+  "noiseClass": zod.union([zod.null(),zod.string()]).optional(),
+  "noiseLevel": zod.union([zod.int(),zod.null()]).optional()
 }).optional()
 }),
   "dataDate": zod.string(),

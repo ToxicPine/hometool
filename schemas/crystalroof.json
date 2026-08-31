@@ -1395,7 +1395,7 @@
                               "type": "number"
                             },
                             "Drugs": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other crime": {
                               "type": "number"
@@ -1404,16 +1404,16 @@
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
                             },
                             "Robbery": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
                               "type": "number"
@@ -1841,7 +1841,7 @@
                               "type": "number"
                             },
                             "Bicycle theft": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Burglary": {
                               "type": "number"
@@ -1850,7 +1850,7 @@
                               "type": "number"
                             },
                             "Drugs": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other crime": {
                               "type": "number"
@@ -1859,7 +1859,7 @@
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
@@ -1868,10 +1868,10 @@
                               "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Total": {
                               "type": "number"
@@ -1891,7 +1891,7 @@
                               "type": "number"
                             },
                             "Bicycle theft": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Burglary": {
                               "type": "number"
@@ -1909,7 +1909,7 @@
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
@@ -1918,10 +1918,10 @@
                               "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Total": {
                               "type": "number"
@@ -1953,16 +1953,16 @@
                               "type": "number"
                             },
                             "Other crime": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other theft": {
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Robbery": {
                               "type": "number"
@@ -2003,7 +2003,7 @@
                               "type": "number"
                             },
                             "Other crime": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other theft": {
                               "type": "number"
@@ -2018,7 +2018,7 @@
                               "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
                               "type": "number"
@@ -2059,19 +2059,19 @@
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Robbery": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Total": {
                               "type": "number"
@@ -2103,13 +2103,13 @@
                               "type": "number"
                             },
                             "Other crime": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other theft": {
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
@@ -2118,10 +2118,10 @@
                               "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Total": {
                               "type": "number"
@@ -2159,13 +2159,13 @@
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
                             },
                             "Robbery": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Shoplifting": {
                               "type": "number"
@@ -2203,22 +2203,22 @@
                               "type": "number"
                             },
                             "Other crime": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other theft": {
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
                             },
                             "Robbery": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
                               "type": "number"
@@ -2250,16 +2250,16 @@
                               "type": "number"
                             },
                             "Drugs": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other crime": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other theft": {
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
@@ -2268,7 +2268,7 @@
                               "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
                               "type": "number"
@@ -2303,13 +2303,13 @@
                               "type": "number"
                             },
                             "Other crime": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other theft": {
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
@@ -2318,7 +2318,7 @@
                               "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
                               "type": "number"
@@ -2350,7 +2350,7 @@
                               "type": "number"
                             },
                             "Drugs": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other crime": {
                               "type": "number"
@@ -2359,13 +2359,13 @@
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
                             },
                             "Robbery": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Shoplifting": {
                               "type": "number"
@@ -2400,7 +2400,7 @@
                               "type": "number"
                             },
                             "Drugs": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other crime": {
                               "type": "number"
@@ -2409,7 +2409,7 @@
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
@@ -2418,7 +2418,7 @@
                               "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
                               "type": "number"
@@ -2450,7 +2450,7 @@
                               "type": "number"
                             },
                             "Drugs": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Other crime": {
                               "type": "number"
@@ -2459,7 +2459,7 @@
                               "type": "number"
                             },
                             "Possession of weapons": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Public order": {
                               "type": "number"
@@ -2468,7 +2468,7 @@
                               "type": "number"
                             },
                             "Shoplifting": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "Theft from the person": {
                               "type": "number"
@@ -23800,10 +23800,10 @@
                           "type": "string"
                         },
                         "latitude": {
-                          "type": "string"
+                          "type": "number"
                         },
                         "longitude": {
-                          "type": "string"
+                          "type": "number"
                         },
                         "lsoa11": {
                           "type": "string"
@@ -28937,13 +28937,27 @@
                               }
                             },
                             "distanceToClosestPoint": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "noiseClass": {
-                              "type": "string"
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
                             },
                             "noiseLevel": {
-                              "type": "integer"
+                              "anyOf": [
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -29081,10 +29095,24 @@
                               "type": "number"
                             },
                             "noiseClass": {
-                              "type": "null"
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
                             },
                             "noiseLevel": {
-                              "type": "null"
+                              "anyOf": [
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -29103,13 +29131,27 @@
                               }
                             },
                             "distanceToClosestPoint": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "noiseClass": {
-                              "type": "string"
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
                             },
                             "noiseLevel": {
-                              "type": "integer"
+                              "anyOf": [
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         }
@@ -30252,10 +30294,24 @@
                             }
                           },
                           "decided": {
-                            "type": "string"
+                            "anyOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "type": "string"
+                              }
+                            ]
                           },
                           "decision": {
-                            "type": "string"
+                            "anyOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "type": "string"
+                              }
+                            ]
                           },
                           "description": {
                             "type": "string"
@@ -30300,7 +30356,14 @@
                             "type": "string"
                           },
                           "uprn": {
-                            "type": "integer"
+                            "anyOf": [
+                              {
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "url": {
                             "type": "string"
@@ -32392,7 +32455,14 @@
                             "type": "number"
                           },
                           "localityCentre": {
-                            "type": "null"
+                            "anyOf": [
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "localityName": {
                             "type": "string"
