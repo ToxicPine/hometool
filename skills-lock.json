@@ -55,6 +55,24 @@
       "skillPath": "agentmail-toolkit/SKILL.md",
       "computedHash": "ede529ea93b00070c1afdb0943a98ca4d837dab5a1f1cf23a7cd99388ef533c3"
     },
+    "core": {
+      "source": "vercel-labs/agent-browser",
+      "sourceType": "github",
+      "skillPath": "skill-data/core/SKILL.md",
+      "computedHash": "98b81c6882dd310a40b453e09b84d4fa8f2801a68107e5e1384b9333b81c0ee4"
+    },
+    "derive-client": {
+      "source": "vercel-labs/agent-browser",
+      "sourceType": "github",
+      "skillPath": "skill-data/derive-client/SKILL.md",
+      "computedHash": "f68e00e378f284f42b665ea54720580cb574e539fc7cbf25a6002de37fde3c41"
+    },
+    "dogfood": {
+      "source": "vercel-labs/agent-browser",
+      "sourceType": "github",
+      "skillPath": "skill-data/dogfood/SKILL.md",
+      "computedHash": "055e73cddeec68e7eb75eab0c3f8490415384f72e98ac05405821427ed0e74b1"
+    },
     "email-for-ai-agents": {
       "source": "agentmail-to/agentmail-skills",
       "sourceType": "github",
