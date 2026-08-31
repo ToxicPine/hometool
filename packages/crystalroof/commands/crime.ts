@@ -11,13 +11,11 @@ import {
 import { CrimeRateByPostcodeV1GetParams } from "@crystalroof-client/generated/schemas/crimeRateByPostcodeV1GetParams.zod.ts";
 import {
   callAndEmit,
-  environmentHelp,
-  envSchema,
-  exitCodesHelp,
   type GeneratedOperation,
   locationArgumentHelp,
   type QueryParams,
 } from "../lib/api.ts";
+import { environmentHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import {
   flagOption,
   generatedEnumOption,

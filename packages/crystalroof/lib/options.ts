@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { enumOption, repeatableOption } from "@hometool/misc/options";
+import { commaListOption, enumOption } from "@hometool/misc/options";
 import type { QueryParams } from "./api.ts";
 import { locationSchema } from "./location.ts";
 
@@ -47,25 +47,11 @@ export function generatedEnumListOption(
   flag: string,
   allowed: readonly string[],
 ): z.ZodType<string[] | undefined, unknown[] | undefined> {
-  return repeatableOption(flag).transform((values, ctx) => {
+  return commaListOption(flag).transform((values, ctx) => {
     if (values.length === 0) {
       return undefined;
     }
-    const collected: string[] = [];
-    for (const value of values) {
-      for (const rawPart of value.split(",")) {
-        const part = rawPart.trim();
-        if (part === "") {
-          ctx.addIssue({
-            code: "custom",
-            message: `option --${flag} has an empty value`,
-          });
-          return z.NEVER;
-        }
-        collected.push(part);
-      }
-    }
-    const invalid = collected.filter((value) => !allowed.includes(value));
+    const invalid = values.filter((value) => !allowed.includes(value));
     if (invalid.length > 0) {
       ctx.addIssue({
         code: "custom",
@@ -77,14 +63,14 @@ export function generatedEnumListOption(
       });
       return z.NEVER;
     }
-    if (new Set(collected).size !== collected.length) {
+    if (new Set(values).size !== values.length) {
       ctx.addIssue({
         code: "custom",
         message: `option --${flag} has duplicate values`,
       });
       return z.NEVER;
     }
-    return collected;
+    return values;
   });
 }
 

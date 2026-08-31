@@ -7,8 +7,8 @@ import {
   refreshKeyedPoints,
   type RegionFeature,
   regionHelp,
-  regionOption,
   regionOptionDescriptor,
+  requiredRegionOption,
   requireUniqueFeatureIds,
   resolveRegionInputs,
   writeFeatureCollection,
@@ -50,16 +50,19 @@ const FEATURE_ID_PREFIX = "spareroom:";
 // vocabulary (accom_type, property_type) still rides along untouched.
 const POINT_TYPE = "Property - SpareRoom";
 
+const regionsOption = requiredRegionOption("region", "r");
+
 const argsSchema = z
   .object({
     options: z.strictObject({
       ...filterOptionSchemas,
-      region: regionOption("region"),
-      "max-boxes": rangedIntegerOption("max-boxes", { min: 1, max: 64 }),
+      region: regionsOption,
+      "max-boxes": rangedIntegerOption("max-boxes", { min: 1, max: 64 })
+        .default(DEFAULT_MAX_BOXES),
       "box-coverage": rangedIntegerOption("box-coverage", {
         min: 1,
         max: 100,
-      }),
+      }).default(DEFAULT_BOX_COVERAGE),
       "save-as": savedSearchNameOption("save-as"),
       "daily-alerts": flagOption("daily-alerts"),
       "instant-alerts": flagOption("instant-alerts"),
@@ -69,14 +72,6 @@ const argsSchema = z
     }),
   })
   .transform(({ options, positionals }, ctx) => {
-    if (options.region.length === 0) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "region"],
-        message: "expected at least one --region (-r) option",
-      });
-      return z.NEVER;
-    }
     const filters = toSearchFilters(options);
     // Wanted and buddy-up ads describe people who list areas, not
     // coordinates, so there is nothing of theirs to place on a map.
@@ -103,8 +98,8 @@ const argsSchema = z
     }
     return {
       regions: options.region,
-      maxBoxes: options["max-boxes"] ?? DEFAULT_MAX_BOXES,
-      boxCoverage: options["box-coverage"] ?? DEFAULT_BOX_COVERAGE,
+      maxBoxes: options["max-boxes"],
+      boxCoverage: options["box-coverage"],
       saveAs: options["save-as"],
       alerts: {
         daily: options["daily-alerts"] ?? false,

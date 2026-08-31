@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const isoDateTime = z.iso.datetime({ offset: true });
+const webUrl = z.httpUrl();
 
 const numericString = z.string().regex(/^\d+$/);
 
@@ -160,13 +161,13 @@ export const propertyDetailsSchema = z.object({
   images: z
     .array(
       z.object({
-        url: z.string().min(1).nullish(),
+        url: webUrl.nullish(),
         caption: z.string().nullish(),
       }),
     )
     .nullish(),
   floorplans: z
-    .array(z.object({ url: z.string().min(1).nullish() }))
+    .array(z.object({ url: webUrl.nullish() }))
     .nullish(),
   sizings: z
     .array(

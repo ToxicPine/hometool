@@ -13,13 +13,13 @@ import { listThreads, threadFolders } from "../lib/message_api.ts";
 const argsSchema = z
   .object({
     options: z.strictObject({
-      folder: enumOption("folder", threadFolders),
+      folder: enumOption("folder", threadFolders).default("inbox"),
     }),
     positionals: z.tuple([], {
       error: "threads does not take arguments",
     }),
   })
-  .transform(({ options }) => ({ folder: options.folder ?? "inbox" }));
+  .transform(({ options }) => ({ folder: options.folder }));
 
 export const threads = {
   description: "List the message threads in your SpareRoom inbox",

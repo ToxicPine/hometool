@@ -11,23 +11,23 @@ import {
   requireAll,
   resolveTimedSearch,
   simpleModes,
-  stringOption,
   timeValue,
+  valueOption,
 } from "../lib/options.ts";
 
 const argsSchema = z
   .object({
     options: z.strictObject({
-      from: stringOption("from").pipe(coordsValue.optional()),
-      to: stringOption("to").pipe(coordsValue.optional()),
+      from: valueOption("from", coordsValue),
+      to: valueOption("to", coordsValue),
       location: repeatableOption("location").pipe(
         z.array(coordsValue).max(2000, {
           error: "at most 2000 --location values are allowed",
         }),
       ),
-      mode: stringOption("mode").pipe(simpleModes.optional()),
-      depart: stringOption("depart").pipe(timeValue.optional()),
-      arrive: stringOption("arrive").pipe(timeValue.optional()),
+      mode: valueOption("mode", simpleModes),
+      depart: valueOption("depart", timeValue),
+      arrive: valueOption("arrive", timeValue),
     }),
     positionals: z.tuple([], {
       error: "time-filter takes no positional arguments",

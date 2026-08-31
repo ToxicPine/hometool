@@ -170,6 +170,18 @@ Deno.test("an index built from another field list is rejected", () => {
   );
 });
 
+Deno.test("an index header requires an ISO build timestamp", () => {
+  const bytes = withEditedHeader(
+    encodeIndex(buildIndex(places, ["GB"], "2026-08-30T00:00:00.000Z")),
+    (header) =>
+      header.replace(
+        "2026-08-30T00:00:00.000Z",
+        "2026-99-99T99:99:99.999Z",
+      ),
+  );
+  assertThrows(() => decodeIndex(bytes), CliError, "header is malformed");
+});
+
 Deno.test("sections that disagree with each other are rejected", async (t) => {
   // Every query indexes across sections — cellStarts one past a cellIds hit,
   // categoryValues into the vocabulary, offsets one past a position — so a

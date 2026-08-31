@@ -2,6 +2,7 @@ import type { Feature, MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
 import type { CommandOptionDescriptor } from "@hometool/cli/command";
 import { CliError, EXIT_USAGE } from "@hometool/cli/error";
+import { repeatableOption } from "@hometool/misc/options";
 import {
   type InputFeature,
   type InputFeatureCollection,
@@ -57,22 +58,21 @@ export const regionSelectionSchema: z.ZodType<RegionSelection, string> = z
  */
 export function regionOption(
   flag: string,
-): z.ZodType<RegionSelection[], unknown[] | undefined> {
-  return z
-    .array(
-      z.unknown().transform((value, ctx) => {
-        if (value === true) {
-          ctx.addIssue({
-            code: "custom",
-            message: `option --${flag} requires a value`,
-          });
-          return z.NEVER;
-        }
-        return value;
-      }).pipe(z.string()).pipe(regionSelectionSchema),
-    )
-    .optional()
-    .transform((selections) => selections ?? []);
+): z.ZodType<RegionSelection[], (string | true)[] | undefined> {
+  return repeatableOption(flag).pipe(z.array(regionSelectionSchema));
+}
+
+/** A repeatable region option for commands that require at least one. */
+export function requiredRegionOption(
+  flag: string,
+  alias?: string,
+): z.ZodType<RegionSelection[], (string | true)[] | undefined> {
+  const renderedFlag = alias === undefined
+    ? `--${flag}`
+    : `--${flag} (-${alias})`;
+  return regionOption(flag).refine((regions) => regions.length > 0, {
+    error: `expected at least one ${renderedFlag} option`,
+  });
 }
 
 export const regionOptionDescriptor: CommandOptionDescriptor = {

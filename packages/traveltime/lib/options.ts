@@ -19,6 +19,7 @@ export {
   rangedIntegerOption,
   repeatableOption,
   stringOption,
+  valueOption,
 } from "@hometool/misc/options";
 
 /**

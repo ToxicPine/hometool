@@ -184,6 +184,7 @@ Deno.test("mergeSearchResults de-duplicates by listing id", () => {
   const page = searchResponseSchema.parse(
     JSON.parse(fixture("search_response.json")),
   );
+  assertEquals(page.properties[0].firstVisibleDate, "2026-08-26T12:15:02Z");
   const merged = mergeSearchResults([page, page]);
   assertEquals(merged.length, page.properties.length);
 });

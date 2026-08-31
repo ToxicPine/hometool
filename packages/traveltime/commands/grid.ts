@@ -38,12 +38,12 @@ import {
   resolveTimedSearch,
   resolveUntimedSearch,
   type SearchPoint,
-  stringOption,
   type TimedSearch,
   timeValue,
   travelTimeHelp,
   travelTimeValue,
   type UntimedSearch,
+  valueOption,
 } from "../lib/options.ts";
 
 // Each grid endpoint comes in two flavours: a live search at a clock time the
@@ -89,11 +89,12 @@ function gridShape(
   travelTimeMax: number,
 ) {
   return {
-    from: stringOption("from").pipe(pointSchema.optional()),
-    to: stringOption("to").pipe(pointSchema.optional()),
-    resolution: stringOption("resolution").pipe(resolutionSchema.optional()),
-    "travel-time": stringOption("travel-time").pipe(
-      travelTimeValue(travelTimeMax).optional(),
+    from: valueOption("from", pointSchema),
+    to: valueOption("to", pointSchema),
+    resolution: valueOption("resolution", resolutionSchema),
+    "travel-time": valueOption(
+      "travel-time",
+      travelTimeValue(travelTimeMax),
     ),
     property: repeatableOption("property").pipe(
       z.array(propertySchema),
@@ -146,9 +147,9 @@ function liveArgsSchema(
           propertySchema,
           travelTimeMax,
         ),
-        mode: stringOption("mode").pipe(fullModes.optional()),
-        depart: stringOption("depart").pipe(timeValue.optional()),
-        arrive: stringOption("arrive").pipe(timeValue.optional()),
+        mode: valueOption("mode", fullModes),
+        depart: valueOption("depart", timeValue),
+        arrive: valueOption("arrive", timeValue),
       }),
       positionals: noPositionals,
     })
@@ -172,7 +173,7 @@ function precomputedArgsSchema(
           propertySchema,
           travelTimeMax,
         ),
-        mode: stringOption("mode").pipe(fastModes.optional()),
+        mode: valueOption("mode", fastModes),
       }),
       positionals: noPositionals,
     })

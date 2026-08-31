@@ -11,13 +11,11 @@ import { EnvironmentClosestGreenSpacesV1GetParams } from "@crystalroof-client/ge
 import { TransportClosestLondonTransportStationsV1GetParams } from "@crystalroof-client/generated/schemas/transportClosestLondonTransportStationsV1GetParams.zod.ts";
 import {
   callAndEmit,
-  environmentHelp,
-  envSchema,
-  exitCodesHelp,
   type GeneratedOperation,
   locationArgumentHelp,
   type QueryParams,
 } from "../lib/api.ts";
+import { environmentHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import { locationCommand } from "../lib/command.ts";
 import {
   generatedEnumListOption,

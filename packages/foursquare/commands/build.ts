@@ -12,56 +12,36 @@ import {
 } from "../lib/index_format.ts";
 import { readPlaces } from "../lib/ingest.ts";
 import {
-  commaListOption,
   flagOption,
   repeatableOption,
   stringOption,
 } from "@hometool/misc/options";
+import { countriesOption } from "../lib/options.ts";
+
+const inputsOption = repeatableOption("input").pipe(
+  z.array(z.string()).min(1, {
+    error: "expected at least one --input (-i) parquet file",
+  }),
+);
 
 const argsSchema = z
   .object({
     options: z.strictObject({
-      input: repeatableOption("input"),
-      country: commaListOption("country"),
+      input: inputsOption,
+      country: countriesOption,
       index: stringOption("index"),
-      "include-closed": flagOption("include-closed"),
+      "include-closed": flagOption("include-closed").default(false),
     }),
     positionals: z.tuple([], {
       error: "build does not take positional arguments",
     }),
   })
-  .transform(({ options }, ctx) => {
-    if (options.input.length === 0) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "input"],
-        message: "expected at least one --input (-i) parquet file",
-      });
-      return z.NEVER;
-    }
-    if (options.country.length === 0) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "country"],
-        message: "expected at least one --country (-c), e.g. GB",
-      });
-      return z.NEVER;
-    }
-    const countries = options.country.map((code) => code.toUpperCase());
-    const malformed = countries.find((code) => !/^[A-Z]{2}$/.test(code));
-    if (malformed !== undefined) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "country"],
-        message: `country must be a two-letter ISO code, got "${malformed}"`,
-      });
-      return z.NEVER;
-    }
+  .transform(({ options }) => {
     return {
       inputs: options.input,
-      countries,
+      countries: options.country,
       index: options.index,
-      includeClosed: options["include-closed"] ?? false,
+      includeClosed: options["include-closed"],
     };
   });
 

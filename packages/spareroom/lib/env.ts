@@ -10,8 +10,12 @@ const cookieValue = (name: string) =>
     });
 
 export const envSchema = z.object({
-  SPAREROOM_BASE_URL: z.url().default("https://www.spareroom.co.uk"),
-  SPAREROOM_API_URL: z.url().default("https://iphoneapp.spareroom.co.uk"),
+  SPAREROOM_BASE_URL: z.url({ protocol: /^https?$/ }).default(
+    "https://www.spareroom.co.uk",
+  ),
+  SPAREROOM_API_URL: z.url({ protocol: /^https?$/ }).default(
+    "https://iphoneapp.spareroom.co.uk",
+  ),
   SPAREROOM_USER_AGENT: z.string().min(1).default(
     "hometool-spareroom/0.1 (+https://github.com/ToxicPine/hometool)",
   ),

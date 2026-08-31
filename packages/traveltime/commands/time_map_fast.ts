@@ -15,9 +15,9 @@ import {
   flagOption,
   requireAll,
   resolveUntimedSearch,
-  stringOption,
   travelTimeHelp,
   travelTimeValue,
+  valueOption,
 } from "../lib/options.ts";
 
 const MAX_TRAVEL_TIME =
@@ -26,12 +26,13 @@ const MAX_TRAVEL_TIME =
 const argsSchema = z
   .object({
     options: z.strictObject({
-      from: stringOption("from").pipe(coordsValue.optional()),
-      to: stringOption("to").pipe(coordsValue.optional()),
-      "travel-time": stringOption("travel-time").pipe(
-        travelTimeValue(MAX_TRAVEL_TIME).optional(),
+      from: valueOption("from", coordsValue),
+      to: valueOption("to", coordsValue),
+      "travel-time": valueOption(
+        "travel-time",
+        travelTimeValue(MAX_TRAVEL_TIME),
       ),
-      mode: stringOption("mode").pipe(fastModes.optional()),
+      mode: valueOption("mode", fastModes),
       geojson: flagOption("geojson"),
     }),
     positionals: z.tuple([], {

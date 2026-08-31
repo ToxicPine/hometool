@@ -11,21 +11,19 @@ import {
   distanceValue,
   requireAll,
   resolveTimedSearch,
-  stringOption,
   timeValue,
+  valueOption,
 } from "../lib/options.ts";
 
 const argsSchema = z
   .object({
     options: z.strictObject({
-      from: stringOption("from").pipe(coordsValue.optional()),
-      to: stringOption("to").pipe(coordsValue.optional()),
-      "travel-distance": stringOption("travel-distance").pipe(
-        distanceValue.optional(),
-      ),
-      mode: stringOption("mode").pipe(distanceModes.optional()),
-      depart: stringOption("depart").pipe(timeValue.optional()),
-      arrive: stringOption("arrive").pipe(timeValue.optional()),
+      from: valueOption("from", coordsValue),
+      to: valueOption("to", coordsValue),
+      "travel-distance": valueOption("travel-distance", distanceValue),
+      mode: valueOption("mode", distanceModes),
+      depart: valueOption("depart", timeValue),
+      arrive: valueOption("arrive", timeValue),
     }),
     positionals: z.tuple([], {
       error: "distance-map takes no positional arguments",

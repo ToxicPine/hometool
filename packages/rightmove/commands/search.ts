@@ -25,7 +25,7 @@ import {
   enumOption,
   integerOption,
   numberChoiceOption,
-  stringOption,
+  valueOption,
 } from "@hometool/misc/options";
 import {
   perimeterToPolylines,
@@ -51,14 +51,12 @@ const argsSchema = z
   .object({
     options: z.strictObject({
       ...filterOptionSchemas,
-      location: stringOption("location").pipe(
-        locationSpecifierSchema.optional(),
-      ),
+      location: valueOption("location", locationSpecifierSchema),
       region: regionOption("region"),
       radius: numberChoiceOption("radius", radii),
       sort: enumOption("sort", ["price-asc", "price-desc", "newest", "oldest"]),
-      page: integerOption("page", { min: 1 }),
-      pages: integerOption("pages", { min: 1 }),
+      page: integerOption("page", { min: 1 }).default(1),
+      pages: integerOption("pages", { min: 1 }).default(1),
     }),
     positionals: z.tuple([], {
       error: "search does not take positional arguments",
@@ -100,8 +98,8 @@ const argsSchema = z
       location,
       regions,
       radius: options.radius,
-      page: options.page ?? 1,
-      pages: options.pages ?? 1,
+      page: options.page,
+      pages: options.pages,
       filters,
     };
   });

@@ -5,8 +5,8 @@ import {
   type KeyedPoint,
   refreshKeyedPoints,
   regionHelp,
-  regionOption,
   regionOptionDescriptor,
+  requiredRegionOption,
   requireUniqueFeatureIds,
   resolveRegionInputs,
   writeFeatureCollection,
@@ -30,10 +30,12 @@ import { contains, preparePolygon } from "../lib/polygon.ts";
 
 const FEATURE_ID_PREFIX = "fsq:";
 
+const regionsOption = requiredRegionOption("region", "r");
+
 const argsSchema = z
   .object({
     options: z.strictObject({
-      region: regionOption("region"),
+      region: regionsOption,
       category: repeatableOption("category"),
       index: stringOption("index"),
     }),
@@ -41,15 +43,7 @@ const argsSchema = z
       error: "expected exactly one <output-file> argument",
     }),
   })
-  .transform(({ options, positionals }, ctx) => {
-    if (options.region.length === 0) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "region"],
-        message: "expected at least one --region (-r) option",
-      });
-      return z.NEVER;
-    }
+  .transform(({ options, positionals }) => {
     return {
       regions: options.region,
       categories: options.category,

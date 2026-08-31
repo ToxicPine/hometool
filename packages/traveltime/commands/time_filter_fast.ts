@@ -16,9 +16,9 @@ import {
   repeatableOption,
   requireAll,
   resolveUntimedSearch,
-  stringOption,
   travelTimeHelp,
   travelTimeValue,
+  valueOption,
 } from "../lib/options.ts";
 
 const SEARCH_POINT_ID = "search";
@@ -29,17 +29,18 @@ const MAX_TRAVEL_TIME =
 const argsSchema = z
   .object({
     options: z.strictObject({
-      from: stringOption("from").pipe(coordsValue.optional()),
-      to: stringOption("to").pipe(coordsValue.optional()),
+      from: valueOption("from", coordsValue),
+      to: valueOption("to", coordsValue),
       location: repeatableOption("location").pipe(
         z.array(locationValue).max(100000, {
           error: "at most 100000 --location values are allowed",
         }),
       ),
-      "travel-time": stringOption("travel-time").pipe(
-        travelTimeValue(MAX_TRAVEL_TIME).optional(),
+      "travel-time": valueOption(
+        "travel-time",
+        travelTimeValue(MAX_TRAVEL_TIME),
       ),
-      mode: stringOption("mode").pipe(fastModes.optional()),
+      mode: valueOption("mode", fastModes),
       property: repeatableOption("property").pipe(
         z.array(RequestTimeFilterFastProperty),
       ),

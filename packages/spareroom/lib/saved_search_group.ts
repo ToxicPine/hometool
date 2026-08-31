@@ -1,4 +1,4 @@
-import { stringOption } from "@hometool/misc/options";
+import { valueOption } from "@hometool/misc/options";
 import { z } from "zod";
 import { EXIT_NOT_FOUND, SpareroomError } from "./http.ts";
 import type { SavedSearch } from "./schemas.ts";
@@ -41,7 +41,7 @@ export function savedSearchNameOption(flag: string) {
       error:
         `option --${flag} must not be purely numeric (saved-search-delete treats digits as a search_id)`,
     });
-  return stringOption(flag).pipe(schema.optional());
+  return valueOption(flag, schema);
 }
 
 export interface SavedSearchGroup {

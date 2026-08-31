@@ -12,32 +12,27 @@ import { sendMessage } from "../lib/message_api.ts";
 import { adTypes } from "../lib/schemas.ts";
 import { DEFAULT_AD_TYPE } from "../lib/search_options.ts";
 
+const messageOption = stringOption("message").pipe(
+  z.string({ error: "expected a non-empty --message" })
+    .trim()
+    .min(1, { error: "expected a non-empty --message" }),
+);
+
 const argsSchema = z
   .object({
     options: z.strictObject({
-      type: enumOption("type", adTypes),
-      message: stringOption("message"),
+      type: enumOption("type", adTypes).default(DEFAULT_AD_TYPE),
+      message: messageOption,
     }),
     positionals: z.tuple([advertIdSchema], {
       error: "expected exactly one <advert-id> argument",
     }),
   })
-  .transform(({ options, positionals }, ctx) => {
-    const message = options.message?.trim();
-    if (message === undefined || message === "") {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "message"],
-        message: "expected a non-empty --message",
-      });
-      return z.NEVER;
-    }
-    return {
-      advertId: positionals[0],
-      adType: options.type ?? DEFAULT_AD_TYPE,
-      message,
-    };
-  });
+  .transform(({ options, positionals }) => ({
+    advertId: positionals[0],
+    adType: options.type,
+    message: options.message,
+  }));
 
 export const messageSend = {
   description: "Message an advertiser about their SpareRoom ad",

@@ -7,13 +7,8 @@ import {
   planningApplicationsClosestV1GetParamsUpdatedWithinDaysMin,
 } from "@crystalroof-client/generated/schemas/planningApplicationsClosestV1GetParams.zod.ts";
 import { PlanningApplicationsInTileV1GetParams } from "@crystalroof-client/generated/schemas/planningApplicationsInTileV1GetParams.zod.ts";
-import {
-  callAndEmit,
-  environmentHelp,
-  envSchema,
-  exitCodesHelp,
-  locationArgumentHelp,
-} from "../lib/api.ts";
+import { callAndEmit, locationArgumentHelp } from "../lib/api.ts";
+import { environmentHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import {
   flagOption,
   generatedEnumListOption,

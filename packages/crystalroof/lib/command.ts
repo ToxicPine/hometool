@@ -1,13 +1,7 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import {
-  type ApiResponse,
-  callAndEmit,
-  environmentHelp,
-  envSchema,
-  exitCodesHelp,
-  locationArgumentHelp,
-} from "./api.ts";
+import { type ApiResponse, callAndEmit, locationArgumentHelp } from "./api.ts";
+import { environmentHelp, envSchema, exitCodesHelp } from "./env.ts";
 import { locationPositional } from "./options.ts";
 
 const locationArgsSchema = z.object({

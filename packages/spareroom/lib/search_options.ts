@@ -7,6 +7,7 @@ import {
   integerOption,
   numberChoiceOption,
   stringOption,
+  valueOption,
 } from "@hometool/misc/options";
 import { adTypes } from "./schemas.ts";
 
@@ -84,7 +85,7 @@ const accommodationWire: Record<
   "whole-properties": "showme_buddyup_properties",
 };
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
+const isoDate = z.iso.date({
   error: "option --available-from must be a yyyy-mm-dd date",
 });
 
@@ -104,7 +105,7 @@ export const filterOptionSchemas = {
   smoking: flagOption("smoking"),
   "min-term": numberChoiceOption("min-term", termMonths),
   "max-term": numberChoiceOption("max-term", termMonths),
-  "available-from": stringOption("available-from").pipe(isoDate.optional()),
+  "available-from": valueOption("available-from", isoDate),
   "share-type": enumOption("share-type", shareTypes),
   "gender-filter": enumOption("gender-filter", genderFilters),
   "min-age": integerOption("min-age", { min: 18 }),
@@ -123,8 +124,7 @@ export const filterOptionSchemas = {
   "posted-by": enumOption("posted-by", postedByValues),
 };
 
-// Optional properties, because a piped `.optional()` (like available-from's
-// date check) infers one, and readers cannot tell absent from undefined.
+// Raw options may be absent, so their parsed properties remain optional.
 export type FilterOptions = {
   [Name in keyof typeof filterOptionSchemas]?: z.output<
     (typeof filterOptionSchemas)[Name]

@@ -1,7 +1,7 @@
 import { retry, RetryError } from "@std/async/retry";
 import type { MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
-import { stringOption } from "@hometool/misc/options";
+import { valueOption } from "@hometool/misc/options";
 import {
   createDrawnArea,
   deleteDrawnArea,
@@ -52,7 +52,7 @@ export function splitPartName(
  * issues land under the command's options path with no per-command plumbing.
  */
 export function perimeterNameOption(flag: string) {
-  return stringOption(flag).pipe(perimeterNameSchema(flag).optional());
+  return valueOption(flag, perimeterNameSchema(flag));
 }
 
 export function perimeterNameSchema(flag: string) {

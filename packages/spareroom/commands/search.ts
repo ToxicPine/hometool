@@ -27,38 +27,36 @@ import {
 
 const DEFAULT_PAGE_SIZE = 25;
 
+const whereOption = stringOption("where").pipe(z.string({
+  error: "expected a --where location (lookup finds the exact names)",
+}));
+
 const argsSchema = z
   .object({
     options: z.strictObject({
       ...filterOptionSchemas,
-      where: stringOption("where"),
+      where: whereOption,
       "miles-from-max": numberChoiceOption(
         "miles-from-max",
         milesFromMaxChoices,
       ),
-      page: integerOption("page", { min: 1 }),
-      pages: integerOption("pages", { min: 1 }),
-      "page-size": integerOption("page-size", { min: 1 }),
+      page: integerOption("page", { min: 1 }).default(1),
+      pages: integerOption("pages", { min: 1 }).default(1),
+      "page-size": integerOption("page-size", { min: 1 }).default(
+        DEFAULT_PAGE_SIZE,
+      ),
     }),
     positionals: z.tuple([], {
       error: "search does not take positional arguments",
     }),
   })
-  .transform(({ options }, ctx) => {
-    if (options.where === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "where"],
-        message: "expected a --where location (lookup finds the exact names)",
-      });
-      return z.NEVER;
-    }
+  .transform(({ options }) => {
     return {
       where: options.where,
       milesFromMax: options["miles-from-max"],
-      page: options.page ?? 1,
-      pages: options.pages ?? 1,
-      pageSize: options["page-size"] ?? DEFAULT_PAGE_SIZE,
+      page: options.page,
+      pages: options.pages,
+      pageSize: options["page-size"],
       filters: toSearchFilters(options),
     };
   });

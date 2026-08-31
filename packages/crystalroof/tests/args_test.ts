@@ -2,7 +2,7 @@ import { assert, assertEquals, assertMatch } from "@std/assert";
 import { z } from "zod";
 import type { RawArgs } from "@hometool/cli/command";
 import { commands } from "../registry.ts";
-import { envSchema } from "../lib/api.ts";
+import { envSchema } from "../lib/env.ts";
 import { raw } from "./helpers.ts";
 
 function currentMonth(): string {

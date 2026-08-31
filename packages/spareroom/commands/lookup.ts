@@ -15,7 +15,7 @@ const DEFAULT_LIMIT = 10;
 const argsSchema = z
   .object({
     options: z.strictObject({
-      limit: integerOption("limit", { min: 1 }),
+      limit: integerOption("limit", { min: 1 }).default(DEFAULT_LIMIT),
     }),
     positionals: z.tuple([z.string().min(1)], {
       error: "expected exactly one <query> argument",
@@ -23,7 +23,7 @@ const argsSchema = z
   })
   .transform(({ options, positionals }) => ({
     query: positionals[0],
-    limit: options.limit ?? DEFAULT_LIMIT,
+    limit: options.limit,
   }));
 
 export const lookup = {

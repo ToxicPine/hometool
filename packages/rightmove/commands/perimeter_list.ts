@@ -17,13 +17,13 @@ import { writeJson } from "@hometool/misc/encoding";
 const argsSchema = z
   .object({
     options: z.strictObject({
-      geojson: flagOption("geojson"),
+      geojson: flagOption("geojson").default(false),
     }),
     positionals: z.tuple([], {
       error: "perimeter-list does not take positional arguments",
     }),
   })
-  .transform(({ options }) => ({ asGeoJson: options.geojson ?? false }));
+  .transform(({ options }) => ({ asGeoJson: options.geojson }));
 
 function toFeatureCollection(
   perimeters: readonly SavedPerimeter[],

@@ -55,6 +55,13 @@ Deno.test("available-from splits into the form's three fields", () => {
   });
 });
 
+Deno.test("available-from rejects impossible calendar dates", () => {
+  assertEquals(
+    schema.safeParse({ "available-from": ["2026-02-30"] }).success,
+    false,
+  );
+});
+
 Deno.test("checkbox filters send Y when asked and nothing otherwise", () => {
   assertEquals(parse({ ensuite: [true], pets: ["true"] }).params, {
     ...allAccommodation,

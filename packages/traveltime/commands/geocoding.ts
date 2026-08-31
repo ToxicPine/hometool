@@ -18,7 +18,7 @@ import {
   flagOption,
   rangedIntegerOption,
   repeatableOption,
-  stringOption,
+  valueOption,
 } from "../lib/options.ts";
 
 const MIN_LIMIT = 1;
@@ -31,7 +31,7 @@ const geocodeArgsSchema = z
         min: MIN_LIMIT,
         max: geocodingSearchParamsLimitMax,
       }),
-      bounds: stringOption("bounds").pipe(boundsValue.optional()),
+      bounds: valueOption("bounds", boundsValue),
       "add-postcode": flagOption("add-postcode"),
       "format-name": flagOption("format-name"),
       "exclude-country": flagOption("exclude-country"),

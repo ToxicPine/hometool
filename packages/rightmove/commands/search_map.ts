@@ -5,8 +5,8 @@ import {
   type KeyedPoint,
   refreshKeyedPoints,
   regionHelp,
-  regionOption,
   regionOptionDescriptor,
+  requiredRegionOption,
   requireUniqueFeatureIds,
   resolveRegionInputs,
   writeFeatureCollection,
@@ -53,27 +53,23 @@ const FEATURE_ID_PREFIX = "rightmove:";
 // vocabulary (propertySubType, channel) still rides along untouched.
 const POINT_TYPE = "Property - Rightmove";
 
+const regionsOption = requiredRegionOption("region", "r");
+
 const argsSchema = z
   .object({
     options: z.strictObject({
       ...filterOptionSchemas,
-      region: regionOption("region"),
+      region: regionsOption,
       "save-as": perimeterNameOption("save-as"),
-      "max-pages": integerOption("max-pages", { min: 1 }),
+      "max-pages": integerOption("max-pages", { min: 1 }).default(
+        DEFAULT_MAX_PAGES,
+      ),
     }),
     positionals: z.tuple([z.string()], {
       error: "expected exactly one <output-file> argument",
     }),
   })
   .transform(({ options, positionals }, ctx) => {
-    if (options.region.length === 0) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "region"],
-        message: "expected at least one --region (-r) option",
-      });
-      return z.NEVER;
-    }
     const channelOptions = parseChannelOptions(options, ctx);
     if (channelOptions === undefined) {
       return z.NEVER;
@@ -81,7 +77,7 @@ const argsSchema = z
     return {
       regions: options.region,
       saveAs: options["save-as"],
-      maxPages: options["max-pages"] ?? DEFAULT_MAX_PAGES,
+      maxPages: options["max-pages"],
       filters: toSearchFilters(options, channelOptions),
       outputFile: positionals[0],
     };

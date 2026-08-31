@@ -23,12 +23,12 @@ import {
   repeatableOption,
   requireAll,
   resolveTimedSearch,
-  stringOption,
   thresholdValue,
   type TimedSearch,
   timeValue,
   travelTimeHelp,
   travelTimeValue,
+  valueOption,
 } from "../lib/options.ts";
 
 // All three endpoints share the postcode search cap; districts and sectors
@@ -39,14 +39,15 @@ const DEFAULT_THRESHOLD = 0.1;
 
 function searchShape(propertySchema: z.ZodType<string, string>) {
   return {
-    from: stringOption("from").pipe(coordsValue.optional()),
-    to: stringOption("to").pipe(coordsValue.optional()),
-    "travel-time": stringOption("travel-time").pipe(
-      travelTimeValue(MAX_TRAVEL_TIME).optional(),
+    from: valueOption("from", coordsValue),
+    to: valueOption("to", coordsValue),
+    "travel-time": valueOption(
+      "travel-time",
+      travelTimeValue(MAX_TRAVEL_TIME),
     ),
-    mode: stringOption("mode").pipe(fullModes.optional()),
-    depart: stringOption("depart").pipe(timeValue.optional()),
-    arrive: stringOption("arrive").pipe(timeValue.optional()),
+    mode: valueOption("mode", fullModes),
+    depart: valueOption("depart", timeValue),
+    arrive: valueOption("arrive", timeValue),
     property: repeatableOption("property").pipe(
       z.array(propertySchema),
     ),
@@ -103,7 +104,8 @@ const districtSectorArgsSchema = z
   .object({
     options: z.strictObject({
       ...searchShape(RequestTimeFilterPostcodeDistrictsProperty),
-      threshold: stringOption("threshold").pipe(thresholdValue.optional()),
+      threshold: valueOption("threshold", thresholdValue)
+        .default(DEFAULT_THRESHOLD),
     }),
     positionals: noPositionals,
   })
@@ -111,7 +113,7 @@ const districtSectorArgsSchema = z
     const resolved = resolveSearch(options, ctx);
     return resolved === undefined ? z.NEVER : {
       ...resolved,
-      threshold: options.threshold ?? DEFAULT_THRESHOLD,
+      threshold: options.threshold,
     };
   });
 

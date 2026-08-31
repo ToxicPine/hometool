@@ -13,7 +13,7 @@ import { writeJson } from "@hometool/misc/encoding";
 const argsSchema = z
   .object({
     options: z.strictObject({
-      limit: integerOption("limit"),
+      limit: integerOption("limit").default(10),
     }),
     positionals: z.tuple([z.string()], {
       error: "expected exactly one <query> argument",
@@ -21,7 +21,7 @@ const argsSchema = z
   })
   .transform(({ options, positionals }) => ({
     query: positionals[0],
-    limit: options.limit ?? 10,
+    limit: options.limit,
   }));
 
 export const lookup = {

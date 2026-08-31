@@ -66,7 +66,7 @@ const headerSchema = z.object({
   countries: z.array(z.string()),
   categories: z.array(z.string()),
   textFields: z.array(z.string()),
-  builtAt: z.string(),
+  builtAt: z.iso.datetime({ offset: true }),
   sections: z.record(
     z.string(),
     z.object({ offset: nonNegativeInt, length: nonNegativeInt }),

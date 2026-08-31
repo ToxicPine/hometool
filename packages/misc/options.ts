@@ -6,9 +6,12 @@ import { z } from "zod";
 // the name always matches the key in the command's `options` descriptor.
 
 /** One occurrence: its value, or `true` for a bare flag. Mirrors RawArgs. */
-type OptionValue = string | true;
+export type OptionValue = string | true;
 
-type OptionSchema<Out> = z.ZodType<Out, OptionValue[] | undefined>;
+export type OptionSchema<Out> = z.ZodType<
+  Out,
+  OptionValue[] | undefined
+>;
 
 // The tokenizer pushes `true` for an option given without a value, so every
 // value-taking helper must reject it by name rather than letting the item
@@ -39,10 +42,10 @@ function atMostOnce<Schema extends z.ZodType>(
 }
 
 /** The value of an option given at most once, each occurrence carrying one. */
-function valueOption<Schema extends z.ZodType<unknown, string>>(
+export function valueOption<Schema extends z.ZodType<unknown, string>>(
   flag: string,
   item: Schema,
-) {
+): OptionSchema<z.output<Schema> | undefined> {
   return atMostOnce(flag, requireValue(flag).pipe(item));
 }
 
@@ -147,11 +150,10 @@ export function numberChoiceOption<Value extends number>(
 ): OptionSchema<Value | undefined> {
   return valueOption(
     flag,
-    numericValue(flag).refine(
-      (value): value is Value => values.some((allowed) => allowed === value),
-      {
+    numericValue(flag).pipe(
+      z.literal(values, {
         error: `option --${flag} must be one of: ${values.join(", ")}`,
-      },
+      }),
     ),
   );
 }

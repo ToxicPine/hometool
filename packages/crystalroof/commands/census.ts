@@ -5,12 +5,10 @@ import type { CrystalRoofRequestOptions } from "@crystalroof-client/fetch.ts";
 import {
   type ApiResponse,
   callAndEmit,
-  environmentHelp,
-  envSchema,
-  exitCodesHelp,
   type GeneratedOperation,
   type QueryParams,
 } from "../lib/api.ts";
+import { environmentHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import { givenParams, stringOption } from "../lib/options.ts";
 import { locationSchema } from "../lib/location.ts";
 

@@ -88,6 +88,7 @@ Deno.test("fetchThread parses the conversation", async () => {
   const thread = await fetchThread(client, "16481449_18406741");
   assertEquals(thread.conversation.length, 1);
   assertEquals(thread.conversation[0].direction, "out");
+  assertEquals(thread.conversation[0].date_sent_iso, "2026-08-31T02:14:37Z");
   assertEquals(
     thread.conversation[0].message_plaintext,
     "Hi, is the room still available?",

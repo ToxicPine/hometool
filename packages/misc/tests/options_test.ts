@@ -9,7 +9,9 @@ import {
   rangedIntegerOption,
   repeatableOption,
   stringOption,
+  valueOption,
 } from "../options.ts";
+import { z } from "zod";
 
 function reason(
   result: { success: boolean; error?: { issues: { message: string }[] } },
@@ -23,6 +25,20 @@ Deno.test("a value option is taken at most once", () => {
   assertEquals(
     reason(stringOption("name").safeParse(["a", "b"])),
     "option --name may only be given once",
+  );
+});
+
+Deno.test("a value option composes raw occurrences with a semantic schema", () => {
+  const date = valueOption(
+    "available-from",
+    z.iso.date({ error: "expected an ISO date" }),
+  );
+  assertEquals(date.parse(["2026-09-23"]), "2026-09-23");
+  assertEquals(date.parse(undefined), undefined);
+  assertEquals(reason(date.safeParse(["2026-02-30"])), "expected an ISO date");
+  assertEquals(
+    reason(date.safeParse([true])),
+    "option --available-from requires a value",
   );
 });
 

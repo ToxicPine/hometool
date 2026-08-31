@@ -2,8 +2,12 @@ import { z } from "zod";
 import type { RightmoveClient } from "./http.ts";
 
 export const envSchema = z.object({
-  RIGHTMOVE_BASE_URL: z.url().default("https://www.rightmove.co.uk"),
-  RIGHTMOVE_TYPEAHEAD_URL: z.url().default("https://los.rightmove.co.uk"),
+  RIGHTMOVE_BASE_URL: z.url({ protocol: /^https?$/ }).default(
+    "https://www.rightmove.co.uk",
+  ),
+  RIGHTMOVE_TYPEAHEAD_URL: z.url({ protocol: /^https?$/ }).default(
+    "https://los.rightmove.co.uk",
+  ),
   RIGHTMOVE_USER_AGENT: z.string().min(1).default(
     "hometool-rightmove/0.1 (+https://github.com/ToxicPine/hometool)",
   ),

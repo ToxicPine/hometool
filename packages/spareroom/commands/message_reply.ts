@@ -10,27 +10,25 @@ import {
 import { threadIdSchema } from "../lib/advert_args.ts";
 import { replyToThread } from "../lib/message_api.ts";
 
+const messageOption = stringOption("message").pipe(
+  z.string({ error: "expected a non-empty --message" })
+    .trim()
+    .min(1, { error: "expected a non-empty --message" }),
+);
+
 const argsSchema = z
   .object({
     options: z.strictObject({
-      message: stringOption("message"),
+      message: messageOption,
     }),
     positionals: z.tuple([threadIdSchema], {
       error: "expected exactly one <thread-id> argument",
     }),
   })
-  .transform(({ options, positionals }, ctx) => {
-    const message = options.message?.trim();
-    if (message === undefined || message === "") {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "message"],
-        message: "expected a non-empty --message",
-      });
-      return z.NEVER;
-    }
-    return { threadId: positionals[0], message };
-  });
+  .transform(({ options, positionals }) => ({
+    threadId: positionals[0],
+    message: options.message,
+  }));
 
 export const messageReply = {
   description: "Reply into an existing SpareRoom conversation",

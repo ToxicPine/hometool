@@ -14,10 +14,10 @@ import {
   fullModes,
   requireAll,
   resolveTimedSearch,
-  stringOption,
   timeValue,
   travelTimeHelp,
   travelTimeValue,
+  valueOption,
 } from "../lib/options.ts";
 
 const MAX_TRAVEL_TIME = timeMapBodyDepartureSearchesItemTravelTimeMax;
@@ -25,14 +25,15 @@ const MAX_TRAVEL_TIME = timeMapBodyDepartureSearchesItemTravelTimeMax;
 const argsSchema = z
   .object({
     options: z.strictObject({
-      from: stringOption("from").pipe(coordsValue.optional()),
-      to: stringOption("to").pipe(coordsValue.optional()),
-      "travel-time": stringOption("travel-time").pipe(
-        travelTimeValue(MAX_TRAVEL_TIME).optional(),
+      from: valueOption("from", coordsValue),
+      to: valueOption("to", coordsValue),
+      "travel-time": valueOption(
+        "travel-time",
+        travelTimeValue(MAX_TRAVEL_TIME),
       ),
-      mode: stringOption("mode").pipe(fullModes.optional()),
-      depart: stringOption("depart").pipe(timeValue.optional()),
-      arrive: stringOption("arrive").pipe(timeValue.optional()),
+      mode: valueOption("mode", fullModes),
+      depart: valueOption("depart", timeValue),
+      arrive: valueOption("arrive", timeValue),
     }),
     positionals: z.tuple([], {
       error: "time-map takes no positional arguments",
