@@ -1,6 +1,4 @@
-import { mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join } from "@std/path";
 import { describe, expect, it } from "vitest";
 import {
   createFeatureStore,
@@ -169,9 +167,11 @@ describe("GeoJSON file validation", () => {
   });
 
   it("reports malformed JSON with the input path", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "geojson-viewer-test-"));
+    const directory = await Deno.makeTempDir({
+      prefix: "geojson-viewer-test-",
+    });
     const path = join(directory, "broken.geojson");
-    await writeFile(path, "{broken", "utf8");
+    await Deno.writeTextFile(path, "{broken");
 
     await expect(readFeatureCollectionFile(path)).rejects.toThrow(
       `invalid GeoJSON in ${path}`,

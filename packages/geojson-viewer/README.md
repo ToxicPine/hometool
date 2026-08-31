@@ -10,15 +10,15 @@ the point API serves every property in the input file.
 
 ```sh
 cd packages/geojson-viewer
-npm install
-npm run dev -- /path/to/features.geojson
+deno install
+deno task dev /path/to/features.geojson
 ```
 
 For production:
 
 ```sh
-npm run build
-npm start -- /path/to/features.geojson
+deno task build
+deno task start /path/to/features.geojson
 ```
 
 The input must be a GeoJSON `FeatureCollection` whose features have unique,
@@ -39,12 +39,12 @@ coordinate of a `MultiPoint` becomes its own point, numbered
 ## Checks
 
 ```sh
-npm test
-npm run typecheck
-npm run lint
-npm run format
+deno task test
+deno task typecheck
+deno task lint
+deno task format
 ```
 
-`npm run format` runs `deno fmt --no-config`: the repository's root `deno.json`
-excludes this package from its `fmt`, `lint` and `test` tasks, so the tooling
-here is npm's.
+Vite runs under Deno and resolves the imports in `deno.json` through
+`@deno/vite-plugin`. Vitest also runs under Deno; the root `deno test` command
+excludes this package because its browser-facing tests use Vitest and jsdom.

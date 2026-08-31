@@ -1,6 +1,4 @@
-import { mkdtemp } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join } from "@std/path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createFeatureStore,
@@ -139,11 +137,11 @@ describe("point API", () => {
 });
 
 describe("store failures reaching the client", () => {
-  const configuredPath = process.env.HOMETOOL_GEOJSON_PATH;
+  const configuredPath = Deno.env.get("HOMETOOL_GEOJSON_PATH");
 
   afterEach(() => {
-    if (configuredPath === undefined) delete process.env.HOMETOOL_GEOJSON_PATH;
-    else process.env.HOMETOOL_GEOJSON_PATH = configuredPath;
+    if (configuredPath === undefined) Deno.env.delete("HOMETOOL_GEOJSON_PATH");
+    else Deno.env.set("HOMETOOL_GEOJSON_PATH", configuredPath);
   });
 
   async function respondToLoadFailure(): Promise<{
@@ -161,7 +159,7 @@ describe("store failures reaching the client", () => {
   }
 
   it("says the app was started without an input file", async () => {
-    delete process.env.HOMETOOL_GEOJSON_PATH;
+    Deno.env.delete("HOMETOOL_GEOJSON_PATH");
 
     expect(await respondToLoadFailure()).toMatchObject({
       status: 500,
@@ -171,10 +169,10 @@ describe("store failures reaching the client", () => {
 
   it("names the file it could not read", async () => {
     const path = join(
-      await mkdtemp(join(tmpdir(), "point-api-")),
+      await Deno.makeTempDir({ prefix: "point-api-" }),
       "absent.geojson",
     );
-    process.env.HOMETOOL_GEOJSON_PATH = path;
+    Deno.env.set("HOMETOOL_GEOJSON_PATH", path);
 
     expect(await respondToLoadFailure()).toMatchObject({
       status: 500,

@@ -1,4 +1,5 @@
 {
+  "nodeModulesDir": "auto",
   "workspace": [
     "packages/*"
   ],
@@ -7,16 +8,6 @@
     "schemas",
     ".agents"
   ],
-  "lint": {
-    "exclude": [
-      "packages/geojson-viewer"
-    ]
-  },
-  "fmt": {
-    "exclude": [
-      "packages/geojson-viewer"
-    ]
-  },
   "test": {
     "exclude": [
       "packages/geojson-viewer"

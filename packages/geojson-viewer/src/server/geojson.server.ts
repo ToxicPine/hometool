@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import { basename } from "node:path";
+import { basename } from "@std/path";
 import type {
   Feature,
   FeatureCollection,
@@ -133,7 +132,7 @@ export async function readFeatureCollectionFile(
 ): Promise<KeyedFeatureCollection> {
   let text: string;
   try {
-    text = await readFile(filePath, "utf8");
+    text = await Deno.readTextFile(filePath);
   } catch (error: unknown) {
     throw new Error(
       `could not read ${filePath}: ${

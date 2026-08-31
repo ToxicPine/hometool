@@ -54,8 +54,8 @@ The viewer opens any intermediate or finished map file without changing it:
 
 ```sh
 cd packages/geojson-viewer
-npm install
-npm run dev -- /path/to/map.geojson
+deno install
+deno task dev /path/to/map.geojson
 ```
 
 It shows polygon areas, clusters property and place locations, filters
