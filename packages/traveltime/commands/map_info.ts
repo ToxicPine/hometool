@@ -1,9 +1,9 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { mapInfo } from "../../../clients/traveltime/generated/client.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+import { mapInfo } from "@traveltime-client/generated/client.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi } from "../lib/http.ts";
-import { writeJson } from "../lib/io.ts";
+import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z.object({
   options: z.strictObject({}),
@@ -24,14 +24,17 @@ postcode filtering before querying it.
 Example:
   traveltime map-info
 
-${ENV_HELP}`,
+${ENV_HELP}
+
+${EXIT_CODES_HELP}`,
   argsSchema,
   envSchema,
   async run({ env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => mapInfo({ signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

@@ -1,23 +1,30 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { timeFilterFast } from "../../../clients/traveltime/generated/client.ts";
-import { RequestTimeFilterFastProperty } from "../../../clients/traveltime/generated/schemas/requestTimeFilterFastProperty.zod.ts";
-import { TimeFilterFastBody } from "../../../clients/traveltime/generated/schemas/timeFilterFastBody.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+import { timeFilterFast } from "@traveltime-client/generated/client.ts";
+import { RequestTimeFilterFastProperty } from "@traveltime-client/generated/schemas/requestTimeFilterFastProperty.zod.ts";
+import {
+  TimeFilterFastBody,
+  timeFilterFastBodyArrivalSearchesOneToManyItemTravelTimeMax,
+} from "@traveltime-client/generated/schemas/timeFilterFastBody.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
-import { readRequestBody, writeJson } from "../lib/io.ts";
+import { writeJson } from "@hometool/misc/encoding";
 import {
   coordsValue,
   fastModes,
   locationValue,
-  rejectWithRequest,
   repeatableOption,
-  resolvePoint,
+  requireAll,
+  resolveUntimedSearch,
   stringOption,
+  travelTimeHelp,
   travelTimeValue,
 } from "../lib/options.ts";
 
 const SEARCH_POINT_ID = "search";
+
+const MAX_TRAVEL_TIME =
+  timeFilterFastBodyArrivalSearchesOneToManyItemTravelTimeMax;
 
 const argsSchema = z
   .object({
@@ -30,53 +37,26 @@ const argsSchema = z
         }),
       ),
       "travel-time": stringOption("travel-time").pipe(
-        travelTimeValue(10800).optional(),
+        travelTimeValue(MAX_TRAVEL_TIME).optional(),
       ),
       mode: stringOption("mode").pipe(fastModes.optional()),
       property: repeatableOption("property").pipe(
         z.array(RequestTimeFilterFastProperty),
       ),
-      request: stringOption("request"),
     }),
     positionals: z.tuple([], {
       error: "time-filter-fast takes no positional arguments",
     }),
   })
   .transform(({ options }, ctx) => {
-    if (options.request !== undefined) {
-      if (
-        !rejectWithRequest(ctx, [
-          ["--from", options.from !== undefined],
-          ["--to", options.to !== undefined],
-          ["--location", options.location.length > 0],
-          ["--travel-time", options["travel-time"] !== undefined],
-          ["--mode", options.mode !== undefined],
-          ["--property", options.property.length > 0],
-        ])
-      ) {
-        return z.NEVER;
-      }
-      return { kind: "request" as const, source: options.request };
-    }
-    const search = resolvePoint(options, ctx);
+    const search = resolveUntimedSearch(options, ctx);
     if (options.location.length === 0) {
       ctx.addIssue({
         code: "custom",
         message: "at least one --location is required",
       });
     }
-    if (options["travel-time"] === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --travel-time",
-      });
-    }
-    if (options.mode === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "missing required option --mode",
-      });
-    }
+    const complete = requireAll(options, ctx, ["travel-time", "mode"]);
     const ids = new Set<string>([SEARCH_POINT_ID]);
     for (const location of options.location) {
       if (ids.has(location.id)) {
@@ -90,14 +70,12 @@ const argsSchema = z
       ids.add(location.id);
     }
     if (
-      search === undefined || options.location.length === 0 ||
-      options["travel-time"] === undefined || options.mode === undefined ||
+      search === undefined || !complete || options.location.length === 0 ||
       ids.size !== options.location.length + 1
     ) {
       return z.NEVER;
     }
     return {
-      kind: "search" as const,
       search,
       locations: options.location,
       travelTime: options["travel-time"],
@@ -130,7 +108,7 @@ export const timeFilterFastCommand = {
     },
     "travel-time": {
       value: "<duration>",
-      description: "Maximum travel time (60s to 3h), e.g. 1800, 45m or 2h",
+      description: travelTimeHelp(MAX_TRAVEL_TIME),
     },
     mode: {
       aliases: ["m"],
@@ -144,12 +122,6 @@ export const timeFilterFastCommand = {
         RequestTimeFilterFastProperty.options.join(", ")
       }); repeatable, default travel_time`,
     },
-    request: {
-      aliases: ["r"],
-      value: "<file>",
-      description:
-        'Full time-filter/fast request body as JSON; "-" reads stdin',
-    },
   },
   help: `High-volume travel time matrix served from pre-computed data. Searches
 always use the "weekday_morning" arrival time period rather than an explicit
@@ -158,9 +130,8 @@ search. In the response, the --from/--to point has location id
 "${SEARCH_POINT_ID}" and each --location is identified by its id (its
 coordinate text unless you pass an explicit id, e.g. --location home=51.5,-0.1).
 
-Use --request for multi-search bodies (POST /v4/time-filter/fast). See
-https://docs.traveltime.com/api/reference/travel-time-distance-matrix-fast
-for the body format.
+Uses POST /v4/time-filter/fast. See
+https://docs.traveltime.com/api/reference/travel-time-distance-matrix-fast.
 
 Examples:
   traveltime time-filter-fast --to 51.507,-0.128 --mode public_transport \\
@@ -169,53 +140,46 @@ Examples:
       --travel-time 2h --location 51.752,-1.257 --property travel_time \\
       --property distance
 
-Note: write --location=<id>=<lat,lng> (equals form) when the latitude is negative.
+${ENV_HELP}
 
-${ENV_HELP}`,
+${EXIT_CODES_HELP}`,
   argsSchema,
   envSchema,
-  async run({ args, env, signal, stdin, stdout }) {
+  async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    let body: z.input<typeof TimeFilterFastBody>;
-    if (args.kind === "request") {
-      body = validateRequest(
-        TimeFilterFastBody,
-        await readRequestBody(args.source, stdin, signal),
-      );
-    } else {
-      const locationIds = args.locations.map((location) => location.id);
-      const common = {
-        id: "time-filter-fast",
-        transportation: { type: args.mode },
-        travel_time: args.travelTime,
-        arrival_time_period: "weekday_morning" as const,
-        properties: args.properties,
-      };
-      body = validateRequest(TimeFilterFastBody, {
-        locations: [
-          { id: SEARCH_POINT_ID, coords: args.search.point },
-          ...args.locations,
-        ],
-        arrival_searches: args.search.direction === "departure"
-          ? {
-            one_to_many: [{
-              ...common,
-              departure_location_id: SEARCH_POINT_ID,
-              arrival_location_ids: locationIds,
-            }],
-          }
-          : {
-            many_to_one: [{
-              ...common,
-              arrival_location_id: SEARCH_POINT_ID,
-              departure_location_ids: locationIds,
-            }],
-          },
-      });
-    }
-    return await writeJson(
+    const locationIds = args.locations.map((location) => location.id);
+    const common = {
+      id: "time-filter-fast",
+      transportation: { type: args.mode },
+      travel_time: args.travelTime,
+      arrival_time_period: "weekday_morning" as const,
+      properties: args.properties,
+    };
+    const body = validateRequest(TimeFilterFastBody, {
+      locations: [
+        { id: SEARCH_POINT_ID, coords: args.search.point },
+        ...args.locations,
+      ],
+      arrival_searches: args.search.direction === "departure"
+        ? {
+          one_to_many: [{
+            ...common,
+            departure_location_id: SEARCH_POINT_ID,
+            arrival_location_ids: locationIds,
+          }],
+        }
+        : {
+          many_to_one: [{
+            ...common,
+            arrival_location_id: SEARCH_POINT_ID,
+            departure_location_ids: locationIds,
+          }],
+        },
+    });
+    await writeJson(
       stdout,
       await callApi(() => timeFilterFast(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

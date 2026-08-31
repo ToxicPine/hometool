@@ -1,15 +1,14 @@
 import { assertEquals } from "@std/assert";
 import {
-  channelFiltersSchema,
+  channelOptionsSchema,
+  type FilterOptions,
   toSearchFilters,
 } from "../lib/search_options.ts";
 
 function parse(input: Record<string, unknown>) {
-  return channelFiltersSchema.safeParse({
+  return channelOptionsSchema.safeParse({
     mustHave: [],
     dontShow: [],
-    includeSSTC: false,
-    includeLetAgreed: false,
     ...input,
   });
 }
@@ -21,6 +20,21 @@ function message(input: Record<string, unknown>): string {
   }
   return parsed.error.issues[0]?.message ?? "";
 }
+
+const noOptions: FilterOptions = {
+  channel: undefined,
+  "min-price": undefined,
+  "max-price": undefined,
+  "min-bedrooms": undefined,
+  "max-bedrooms": undefined,
+  type: [],
+  "days-since-added": undefined,
+  "include-sstc": undefined,
+  "include-let-agreed": undefined,
+  "must-have": [],
+  "dont-show": [],
+  keywords: [],
+};
 
 Deno.test("each channel accepts its own features", () => {
   assertEquals(
@@ -86,32 +100,40 @@ Deno.test("availability flags belong to one channel each", () => {
   );
 });
 
-Deno.test("only the channel's own availability flag reaches the wire", () => {
-  const options = {
-    channel: undefined,
-    "min-price": undefined,
-    "max-price": undefined,
-    "min-bedrooms": undefined,
-    "max-bedrooms": undefined,
-    type: [],
-    "days-since-added": undefined,
-    "include-sstc": false,
-    "include-let-agreed": false,
-    "must-have": [],
-    "dont-show": [],
-    keywords: [],
-  };
+Deno.test("turning the other channel's flag off is still asking for it", () => {
+  assertEquals(
+    message({ channel: "rent", includeSSTC: false }),
+    "option --include-sstc only applies to --channel buy",
+  );
+  assertEquals(
+    message({ channel: "buy", includeLetAgreed: false }),
+    "option --include-let-agreed only applies to --channel rent",
+  );
+  // ... whereas not mentioning it at all is how a rent search is spelled
+  assertEquals(parse({ channel: "rent" }).success, true);
+});
+
+Deno.test("the channel and its own flag travel to the wire together", () => {
   const buy = parse({ channel: "buy", includeSSTC: true });
-  const rent = parse({ channel: "rent", includeLetAgreed: true });
+  const rent = parse({ channel: "rent" });
   if (!buy.success || !rent.success) {
     throw new Error("expected both channels to parse");
   }
-  const buyFilters = toSearchFilters(options, buy.data);
-  assertEquals(buyFilters.includeSSTC, true);
-  assertEquals(buyFilters.includeLetAgreed, undefined);
-  const rentFilters = toSearchFilters(options, rent.data);
-  assertEquals(rentFilters.includeLetAgreed, true);
-  assertEquals(rentFilters.includeSSTC, undefined);
+  const buyFilters = toSearchFilters(noOptions, buy.data);
+  assertEquals(buyFilters.channel, "BUY");
+  assertEquals(Object.hasOwn(buyFilters, "includeLetAgreed"), false);
+  assertEquals(
+    buyFilters.channel === "BUY" ? buyFilters.includeSSTC : undefined,
+    true,
+  );
+  const rentFilters = toSearchFilters(noOptions, rent.data);
+  assertEquals(rentFilters.channel, "RENT");
+  assertEquals(Object.hasOwn(rentFilters, "includeSSTC"), false);
+  // an absent switch means no, once, here
+  assertEquals(
+    rentFilters.channel === "RENT" ? rentFilters.includeLetAgreed : undefined,
+    false,
+  );
 });
 
 Deno.test("an unknown channel has no branch at all", () => {

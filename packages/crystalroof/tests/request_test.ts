@@ -6,7 +6,7 @@ import {
   assertRejects,
   assertStringIncludes,
 } from "@std/assert";
-import { ZodError } from "zod";
+import { CliError, EXIT_FAILURE } from "@hometool/cli/error";
 import { crystalRoofFetch } from "@crystalroof-client/fetch.ts";
 import { commands } from "../registry.ts";
 import { raw, runCommand, testEnv } from "./helpers.ts";
@@ -74,6 +74,33 @@ Deno.test("unset options send no query parameters beyond the api key", async () 
   assertEquals([...requests[0].url.searchParams.keys()], ["api_key"]);
 });
 
+Deno.test("a bare request pins none of the vendored defaults", async () => {
+  // The generated schemas carry the API's defaults as of codegen time; sending
+  // them would freeze what the server is free to change, and would send an
+  // "off" switch as an explicit no.
+  const bare: [keyof typeof commands, string[]][] = [
+    ["planning", ["W60WW"]],
+    ["planning-tile", ["17", "65444", "43587"]],
+    ["crime-nearby", ["W60WW"]],
+  ];
+  for (const [name, positionals] of bare) {
+    const { requests } = await runCommand(commands[name], raw(positionals));
+    assertEquals(
+      [...requests[0].url.searchParams.keys()],
+      ["api_key"],
+      `${name} sent more than the api key`,
+    );
+  }
+});
+
+Deno.test("an off switch drops out rather than being sent as false", async () => {
+  const { requests } = await runCommand(
+    commands["planning"],
+    raw(["W60WW"], { documents: ["false"] }),
+  );
+  assertEquals([...requests[0].url.searchParams.keys()], ["api_key"]);
+});
+
 Deno.test("the abort signal is passed through to fetch", async () => {
   const controller = new AbortController();
   controller.abort();
@@ -109,14 +136,16 @@ Deno.test("successful responses print formatted JSON on stdout", async () => {
   });
 });
 
-Deno.test("successful JSON responses are validated", async () => {
-  await assertRejects(
+Deno.test("a response that breaks its schema is reported as the API's fault", async () => {
+  const error = await assertRejects(
     () =>
       runCommand(commands["broadband"], raw(["W60WW"]), {
         response: () => Response.json({ data: { maximumDownloadSpeed: 900 } }),
       }),
-    ZodError,
+    CliError,
+    "does not match its documented schema",
   );
+  assertEquals(error.exitCode, EXIT_FAILURE);
 });
 
 Deno.test("binary responses are written to stdout verbatim", async () => {
@@ -146,12 +175,66 @@ Deno.test("API failures throw with status and detail, never the key", async () =
             { status: 403, headers: { "content-type": "application/json" } },
           ),
       }),
-    Error,
+    CliError,
   );
+  // The authored message carries the status and the hint; the API's own
+  // words ride in `details` with the key excised at the boundary.
   assertStringIncludes(error.message, "status 403");
   assertStringIncludes(error.message, "CRYSTALROOF_API_KEY");
-  assertStringIncludes(error.message, "[redacted]");
-  assertNotMatch(error.message, new RegExp(testEnv.CRYSTALROOF_API_KEY));
+  assertStringIncludes(error.details ?? "", "[redacted]");
+  assertNotMatch(error.details ?? "", new RegExp(testEnv.CRYSTALROOF_API_KEY));
+});
+
+// The regression that motivated boundary-side excision: when the key sat
+// astride the old 400-character truncation cut, the cut ran first and left
+// an unredactable prefix. Excision now happens at the boundary, strictly
+// before the runner bounds the text, so the position cannot matter.
+Deno.test("a key astride the truncation boundary still never leaks", async () => {
+  const padding = "x".repeat(395);
+  const error = await assertRejects(
+    () =>
+      runCommand(commands["deprivation"], raw(["W60WW"]), {
+        response: () =>
+          new Response(
+            JSON.stringify({
+              message:
+                `${padding} api_key=${testEnv.CRYSTALROOF_API_KEY} rejected`,
+            }),
+            { status: 403, headers: { "content-type": "application/json" } },
+          ),
+      }),
+    CliError,
+  );
+  const details = error.details ?? "";
+  assertStringIncludes(details, "[redacted]");
+  for (let length = 4; length <= testEnv.CRYSTALROOF_API_KEY.length; length++) {
+    assertNotMatch(
+      details,
+      new RegExp(testEnv.CRYSTALROOF_API_KEY.slice(0, length)),
+    );
+  }
+});
+
+Deno.test("transport failures name the API URL and redact the key", async () => {
+  const error = await assertRejects(
+    () =>
+      runCommand(commands["deprivation"], raw(["W60WW"]), {
+        response: () => {
+          // fetch buries the useful detail (including the full URL with
+          // api_key) on error.cause of a bare "fetch failed" TypeError.
+          throw new TypeError("fetch failed", {
+            cause: new Error(
+              `error sending request for url (https://api.example.test/customer-api/deprivation/indices/postcode/v1/W60WW?api_key=${testEnv.CRYSTALROOF_API_KEY})`,
+            ),
+          });
+        },
+      }),
+    CliError,
+    "could not reach the Crystal Roof API",
+  );
+  assertStringIncludes(error.message, testEnv.CRYSTALROOF_API_URL);
+  assertStringIncludes(error.details ?? "", "[redacted]");
+  assertNotMatch(error.details ?? "", new RegExp(testEnv.CRYSTALROOF_API_KEY));
 });
 
 Deno.test("HTML error bodies are not echoed into the message", async () => {

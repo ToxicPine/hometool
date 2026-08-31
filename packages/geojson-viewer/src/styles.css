@@ -9,8 +9,7 @@
 }
 
 html,
-body,
-#root {
+body {
   width: 100%;
   height: 100%;
   margin: 0;
@@ -252,8 +251,23 @@ summary {
   color: #8a8a8a;
 }
 
+.app-error {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+.app-error h1 {
+  font-size: 1.15rem;
+}
+
+.app-error pre {
+  margin: 1rem 0 0;
+}
+
 .legend pre,
-.point-dialog pre {
+.point-dialog pre,
+.app-error pre {
   overflow: auto;
   margin: 0 0.75rem 0.75rem;
   padding: 0.6rem;
@@ -302,6 +316,12 @@ summary {
 .point-dialog h2 {
   max-width: 22rem;
   font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.point-dialog header p {
+  color: #666;
+  font-size: 0.72rem;
   overflow-wrap: anywhere;
 }
 
@@ -357,24 +377,6 @@ summary {
 
 .map-toast__title {
   font-weight: 400;
-}
-
-.map-toast--success {
-  border-color: #94c5a3;
-  background: #f5faf6;
-  color: #245c35;
-}
-
-.map-toast--info {
-  border-color: #9dbbd3;
-  background: #f5f8fb;
-  color: #27546f;
-}
-
-.map-toast--warning {
-  border-color: #d7bd78;
-  background: #fbf9f2;
-  color: #6b5317;
 }
 
 .map-toast--error {

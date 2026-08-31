@@ -14,13 +14,8 @@ export function PointDialog({ point, returnFocus, onClose }: PointDialogProps) {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog === null) return;
-    if (point !== null && !dialog.open) {
-      if (typeof dialog.showModal === "function") dialog.showModal();
-      else dialog.setAttribute("open", "");
-    } else if (point === null && dialog.open) {
-      if (typeof dialog.close === "function") dialog.close();
-      else dialog.removeAttribute("open");
-    }
+    if (point !== null && !dialog.open) dialog.showModal();
+    else if (point === null && dialog.open) dialog.close();
   }, [point]);
 
   function close() {
@@ -43,6 +38,13 @@ export function PointDialog({ point, returnFocus, onClose }: PointDialogProps) {
           <header>
             <div>
               <h2 id={titleId}>{point.id}</h2>
+              {
+                /* A MultiPoint's coordinates are numbered under their feature's
+                  id, so say which feature this one came out of. */
+              }
+              {point.sourceFeatureId !== point.id && (
+                <p>from feature {point.sourceFeatureId}</p>
+              )}
             </div>
             <button
               type="button"

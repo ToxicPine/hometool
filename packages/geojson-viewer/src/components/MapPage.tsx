@@ -1,25 +1,32 @@
-import type { Feature, FeatureCollection, Geometry, Point } from "geojson";
-import type {
-  GeoJSON as LeafletGeoJSON,
-  Map as LeafletMap,
-  Marker,
-} from "leaflet";
+import type { Feature, FeatureCollection, Point } from "geojson";
+import type { GeoJSON as LeafletGeoJSON, Map as LeafletMap } from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { inkForColor } from "../shared/point-type.ts";
-import type {
-  MapBootstrap,
-  PointDetail,
-  ViewportProperties,
+import {
+  type Bounds,
+  type MapBootstrap,
+  type PointDetail,
+  pointDetailSchema,
+  type PolygonSummary,
+  viewportFeatureCollectionSchema,
+  type ViewportPointProperties,
+  type ViewportProperties,
 } from "../shared/types.ts";
 import { Legend } from "./Legend.tsx";
 import { PointDialog } from "./PointDialog.tsx";
 import { ToastRegion } from "./ToastRegion.tsx";
 
+type Leaflet = typeof import("leaflet");
+
 const EMPTY_POINTS: FeatureCollection<Point, ViewportProperties> = {
   type: "FeatureCollection",
   features: [],
 };
+
+// A pan or a zoom animation ends in a flurry of events; waiting this long
+// before asking the server turns each gesture into one request.
+const VIEWPORT_SETTLE_MS = 120;
 
 interface MapPageProps {
   bootstrap: MapBootstrap;
@@ -34,17 +41,53 @@ function toggled(key: string) {
   };
 }
 
-function buildPointViewportUrl(
-  map: LeafletMap,
+function isAbort(error: unknown): boolean {
+  return error instanceof DOMException && error.name === "AbortError";
+}
+
+// The API goes to some trouble to say what was wrong ({"error": ...});
+// surface that instead of just the status code.
+export async function describeFailure(
+  response: Response,
+  fallback: string,
+): Promise<string> {
+  try {
+    const body: unknown = await response.json();
+    if (
+      typeof body === "object" && body !== null && "error" in body &&
+      typeof body.error === "string" && body.error !== ""
+    ) {
+      return `${fallback} (${response.status}): ${body.error}`;
+    }
+  } catch (error: unknown) {
+    // An abort mid-read is the caller's navigation, not this failure's shape.
+    if (isAbort(error)) throw error;
+    // not a JSON body; the status is all we have
+  }
+  return `${fallback} (${response.status})`;
+}
+
+/** One wording for a marker's tooltip and for its accessible name alike. */
+export function markerLabel(properties: ViewportProperties): string {
+  if (properties.cluster) {
+    return `Zoom into cluster of ${properties.pointCount} points`;
+  }
+  return properties.type.length === 0
+    ? "Open point details"
+    : `Open details for this ${properties.type}`;
+}
+
+export function pointViewportUrl(
+  [west, south, east, north]: Bounds,
+  zoom: number,
   hiddenPointTypes: ReadonlySet<string>,
 ): string {
-  const bounds = map.getBounds();
   const search = new URLSearchParams({
-    west: String(bounds.getWest()),
-    south: String(bounds.getSouth()),
-    east: String(bounds.getEast()),
-    north: String(bounds.getNorth()),
-    zoom: String(map.getZoom()),
+    west: String(west),
+    south: String(south),
+    east: String(east),
+    north: String(north),
+    zoom: String(zoom),
   });
   // Hidden types are dropped before clustering, so cluster counts keep matching
   // what the map is showing rather than what the file holds.
@@ -52,214 +95,167 @@ function buildPointViewportUrl(
   return `/api/points?${search}`;
 }
 
+function createMap(
+  leaflet: Leaflet,
+  container: HTMLElement,
+  [west, south, east, north]: Bounds,
+): LeafletMap {
+  const londonBounds = leaflet.latLngBounds([south, west], [north, east]);
+  const map = leaflet.map(container, {
+    maxBounds: londonBounds,
+    maxBoundsViscosity: 1,
+    zoomControl: false,
+    attributionControl: true,
+  });
+  const minZoom = map.getBoundsZoom(londonBounds, true, leaflet.point(28, 28));
+  map.setView(londonBounds.getCenter(), minZoom, { animate: false });
+  map.setMinZoom(minZoom);
+  map.attributionControl?.setPrefix(false);
+  leaflet.control.zoom({ position: "bottomright" }).addTo(map);
+  leaflet.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    subdomains: "abc",
+    attribution: "© OpenStreetMap contributors",
+  }).addTo(map);
+  return map;
+}
+
+/** The area layers, by feature id and unattached: the legend decides which
+ * of them are on the map. */
+function createPolygonLayers(
+  leaflet: Leaflet,
+  polygons: readonly PolygonSummary[],
+): ReadonlyMap<string, LeafletGeoJSON> {
+  return new Map(polygons.map((polygon) => {
+    const feature: Feature = {
+      type: "Feature",
+      id: polygon.id,
+      properties: null,
+      geometry: polygon.geometry,
+    };
+    return [
+      polygon.id,
+      leaflet.geoJSON(feature, {
+        style: {
+          color: polygon.color,
+          fillColor: polygon.color,
+          fillOpacity: 0.22,
+          opacity: 0.9,
+          weight: 2,
+        },
+      }),
+    ];
+  }));
+}
+
+function clusterMarkerSize(pointCount: number): number {
+  return pointCount >= 100 ? 44 : pointCount >= 25 ? 38 : 32;
+}
+
+/** The (initially empty) layer every viewport response is drawn into.
+ * Clicking a cluster zooms into it; clicking a point calls `onSelect`. */
+function createMarkerLayer(
+  leaflet: Leaflet,
+  map: LeafletMap,
+  onSelect: (
+    point: ViewportPointProperties,
+    marker: HTMLElement | null,
+  ) => void,
+): LeafletGeoJSON {
+  // Each marker is wired where it is created: pointToLayer holds the
+  // concrete Marker, so no later callback has to cast Leaflet's generic
+  // Layer back into one.
+  return leaflet.geoJSON<ViewportProperties, Point>(EMPTY_POINTS, {
+    pointToLayer: ({ properties, geometry }, position) => {
+      const size = properties.cluster
+        ? clusterMarkerSize(properties.pointCount)
+        : 24;
+      const marker = leaflet.marker(position, {
+        title: markerLabel(properties),
+        icon: leaflet.divIcon({
+          className: properties.cluster ? "point-cluster" : "point-dot",
+          ...(properties.cluster
+            ? { html: `<span>${properties.pointCount}</span>` }
+            : {}),
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+        }),
+      });
+      marker.on("add", () => {
+        const element = marker.getElement();
+        element?.setAttribute("aria-label", markerLabel(properties));
+        // Set rather than interpolated into the icon's HTML, so the colour
+        // stays a value the browser parses as one.
+        element?.style.setProperty("--point-color", properties.color);
+        element?.style.setProperty(
+          "--point-ink",
+          inkForColor(properties.color),
+        );
+      });
+      marker.on("click", () => {
+        if (!properties.cluster) {
+          onSelect(properties, marker.getElement() ?? null);
+          return;
+        }
+        const [longitude, latitude] = geometry.coordinates;
+        map.setView([latitude, longitude], properties.expansionZoom, {
+          animate: true,
+        });
+      });
+      return marker;
+    },
+  }).addTo(map);
+}
+
 export function MapPage({ bootstrap }: MapPageProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const leafletMapRef = useRef<LeafletMap | null>(null);
-  const polygonLayersRef = useRef<Map<string, LeafletGeoJSON>>(new Map());
-  const selectedPointMarkerRef = useRef<HTMLElement | null>(null);
+  const polygonLayersRef = useRef<ReadonlyMap<string, LeafletGeoJSON>>(
+    new Map(),
+  );
+  const markerLayerRef = useRef<LeafletGeoJSON | null>(null);
+  const [map, setMap] = useState<LeafletMap | null>(null);
+  const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
+  const [selectedMarker, setSelectedMarker] = useState<HTMLElement | null>(
+    null,
+  );
   const [selectedPoint, setSelectedPoint] = useState<PointDetail | null>(null);
   const [hiddenPolygonIds, setHiddenPolygonIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  const hiddenPolygonIdsRef = useRef(hiddenPolygonIds);
-  hiddenPolygonIdsRef.current = hiddenPolygonIds;
   const [hiddenPointTypes, setHiddenPointTypes] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  const hiddenPointTypesRef = useRef(hiddenPointTypes);
-  hiddenPointTypesRef.current = hiddenPointTypes;
-  const refreshVisiblePointsRef = useRef<() => void>(() => {});
+  // Bumped once the map settles somewhere new, so that fetching points stays
+  // an effect of state rather than a callback reaching back into the map.
+  const [viewportVersion, setViewportVersion] = useState(0);
   const [mapStatus, setMapStatus] = useState("Loading map");
+  const readyStatus = bootstrap.pointTypes.length === 0
+    ? "Map ready; no points"
+    : "Map ready";
 
   useEffect(() => {
-    const mapContainer = mapContainerRef.current;
-    if (mapContainer === null) return;
+    const container = mapContainerRef.current;
+    if (container === null) return;
+    let created: LeafletMap | undefined;
     let disposed = false;
-    let leafletMap: LeafletMap | undefined;
-    let viewportRequestController: AbortController | undefined;
-    let viewportRequestTimer: ReturnType<typeof setTimeout> | undefined;
 
     void import("leaflet").then((leaflet) => {
       if (disposed) return;
-      const [west, south, east, north] = bootstrap.bounds;
-      const londonBounds = leaflet.latLngBounds([south, west], [north, east]);
-      const map = leaflet.map(mapContainer, {
-        maxBounds: londonBounds,
-        maxBoundsViscosity: 1,
-        zoomControl: false,
-        attributionControl: true,
-      });
-      leafletMap = map;
-      leafletMapRef.current = map;
-      const minZoom = map.getBoundsZoom(
-        londonBounds,
-        true,
-        leaflet.point(28, 28),
+      created = createMap(leaflet, container, bootstrap.bounds);
+      polygonLayersRef.current = createPolygonLayers(
+        leaflet,
+        bootstrap.polygons,
       );
-      map.setView(londonBounds.getCenter(), minZoom, { animate: false });
-      map.setMinZoom(minZoom);
-      map.attributionControl?.setPrefix(false);
-      leaflet.control.zoom({ position: "bottomright" }).addTo(map);
-      leaflet.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        subdomains: "abc",
-        attribution: "© OpenStreetMap contributors",
-      }).addTo(map);
-      const polygonLayers = new Map<string, LeafletGeoJSON>();
-      for (const polygon of bootstrap.polygons) {
-        const polygonFeature: Feature = {
-          type: "Feature",
-          id: polygon.id,
-          properties: null,
-          geometry: polygon.geometry,
-        };
-        const polygonLayer = leaflet.geoJSON(polygonFeature, {
-          style: {
-            color: polygon.color,
-            fillColor: polygon.color,
-            fillOpacity: 0.22,
-            opacity: 0.9,
-            weight: 2,
-          },
-        });
-        polygonLayers.set(polygon.id, polygonLayer);
-        if (!hiddenPolygonIdsRef.current.has(polygon.id)) {
-          polygonLayer.addTo(map);
-        }
-      }
-      polygonLayersRef.current = polygonLayers;
-
-      async function loadPointDetails(id: string) {
-        setMapStatus("Loading point details");
-        try {
-          const response = await fetch(`/api/points/${encodeURIComponent(id)}`);
-          if (!response.ok) {
-            throw new Error(`point detail request failed (${response.status})`);
-          }
-          setSelectedPoint(await response.json() as PointDetail);
-          setMapStatus("Point details open");
-        } catch (error: unknown) {
-          const message = error instanceof Error
-            ? error.message
-            : "Could not load point details";
-          setMapStatus(message);
-          toast.error(message);
-        }
-      }
-
-      const pointMarkerLayer: LeafletGeoJSON = leaflet.geoJSON(EMPTY_POINTS, {
-        pointToLayer: (pointFeature, position) => {
-          const pointProperties = pointFeature.properties as ViewportProperties;
-          if (pointProperties.cluster) {
-            const markerSize = pointProperties.pointCount >= 100
-              ? 44
-              : pointProperties.pointCount >= 25
-              ? 38
-              : 32;
-            return leaflet.marker(position, {
-              title:
-                `Zoom into cluster of ${pointProperties.pointCount} points`,
-              icon: leaflet.divIcon({
-                className: "point-cluster",
-                html: `<span>${pointProperties.pointCount}</span>`,
-                iconSize: [markerSize, markerSize],
-                iconAnchor: [markerSize / 2, markerSize / 2],
-              }),
-            });
-          }
-          return leaflet.marker(position, {
-            title: pointProperties.type.length === 0
-              ? "Open point details"
-              : `Open details for this ${pointProperties.type}`,
-            icon: leaflet.divIcon({
-              className: "point-dot",
-              iconSize: [24, 24],
-              iconAnchor: [12, 12],
-            }),
-          });
+      markerLayerRef.current = createMarkerLayer(
+        leaflet,
+        created,
+        (point, marker) => {
+          setSelectedMarker(marker);
+          setSelectedPointId(point.id);
         },
-        onEachFeature: (pointFeature, markerLayer) => {
-          const pointProperties = pointFeature.properties as ViewportProperties;
-          const markerLabel = pointProperties.cluster
-            ? `Zoom into cluster of ${pointProperties.pointCount} points`
-            : `Open details for point ${pointProperties.id}`;
-          const dressMarker = () => {
-            const element = (markerLayer as Marker).getElement();
-            element?.setAttribute("aria-label", markerLabel);
-            // Set rather than interpolated into the icon's HTML, so the colour
-            // stays a value the browser parses as one.
-            element?.style.setProperty("--point-color", pointProperties.color);
-            element?.style.setProperty(
-              "--point-ink",
-              inkForColor(pointProperties.color),
-            );
-          };
-          markerLayer.on("add", dressMarker);
-          markerLayer.on("click", () => {
-            if (pointProperties.cluster) {
-              const coordinates = (pointFeature.geometry as Point).coordinates;
-              map.setView(
-                [coordinates[1], coordinates[0]],
-                pointProperties.expansionZoom,
-                {
-                  animate: true,
-                },
-              );
-            } else {
-              selectedPointMarkerRef.current =
-                (markerLayer as Marker).getElement() ?? null;
-              void loadPointDetails(pointProperties.id);
-            }
-          });
-        },
-      }).addTo(map);
-
-      async function refreshVisiblePoints() {
-        viewportRequestController?.abort();
-        viewportRequestController = new AbortController();
-        try {
-          const response = await fetch(
-            buildPointViewportUrl(map, hiddenPointTypesRef.current),
-            { signal: viewportRequestController.signal },
-          );
-          if (!response.ok) {
-            throw new Error(`point request failed (${response.status})`);
-          }
-          const points = await response.json() as FeatureCollection<
-            Point,
-            ViewportProperties
-          >;
-          pointMarkerLayer.clearLayers();
-          pointMarkerLayer.addData(points as FeatureCollection<Geometry>);
-          setMapStatus(
-            bootstrap.summary.pointCount === 0
-              ? "Map ready; no points"
-              : "Map ready",
-          );
-        } catch (error: unknown) {
-          if (!(error instanceof DOMException && error.name === "AbortError")) {
-            const message = error instanceof Error
-              ? error.message
-              : "Could not load points";
-            setMapStatus(message);
-            toast.error(message, { id: "viewport-error" });
-          }
-        }
-      }
-
-      function scheduleVisiblePointRefresh() {
-        clearTimeout(viewportRequestTimer);
-        viewportRequestTimer = setTimeout(
-          () => void refreshVisiblePoints(),
-          120,
-        );
-      }
-
-      mapContainer.setAttribute("aria-label", "Interactive map of London");
-      mapContainer.setAttribute("role", "application");
-      mapContainer.tabIndex = 0;
-      map.on("moveend", scheduleVisiblePointRefresh);
-      refreshVisiblePointsRef.current = scheduleVisiblePointRefresh;
-      void refreshVisiblePoints();
+      );
+      created.on("moveend", () => setViewportVersion((version) => version + 1));
+      // Last, so that the effects keyed on the map find its layers in place.
+      setMap(created);
     }).catch((error: unknown) => {
       if (disposed) return;
       const message = error instanceof Error
@@ -271,28 +267,111 @@ export function MapPage({ bootstrap }: MapPageProps) {
 
     return () => {
       disposed = true;
-      clearTimeout(viewportRequestTimer);
-      viewportRequestController?.abort();
-      refreshVisiblePointsRef.current = () => {};
-      leafletMap?.remove();
-      if (leafletMapRef.current === leafletMap) leafletMapRef.current = null;
-      polygonLayersRef.current.clear();
+      created?.remove();
+      polygonLayersRef.current = new Map();
+      markerLayerRef.current = null;
+      setMap(null);
     };
   }, [bootstrap]);
 
+  // Which areas are drawn. Keyed on the map as well as on the legend, so a
+  // toggle made while Leaflet was still loading is applied once it arrives.
   useEffect(() => {
-    refreshVisiblePointsRef.current();
-  }, [hiddenPointTypes]);
-
-  useEffect(() => {
-    const map = leafletMapRef.current;
     if (map === null) return;
     for (const [id, layer] of polygonLayersRef.current) {
       const shouldShow = !hiddenPolygonIds.has(id);
       if (shouldShow && !map.hasLayer(layer)) layer.addTo(map);
       if (!shouldShow && map.hasLayer(layer)) layer.removeFrom(map);
     }
-  }, [hiddenPolygonIds]);
+  }, [map, hiddenPolygonIds]);
+
+  // Which points are drawn: everything in view, minus the hidden types.
+  useEffect(() => {
+    const markerLayer = markerLayerRef.current;
+    if (map === null || markerLayer === null) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const view = map.getBounds();
+        const response = await fetch(
+          pointViewportUrl(
+            [view.getWest(), view.getSouth(), view.getEast(), view.getNorth()],
+            map.getZoom(),
+            hiddenPointTypes,
+          ),
+          { signal: controller.signal },
+        );
+        if (!response.ok) {
+          throw new Error(
+            await describeFailure(response, "point request failed"),
+          );
+        }
+        // Decoded in full before the old markers go, so a payload that turns
+        // out malformed leaves the map showing what it showed.
+        const payload = viewportFeatureCollectionSchema.safeParse(
+          await response.json(),
+        );
+        if (!payload.success) {
+          throw new Error(
+            "the server's point payload does not match what this viewer expects",
+          );
+        }
+        markerLayer.clearLayers();
+        markerLayer.addData(payload.data);
+        setMapStatus(readyStatus);
+      } catch (error: unknown) {
+        if (isAbort(error)) return;
+        const message = error instanceof Error
+          ? error.message
+          : "Could not load points";
+        setMapStatus(message);
+        toast.error(message, { id: "viewport-error" });
+      }
+    }, VIEWPORT_SETTLE_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [map, hiddenPointTypes, viewportVersion, readyStatus]);
+
+  // The metadata behind the marker the viewer just clicked.
+  useEffect(() => {
+    if (selectedPointId === null) return;
+    const controller = new AbortController();
+    setMapStatus("Loading point details");
+    void (async () => {
+      try {
+        const response = await fetch(
+          `/api/points/${encodeURIComponent(selectedPointId)}`,
+          { signal: controller.signal },
+        );
+        if (!response.ok) {
+          throw new Error(
+            await describeFailure(response, "point detail request failed"),
+          );
+        }
+        const payload = pointDetailSchema.safeParse(await response.json());
+        if (!payload.success) {
+          throw new Error(
+            "the server's point detail does not match what this viewer expects",
+          );
+        }
+        setSelectedPoint(payload.data);
+        setMapStatus("Point details open");
+      } catch (error: unknown) {
+        if (isAbort(error)) return;
+        // This click is over: with the id cleared, clicking the marker again
+        // asks again instead of doing nothing.
+        setSelectedPointId(null);
+        const message = error instanceof Error
+          ? error.message
+          : "Could not load point details";
+        setMapStatus(message);
+        toast.error(message, { id: "point-detail-error" });
+      }
+    })();
+    return () => controller.abort();
+  }, [selectedPointId]);
 
   return (
     <main className="map-page">
@@ -303,17 +382,24 @@ export function MapPage({ bootstrap }: MapPageProps) {
         onTogglePolygon={(id) => setHiddenPolygonIds(toggled(id))}
         onTogglePointType={(label) => setHiddenPointTypes(toggled(label))}
       />
-      <div ref={mapContainerRef} className="map" />
+      <div
+        ref={mapContainerRef}
+        className="map"
+        role="application"
+        tabIndex={0}
+        aria-label="Interactive map of London"
+      />
       <ToastRegion />
       <p className="sr-only" role="status" aria-live="polite">
         {mapStatus}
       </p>
       <PointDialog
         point={selectedPoint}
-        returnFocus={selectedPointMarkerRef.current ?? mapContainerRef.current}
+        returnFocus={selectedMarker ?? mapContainerRef.current}
         onClose={() => {
+          setSelectedPointId(null);
           setSelectedPoint(null);
-          setMapStatus("Map ready");
+          setMapStatus(readyStatus);
         }}
       />
     </main>

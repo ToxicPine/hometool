@@ -28,7 +28,6 @@ export function Legend(
   }: LegendProps,
 ) {
   const { polygons, pointTypes } = bootstrap;
-  if (polygons.length === 0 && pointTypes.length === 0) return null;
 
   return (
     <aside className="legend" aria-label="Map legend">

@@ -1,41 +1,45 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
 import {
-  type InputFeature,
-  regionSelectionSchema,
+  collectSourceMetadata,
+  type InputFeatureCollection,
+  type KeyedPoint,
+  refreshKeyedPoints,
+  regionHelp,
+  regionOption,
+  regionOptionDescriptor,
+  requireUniqueFeatureIds,
   resolveRegionInputs,
+  writeFeatureCollection,
 } from "@hometool/geojson";
-import type { Feature, FeatureCollection, Geometry, Point } from "geojson";
 import { z } from "zod";
-import { encoder } from "@hometool/misc/encoding";
+import { writeJson, writeText } from "@hometool/misc/encoding";
 import {
   clientFromEnv,
   envHelp,
   envSchema,
   exitCodesHelp,
 } from "../lib/env.ts";
-import { integerOption, stringOption } from "@hometool/misc/options";
+import { integerOption } from "@hometool/misc/options";
 import {
   perimeterToPolylines,
   userDefinedAreaIdentifier,
 } from "../lib/perimeter.ts";
 import {
-  fetchSearchPages,
   mergeSearchResults,
   SEARCH_PAGE_SIZE,
+  searchAllAreas,
 } from "../lib/property_search_api.ts";
 import {
   createSavedPerimeter,
-  findSavedPerimeter,
   listSavedPerimeters,
-  perimeterNameSchema,
+  perimeterNameOption,
+  requireNameAvailable,
 } from "../lib/saved_perimeter.ts";
-import type { ListingSummary, SearchResponse } from "../lib/schemas.ts";
+import type { ListingSummary } from "../lib/schemas.ts";
 import {
-  channels,
   filterOptionDescriptors,
   filterOptionSchemas,
-  parseChannelFilters,
-  regionOptionDescriptor,
+  parseChannelOptions,
   toSearchFilters,
 } from "../lib/search_options.ts";
 
@@ -55,17 +59,16 @@ const argsSchema = z
   .object({
     options: z.strictObject({
       ...filterOptionSchemas,
-      region: z.array(regionSelectionSchema).optional(),
-      "save-as": stringOption("save-as"),
-      "max-pages": integerOption("max-pages"),
+      region: regionOption("region"),
+      "save-as": perimeterNameOption("save-as"),
+      "max-pages": integerOption("max-pages", { min: 1 }),
     }),
     positionals: z.tuple([z.string()], {
       error: "expected exactly one <output-file> argument",
     }),
   })
   .transform(({ options, positionals }, ctx) => {
-    const regions = options.region ?? [];
-    if (regions.length === 0) {
+    if (options.region.length === 0) {
       ctx.addIssue({
         code: "custom",
         path: ["options", "region"],
@@ -73,52 +76,22 @@ const argsSchema = z
       });
       return z.NEVER;
     }
-    const maxPages = options["max-pages"] ?? DEFAULT_MAX_PAGES;
-    if (maxPages < 1) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["options", "max-pages"],
-        message: "option --max-pages must be at least 1",
-      });
-      return z.NEVER;
-    }
-    let saveAs: string | undefined;
-    if (options["save-as"] !== undefined) {
-      const name = perimeterNameSchema("save-as").safeParse(options["save-as"]);
-      if (!name.success) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["options", "save-as"],
-          message: name.error.issues[0]?.message ?? "invalid --save-as",
-        });
-        return z.NEVER;
-      }
-      saveAs = name.data;
-    }
-    const channelFilters = parseChannelFilters(options);
-    if (!channelFilters.success) {
-      for (const issue of channelFilters.error.issues) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["options", ...issue.path.map(String)],
-          message: issue.message,
-        });
-      }
+    const channelOptions = parseChannelOptions(options, ctx);
+    if (channelOptions === undefined) {
       return z.NEVER;
     }
     return {
-      regions,
-      saveAs,
-      maxPages,
-      channel: channels[options.channel ?? "buy"],
-      filters: toSearchFilters(options, channelFilters.data),
+      regions: options.region,
+      saveAs: options["save-as"],
+      maxPages: options["max-pages"] ?? DEFAULT_MAX_PAGES,
+      filters: toSearchFilters(options, channelOptions),
       outputFile: positionals[0],
     };
   });
 
 export function listingToFeature(
   listing: ListingSummary,
-): Feature<Point> | undefined {
+): KeyedPoint | undefined {
   if (listing.location === null || listing.location === undefined) {
     return undefined;
   }
@@ -132,6 +105,26 @@ export function listingToFeature(
       coordinates: [location.longitude, location.latitude],
     },
   };
+}
+
+async function reportCounts(
+  stderr: WritableStreamDefaultWriter<Uint8Array>,
+  counts: { found: number; placed: number; staleRemoved: number },
+): Promise<void> {
+  if (counts.placed < counts.found) {
+    await writeText(
+      stderr,
+      `note: ${
+        counts.found - counts.placed
+      } of ${counts.found} listings had no coordinates and were left out\n`,
+    );
+  }
+  if (counts.staleRemoved > 0) {
+    await writeText(
+      stderr,
+      `note: ${counts.staleRemoved} point(s) from an earlier run no longer match this search and were removed\n`,
+    );
+  }
 }
 
 export const searchMap = {
@@ -157,13 +150,12 @@ Searches every selected region, walks the pagination to the end and
 de-duplicates by listing id, then writes a FeatureCollection holding
 every feature of the input files plus one Point per listing. Point
 features are keyed ${FEATURE_ID_PREFIX}<listing-id>, so re-running over a
-previous output refreshes those points instead of duplicating them.
+previous output replaces those points wholesale: still-listed properties
+are refreshed and ones that no longer match the search are dropped.
 Listings Rightmove returns without coordinates are counted on stderr and
 left out, since they cannot be placed.
 
-Region files must be GeoJSON FeatureCollections whose features each carry
-a unique id; add #id to pick one when a file holds several. Selected
-regions are kept in the output.
+${regionHelp} Selected regions are kept in the output.
 
 Every point carries the listing's own metadata unchanged, plus
 "type": "${POINT_TYPE}". That label is all a viewer needs to colour and
@@ -175,7 +167,10 @@ serving a search past 1000 listings — narrow the filters rather than
 raising --max-pages if you hit that.
 
 --save-as additionally stores the regions as a named saved perimeter,
-reusable via search --location saved-perimeter:<name>. Without it the
+reusable via search --location saved-perimeter:<name>. The name is
+checked before the search and the perimeter is stored after the output
+file is written, so a search that fails leaves nothing behind on your
+account, and one that succeeds is never thrown away. Without it the
 search writes nothing to your account.
 
 ${envHelp}
@@ -186,130 +181,60 @@ ${exitCodesHelp}`,
   async run({ args, env, signal, stdout, stderr }) {
     const client = clientFromEnv(env, signal);
     const { files, regions } = await resolveRegionInputs(args.regions, signal);
-    const featureIds = new Set<string>();
-    for (const file of files) {
-      for (const feature of file.collection.features) {
-        const id = String(feature.id);
-        if (featureIds.has(id)) {
-          await stderr.write(
-            encoder.encode(
-              `error: duplicate feature id ${
-                JSON.stringify(id)
-              } across input files\n`,
-            ),
-          );
-          return 1;
-        }
-        featureIds.add(id);
-      }
-    }
+    const collections: InputFeatureCollection[] = files.map(
+      ({ collection }) => collection,
+    );
+    requireUniqueFeatureIds(collections);
     const polylines = regions.flatMap((region) =>
       perimeterToPolylines(region.geometry)
     );
-
     if (args.saveAs !== undefined) {
-      const existing = await listSavedPerimeters(client);
-      if (findSavedPerimeter(existing, args.saveAs) !== undefined) {
-        await stderr.write(
-          encoder.encode(
-            `error: a saved perimeter named ${
-              JSON.stringify(args.saveAs)
-            } already exists\n`,
-          ),
-        );
-        return 1;
-      }
-      await createSavedPerimeter(client, args.saveAs, polylines);
+      // A taken name is a usage error: catch it now rather than after a
+      // search that can take dozens of requests.
+      requireNameAvailable(await listSavedPerimeters(client), args.saveAs);
     }
 
-    const pages: SearchResponse[] = [];
-    let resultCount = 0;
-    for (const polyline of polylines) {
-      const fetched = await fetchSearchPages(
-        client,
-        userDefinedAreaIdentifier(polyline),
-        args.channel,
-        1,
-        args.maxPages,
-        args.filters,
-      );
-      pages.push(...fetched);
-      resultCount += fetched[0]?.resultCount ?? 0;
-    }
+    const { pages, resultCount } = await searchAllAreas(
+      client,
+      polylines.map(userDefinedAreaIdentifier),
+      1,
+      args.maxPages,
+      args.filters,
+    );
     // de-duplicates across pages and across overlapping polygons at once
     const found = mergeSearchResults(pages);
-
-    const featuresById = new Map<string, InputFeature | Feature<Geometry>>();
-    for (const file of files) {
-      for (const feature of file.collection.features) {
-        featuresById.set(String(feature.id), feature);
-      }
-    }
-    let placed = 0;
-    for (const listing of found) {
-      const feature = listingToFeature(listing);
-      if (feature === undefined) {
-        continue;
-      }
-      const id = String(feature.id);
-      // refreshing an earlier run's point is the point; quietly replacing some
-      // other feature that happens to hold the id is data loss
-      const clash = featuresById.get(id);
-      if (clash !== undefined && clash.geometry.type !== "Point") {
-        await stderr.write(
-          encoder.encode(
-            `error: feature id ${
-              JSON.stringify(id)
-            } is already used by a ${clash.geometry.type} feature\n`,
-          ),
-        );
-        return 1;
-      }
-      featuresById.set(id, feature);
-      placed++;
-    }
-    if (placed < found.length) {
-      await stderr.write(
-        encoder.encode(
-          `note: ${
-            found.length - placed
-          } of ${found.length} listings had no coordinates and were left out\n`,
-        ),
-      );
-    }
-    const sourceCollectionMetadata = files.flatMap(({ collection }) => {
-      const { type: _type, features: _features, ...metadata } = collection;
-      return Object.keys(metadata).length === 0 ? [] : [metadata];
+    const points = found.flatMap((listing) => listingToFeature(listing) ?? []);
+    const { features, staleRemoved } = refreshKeyedPoints({
+      collections,
+      idPrefix: FEATURE_ID_PREFIX,
+      points,
     });
-    const output: FeatureCollection<Geometry> = {
-      ...(sourceCollectionMetadata.length === 0
-        ? {}
-        : { sources: sourceCollectionMetadata }),
-      type: "FeatureCollection",
-      features: [...featuresById.values()],
-    };
-    await Deno.writeTextFile(
+    await writeFeatureCollection(
       args.outputFile,
-      JSON.stringify(output, null, 2) + "\n",
-      { signal },
+      collectSourceMetadata(collections),
+      features,
+      signal,
     );
-    await stdout.write(
-      encoder.encode(
-        JSON.stringify(
-          {
-            resultCount,
-            channel: args.channel,
-            polygons: polylines.length,
-            listings: found.length,
-            points: placed,
-            savedPerimeter: args.saveAs,
-            outputFile: args.outputFile,
-          },
-          null,
-          2,
-        ) + "\n",
-      ),
-    );
+
+    // The account write goes last: the search is the expensive part, so it is
+    // safely on disk before anything else can fail.
+    if (args.saveAs !== undefined) {
+      await createSavedPerimeter(client, args.saveAs, polylines);
+    }
+    await reportCounts(stderr, {
+      found: found.length,
+      placed: points.length,
+      staleRemoved,
+    });
+    await writeJson(stdout, {
+      resultCount,
+      channel: args.filters.channel,
+      polygons: polylines.length,
+      listings: found.length,
+      points: points.length,
+      savedPerimeter: args.saveAs,
+      outputFile: args.outputFile,
+    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

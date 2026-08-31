@@ -44,6 +44,9 @@ export async function crystalRoofFetch<T>(
   ) {
     schema.parse(data);
   }
+  // The generated call site picks T, so this envelope cannot be built
+  // structurally; the schema.parse above is what makes the assertion honest
+  // for the success shape, and error shapes are re-validated by callers.
   return {
     data,
     status: response.status,

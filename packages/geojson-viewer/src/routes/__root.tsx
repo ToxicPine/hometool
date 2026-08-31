@@ -1,4 +1,9 @@
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  type ErrorComponentProps,
+  HeadContent,
+  Scripts,
+} from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import leafletCss from "leaflet/dist/leaflet.css?url";
 import appCss from "../styles.css?url";
@@ -32,7 +37,19 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
+  errorComponent: MapUnavailable,
 });
+
+// The likeliest failure here is a GeoJSON file that could not be read, and the
+// message says which file and why; a blank "Something went wrong!" does not.
+function MapUnavailable({ error }: ErrorComponentProps) {
+  return (
+    <main className="app-error" role="alert">
+      <h1>The map could not be loaded</h1>
+      <pre>{error.message}</pre>
+    </main>
+  );
+}
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (

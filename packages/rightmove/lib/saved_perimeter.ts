@@ -1,6 +1,7 @@
 import { retry, RetryError } from "@std/async/retry";
 import type { MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
+import { stringOption } from "@hometool/misc/options";
 import {
   createDrawnArea,
   deleteDrawnArea,
@@ -8,6 +9,7 @@ import {
   listDrawnAreas,
   renameDrawnArea,
 } from "./drawn_area_api.ts";
+import { EXIT_USAGE } from "@hometool/cli/error";
 import {
   EXIT_NOT_FOUND,
   type RightmoveClient,
@@ -43,6 +45,14 @@ export function splitPartName(
     }
   }
   return { name: wireName, part: null };
+}
+
+/**
+ * A perimeter-name option: at most one value, validated in place so its
+ * issues land under the command's options path with no per-command plumbing.
+ */
+export function perimeterNameOption(flag: string) {
+  return stringOption(flag).pipe(perimeterNameSchema(flag).optional());
 }
 
 export function perimeterNameSchema(flag: string) {
@@ -110,6 +120,19 @@ export function requireSavedPerimeter(
   return perimeter;
 }
 
+/** Names are the account's keys, so every command that mints one asks first. */
+export function requireNameAvailable(
+  perimeters: readonly SavedPerimeter[],
+  name: string,
+): void {
+  if (findSavedPerimeter(perimeters, name) !== undefined) {
+    throw new RightmoveError(
+      `a saved perimeter named "${name}" already exists (pick another name, or remove it first with perimeter-delete)`,
+      { exitCode: EXIT_USAGE },
+    );
+  }
+}
+
 export async function createSavedPerimeter(
   client: RightmoveClient,
   name: string,
@@ -151,36 +174,123 @@ export async function deleteSavedPerimeter(
   }
 }
 
-class PerimeterNotVisibleYet extends Error {}
+/**
+ * What the account showed after a write, judged by part identity. The write
+ * knows exactly which part ids it created or renamed, so the verdict
+ * compares id sets rather than counts: a stale listing still holding the
+ * replaced parts — or the union of old and new — can never pass as the new
+ * perimeter just because enough parts were there.
+ */
+export interface SavedPerimeterReadBack {
+  name: string;
+  visibility: "visible" | "partial" | "stray-parts" | "not-yet-visible";
+  expectedPartIds: number[];
+  partIds: number[];
+  missingPartIds: number[];
+  strayPartIds: number[];
+  updatedAt: string | null;
+  perimeter: Polygon | MultiPolygon | null;
+}
+
+/** What one look at the account amounts to: the retry loop's verdict. */
+export function describeReadBack(
+  name: string,
+  expectedPartIds: readonly number[],
+  seen: SavedPerimeter | undefined,
+): SavedPerimeterReadBack {
+  if (seen === undefined) {
+    return {
+      name,
+      visibility: "not-yet-visible",
+      expectedPartIds: [...expectedPartIds],
+      partIds: [],
+      missingPartIds: [...expectedPartIds],
+      strayPartIds: [],
+      updatedAt: null,
+      perimeter: null,
+    };
+  }
+  const held = new Set(seen.partIds);
+  const expected = new Set(expectedPartIds);
+  const missingPartIds = [...expectedPartIds].filter((id) => !held.has(id));
+  const strayPartIds = seen.partIds.filter((id) => !expected.has(id));
+  return {
+    name: seen.name,
+    visibility: missingPartIds.length > 0
+      ? "partial"
+      : strayPartIds.length > 0
+      ? "stray-parts"
+      : "visible",
+    expectedPartIds: [...expectedPartIds],
+    partIds: seen.partIds,
+    missingPartIds,
+    strayPartIds,
+    updatedAt: seen.updatedAt,
+    perimeter: seen.perimeter,
+  };
+}
+
+/** The line stderr needs when a write has not come back whole, if any. */
+export function readBackNote(
+  readBack: SavedPerimeterReadBack,
+): string | undefined {
+  const { name, visibility, expectedPartIds, missingPartIds, strayPartIds } =
+    readBack;
+  if (visibility === "visible") {
+    return undefined;
+  }
+  const strays = strayPartIds.length === 0
+    ? ""
+    : ` alongside ${strayPartIds.length} part(s) this write did not create (ids ${
+      strayPartIds.join(", ")
+    })`;
+  const seen = visibility === "not-yet-visible"
+    ? "is not in the saved-areas listing yet"
+    : visibility === "partial"
+    ? `is showing ${
+      expectedPartIds.length - missingPartIds.length
+    } of the ${expectedPartIds.length} written parts${strays}`
+    : `is showing${strays.replace(" alongside", "")}`;
+  return `note: "${name}" ${seen}; Rightmove serves that listing stale for up to a minute after a write — run perimeter-list in a moment, and delete any stray parts it still shows\n`;
+}
+
+class PerimeterNotWholeYet extends Error {}
 
 // The drawn-areas listing is served stale for tens of seconds after a write.
 // Jitter is off deliberately: this waits out one account's cache rather than
 // spreading load, so the full backoff is the point.
-export async function findSavedPerimeterAfterWrite(
+export async function readBackSavedPerimeter(
   client: RightmoveClient,
   name: string,
-  expectedParts: number,
-): Promise<SavedPerimeter | undefined> {
-  let lastSeen: SavedPerimeter | undefined;
+  expectedPartIds: readonly number[],
+  // The backoff exists to outwait the account's cache; tests inject a
+  // shorter one so the lagging-listing paths stay exercised.
+  timing: { minTimeout?: number; maxAttempts?: number } = {},
+): Promise<SavedPerimeterReadBack> {
+  let latest = describeReadBack(name, expectedPartIds, undefined);
   try {
     return await retry(async () => {
-      lastSeen = findSavedPerimeter(await listSavedPerimeters(client), name);
-      if (lastSeen === undefined || lastSeen.partIds.length < expectedParts) {
-        throw new PerimeterNotVisibleYet();
+      latest = describeReadBack(
+        name,
+        expectedPartIds,
+        findSavedPerimeter(await listSavedPerimeters(client), name),
+      );
+      if (latest.visibility !== "visible") {
+        throw new PerimeterNotWholeYet();
       }
-      return lastSeen;
+      return latest;
     }, {
-      maxAttempts: 5,
-      minTimeout: 1500,
+      maxAttempts: timing.maxAttempts ?? 5,
+      minTimeout: timing.minTimeout ?? 1500,
       multiplier: 2,
       jitter: 0,
       signal: client.signal,
       // An expired cookie must not cost 22s of retries before surfacing.
-      isRetriable: (error) => error instanceof PerimeterNotVisibleYet,
+      isRetriable: (error) => error instanceof PerimeterNotWholeYet,
     });
   } catch (error) {
     if (error instanceof RetryError) {
-      return lastSeen;
+      return latest;
     }
     throw error;
   }

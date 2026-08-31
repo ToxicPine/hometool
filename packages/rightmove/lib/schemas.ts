@@ -78,9 +78,12 @@ export const searchResponseSchema = z.object({
     .transform((count) => Number(count.replace(/,/g, "")))
     .pipe(z.number().int().nonnegative()),
   properties: z.array(listingSummarySchema),
+  // A tight polygon plus a few filters routinely matches nothing, and that
+  // answer arrives as total 0 on page 0 with no properties: the ordinary
+  // outcome, not a shape to reject.
   pagination: z.object({
-    total: z.number().int().positive(),
-    page: z.coerce.number().int().positive().optional(),
+    total: z.number().int().nonnegative(),
+    page: z.coerce.number().int().nonnegative().optional(),
     next: z.coerce.number().int().nonnegative().optional(),
   }),
 });

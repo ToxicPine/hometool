@@ -5,6 +5,10 @@ import { commands } from "../registry.ts";
 import { envSchema } from "../lib/api.ts";
 import { raw } from "./helpers.ts";
 
+function currentMonth(): string {
+  return new Date().toISOString().slice(0, 7);
+}
+
 function expectRejected(
   commandName: keyof typeof commands,
   rawArgs: RawArgs,
@@ -126,15 +130,37 @@ Deno.test("crime commands validate area types and months", () => {
   expectAccepted("crime-history", raw(["W60WW"], { "area-type": ["region"] }));
   expectAccepted("crime-monthly", raw(["W60WW"], { month: ["latest"] }));
   expectAccepted("crime-monthly", raw(["W60WW"], { month: ["2024-06"] }));
+  // The vendored enum is frozen at codegen time; months published after its
+  // newest entry must pass, since the server owns the moving upper bound —
+  // but only as far as the month we are in.
+  expectAccepted("crime-monthly", raw(["W60WW"], { month: [currentMonth()] }));
+  expectRejected(
+    "crime-monthly",
+    raw(["W60WW"], { month: ["2099-01"] }),
+    /up to the current month/,
+  );
   expectRejected(
     "crime-monthly",
     raw(["W60WW"], { month: ["2005-01"] }),
-    /"latest" or a month in YYYY-MM format between/,
+    /"latest" or a month in YYYY-MM format from/,
   );
   expectRejected(
     "crime-monthly",
     raw(["W60WW"], { month: ["June 2024"] }),
     /YYYY-MM/,
+  );
+  expectRejected(
+    "crime-monthly",
+    raw(["W60WW"], { month: ["2024-13"] }),
+    /YYYY-MM/,
+  );
+});
+
+Deno.test("an unknown dataset with --area-type reports the dataset, not a crash", () => {
+  expectRejected(
+    "census",
+    raw(["not-a-dataset", "W60WW"], { "area-type": ["oa"] }),
+    /unknown dataset/,
   );
 });
 
@@ -183,6 +209,42 @@ Deno.test("filter options accept repeats and comma lists, reject junk", () => {
     raw(["W60WW"], { type: ["golfCourse,"] }),
     /empty value/,
   );
+  // Whitespace around commas is trimmed, like every comma list here.
+  expectAccepted(
+    "schools",
+    raw(["W60WW"], { phase: ["primary, secondary"] }),
+  );
+});
+
+Deno.test("tile coordinates must be plain decimal digits", () => {
+  // Number("") is 0 and Number("0x10") is 16; neither may pass as a tile.
+  for (const bad of ["", " ", "0x10", "1e2", "+3"]) {
+    expectRejected(
+      "planning-tile",
+      raw(["17", bad, "43587"]),
+      /non-negative integer/,
+    );
+  }
+});
+
+Deno.test("groceries filters on store type and hygiene rating", () => {
+  expectAccepted(
+    "groceries",
+    raw(["W60WW"], {
+      "business-type": ["retailersSupermarketsHypermarkets,retailersOther"],
+      rating: ["veryGood"],
+    }),
+  );
+  expectRejected(
+    "groceries",
+    raw(["W60WW"], { "business-type": ["corner-shop"] }),
+    /allowed: retailersSupermarketsHypermarkets, retailersOther/,
+  );
+  expectRejected(
+    "groceries",
+    raw(["W60WW"], { rating: ["excellent"] }),
+    /allowed: veryGood/,
+  );
 });
 
 Deno.test("limit must be an integer in range", () => {
@@ -206,7 +268,7 @@ Deno.test("flood-risk validates the api version", () => {
   expectRejected(
     "flood-risk",
     raw(["W60WW"], { "api-version": ["3"] }),
-    /must be 1 or 2/,
+    /must be one of: 1, 2/,
   );
 });
 
@@ -217,6 +279,20 @@ Deno.test("council-tax requires a plausible address", () => {
   );
   expectRejected("council-tax", raw([]), /exactly one <address>/);
   expectRejected("council-tax", raw(["x"]), /full property address/);
+});
+
+Deno.test("council-tax rejects an address that would rewrite the request", () => {
+  // The address is the last path segment, so these would turn the tail of it
+  // into query parameters or another segment.
+  for (
+    const address of [
+      "Flat 1?, Invermead Close, London",
+      "Flat 1#2, Invermead Close, London",
+      "Flat 1/2, Invermead Close, London",
+    ]
+  ) {
+    expectRejected("council-tax", raw([address]), /cannot contain \?, # or \//);
+  }
 });
 
 Deno.test("planning validates filters and ranges", () => {

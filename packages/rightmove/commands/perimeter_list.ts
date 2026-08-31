@@ -12,7 +12,7 @@ import {
   listSavedPerimeters,
   type SavedPerimeter,
 } from "../lib/saved_perimeter.ts";
-import { encoder } from "@hometool/misc/encoding";
+import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({
@@ -23,7 +23,7 @@ const argsSchema = z
       error: "perimeter-list does not take positional arguments",
     }),
   })
-  .transform(({ options }) => ({ asGeoJson: options.geojson }));
+  .transform(({ options }) => ({ asGeoJson: options.geojson ?? false }));
 
 function toFeatureCollection(
   perimeters: readonly SavedPerimeter[],
@@ -74,9 +74,7 @@ ${exitCodesHelp}`,
     const output = args.asGeoJson
       ? toFeatureCollection(perimeters)
       : perimeters;
-    await stdout.write(
-      encoder.encode(JSON.stringify(output, null, 2) + "\n"),
-    );
+    await writeJson(stdout, output);
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

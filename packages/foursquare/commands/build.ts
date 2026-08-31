@@ -1,13 +1,10 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
+import { CliError, describeError } from "@hometool/cli/error";
 import { dirname } from "@std/path";
 import { z } from "zod";
-import { encoder } from "@hometool/misc/encoding";
-import {
-  envHelp,
-  envSchema,
-  exitCodesHelp,
-  NO_INDEX_LOCATION,
-} from "../lib/env.ts";
+import { writeJson, writeText } from "@hometool/misc/encoding";
+import { envHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
+import { resolveIndexPath } from "../lib/load_index.ts";
 import {
   buildIndex,
   encodeIndex,
@@ -64,7 +61,7 @@ const argsSchema = z
       inputs: options.input,
       countries,
       index: options.index,
-      includeClosed: options["include-closed"],
+      includeClosed: options["include-closed"] ?? false,
     };
   });
 
@@ -97,7 +94,7 @@ commands never rebuild it, so a query can never turn into a download.
 Get the source data first — it is ~10.6 GB of parquet across 25 files,
 Apache 2.0, at s3://fsq-os-places-us-east-1/release/dt=.../places/parquet
 (also mirrored on Hugging Face). Only the columns this index carries are
-read, so the untouched ones — including the WKB geometry — never leave
+read, so the untouched ones — including the WKB geometry — never leave the disk.
 
 ${envHelp}
 
@@ -105,25 +102,16 @@ ${exitCodesHelp}`,
   argsSchema,
   envSchema,
   async run({ args, env, signal, stdout, stderr }) {
-    const indexPath = args.index ?? env.defaultIndexPath;
-    if (indexPath === undefined) {
-      await stderr.write(encoder.encode(`error: ${NO_INDEX_LOCATION}\n`));
-      return 1;
-    }
+    const indexPath = resolveIndexPath(args.index, env);
     const countries = new Set(args.countries);
     const records: PlaceRecord[] = [];
     for (const input of args.inputs) {
-      if (signal.aborted) {
-        throw signal.reason;
-      }
       const kept = await readPlaces(input, {
         countries,
         includeClosed: args.includeClosed,
         signal,
       });
-      await stderr.write(
-        encoder.encode(`${input}: kept ${kept.length}\n`),
-      );
+      await writeText(stderr, `${input}: kept ${kept.length}\n`);
       // pushed one at a time: spreading a country's worth of places as
       // arguments overflows the call stack
       for (const place of kept) {
@@ -131,33 +119,35 @@ ${exitCodesHelp}`,
       }
     }
     if (records.length === 0) {
-      await stderr.write(
-        encoder.encode(
-          `error: no places matched ${args.countries.join(", ")}\n`,
-        ),
+      throw new CliError(
+        `no places matched ${
+          args.countries.join(", ")
+        } — check the --country codes against the input files`,
       );
-      return 1;
     }
     const index = buildIndex(records, args.countries, new Date().toISOString());
     const bytes = encodeIndex(index);
-    await Deno.mkdir(dirname(indexPath), { recursive: true });
-    await Deno.writeFile(indexPath, bytes, { signal });
-    await stdout.write(
-      encoder.encode(
-        JSON.stringify(
-          {
-            index: indexPath,
-            places: index.count,
-            countries: index.countries,
-            categories: index.categories.length,
-            cells: index.cellIds.length,
-            bytes: bytes.length,
-          },
-          null,
-          2,
-        ) + "\n",
-      ),
-    );
+    try {
+      await Deno.mkdir(dirname(indexPath), { recursive: true });
+      await Deno.writeFile(indexPath, bytes, { signal });
+    } catch (error: unknown) {
+      // An interrupt is not a write failure: let it surface as one.
+      if (signal.aborted) {
+        throw error;
+      }
+      throw new CliError(
+        `could not write the index at ${indexPath}: ${describeError(error)}`,
+        { cause: error },
+      );
+    }
+    await writeJson(stdout, {
+      index: indexPath,
+      places: index.count,
+      countries: index.countries,
+      categories: index.categories.length,
+      cells: index.cellIds.length,
+      bytes: bytes.length,
+    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

@@ -1,7 +1,13 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { regionSelectionSchema, resolveRegionInputs } from "@hometool/geojson";
+import {
+  regionHelp,
+  regionOption,
+  regionOptionDescriptor,
+  type RegionSelection,
+  resolveRegionInputs,
+} from "@hometool/geojson";
 import { z } from "zod";
-import { encoder } from "@hometool/misc/encoding";
+import { writeJson } from "@hometool/misc/encoding";
 import {
   clientFromEnv,
   envHelp,
@@ -11,7 +17,7 @@ import {
 import {
   locationFormsHelp,
   type LocationSpecifier,
-  parseLocationSpecifier,
+  locationSpecifierSchema,
   radiusAppliesTo,
   resolveLocationIdentifiers,
 } from "../lib/location.ts";
@@ -25,20 +31,18 @@ import {
   perimeterToPolylines,
   userDefinedAreaIdentifier,
 } from "../lib/perimeter.ts";
+import type { RightmoveClient } from "../lib/http.ts";
 import {
-  fetchSearchPages,
   mergeSearchResults,
   SEARCH_PAGE_SIZE,
+  searchAllAreas,
   type SearchFilters,
 } from "../lib/property_search_api.ts";
-import type { SearchResponse } from "../lib/schemas.ts";
 import {
-  channels,
   filterOptionDescriptors,
   filterOptionSchemas,
-  parseChannelFilters,
+  parseChannelOptions,
   radii,
-  regionOptionDescriptor,
   sortTypes,
   toSearchFilters,
 } from "../lib/search_options.ts";
@@ -47,74 +51,78 @@ const argsSchema = z
   .object({
     options: z.strictObject({
       ...filterOptionSchemas,
-      location: stringOption("location"),
-      region: z.array(regionSelectionSchema).optional(),
+      location: stringOption("location").pipe(
+        locationSpecifierSchema.optional(),
+      ),
+      region: regionOption("region"),
       radius: numberChoiceOption("radius", radii),
       sort: enumOption("sort", ["price-asc", "price-desc", "newest", "oldest"]),
-      page: integerOption("page"),
-      pages: integerOption("pages"),
+      page: integerOption("page", { min: 1 }),
+      pages: integerOption("pages", { min: 1 }),
     }),
     positionals: z.tuple([], {
       error: "search does not take positional arguments",
     }),
   })
   .transform(({ options }, ctx) => {
-    const regions = options.region ?? [];
-    if ((options.location === undefined) === (regions.length === 0)) {
+    const { location, region: regions } = options;
+    if (location !== undefined && regions.length > 0) {
       ctx.addIssue({
         code: "custom",
         path: ["options"],
-        message: "provide either --location or one or more --region options",
+        message:
+          "provide either --location or --region options, not both: a search covers one area or the other",
       });
       return z.NEVER;
     }
-    let specifier: LocationSpecifier | undefined;
-    if (options.location !== undefined) {
-      try {
-        specifier = parseLocationSpecifier(options.location);
-      } catch (error) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["options", "location"],
-          message: error instanceof Error ? error.message : String(error),
-        });
-        return z.NEVER;
-      }
-    }
-    const page = options.page ?? 1;
-    const pages = options.pages ?? 1;
-    if (page < 1 || pages < 1) {
+    if (location === undefined && regions.length === 0) {
       ctx.addIssue({
         code: "custom",
         path: ["options"],
-        message: "options --page and --pages must be at least 1",
+        message: "provide --location, or one or more --region options",
       });
       return z.NEVER;
     }
-    const channelFilters = parseChannelFilters(options);
-    if (!channelFilters.success) {
-      for (const issue of channelFilters.error.issues) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["options", ...issue.path.map(String)],
-          message: issue.message,
-        });
-      }
+    const channelOptions = parseChannelOptions(options, ctx);
+    if (channelOptions === undefined) {
       return z.NEVER;
     }
-    return {
-      specifier,
-      regions,
-      channel: channels[options.channel ?? "buy"],
+    const filters: SearchFilters = {
+      ...toSearchFilters(options, channelOptions),
       sortType: options.sort === undefined
         ? undefined
         : sortTypes[options.sort],
+      radius: location !== undefined && radiusAppliesTo(location)
+        ? options.radius
+        : undefined,
+    };
+    return {
+      location,
+      regions,
       radius: options.radius,
-      page,
-      pages,
-      filters: toSearchFilters(options, channelFilters.data),
+      page: options.page ?? 1,
+      pages: options.pages ?? 1,
+      filters,
     };
   });
+
+async function areaIdentifiers(
+  args: {
+    location: LocationSpecifier | undefined;
+    regions: RegionSelection[];
+    radius: number | undefined;
+  },
+  client: RightmoveClient,
+  signal: AbortSignal,
+): Promise<string[]> {
+  if (args.location !== undefined) {
+    return await resolveLocationIdentifiers(args.location, client, args.radius);
+  }
+  const { regions } = await resolveRegionInputs(args.regions, signal);
+  return regions
+    .flatMap((region) => perimeterToPolylines(region.geometry))
+    .map(userDefinedAreaIdentifier);
+}
 
 export const search = {
   description: "Search Rightmove listings in a location, region or circle",
@@ -154,8 +162,7 @@ results are aggregated and de-duplicated, so a saved perimeter or several
 listings per polygon; resultCount sums the per-polygon totals and
 totalPages is reported only for single-polygon searches.
 
-Region files must be GeoJSON FeatureCollections whose features each carry
-a unique id; add #id to pick one when a file holds several.
+${regionHelp}
 
 ${envHelp}
 
@@ -164,43 +171,17 @@ ${exitCodesHelp}`,
   envSchema,
   async run({ args, env, signal, stdout }) {
     const client = clientFromEnv(env, signal);
-    const filters: SearchFilters = {
-      ...args.filters,
-      sortType: args.sortType,
-    };
-    let identifiers: string[];
-    if (args.specifier !== undefined) {
-      identifiers = await resolveLocationIdentifiers(
-        args.specifier,
-        client,
-        args.radius,
-      );
-      if (radiusAppliesTo(args.specifier)) {
-        filters.radius = args.radius;
-      }
-    } else {
-      const { regions } = await resolveRegionInputs(args.regions, signal);
-      identifiers = regions
-        .flatMap((region) => perimeterToPolylines(region.geometry))
-        .map(userDefinedAreaIdentifier);
-    }
-    const pages: SearchResponse[] = [];
-    let resultCount = 0;
-    for (const identifier of identifiers) {
-      const fetched = await fetchSearchPages(
-        client,
-        identifier,
-        args.channel,
-        args.page,
-        args.pages,
-        filters,
-      );
-      pages.push(...fetched);
-      resultCount += fetched[0]?.resultCount ?? 0;
-    }
-    const output = {
+    const identifiers = await areaIdentifiers(args, client, signal);
+    const { pages, resultCount } = await searchAllAreas(
+      client,
+      identifiers,
+      args.page,
+      args.pages,
+      args.filters,
+    );
+    await writeJson(stdout, {
       resultCount,
-      channel: args.channel,
+      channel: args.filters.channel,
       page: args.page,
       pagesFetched: pages.length,
       pageSize: SEARCH_PAGE_SIZE,
@@ -209,10 +190,7 @@ ${exitCodesHelp}`,
         : undefined,
       locations: identifiers,
       properties: mergeSearchResults(pages),
-    };
-    await stdout.write(
-      encoder.encode(JSON.stringify(output, null, 2) + "\n"),
-    );
+    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

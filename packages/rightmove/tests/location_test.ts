@@ -1,73 +1,91 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals } from "@std/assert";
 import {
   circlePolyline,
-  parseLocationSpecifier,
+  type LocationSpecifier,
+  locationSpecifierSchema,
   radiusAppliesTo,
   resolveLocationIdentifiers,
 } from "../lib/location.ts";
 import { decodePolyline } from "../lib/polyline.ts";
 import { fixture, mockClient } from "./helpers.ts";
 
-Deno.test("parseLocationSpecifier understands every documented form", () => {
-  assertEquals(parseLocationSpecifier("region:274"), {
+function parseLocation(specifier: string): LocationSpecifier {
+  return locationSpecifierSchema.parse(specifier);
+}
+
+function reason(specifier: string): string {
+  const parsed = locationSpecifierSchema.safeParse(specifier);
+  if (parsed.success) {
+    throw new Error(`expected "${specifier}" to be rejected`);
+  }
+  return parsed.error.issues[0]?.message ?? "";
+}
+
+Deno.test("the location schema understands every documented form", () => {
+  assertEquals(parseLocation("region:274"), {
     kind: "typed",
     type: "REGION",
     id: "274",
   });
-  assertEquals(parseLocationSpecifier("station:1703"), {
+  assertEquals(parseLocation("station:1703"), {
     kind: "typed",
     type: "STATION",
     id: "1703",
   });
-  assertEquals(parseLocationSpecifier("saved-perimeter:10828774"), {
+  assertEquals(parseLocation("saved-perimeter:10828774"), {
     kind: "saved-id",
     id: 10828774,
   });
-  assertEquals(parseLocationSpecifier("saved-perimeter:lakes"), {
+  assertEquals(parseLocation("saved-perimeter:lakes"), {
     kind: "saved-name",
     name: "lakes",
   });
-  assertEquals(parseLocationSpecifier("point:0.1218,52.2053"), {
+  assertEquals(parseLocation("point:0.1218,52.2053"), {
     kind: "point",
     longitude: 0.1218,
     latitude: 52.2053,
   });
-  assertEquals(parseLocationSpecifier("REGION^274"), {
+  assertEquals(parseLocation("REGION^274"), {
     kind: "identifier",
     identifier: "REGION^274",
   });
 });
 
-Deno.test("parseLocationSpecifier rejects malformed input", () => {
-  assertThrows(() => parseLocationSpecifier("cambridge"), Error, "specifier");
-  assertThrows(() => parseLocationSpecifier("point:52.2"), Error, "longitude");
-  assertThrows(
-    () => parseLocationSpecifier("point:200,52"),
-    Error,
-    "coordinate ranges",
+Deno.test("the location schema names what is wrong with a bad value", () => {
+  assertEquals(
+    reason("cambridge"),
+    'location "cambridge" is not a <form>:<value> specifier or raw TYPE^ID identifier',
   );
-  assertThrows(() => parseLocationSpecifier("saved-perimeter:"), Error, "id");
-  assertThrows(() => parseLocationSpecifier("region:abc"), Error, "form");
+  assertEquals(
+    reason("point:52.2"),
+    'point: requires <longitude>,<latitude>, got "52.2"',
+  );
+  assertEquals(
+    reason("point:200,52"),
+    "point:200,52 is outside valid coordinate ranges",
+  );
+  assertEquals(
+    reason("saved-perimeter:"),
+    "saved-perimeter: requires a name or id",
+  );
+  assertEquals(
+    reason("region:abc").startsWith('unrecognised location form "region:"'),
+    true,
+  );
 });
 
 Deno.test("radius applies to typed locations but not perimeters", () => {
-  assertEquals(radiusAppliesTo(parseLocationSpecifier("region:274")), true);
-  assertEquals(radiusAppliesTo(parseLocationSpecifier("REGION^274")), true);
-  assertEquals(
-    radiusAppliesTo(parseLocationSpecifier("saved-perimeter:1")),
-    false,
-  );
-  assertEquals(
-    radiusAppliesTo(parseLocationSpecifier("point:0,52")),
-    false,
-  );
+  assertEquals(radiusAppliesTo(parseLocation("region:274")), true);
+  assertEquals(radiusAppliesTo(parseLocation("REGION^274")), true);
+  assertEquals(radiusAppliesTo(parseLocation("saved-perimeter:1")), false);
+  assertEquals(radiusAppliesTo(parseLocation("point:0,52")), false);
 });
 
 Deno.test("typed, raw and saved-id specifiers resolve without auth", async () => {
   const client = mockClient(() => new Response("{}"));
   assertEquals(
     await resolveLocationIdentifiers(
-      parseLocationSpecifier("region:274"),
+      parseLocation("region:274"),
       client,
       undefined,
     ),
@@ -75,7 +93,7 @@ Deno.test("typed, raw and saved-id specifiers resolve without auth", async () =>
   );
   assertEquals(
     await resolveLocationIdentifiers(
-      parseLocationSpecifier("saved-perimeter:10828774"),
+      parseLocation("saved-perimeter:10828774"),
       client,
       undefined,
     ),
@@ -90,7 +108,7 @@ Deno.test("saved-perimeter names resolve to one identifier per part", async () =
   );
   assertEquals(
     await resolveLocationIdentifiers(
-      parseLocationSpecifier("saved-perimeter:lakes"),
+      parseLocation("saved-perimeter:lakes"),
       client,
       undefined,
     ),
@@ -101,7 +119,7 @@ Deno.test("saved-perimeter names resolve to one identifier per part", async () =
 Deno.test("point resolves to a circle of the requested radius", async () => {
   const client = mockClient(() => new Response("{}"));
   const [identifier] = await resolveLocationIdentifiers(
-    parseLocationSpecifier("point:0.1218,52.2053"),
+    parseLocation("point:0.1218,52.2053"),
     client,
     3,
   );

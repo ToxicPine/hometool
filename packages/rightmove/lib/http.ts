@@ -1,22 +1,16 @@
 import type { z } from "zod";
+import { CliError, describeError } from "@hometool/cli/error";
 
-// @hometool/cli exits with an error's `exitCode` when it carries one.
-export const EXIT_FAILURE = 1;
 export const EXIT_AUTH = 3;
 export const EXIT_NOT_FOUND = 4;
 
-export class RightmoveError extends Error {
-  readonly status?: number;
-  readonly exitCode: number;
-
+export class RightmoveError extends CliError {
   constructor(
     message: string,
-    details: { status?: number; exitCode?: number } = {},
+    options: { exitCode?: number; cause?: unknown } = {},
   ) {
-    super(message);
+    super(message, options);
     this.name = "RightmoveError";
-    this.status = details.status;
-    this.exitCode = details.exitCode ?? EXIT_FAILURE;
   }
 }
 
@@ -33,14 +27,22 @@ export async function request(
   client: RightmoveClient,
   url: URL,
   accept: string,
-  init?: { method: string; body?: string },
+  // Every endpoint that takes an init is a write, and Rightmove's writes are
+  // all POSTs — spelling the verb out keeps the same-site headers below from
+  // riding along on a request that only reads.
+  init?: { method: "POST"; body?: string },
 ): Promise<Response> {
   const fetchImpl = client.fetchImpl ?? fetch;
   const headers: Record<string, string> = {
     accept,
     "user-agent": client.userAgent,
-    cookie: client.cookie,
   };
+  // The session cookie belongs to the main site only: the typeahead origin
+  // does not need it, and both origins are configurable, so a misdirected
+  // base URL must not receive a live credential.
+  if (url.origin === new URL(client.baseUrl).origin) {
+    headers.cookie = client.cookie;
+  }
   if (init !== undefined) {
     // mutating endpoints reject requests without a same-site origin/referer
     headers.origin = client.baseUrl;
@@ -56,19 +58,18 @@ export async function request(
       headers,
       signal: client.signal,
     });
-  } catch (error) {
+  } catch (error: unknown) {
     if (client.signal.aborted) {
       throw client.signal.reason;
     }
     throw new RightmoveError(
-      `request to ${url.host} failed: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `request to ${url.host} failed: ${describeError(error)}`,
+      { cause: error },
     );
   }
 }
 
-export async function expectAuthorized(response: Response): Promise<void> {
+async function expectAuthorized(response: Response): Promise<void> {
   if (response.status === 401 || response.status === 403) {
     await failResponse(
       response,
@@ -85,10 +86,7 @@ export async function failResponse(
   details: { exitCode?: number } = {},
 ): Promise<never> {
   await response.body?.cancel();
-  throw new RightmoveError(message, {
-    status: response.status,
-    exitCode: details.exitCode,
-  });
+  throw new RightmoveError(message, { exitCode: details.exitCode });
 }
 
 export async function expectOk(
@@ -103,6 +101,18 @@ export async function expectOk(
   }
 }
 
+/**
+ * The check every signed-in endpoint needs: an expired cookie is reported as
+ * one rather than as whatever status the endpoint chose for it.
+ */
+export async function expectSuccess(
+  response: Response,
+  action: string,
+): Promise<void> {
+  await expectAuthorized(response);
+  await expectOk(response, action);
+}
+
 export async function parseJsonResponse<Schema extends z.ZodType>(
   response: Response,
   schema: Schema,
@@ -111,10 +121,10 @@ export async function parseJsonResponse<Schema extends z.ZodType>(
   let body: unknown;
   try {
     body = await response.json();
-  } catch {
+  } catch (error: unknown) {
     throw new RightmoveError(
       `Rightmove returned a malformed ${subject} response`,
-      { status: response.status },
+      { cause: error },
     );
   }
   const parsed = schema.safeParse(body);
@@ -123,7 +133,6 @@ export async function parseJsonResponse<Schema extends z.ZodType>(
       `Rightmove returned an unexpected ${subject} shape: ${
         parsed.error.issues[0]?.message ?? "unknown issue"
       }`,
-      { status: response.status },
     );
   }
   return parsed.data;

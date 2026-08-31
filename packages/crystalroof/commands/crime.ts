@@ -3,186 +3,167 @@ import type { CommandDescriptor } from "@hometool/cli/command";
 import * as client from "@crystalroof-client/generated/client.ts";
 import { CrimeHistoricalCrimeRatesByPostcodeV1GetParams } from "@crystalroof-client/generated/schemas/crimeHistoricalCrimeRatesByPostcodeV1GetParams.zod.ts";
 import { CrimeMonthlyCrimesByPostcodeV1GetParams } from "@crystalroof-client/generated/schemas/crimeMonthlyCrimesByPostcodeV1GetParams.zod.ts";
-import { CrimeMonthlyCrimesByRadiusV1GetParams } from "@crystalroof-client/generated/schemas/crimeMonthlyCrimesByRadiusV1GetParams.zod.ts";
+import {
+  CrimeMonthlyCrimesByRadiusV1GetParams,
+  crimeMonthlyCrimesByRadiusV1GetParamsRadiusMax,
+  crimeMonthlyCrimesByRadiusV1GetParamsRadiusMin,
+} from "@crystalroof-client/generated/schemas/crimeMonthlyCrimesByRadiusV1GetParams.zod.ts";
 import { CrimeRateByPostcodeV1GetParams } from "@crystalroof-client/generated/schemas/crimeRateByPostcodeV1GetParams.zod.ts";
 import {
   callAndEmit,
   environmentHelp,
   envSchema,
+  exitCodesHelp,
+  type GeneratedOperation,
   locationArgumentHelp,
+  type QueryParams,
 } from "../lib/api.ts";
 import {
-  enumValues,
-  integerValue,
-  maybe,
-  rawOptions,
-  singleValue,
-  toggle,
-} from "../lib/args.ts";
-import { locationSchema } from "../lib/location.ts";
+  flagOption,
+  generatedEnumOption,
+  generatedEnumValues,
+  givenParams,
+  locationPositional,
+  rangedIntegerOption,
+  stringOption,
+} from "../lib/options.ts";
 
-const rateAreaTypes = enumValues(
-  CrimeRateByPostcodeV1GetParams.shape.area_type,
-);
-const historyAreaTypes = enumValues(
-  CrimeHistoricalCrimeRatesByPostcodeV1GetParams.shape.area_type,
-);
-const monthlyMonths = enumValues(
+const monthlyMonths = generatedEnumValues(
   CrimeMonthlyCrimesByPostcodeV1GetParams.shape.month,
 );
-const nearbyMonths = enumValues(
+const nearbyMonths = generatedEnumValues(
   CrimeMonthlyCrimesByRadiusV1GetParams.shape.month,
 );
 
-function areaTypeSchema(allowed: readonly string[]) {
-  return maybe(
-    z.enum(allowed),
-    `option --area-type must be one of: ${allowed.join(", ")}`,
+function currentMonth(): string {
+  return new Date().toISOString().slice(0, 7);
+}
+
+function monthOption(allowed: readonly string[]) {
+  // allowed[0] is "latest"; the rest run newest to oldest. The vendored enum
+  // is frozen at codegen time, so months published after its newest entry must
+  // still pass: check the form and the two ends that cannot move — the oldest
+  // month the API has, and the month we are in — and let the server own the
+  // moving boundary in between.
+  const oldest = allowed.at(-1) ?? "";
+  return stringOption("month").refine(
+    (month) =>
+      month === undefined || month === "latest" ||
+      (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month >= oldest &&
+        month <= currentMonth()),
+    {
+      error:
+        `option --month must be "latest" or a month in YYYY-MM format from ${oldest} up to the current month`,
+    },
   );
 }
 
-function monthSchema(allowed: readonly string[]) {
-  // allowed[0] is "latest"; the rest run newest to oldest.
-  const message =
-    `option --month must be "latest" or a month in YYYY-MM format between ${
+function monthOptionDescriptor(allowed: readonly string[]) {
+  return {
+    aliases: ["m"],
+    value: "<YYYY-MM>",
+    description: `Month to report, or "latest"; data reaches back to ${
       allowed.at(-1)
-    } and ${allowed[1]}`;
-  return maybe(
-    z.string().refine((month) => allowed.includes(month), { error: message }),
-    message,
-  );
+    } (default: latest)`,
+  };
 }
 
-const crimeRateArgsSchema = z
-  .object({
-    options: rawOptions(["area-type"]),
-    positionals: z.tuple([z.string()], {
-      error: "expected exactly one <location> argument",
-    }),
-  })
-  .transform(({ options, positionals }, ctx) => ({
-    location: positionals[0],
-    areaType: singleValue(options["area-type"], "area-type", ctx),
-  }))
-  .pipe(z.object({
-    location: locationSchema,
-    areaType: areaTypeSchema(rateAreaTypes),
-  }));
+interface AreaRatesSpec<Params extends QueryParams> {
+  readonly description: string;
+  readonly operation: GeneratedOperation<Params>;
+  /** Statistical areas the method publishes, finest first. */
+  readonly areaTypes: readonly string[];
+}
 
-export const crimeRate = {
+/**
+ * Crime rates for the statistical area around a location: the current picture
+ * and the historical one are the same command with a different method behind
+ * them.
+ */
+function areaRatesCommand<Params extends QueryParams>(
+  spec: AreaRatesSpec<Params>,
+) {
+  const argsSchema = z
+    .object({
+      options: z.strictObject({
+        "area-type": generatedEnumOption("area-type", spec.areaTypes),
+      }),
+      positionals: locationPositional,
+    })
+    .transform(({ options, positionals }) => ({
+      location: positionals[0],
+      areaType: options["area-type"],
+    }));
+
+  return {
+    description: spec.description,
+    options: {
+      "area-type": {
+        aliases: ["a"],
+        value: "<area>",
+        description: `Area to report on: ${
+          spec.areaTypes.join(", ")
+        } (default: ${spec.areaTypes[0]})`,
+      },
+    },
+    help: `${locationArgumentHelp}
+
+${environmentHelp}
+
+${exitCodesHelp}`,
+    argsSchema,
+    envSchema,
+    async run(context) {
+      const { location, areaType } = context.args;
+      return await callAndEmit(
+        context,
+        (options) =>
+          spec.operation(
+            location,
+            givenParams({ area_type: areaType }),
+            options,
+          ),
+      );
+    },
+  } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;
+}
+
+export const crimeRate = areaRatesCommand({
   description:
     "Crime rates by type, area ratings and comparison with the national picture",
-  options: {
-    "area-type": {
-      aliases: ["a"],
-      value: "<area>",
-      description: `Area to report on: ${rateAreaTypes.join(", ")} (default: ${
-        rateAreaTypes[0]
-      })`,
-    },
-  },
-  help: `${locationArgumentHelp}
+  operation: client.crimeRateByPostcodeV1Get,
+  areaTypes: generatedEnumValues(
+    CrimeRateByPostcodeV1GetParams.shape.area_type,
+  ),
+});
 
-${environmentHelp}`,
-  argsSchema: crimeRateArgsSchema,
-  envSchema,
-  async run(context) {
-    const { location, areaType } = context.args;
-    return await callAndEmit(
-      context,
-      (options) =>
-        client.crimeRateByPostcodeV1Get(
-          location,
-          areaType === undefined
-            ? undefined
-            : CrimeRateByPostcodeV1GetParams.parse({ area_type: areaType }),
-          options,
-        ),
-    );
-  },
-} satisfies CommandDescriptor<typeof crimeRateArgsSchema, typeof envSchema>;
-
-const crimeHistoryArgsSchema = z
-  .object({
-    options: rawOptions(["area-type"]),
-    positionals: z.tuple([z.string()], {
-      error: "expected exactly one <location> argument",
-    }),
-  })
-  .transform(({ options, positionals }, ctx) => ({
-    location: positionals[0],
-    areaType: singleValue(options["area-type"], "area-type", ctx),
-  }))
-  .pipe(z.object({
-    location: locationSchema,
-    areaType: areaTypeSchema(historyAreaTypes),
-  }));
-
-export const crimeHistory = {
+export const crimeHistory = areaRatesCommand({
   description: "Historical annual crime rates, in total and by crime type",
-  options: {
-    "area-type": {
-      aliases: ["a"],
-      value: "<area>",
-      description: `Area to report on: ${
-        historyAreaTypes.join(", ")
-      } (default: ${historyAreaTypes[0]})`,
-    },
-  },
-  help: `${locationArgumentHelp}
-
-${environmentHelp}`,
-  argsSchema: crimeHistoryArgsSchema,
-  envSchema,
-  async run(context) {
-    const { location, areaType } = context.args;
-    return await callAndEmit(
-      context,
-      (options) =>
-        client.crimeHistoricalCrimeRatesByPostcodeV1Get(
-          location,
-          areaType === undefined
-            ? undefined
-            : CrimeHistoricalCrimeRatesByPostcodeV1GetParams.parse({
-              area_type: areaType,
-            }),
-          options,
-        ),
-    );
-  },
-} satisfies CommandDescriptor<typeof crimeHistoryArgsSchema, typeof envSchema>;
+  operation: client.crimeHistoricalCrimeRatesByPostcodeV1Get,
+  areaTypes: generatedEnumValues(
+    CrimeHistoricalCrimeRatesByPostcodeV1GetParams.shape.area_type,
+  ),
+});
 
 const crimeMonthlyArgsSchema = z
   .object({
-    options: rawOptions(["month"]),
-    positionals: z.tuple([z.string()], {
-      error: "expected exactly one <location> argument",
-    }),
+    options: z.strictObject({ month: monthOption(monthlyMonths) }),
+    positionals: locationPositional,
   })
-  .transform(({ options, positionals }, ctx) => ({
+  .transform(({ options, positionals }) => ({
     location: positionals[0],
-    month: singleValue(options.month, "month", ctx),
-  }))
-  .pipe(z.object({
-    location: locationSchema,
-    month: monthSchema(monthlyMonths),
+    month: options.month,
   }));
 
 export const crimeMonthly = {
   description:
     "Crimes recorded in one month in the LSOA around a location, by type",
-  options: {
-    month: {
-      aliases: ["m"],
-      value: "<YYYY-MM>",
-      description: `Month to report, or "latest"; data reaches back to ${
-        monthlyMonths.at(-1)
-      } (default: latest)`,
-    },
-  },
+  options: { month: monthOptionDescriptor(monthlyMonths) },
   help: `${locationArgumentHelp}
 
-${environmentHelp}`,
+${environmentHelp}
+
+${exitCodesHelp}`,
   argsSchema: crimeMonthlyArgsSchema,
   envSchema,
   async run(context) {
@@ -192,9 +173,7 @@ ${environmentHelp}`,
       (options) =>
         client.crimeMonthlyCrimesByPostcodeV1Get(
           location,
-          month === undefined
-            ? undefined
-            : CrimeMonthlyCrimesByPostcodeV1GetParams.parse({ month }),
+          givenParams({ month }),
           options,
         ),
     );
@@ -203,22 +182,21 @@ ${environmentHelp}`,
 
 const crimeNearbyArgsSchema = z
   .object({
-    options: rawOptions(["radius", "month", "counts-only"]),
-    positionals: z.tuple([z.string()], {
-      error: "expected exactly one <location> argument",
+    options: z.strictObject({
+      radius: rangedIntegerOption("radius", {
+        min: crimeMonthlyCrimesByRadiusV1GetParamsRadiusMin,
+        max: crimeMonthlyCrimesByRadiusV1GetParamsRadiusMax,
+      }),
+      month: monthOption(nearbyMonths),
+      "counts-only": flagOption("counts-only"),
     }),
+    positionals: locationPositional,
   })
-  .transform(({ options, positionals }, ctx) => ({
+  .transform(({ options, positionals }) => ({
     location: positionals[0],
-    radius: integerValue(options.radius, "radius", ctx, { min: 0, max: 3500 }),
-    month: singleValue(options.month, "month", ctx),
-    countsOnly: toggle(options["counts-only"], "counts-only", ctx),
-  }))
-  .pipe(z.object({
-    location: locationSchema,
-    radius: maybe(z.number()),
-    month: monthSchema(nearbyMonths),
-    countsOnly: z.boolean(),
+    radius: options.radius,
+    month: options.month,
+    countsOnly: options["counts-only"] ?? false,
   }));
 
 export const crimeNearby = {
@@ -229,37 +207,29 @@ export const crimeNearby = {
       aliases: ["r"],
       value: "<metres>",
       description:
-        "Radius around the location, 0 to 3500 metres (default: 1609, one mile)",
+        `Radius around the location, ${crimeMonthlyCrimesByRadiusV1GetParamsRadiusMin} to ${crimeMonthlyCrimesByRadiusV1GetParamsRadiusMax} metres (default: 1609, one mile)`,
     },
-    month: {
-      aliases: ["m"],
-      value: "<YYYY-MM>",
-      description: `Month to report, or "latest"; data reaches back to ${
-        nearbyMonths.at(-1)
-      } (default: latest)`,
-    },
+    month: monthOptionDescriptor(nearbyMonths),
     "counts-only": {
+      value: "[true|false]",
       description: "Return only counts per crime type, not individual crimes",
     },
   },
   help: `${locationArgumentHelp}
 
-${environmentHelp}`,
+${environmentHelp}
+
+${exitCodesHelp}`,
   argsSchema: crimeNearbyArgsSchema,
   envSchema,
   async run(context) {
     const { location, radius, month, countsOnly } = context.args;
-    const params = {
-      ...(radius === undefined ? {} : { radius }),
-      ...(month === undefined ? {} : { month }),
-      ...(countsOnly ? { counts_only: true } : {}),
-    };
     return await callAndEmit(
       context,
       (options) =>
         client.crimeMonthlyCrimesByRadiusV1Get(
           location,
-          CrimeMonthlyCrimesByRadiusV1GetParams.partial().parse(params),
+          givenParams({ radius, month, counts_only: countsOnly }),
           options,
         ),
     );

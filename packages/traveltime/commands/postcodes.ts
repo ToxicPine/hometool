@@ -4,33 +4,45 @@ import {
   timeFilterPostcodeDistricts,
   timeFilterPostcodes,
   timeFilterPostcodeSectors,
-} from "../../../clients/traveltime/generated/client.ts";
-import { RequestTimeFilterPostcodeDistrictsProperty } from "../../../clients/traveltime/generated/schemas/requestTimeFilterPostcodeDistrictsProperty.zod.ts";
-import { RequestTimeFilterPostcodesProperty } from "../../../clients/traveltime/generated/schemas/requestTimeFilterPostcodesProperty.zod.ts";
-import { TimeFilterPostcodeDistrictsBody } from "../../../clients/traveltime/generated/schemas/timeFilterPostcodeDistrictsBody.zod.ts";
-import { TimeFilterPostcodesBody } from "../../../clients/traveltime/generated/schemas/timeFilterPostcodesBody.zod.ts";
-import { TimeFilterPostcodeSectorsBody } from "../../../clients/traveltime/generated/schemas/timeFilterPostcodeSectorsBody.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
-import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
-import { readRequestBody, writeJson } from "../lib/io.ts";
+} from "@traveltime-client/generated/client.ts";
+import { RequestTimeFilterPostcodeDistrictsProperty } from "@traveltime-client/generated/schemas/requestTimeFilterPostcodeDistrictsProperty.zod.ts";
+import { RequestTimeFilterPostcodesProperty } from "@traveltime-client/generated/schemas/requestTimeFilterPostcodesProperty.zod.ts";
 import {
+  TimeFilterPostcodeDistrictsBody,
+  timeFilterPostcodeDistrictsBodyDepartureSearchesItemTravelTimeMax,
+} from "@traveltime-client/generated/schemas/timeFilterPostcodeDistrictsBody.zod.ts";
+import { TimeFilterPostcodesBody } from "@traveltime-client/generated/schemas/timeFilterPostcodesBody.zod.ts";
+import { TimeFilterPostcodeSectorsBody } from "@traveltime-client/generated/schemas/timeFilterPostcodeSectorsBody.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
+import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
+import { writeJson } from "@hometool/misc/encoding";
+import {
+  type Coordinates,
   coordsValue,
   fullModes,
-  rejectWithRequest,
   repeatableOption,
-  resolveDirection,
+  requireAll,
+  resolveTimedSearch,
   stringOption,
   thresholdValue,
+  type TimedSearch,
   timeValue,
+  travelTimeHelp,
   travelTimeValue,
 } from "../lib/options.ts";
 
-function commonShape(propertySchema: z.ZodType<string, string>) {
+// All three endpoints share the postcode search cap; districts and sectors
+// additionally take the share of postcodes that must be reachable.
+const MAX_TRAVEL_TIME =
+  timeFilterPostcodeDistrictsBodyDepartureSearchesItemTravelTimeMax;
+const DEFAULT_THRESHOLD = 0.1;
+
+function searchShape(propertySchema: z.ZodType<string, string>) {
   return {
     from: stringOption("from").pipe(coordsValue.optional()),
     to: stringOption("to").pipe(coordsValue.optional()),
     "travel-time": stringOption("travel-time").pipe(
-      travelTimeValue(14400).optional(),
+      travelTimeValue(MAX_TRAVEL_TIME).optional(),
     ),
     mode: stringOption("mode").pipe(fullModes.optional()),
     depart: stringOption("depart").pipe(timeValue.optional()),
@@ -38,63 +50,41 @@ function commonShape(propertySchema: z.ZodType<string, string>) {
     property: repeatableOption("property").pipe(
       z.array(propertySchema),
     ),
-    request: stringOption("request"),
   };
 }
 
-interface CommonOptions {
-  from?: { lat: number; lng: number };
-  to?: { lat: number; lng: number };
+interface SearchOptions {
+  from?: Coordinates;
+  to?: Coordinates;
   "travel-time"?: number;
   mode?: z.output<typeof fullModes>;
   depart?: string;
   arrive?: string;
   property: string[];
-  request?: string;
-  threshold?: number;
 }
 
-function transformCommon(options: CommonOptions, ctx: z.core.$RefinementCtx) {
-  if (options.request !== undefined) {
-    if (
-      !rejectWithRequest(ctx, [
-        ["--from", options.from !== undefined],
-        ["--to", options.to !== undefined],
-        ["--travel-time", options["travel-time"] !== undefined],
-        ["--mode", options.mode !== undefined],
-        ["--depart", options.depart !== undefined],
-        ["--arrive", options.arrive !== undefined],
-        ["--property", options.property.length > 0],
-        ["--threshold", options.threshold !== undefined],
-      ])
-    ) {
-      return z.NEVER;
-    }
-    return { kind: "request" as const, source: options.request };
-  }
-  const search = resolveDirection(options, ctx);
-  if (options["travel-time"] === undefined) {
-    ctx.addIssue({
-      code: "custom",
-      message: "missing required option --travel-time",
-    });
-  }
-  if (options.mode === undefined) {
-    ctx.addIssue({ code: "custom", message: "missing required option --mode" });
-  }
-  if (
-    search === undefined || options["travel-time"] === undefined ||
-    options.mode === undefined
-  ) {
-    return z.NEVER;
+interface PostcodeSearch {
+  search: TimedSearch<Coordinates>;
+  travelTime: number;
+  mode: string;
+  properties: string[];
+}
+
+/** The search all three endpoints take, or undefined once ctx has the why. */
+function resolveSearch(
+  options: SearchOptions,
+  ctx: z.core.$RefinementCtx,
+): PostcodeSearch | undefined {
+  const search = resolveTimedSearch(options, ctx);
+  const complete = requireAll(options, ctx, ["travel-time", "mode"]);
+  if (search === undefined || !complete) {
+    return undefined;
   }
   return {
-    kind: "search" as const,
     search,
     travelTime: options["travel-time"],
     mode: options.mode,
     properties: options.property,
-    threshold: options.threshold,
   };
 }
 
@@ -104,48 +94,48 @@ const noPositionals = z.tuple([], {
 
 const postcodesArgsSchema = z
   .object({
-    options: z.strictObject(commonShape(RequestTimeFilterPostcodesProperty)),
+    options: z.strictObject(searchShape(RequestTimeFilterPostcodesProperty)),
     positionals: noPositionals,
   })
-  .transform(({ options }, ctx) => transformCommon(options, ctx));
+  .transform(({ options }, ctx) => resolveSearch(options, ctx) ?? z.NEVER);
 
 const districtSectorArgsSchema = z
   .object({
     options: z.strictObject({
-      ...commonShape(RequestTimeFilterPostcodeDistrictsProperty),
+      ...searchShape(RequestTimeFilterPostcodeDistrictsProperty),
       threshold: stringOption("threshold").pipe(thresholdValue.optional()),
     }),
     positionals: noPositionals,
   })
-  .transform(({ options }, ctx) => transformCommon(options, ctx));
-
-type SearchArgs = Extract<
-  ReturnType<typeof transformCommon>,
-  { kind: "search" }
->;
+  .transform(({ options }, ctx) => {
+    const resolved = resolveSearch(options, ctx);
+    return resolved === undefined ? z.NEVER : {
+      ...resolved,
+      threshold: options.threshold ?? DEFAULT_THRESHOLD,
+    };
+  });
 
 function buildSearchBody(
-  args: SearchArgs,
+  args: PostcodeSearch & { threshold?: number },
   commandName: string,
   defaultProperties: readonly string[],
-): Record<string, unknown> {
-  const search: Record<string, unknown> = {
+) {
+  const { search } = args;
+  const searchBody = {
     id: commandName,
-    coords: args.search.point,
+    coords: search.point,
     transportation: { type: args.mode },
     travel_time: args.travelTime,
     properties: args.properties.length > 0
       ? args.properties
       : [...defaultProperties],
-    [args.search.direction === "departure" ? "departure_time" : "arrival_time"]:
-      args.search.time,
+    ...(args.threshold === undefined
+      ? {}
+      : { reachable_postcodes_threshold: args.threshold }),
   };
-  if (args.threshold !== undefined) {
-    search.reachable_postcodes_threshold = args.threshold;
-  }
-  return args.search.direction === "departure"
-    ? { departure_searches: [search] }
-    : { arrival_searches: [search] };
+  return search.direction === "departure"
+    ? { departure_searches: [{ ...searchBody, departure_time: search.time }] }
+    : { arrival_searches: [{ ...searchBody, arrival_time: search.time }] };
 }
 
 const commonOptions = {
@@ -161,7 +151,7 @@ const commonOptions = {
   },
   "travel-time": {
     value: "<duration>",
-    description: "Maximum travel time (60s to 4h), e.g. 1800, 45m or 2h",
+    description: travelTimeHelp(MAX_TRAVEL_TIME),
   },
   mode: {
     aliases: ["m"],
@@ -181,11 +171,6 @@ const commonOptions = {
   },
 } as const;
 
-const commonHelpNotes =
-  `Note: write --from=<lat,lng> (equals form) when the latitude is negative.
-
-${ENV_HELP}`;
-
 export const postcodesCommand = {
   description:
     "UK postcodes reachable within a travel time (time-filter/postcodes)",
@@ -198,38 +183,33 @@ export const postcodesCommand = {
         RequestTimeFilterPostcodesProperty.options.join(", ")
       }); repeatable, default travel_time`,
     },
-    request: {
-      aliases: ["r"],
-      value: "<file>",
-      description:
-        'Full time-filter/postcodes request body as JSON; "-" reads stdin',
-    },
   },
   help:
     `Lists the UK postcodes reachable within --travel-time of a point (UK only).
 Without --depart or --arrive the search uses the current time.
 
-Use --request for multi-search bodies (POST /v4/time-filter/postcodes). See
-https://docs.traveltime.com/api/reference/postcode-search for the body format.
+Uses POST /v4/time-filter/postcodes. See
+https://docs.traveltime.com/api/reference/postcode-search.
 
 Example:
   traveltime postcodes --from 51.507,-0.128 --mode public_transport --travel-time 20m
 
-${commonHelpNotes}`,
+${ENV_HELP}
+
+${EXIT_CODES_HELP}`,
   argsSchema: postcodesArgsSchema,
   envSchema,
-  async run({ args, env, signal, stdin, stdout }) {
+  async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const body = validateRequest(
       TimeFilterPostcodesBody,
-      args.kind === "request"
-        ? await readRequestBody(args.source, stdin, signal)
-        : buildSearchBody(args, "postcodes", ["travel_time"]),
+      buildSearchBody(args, "postcodes", ["travel_time"]),
     );
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => timeFilterPostcodes(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof postcodesArgsSchema, typeof envSchema>;
 
@@ -245,56 +225,44 @@ const districtSectorOptions = {
   threshold: {
     value: "<share>",
     description:
-      "Share (0 to 1) of postcodes that must be reachable to count; default 0.1",
+      `Share (0 to 1) of postcodes that must be reachable to count; default ${DEFAULT_THRESHOLD}`,
   },
 } as const;
 
 export const postcodeDistrictsCommand = {
   description:
     "UK postcode districts reachable within a travel time (time-filter/postcode-districts)",
-  options: {
-    ...districtSectorOptions,
-    request: {
-      aliases: ["r"],
-      value: "<file>",
-      description:
-        'Full time-filter/postcode-districts request body as JSON; "-" reads stdin',
-    },
-  },
+  options: districtSectorOptions,
   help:
     `Lists the UK postcode districts (e.g. SE1) where at least --threshold of
 postcodes are reachable within --travel-time of a point (UK only). Without
 --depart or --arrive the search uses the current time.
 
-Use --request for multi-search bodies (POST /v4/time-filter/postcode-districts).
-See https://docs.traveltime.com/api/reference/postcode-district-filter for the
-body format.
+Uses POST /v4/time-filter/postcode-districts. See
+https://docs.traveltime.com/api/reference/postcode-district-filter.
 
 Example:
   traveltime postcode-districts --from 51.507,-0.128 --mode driving \\
       --travel-time 30m --threshold 0.25 --property coverage --property travel_time_all
 
-${commonHelpNotes}`,
+${ENV_HELP}
+
+${EXIT_CODES_HELP}`,
   argsSchema: districtSectorArgsSchema,
   envSchema,
-  async run({ args, env, signal, stdin, stdout }) {
+  async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const body = validateRequest(
       TimeFilterPostcodeDistrictsBody,
-      args.kind === "request"
-        ? await readRequestBody(args.source, stdin, signal)
-        : buildSearchBody(
-          { ...args, threshold: args.threshold ?? 0.1 },
-          "postcode-districts",
-          ["coverage"],
-        ),
+      buildSearchBody(args, "postcode-districts", ["coverage"]),
     );
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() =>
         timeFilterPostcodeDistricts(body, { signal }, fetchFn)
       ),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<
   typeof districtSectorArgsSchema,
@@ -304,47 +272,35 @@ ${commonHelpNotes}`,
 export const postcodeSectorsCommand = {
   description:
     "UK postcode sectors reachable within a travel time (time-filter/postcode-sectors)",
-  options: {
-    ...districtSectorOptions,
-    request: {
-      aliases: ["r"],
-      value: "<file>",
-      description:
-        'Full time-filter/postcode-sectors request body as JSON; "-" reads stdin',
-    },
-  },
+  options: districtSectorOptions,
   help:
     `Lists the UK postcode sectors (e.g. SE1 7) where at least --threshold of
 postcodes are reachable within --travel-time of a point (UK only). Without
 --depart or --arrive the search uses the current time.
 
-Use --request for multi-search bodies (POST /v4/time-filter/postcode-sectors).
-See https://docs.traveltime.com/api/reference/postcode-sector-filter for the
-body format.
+Uses POST /v4/time-filter/postcode-sectors. See
+https://docs.traveltime.com/api/reference/postcode-sector-filter.
 
 Example:
   traveltime postcode-sectors --to 51.507,-0.128 --mode public_transport \\
       --travel-time 45m --threshold 0.5
 
-${commonHelpNotes}`,
+${ENV_HELP}
+
+${EXIT_CODES_HELP}`,
   argsSchema: districtSectorArgsSchema,
   envSchema,
-  async run({ args, env, signal, stdin, stdout }) {
+  async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const body = validateRequest(
       TimeFilterPostcodeSectorsBody,
-      args.kind === "request"
-        ? await readRequestBody(args.source, stdin, signal)
-        : buildSearchBody(
-          { ...args, threshold: args.threshold ?? 0.1 },
-          "postcode-sectors",
-          ["coverage"],
-        ),
+      buildSearchBody(args, "postcode-sectors", ["coverage"]),
     );
-    return await writeJson(
+    await writeJson(
       stdout,
       await callApi(() => timeFilterPostcodeSectors(body, { signal }, fetchFn)),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<
   typeof districtSectorArgsSchema,

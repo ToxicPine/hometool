@@ -1,6 +1,5 @@
 import {
-  expectAuthorized,
-  expectOk,
+  expectSuccess,
   parseJsonResponse,
   request,
   type RightmoveClient,
@@ -16,20 +15,12 @@ export type { DrawnArea };
 // One polygon per "drawn area", renameable only in place, sso2 required on
 // every call. Assembled into named regions by ./saved_perimeter.ts.
 
-async function checkDrawnAreaResponse(
-  response: Response,
-  action: string,
-): Promise<void> {
-  await expectAuthorized(response);
-  await expectOk(response, action);
-}
-
 export async function listDrawnAreas(
   client: RightmoveClient,
 ): Promise<DrawnArea[]> {
   const url = new URL("/api/property-search/map/drawnAreas", client.baseUrl);
   const response = await request(client, url, "application/json");
-  await checkDrawnAreaResponse(response, "listing saved areas");
+  await expectSuccess(response, "listing saved areas");
   const parsed = await parseJsonResponse(
     response,
     drawnAreasResponseSchema,
@@ -48,7 +39,7 @@ export async function createDrawnArea(
     method: "POST",
     body: JSON.stringify({ polygons: polylines, name }),
   });
-  await checkDrawnAreaResponse(response, "saving the area");
+  await expectSuccess(response, "saving the area");
   const parsed = await parseJsonResponse(
     response,
     saveDrawnAreaResponseSchema,
@@ -70,7 +61,7 @@ export async function renameDrawnArea(
     method: "POST",
     body: JSON.stringify({ name }),
   });
-  await checkDrawnAreaResponse(response, "renaming the area");
+  await expectSuccess(response, "renaming the area");
   await response.body?.cancel();
 }
 
@@ -85,6 +76,6 @@ export async function deleteDrawnArea(
   const response = await request(client, url, "application/json", {
     method: "POST",
   });
-  await checkDrawnAreaResponse(response, "deleting the area");
+  await expectSuccess(response, "deleting the area");
   await response.body?.cancel();
 }

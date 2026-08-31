@@ -1,13 +1,35 @@
-import { z } from "zod";
+import type { z } from "zod";
+import { writeText } from "@hometool/misc/encoding";
 import type {
   CommandDescriptor,
   CommandOptionDescriptor,
   RawArgs,
 } from "./command.ts";
+import {
+  CliError,
+  describeError,
+  EXIT_FAILURE,
+  EXIT_INTERRUPTED,
+  EXIT_USAGE,
+  renderIssues,
+} from "./error.ts";
 
-const encoder = new TextEncoder();
+// A descriptor's `value` says whether the option needs one: `<lat,lng>` is
+// required, the bracketed `[true|false]` is optional, absent takes none.
+function requiresValue(descriptor: CommandOptionDescriptor | undefined) {
+  const value = descriptor?.value;
+  return value !== undefined && !value.startsWith("[");
+}
 
-function tokenize(
+/**
+ * Splits command-line tokens into option occurrences and positionals.
+ *
+ * An option that requires a value takes the next token whatever it looks
+ * like, so `--from -0.5,51.2` is one option with a negative latitude rather
+ * than two flags. Options that may go without one keep the cautious
+ * lookahead: a dash-leading token is read as the next option instead.
+ */
+export function parseArgv(
   tokens: readonly string[],
   optionDescriptors: Readonly<Record<string, CommandOptionDescriptor>>,
 ): RawArgs {
@@ -18,8 +40,8 @@ function tokenize(
       canonicalOptionNames.set(alias, name);
     }
   }
-  const options: Record<string, unknown[]> = {};
-  const positionals: unknown[] = [];
+  const options: Record<string, (string | true)[]> = {};
+  const positionals: string[] = [];
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
     if (token === "--") {
@@ -37,25 +59,69 @@ function tokenize(
     const values = (options[name] ??= []);
     if (eq !== -1) {
       values.push(body.slice(eq + 1));
-    } else if (
-      i + 1 < tokens.length &&
-      (!tokens[i + 1].startsWith("-") || tokens[i + 1] === "-")
-    ) {
-      values.push(tokens[++i]);
-    } else {
-      values.push(true);
+      continue;
     }
+    const next = tokens[i + 1];
+    const takesNext = next !== undefined && next !== "--" &&
+      (requiresValue(optionDescriptors[name]) || !next.startsWith("-") ||
+        next === "-");
+    values.push(takesNext ? tokens[++i] : true);
   }
   return { options, positionals };
+}
+
+/**
+ * Whether the tokens ask for help. Read before aliases are canonicalised, so
+ * a command declaring its own `h` cannot shadow it, and stopping at `--` so a
+ * literal `--help` argument stays an argument.
+ */
+export function asksForHelp(tokens: readonly string[]): boolean {
+  for (const token of tokens) {
+    if (token === "--") {
+      return false;
+    }
+    if (token === "--help" || token === "-h") {
+      return true;
+    }
+  }
+  return false;
+}
+
+function flagName(name: string): string {
+  return `${name.length === 1 ? "-" : "--"}${name}`;
+}
+
+/**
+ * Argument issues in the user's vocabulary: `options.from.1` names the second
+ * value of what they typed as `--from`, and a key the schema does not know is
+ * an option they made up.
+ */
+export function renderArgsIssues(error: z.ZodError): string {
+  return error.issues.flatMap((issue) => {
+    if (issue.code === "unrecognized_keys") {
+      return issue.keys.map((key) => `  unknown option ${flagName(key)}`);
+    }
+    const path = [...issue.path];
+    while (typeof path.at(-1) === "number") {
+      path.pop();
+    }
+    const steps = path.map(String);
+    const [first, ...rest] = steps;
+    if (first === undefined) {
+      return `  ${issue.message}`;
+    }
+    const label = first === "options" && rest.length > 0
+      ? [flagName(rest[0]), ...rest.slice(1)].join(".")
+      : steps.join(".");
+    return `  ${label}: ${issue.message}`;
+  }).join("\n");
 }
 
 function renderOptionHelp(
   options: Readonly<Record<string, CommandOptionDescriptor>>,
 ): string {
   const lines = Object.entries(options).map(([name, descriptor]) => {
-    const flags = [...descriptor.aliases ?? [], name].map((flag) =>
-      `${flag.length === 1 ? "-" : "--"}${flag}`
-    ).join(", ");
+    const flags = [...descriptor.aliases ?? [], name].map(flagName).join(", ");
     return {
       label: descriptor.value === undefined
         ? flags
@@ -72,24 +138,17 @@ function renderOptionHelp(
     ...lines.map(({ label, description }) =>
       `  ${label.padEnd(width)}  ${description}`
     ),
-    "",
-    "",
   ].join("\n");
-}
-
-function renderIssues(error: z.ZodError): string {
-  return error.issues.map((issue) =>
-    issue.path.length > 0
-      ? `  ${issue.path.map(String).join(".")}: ${issue.message}\n`
-      : `  ${issue.message}\n`
-  ).join("");
 }
 
 function renderRootHelp(
   programName: string,
   commands: Record<string, CommandDescriptor>,
 ): string {
-  const width = Math.max(...Object.keys(commands).map((name) => name.length));
+  const width = Math.max(
+    0,
+    ...Object.keys(commands).map((name) => name.length),
+  );
   return [
     `Usage: ${programName} <command> [options] [arguments]`,
     "",
@@ -108,91 +167,155 @@ function renderCommandHelp(
   name: string,
   command: CommandDescriptor,
 ): string {
-  return `Usage: ${programName} ${name} [options] [arguments]\n\n${command.description}.\n\n${
-    renderOptionHelp(command.options)
-  }${command.help}\n`;
+  const sections = [
+    `Usage: ${programName} ${name} [options] [arguments]`,
+    command.description,
+    renderOptionHelp(command.options),
+    command.help,
+  ];
+  return sections.filter((section) => section !== "").join("\n\n") + "\n";
 }
 
-async function executeCommandLine(
-  programName: string,
-  commands: Record<string, CommandDescriptor>,
-  argv: readonly string[],
-  readEnvironment: () => Record<string, string>,
-  signal: AbortSignal,
-  stdout: WritableStreamDefaultWriter<Uint8Array>,
-  stderr: WritableStreamDefaultWriter<Uint8Array>,
+/**
+ * `--help` and `-h` belong to the runner and are read before a command's own
+ * options are, so a command claiming either could never be helped.
+ */
+function reservedOptionNames(
+  options: Readonly<Record<string, CommandOptionDescriptor>>,
+): string[] {
+  return Object.entries(options)
+    .flatMap(([name, { aliases }]) => [name, ...aliases ?? []])
+    .filter((name) => name === "help" || name === "h");
+}
+
+/** How much foreign prose an error may carry to the terminal. */
+const MAX_DETAILS_LENGTH = 400;
+
+function boundDetails(details: string): string {
+  return details.length > MAX_DETAILS_LENGTH
+    ? `${details.slice(0, MAX_DETAILS_LENGTH)}…`
+    : details;
+}
+
+// The walk stops at the first link that is not a CliError: that link's own
+// message still gives context, but whatever hangs beneath it is the
+// runtime's business — a fetch failure's cause carries the raw request
+// URL, credentials included, and the chain must not follow it there.
+function causeChain(error: Error): string[] {
+  const messages: string[] = [];
+  let cause = error.cause;
+  while (cause !== undefined) {
+    if (cause instanceof CliError) {
+      messages.push(cause.message);
+      cause = cause.cause;
+      continue;
+    }
+    messages.push(describeError(cause));
+    break;
+  }
+  return messages;
+}
+
+// A CliError renders as its authored message, then the foreign detail its
+// boundary already made safe — bounded here, never re-inspected — then the
+// cause chain.
+function renderCliError(error: CliError): string {
+  return [
+    `error: ${error.message}`,
+    ...(error.details === undefined
+      ? []
+      : [`  ${boundDetails(error.details)}`]),
+    ...causeChain(error).map((message) => `  caused by: ${message}`),
+    "",
+  ].join("\n");
+}
+
+export interface CommandLine {
+  programName: string;
+  commands: Record<string, CommandDescriptor>;
+  argv: readonly string[];
+  readEnvironment: () => Record<string, string>;
+  signal: AbortSignal;
+  stdout: WritableStreamDefaultWriter<Uint8Array>;
+  stderr: WritableStreamDefaultWriter<Uint8Array>;
+}
+
+/** Runs one command line and reports its exit code, printing nothing else. */
+export async function executeCommandLine(
+  {
+    programName,
+    commands,
+    argv,
+    readEnvironment,
+    signal,
+    stdout,
+    stderr,
+  }: CommandLine,
 ): Promise<number> {
   try {
-    const commandName = z.enum(Object.keys(commands));
     const [first, ...rest] = argv;
     if (first === undefined) {
-      await stderr.write(encoder.encode(renderRootHelp(programName, commands)));
-      return 2;
+      await writeText(stderr, renderRootHelp(programName, commands));
+      return EXIT_USAGE;
     }
     if (first === "--help" || first === "-h") {
-      await stdout.write(encoder.encode(renderRootHelp(programName, commands)));
+      await writeText(stdout, renderRootHelp(programName, commands));
       return 0;
     }
-    const selected = commandName.safeParse(first);
-    if (!selected.success) {
-      await stderr.write(encoder.encode(
-        `error: invalid command\n${renderIssues(selected.error)}`,
-      ));
-      return 2;
+    if (!Object.hasOwn(commands, first)) {
+      await writeText(
+        stderr,
+        `error: unknown command "${first}"\nrun '${programName} --help' to see the commands\n`,
+      );
+      return EXIT_USAGE;
     }
-    const command = commands[selected.data];
-    if (command === undefined) {
-      throw new Error("command registry changed during execution");
+    const command = commands[first];
+    const reserved = reservedOptionNames(command.options);
+    if (reserved.length > 0) {
+      throw new Error(
+        `command ${first} claims ${
+          reserved.map(flagName).join(" and ")
+        }, which the runner reserves for help`,
+      );
     }
-    const raw = tokenize(rest, command.options);
-    if (raw.options.help !== undefined || raw.options.h !== undefined) {
-      await stdout.write(encoder.encode(
-        renderCommandHelp(programName, selected.data, command),
-      ));
+    if (asksForHelp(rest)) {
+      await writeText(stdout, renderCommandHelp(programName, first, command));
       return 0;
     }
-    const args = command.argsSchema.safeParse(raw);
+    const args = command.argsSchema.safeParse(parseArgv(rest, command.options));
     if (!args.success) {
-      await stderr.write(encoder.encode(
-        `error: invalid arguments\n${renderIssues(args.error)}`,
-      ));
-      return 2;
+      await writeText(
+        stderr,
+        `error: invalid arguments\n${renderArgsIssues(args.error)}\n`,
+      );
+      return EXIT_USAGE;
     }
     const commandEnv = command.envSchema.safeParse(readEnvironment());
     if (!commandEnv.success) {
-      await stderr.write(encoder.encode(
-        `error: invalid environment\n${renderIssues(commandEnv.error)}`,
-      ));
-      return 2;
+      await writeText(
+        stderr,
+        `error: invalid environment\n${renderIssues(commandEnv.error)}\n`,
+      );
+      return EXIT_USAGE;
     }
     return await command.run({
       args: args.data,
       env: commandEnv.data,
       signal,
-      stdin: Deno.stdin.readable,
       stdout,
       stderr,
     });
   } catch (error: unknown) {
+    if (error instanceof CliError) {
+      await writeText(stderr, renderCliError(error));
+      return error.exitCode;
+    }
     if (signal.aborted) {
-      return 130;
+      await writeText(stderr, "error: interrupted\n");
+      return EXIT_INTERRUPTED;
     }
-    if (error instanceof z.ZodError) {
-      await stderr.write(encoder.encode(
-        `error: invalid arguments\n${renderIssues(error)}`,
-      ));
-      return 2;
-    }
-    await stderr.write(
-      encoder.encode(
-        `error: ${error instanceof Error ? error.message : String(error)}\n`,
-      ),
-    );
-    const exitCode = error instanceof Error &&
-        "exitCode" in error && typeof error.exitCode === "number"
-      ? error.exitCode
-      : 1;
-    return exitCode;
+    await writeText(stderr, `error: ${describeError(error)}\n`);
+    return EXIT_FAILURE;
   }
 }
 
@@ -202,23 +325,30 @@ export async function runCli(
   readEnvironment: () => Record<string, string> = () => ({}),
 ): Promise<never> {
   const abortController = new AbortController();
-  const abortOnInterrupt = () => abortController.abort();
-  Deno.addSignalListener("SIGINT", abortOnInterrupt);
+  // Listening suppresses Deno's own SIGINT handling, so a run() that never
+  // polls the signal would be unkillable: the second interrupt is the exit.
+  const onInterrupt = () => {
+    if (abortController.signal.aborted) {
+      Deno.exit(EXIT_INTERRUPTED);
+    }
+    abortController.abort();
+  };
+  Deno.addSignalListener("SIGINT", onInterrupt);
   const stdout = Deno.stdout.writable.getWriter();
   const stderr = Deno.stderr.writable.getWriter();
   let exitCode: number;
   try {
-    exitCode = await executeCommandLine(
+    exitCode = await executeCommandLine({
       programName,
       commands,
-      Deno.args,
+      argv: Deno.args,
       readEnvironment,
-      abortController.signal,
+      signal: abortController.signal,
       stdout,
       stderr,
-    );
+    });
   } finally {
-    Deno.removeSignalListener("SIGINT", abortOnInterrupt);
+    Deno.removeSignalListener("SIGINT", onInterrupt);
     stdout.releaseLock();
     stderr.releaseLock();
   }

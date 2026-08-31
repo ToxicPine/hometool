@@ -1,6 +1,6 @@
-import type { FeatureCollection } from "geojson";
+import type { KeyedFeatureCollection } from "../src/server/geojson.server.ts";
 
-export const TEST_COLLECTION: FeatureCollection = {
+export const TEST_COLLECTION: KeyedFeatureCollection = {
   type: "FeatureCollection",
   features: [
     {

@@ -3,26 +3,34 @@ import type { CommandDescriptor } from "@hometool/cli/command";
 import {
   geocodingSearch,
   reverseGeocoding,
-} from "../../../clients/traveltime/generated/client.ts";
-import { GeocodingSearchParams } from "../../../clients/traveltime/generated/schemas/geocodingSearchParams.zod.ts";
-import { ENV_HELP, envSchema } from "../lib/env.ts";
+} from "@traveltime-client/generated/client.ts";
+import {
+  GeocodingSearchParams,
+  geocodingSearchParamsLimitMax,
+} from "@traveltime-client/generated/schemas/geocodingSearchParams.zod.ts";
+import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
-import { writeJson } from "../lib/io.ts";
+import { writeJson } from "@hometool/misc/encoding";
 import {
   boundsValue,
   coordsValue,
   flagOption,
-  integerValue,
+  rangedIntegerOption,
   repeatableOption,
   stringOption,
 } from "../lib/options.ts";
+
+const MIN_LIMIT = 1;
 
 const geocodeArgsSchema = z
   .object({
     options: z.strictObject({
       country: repeatableOption("country"),
-      limit: stringOption("limit").pipe(integerValue.optional()),
+      limit: rangedIntegerOption("limit", {
+        min: MIN_LIMIT,
+        max: geocodingSearchParamsLimitMax,
+      }),
       bounds: stringOption("bounds").pipe(boundsValue.optional()),
       "add-postcode": flagOption("add-postcode"),
       "format-name": flagOption("format-name"),
@@ -38,9 +46,9 @@ const geocodeArgsSchema = z
     countries: options.country,
     limit: options.limit,
     bounds: options.bounds,
-    addPostcode: options["add-postcode"],
-    formatName: options["format-name"],
-    excludeCountry: options["exclude-country"],
+    addPostcode: options["add-postcode"] ?? false,
+    formatName: options["format-name"] ?? false,
+    excludeCountry: options["exclude-country"] ?? false,
   }));
 
 export const geocodeCommand = {
@@ -56,7 +64,8 @@ export const geocodeCommand = {
     limit: {
       aliases: ["n"],
       value: "<count>",
-      description: "Maximum number of results (1 to 50)",
+      description:
+        `Maximum number of results (${MIN_LIMIT} to ${geocodingSearchParamsLimitMax})`,
     },
     bounds: {
       value: "<box>",
@@ -85,7 +94,9 @@ Examples:
   traveltime geocode "Main Street" --country US --limit 5
   traveltime geocode Bern --country CH --add-postcode
 
-${ENV_HELP}`,
+${ENV_HELP}
+
+${EXIT_CODES_HELP}`,
   argsSchema: geocodeArgsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {
@@ -101,12 +112,13 @@ ${ENV_HELP}`,
       ...(args.formatName ? { "format.name": true } : {}),
       ...(args.excludeCountry ? { "format.exclude.country": true } : {}),
     });
-    return await writeJson(
+    await writeJson(
       stdout,
       withFeatureIds(
         await callApi(() => geocodingSearch(params, { signal }, fetchFn)),
       ),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof geocodeArgsSchema, typeof envSchema>;
 
@@ -132,12 +144,14 @@ Returns a GeoJSON FeatureCollection describing the closest address (GET
 Example:
   traveltime geocode-reverse 51.507,-0.128
 
-${ENV_HELP}`,
+${ENV_HELP}
+
+${EXIT_CODES_HELP}`,
   argsSchema: reverseArgsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    return await writeJson(
+    await writeJson(
       stdout,
       withFeatureIds(
         await callApi(() =>
@@ -149,5 +163,6 @@ ${ENV_HELP}`,
         ),
       ),
     );
+    return 0;
   },
 } satisfies CommandDescriptor<typeof reverseArgsSchema, typeof envSchema>;

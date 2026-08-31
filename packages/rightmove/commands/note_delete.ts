@@ -7,19 +7,15 @@ import {
   exitCodesHelp,
 } from "../lib/env.ts";
 import { setPropertyNote } from "../lib/note_api.ts";
-import { encoder } from "@hometool/misc/encoding";
+import { propertyIdSchema } from "../lib/property_id.ts";
+import { writeJson } from "@hometool/misc/encoding";
 
 const argsSchema = z
   .object({
     options: z.strictObject({}),
-    positionals: z.tuple(
-      [
-        z.coerce.number().int().positive({
-          error: "property id must be a positive integer",
-        }),
-      ],
-      { error: "expected exactly one <property-id> argument" },
-    ),
+    positionals: z.tuple([propertyIdSchema], {
+      error: "expected exactly one <property-id> argument",
+    }),
   })
   .transform(({ positionals }) => ({ propertyId: positionals[0] }));
 
@@ -39,12 +35,7 @@ ${exitCodesHelp}`,
   envSchema,
   async run({ args, env, signal, stdout }) {
     await setPropertyNote(clientFromEnv(env, signal), args.propertyId, "");
-    await stdout.write(
-      encoder.encode(
-        JSON.stringify({ deleted: { propertyId: args.propertyId } }, null, 2) +
-          "\n",
-      ),
-    );
+    await writeJson(stdout, { deleted: { propertyId: args.propertyId } });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;
