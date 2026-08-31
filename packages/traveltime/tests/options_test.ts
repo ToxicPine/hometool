@@ -32,6 +32,10 @@ Deno.test("time-map accepts a departure search with durations and defaults", () 
   assertEquals(parsed.search.direction, "departure");
   assertEquals(parsed.search.point, { lat: 51.507, lng: -0.128 });
   assert(!Number.isNaN(Date.parse(parsed.search.time)), "defaults to now");
+  assertEquals(
+    parsed.id,
+    "time-map:departure:51.507,-0.128:walking:1800:now",
+  );
 });
 
 Deno.test("time-map rejects giving both --from and --to", () => {

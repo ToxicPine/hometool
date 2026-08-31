@@ -251,26 +251,6 @@ summary {
   color: #8a8a8a;
 }
 
-.legend__summary {
-  padding: 0.35rem 0.55rem 0.45rem;
-  border-top: 1px solid rgb(0 0 0 / 18%);
-  color: #666;
-  font-size: 0.66rem;
-  line-height: 1.45;
-}
-
-.legend__summary p {
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.legend__source {
-  color: #262626;
-  font-weight: 700;
-}
-
 .app-error {
   max-width: 42rem;
   margin: 0 auto;

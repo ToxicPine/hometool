@@ -39,6 +39,7 @@ const argsSchema = z
     }),
   })
   .transform(({ options }, ctx) => {
+    const requestedTime = options.depart ?? options.arrive ?? "now";
     const search = resolveTimedSearch(options, ctx);
     const complete = requireAll(options, ctx, ["travel-time", "mode"]);
     if (search === undefined || !complete) {
@@ -48,14 +49,22 @@ const argsSchema = z
       search,
       travelTime: options["travel-time"],
       mode: options.mode,
+      id: [
+        "time-map",
+        search.direction,
+        `${search.point.lat},${search.point.lng}`,
+        options.mode,
+        options["travel-time"],
+        requestedTime,
+      ].join(":"),
     };
   });
 
 type SearchArgs = z.output<typeof argsSchema>;
 
-function buildRequestBody({ search, travelTime, mode }: SearchArgs) {
+function buildRequestBody({ search, travelTime, mode, id }: SearchArgs) {
   const searchBody = {
-    id: "time-map",
+    id,
     coords: search.point,
     transportation: { type: mode },
     travel_time: travelTime,
@@ -132,7 +141,10 @@ ${EXIT_CODES_HELP}`,
     const body = buildRequestBody(args);
     await writeJson(
       stdout,
-      withFeatureIds(await callApi(() => timeMap(body, options, fetchFn))),
+      withFeatureIds(
+        await callApi(() => timeMap(body, options, fetchFn)),
+        args.id,
+      ),
     );
     return 0;
   },

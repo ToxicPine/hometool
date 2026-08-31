@@ -173,9 +173,9 @@ function createMarkerLayer(
         title: markerLabel(properties),
         icon: leaflet.divIcon({
           className: properties.cluster ? "point-cluster" : "point-dot",
-          html: properties.cluster
-            ? `<span>${properties.pointCount}</span>`
-            : undefined,
+          ...(properties.cluster
+            ? { html: `<span>${properties.pointCount}</span>` }
+            : {}),
           iconSize: [size, size],
           iconAnchor: [size / 2, size / 2],
         }),
@@ -228,7 +228,7 @@ export function MapPage({ bootstrap }: MapPageProps) {
   // an effect of state rather than a callback reaching back into the map.
   const [viewportVersion, setViewportVersion] = useState(0);
   const [mapStatus, setMapStatus] = useState("Loading map");
-  const readyStatus = bootstrap.summary.pointCount === 0
+  const readyStatus = bootstrap.pointTypes.length === 0
     ? "Map ready; no points"
     : "Map ready";
 

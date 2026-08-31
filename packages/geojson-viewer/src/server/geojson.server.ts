@@ -12,7 +12,7 @@ import {
   GeoJSONFeatureCollectionSchema,
   GeoJSONFeatureSchema,
 } from "zod-geojson";
-import { containsCoordinate, LONDON_BOUNDS } from "../shared/london.ts";
+import { LONDON_BOUNDS } from "../shared/london.ts";
 import {
   colorForPointType,
   readPointType,
@@ -177,8 +177,6 @@ export function createFeatureStore(
   const pointFeatures: PointIndexFeature[] = [];
   const polygons: PolygonSummary[] = [];
   const pointTypes = new Map<string, PointTypeSummary>();
-  let ignoredGeometryCount = 0;
-  let outOfBoundsPointCount = 0;
 
   for (const feature of collection.features) {
     const id = String(feature.id);
@@ -195,7 +193,6 @@ export function createFeatureStore(
       continue;
     }
     if (geometry.type !== "Point" && geometry.type !== "MultiPoint") {
-      ignoredGeometryCount++;
       continue;
     }
     const coordinates = geometry.type === "Point"
@@ -217,7 +214,6 @@ export function createFeatureStore(
         );
       }
       const pair: [number, number] = [coordinate[0], coordinate[1]];
-      if (!containsCoordinate(LONDON_BOUNDS, pair)) outOfBoundsPointCount++;
       pointDetails.set(pointId, {
         id: pointId,
         sourceFeatureId: id,
@@ -239,7 +235,6 @@ export function createFeatureStore(
 
   return {
     bootstrap: {
-      sourceName,
       bounds: LONDON_BOUNDS,
       polygons,
       // Commonest kind first, and the points that named no kind last: they are
@@ -250,13 +245,6 @@ export function createFeatureStore(
         right.count - left.count ||
         left.label.localeCompare(right.label)
       ),
-      summary: {
-        featureCount: collection.features.length,
-        polygonCount: polygons.length,
-        pointCount: pointFeatures.length,
-        outOfBoundsPointCount,
-        ignoredGeometryCount,
-      },
     },
     pointDetails,
     pointFeatures,

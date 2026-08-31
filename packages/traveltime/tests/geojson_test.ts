@@ -52,6 +52,33 @@ Deno.test("assigned ids are deterministic across runs", () => {
   assertEquals(ids(), ids());
 });
 
+Deno.test("a search namespace keeps independently generated maps composable", () => {
+  const first = withFeatureIds(
+    {
+      type: "FeatureCollection",
+      features: [{
+        type: "Feature",
+        properties: {},
+        geometry: polygon,
+      }],
+    },
+    "time-map:departure:51.508,-0.1281:walking:600:now",
+  );
+  const second = withFeatureIds(
+    {
+      type: "FeatureCollection",
+      features: [{
+        type: "Feature",
+        properties: {},
+        geometry: polygon,
+      }],
+    },
+    "time-map:departure:51.5117,-0.124:walking:600:now",
+  );
+
+  assertNotEquals(first.features[0].id, second.features[0].id);
+});
+
 Deno.test("a positional id already taken probes to the next free one", () => {
   const result = withFeatureIds({
     type: "FeatureCollection",

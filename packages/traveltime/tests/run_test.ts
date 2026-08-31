@@ -146,7 +146,8 @@ Deno.test("time-map posts a built search and asks for GeoJSON", async () => {
     assertEquals(request.headers.get("x-api-key"), "test-api-key");
     assertEquals(request.body, {
       departure_searches: [{
-        id: "time-map",
+        id:
+          "time-map:departure:51.507,-0.128:walking:1800:2026-09-01T08:30:00Z",
         coords: { lat: 51.507, lng: -0.128 },
         transportation: { type: "walking" },
         travel_time: 1800,
@@ -184,7 +185,7 @@ Deno.test("time-map supports an arrival search with an extended mode", async () 
     assertEquals(request.headers.get("x-application-id"), "test-app-id");
     assertEquals(request.body, {
       arrival_searches: [{
-        id: "time-map",
+        id: "time-map:arrival:51.507,-0.128:bus:2700:2026-09-01T09:00:00Z",
         coords: { lat: 51.507, lng: -0.128 },
         transportation: { type: "bus" },
         travel_time: 2700,

@@ -26,10 +26,12 @@ vi.mock("leaflet", () => {
     cleared: number;
     added: unknown[];
   }> = [];
+  const divIcons: unknown[] = [];
   const chain = { addTo: () => chain, removeFrom: () => chain };
   return {
     __markers: markers,
     __geoJSONLayers: geoJSONLayers,
+    __divIcons: divIcons,
     latLngBounds: () => ({ getCenter: () => [51.5, -0.1] }),
     point: () => ({}),
     map: () => ({
@@ -51,7 +53,10 @@ vi.mock("leaflet", () => {
     }),
     control: { zoom: () => chain },
     tileLayer: () => chain,
-    divIcon: (options: unknown) => options,
+    divIcon: (options: unknown) => {
+      divIcons.push(options);
+      return options;
+    },
     marker: (): FakeMarker => {
       const marker: FakeMarker = {
         handlers: new Map(),
@@ -99,20 +104,13 @@ vi.mock("leaflet", () => {
 const leafletMock = await import("leaflet") as unknown as {
   __markers: Array<{ handlers: Map<string, () => void> }>;
   __geoJSONLayers: Array<{ cleared: number; added: unknown[] }>;
+  __divIcons: unknown[];
 };
 
 const BOOTSTRAP: MapBootstrap = {
-  sourceName: "fixture.geojson",
   bounds: [-0.51, 51.28, 0.33, 51.7],
   polygons: [],
   pointTypes: [{ label: "station", color: "#1cb0ba", count: 1 }],
-  summary: {
-    featureCount: 1,
-    polygonCount: 0,
-    pointCount: 1,
-    outOfBoundsPointCount: 0,
-    ignoredGeometryCount: 0,
-  },
 };
 
 const VIEWPORT_PAYLOAD = {
@@ -147,6 +145,7 @@ describe("map lifecycle", () => {
   beforeEach(() => {
     leafletMock.__markers.length = 0;
     leafletMock.__geoJSONLayers.length = 0;
+    leafletMock.__divIcons.length = 0;
   });
 
   afterEach(() => {
@@ -176,6 +175,18 @@ describe("map lifecycle", () => {
     }
   });
 
+  it("leaves individual marker icons empty instead of rendering undefined", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(Response.json(VIEWPORT_PAYLOAD))),
+    );
+
+    render(<MapPage bootstrap={BOOTSTRAP} />);
+
+    await waitFor(() => expect(leafletMock.__markers.length).toBe(1));
+    expect(leafletMock.__divIcons.at(-1)).not.toHaveProperty("html");
+  });
+
   it("clears a failed selection so clicking the marker again retries", async () => {
     const detailResponses = [
       new Response(JSON.stringify({ error: "boom" }), { status: 500 }),
@@ -184,9 +195,11 @@ describe("map lifecycle", () => {
     const fetchMock = vi.fn((input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes("/api/points/")) {
-        return Promise.resolve(detailResponses.shift() ?? new Response("", {
-          status: 404,
-        }));
+        return Promise.resolve(
+          detailResponses.shift() ?? new Response("", {
+            status: 404,
+          }),
+        );
       }
       return Promise.resolve(Response.json(VIEWPORT_PAYLOAD));
     });

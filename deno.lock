@@ -1960,12 +1960,6 @@
           "npm:hyparquet@^1.29.2"
         ]
       },
-      "packages/rightmove": {
-        "dependencies": [
-          "jsr:@std/async@1",
-          "npm:devalue@^5.6.1"
-        ]
-      },
       "packages/geojson-ops": {
         "dependencies": [
           "npm:@turf/boolean-point-in-polygon@^7.4.0",
@@ -1989,6 +1983,8 @@
             "npm:@types/react@19.2.0",
             "npm:@types/supercluster@7.1.3",
             "npm:@vitejs/plugin-react@6.0.1",
+            "npm:eslint-plugin-react-hooks@^6.1.1",
+            "npm:eslint@^9.39.5",
             "npm:jsdom@27.0.0",
             "npm:leaflet@1.9.4",
             "npm:nitro@3.0.260610-beta",
@@ -1998,6 +1994,7 @@
             "npm:sonner@2.0.8",
             "npm:supercluster@8.0.1",
             "npm:tsx@4.20.5",
+            "npm:typescript-eslint@^8.68.0",
             "npm:typescript@6.0.2",
             "npm:vite@8.2.2",
             "npm:vitest@4.1.11",
@@ -2005,6 +2002,12 @@
             "npm:zod@4.4.3"
           ]
         }
+      },
+      "packages/rightmove": {
+        "dependencies": [
+          "jsr:@std/async@1",
+          "npm:devalue@^5.6.1"
+        ]
       }
     }
   }

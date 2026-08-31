@@ -27,13 +27,6 @@ describe("GeoJSON file validation", () => {
     );
     const store = createFeatureStore(collection, "fixture.geojson");
 
-    expect(store.bootstrap.summary).toEqual({
-      featureCount: 4,
-      polygonCount: 1,
-      pointCount: 3,
-      outOfBoundsPointCount: 0,
-      ignoredGeometryCount: 0,
-    });
     expect(store.pointDetails.get("near-a")?.properties).toEqual({
       address: "1 Test Street",
       type: "property",
@@ -95,7 +88,7 @@ describe("GeoJSON file validation", () => {
     );
   });
 
-  it("counts the features the map cannot reach or draw", () => {
+  it("indexes points outside London and skips unsupported geometry", () => {
     const store = createFeatureStore({
       type: "FeatureCollection",
       features: [
@@ -110,13 +103,10 @@ describe("GeoJSON file validation", () => {
       ],
     });
 
-    expect(store.bootstrap.summary).toEqual({
-      featureCount: 3,
-      polygonCount: 0,
-      pointCount: 2,
-      outOfBoundsPointCount: 1,
-      ignoredGeometryCount: 1,
-    });
+    expect(store.pointDetails.has("in-london")).toBe(true);
+    expect(store.pointDetails.has("in-birmingham")).toBe(true);
+    expect(store.pointDetails.has("a-route")).toBe(false);
+    expect(store.pointFeatures).toHaveLength(2);
   });
 
   it("falls back to the unique feature ID when a polygon has no semantic name", () => {

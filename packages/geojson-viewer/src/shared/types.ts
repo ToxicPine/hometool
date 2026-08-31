@@ -31,20 +31,9 @@ export interface PointTypeSummary {
 }
 
 export interface MapBootstrap {
-  sourceName: string;
   bounds: Bounds;
   polygons: PolygonSummary[];
   pointTypes: PointTypeSummary[];
-  /** What the file held, including the parts the map cannot show. */
-  summary: {
-    featureCount: number;
-    polygonCount: number;
-    pointCount: number;
-    /** Points the London clamp puts out of reach; still counted in the legend. */
-    outOfBoundsPointCount: number;
-    /** Features whose geometry is neither a point nor an area, e.g. a LineString. */
-    ignoredGeometryCount: number;
-  };
 }
 
 export interface ViewportPointProperties {

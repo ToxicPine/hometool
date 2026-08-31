@@ -68,31 +68,6 @@ describe("essential accessible interactions", () => {
     expect(onTogglePointType).toHaveBeenCalledWith("");
   });
 
-  it("accounts for the whole file, including what the map cannot show", () => {
-    const bootstrap = bootstrapOf();
-    render(
-      <Legend
-        bootstrap={{
-          ...bootstrap,
-          summary: {
-            ...bootstrap.summary,
-            outOfBoundsPointCount: 2,
-            ignoredGeometryCount: 1,
-          },
-        }}
-        hiddenPolygonIds={new Set()}
-        hiddenPointTypes={new Set()}
-        onTogglePolygon={vi.fn()}
-        onTogglePointType={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText("fixture.geojson")).toBeTruthy();
-    expect(screen.getByText("4 features · 1 area · 3 points")).toBeTruthy();
-    expect(screen.getByText("not shown: 2 outside London, 1 unsupported"))
-      .toBeTruthy();
-  });
-
   it("opens point metadata as a labelled dialog and restores focus on close", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();

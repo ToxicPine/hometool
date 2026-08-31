@@ -36,9 +36,6 @@ any other geometry — a `LineString`, say — is counted and skipped. Each
 coordinate of a `MultiPoint` becomes its own point, numbered
 `<feature id>:point:<n>`.
 
-None of that is silent: the legend's footer names the input file and accounts
-for the whole of it, out-of-bounds and undrawable features included.
-
 ## Checks
 
 ```sh
