@@ -2,7 +2,7 @@ import type { CommandDescriptor } from "@hometool/cli/command";
 import { CliError, describeError } from "@hometool/cli/error";
 import { dirname } from "@std/path";
 import { z } from "zod";
-import { writeJson, writeText } from "@hometool/misc/encoding";
+import { writeText } from "@hometool/misc/encoding";
 import { envHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import { resolveIndexPath } from "../lib/load_index.ts";
 import {
@@ -91,17 +91,15 @@ export const build = {
 packed index sorted by location. Run it once per data refresh: the other
 commands never rebuild it, so a query can never turn into a download.
 
-Get the source data first — it is ~10.6 GB of parquet across 25 files,
-Apache 2.0, at s3://fsq-os-places-us-east-1/release/dt=.../places/parquet
-(also mirrored on Hugging Face). Only the columns this index carries are
-read, so the untouched ones — including the WKB geometry — never leave the disk.
+Get a country-filtered Parquet file first with 'foursquare download'. Only the
+columns this index carries are read, so any others never enter the index.
 
 ${envHelp}
 
 ${exitCodesHelp}`,
   argsSchema,
   envSchema,
-  async run({ args, env, signal, stdout, stderr }) {
+  async run({ args, env, signal, stderr }) {
     const indexPath = resolveIndexPath(args.index, env);
     const countries = new Set(args.countries);
     const records: PlaceRecord[] = [];
@@ -140,14 +138,6 @@ ${exitCodesHelp}`,
         { cause: error },
       );
     }
-    await writeJson(stdout, {
-      index: indexPath,
-      places: index.count,
-      countries: index.countries,
-      categories: index.categories.length,
-      cells: index.cellIds.length,
-      bytes: bytes.length,
-    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

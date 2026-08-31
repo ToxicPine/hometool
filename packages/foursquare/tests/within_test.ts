@@ -28,9 +28,18 @@ const london = square("region", -0.2, 51.4, 0.3);
 async function runWithin(
   options: Record<string, unknown[]>,
   outputFile: string,
-): Promise<{ notes: string; output: Record<string, unknown> }> {
+): Promise<{
+  notes: string;
+  stdout: string;
+  output: Record<string, unknown>;
+}> {
   const notes: string[] = [];
-  const stdout = new WritableStream<Uint8Array>({ write() {} }).getWriter();
+  const output: string[] = [];
+  const stdout = new WritableStream<Uint8Array>({
+    write(chunk) {
+      output.push(new TextDecoder().decode(chunk));
+    },
+  }).getWriter();
   const stderr = new WritableStream<Uint8Array>({
     write(chunk) {
       notes.push(new TextDecoder().decode(chunk));
@@ -46,6 +55,7 @@ async function runWithin(
   assertEquals(code, 0);
   return {
     notes: notes.join(""),
+    stdout: output.join(""),
     output: JSON.parse(await Deno.readTextFile(outputFile)),
   };
 }
@@ -85,6 +95,7 @@ Deno.test("a rerun refreshes the places it owns and leaves the rest alone", asyn
       "home",
       "region",
     ]);
+    assertEquals(first.stdout, "");
     assertEquals(first.output.sources, [{ name: "my regions" }]);
 
     // The output is the input second time round, which is the whole point of
@@ -170,4 +181,16 @@ Deno.test("a category the index has never heard of is a usage error", async () =
     );
     assertEquals(error.exitCode, EXIT_USAGE);
   });
+});
+
+Deno.test("a comma in a category name is not treated as a separator", () => {
+  const category = "Cafe, Coffee, and Tea House";
+  const args = within.argsSchema.parse({
+    options: { region: ["region.geojson#area"], category: [category] },
+    positionals: ["out.geojson"],
+  });
+  assertEquals(
+    args.categories,
+    [category],
+  );
 });

@@ -13,7 +13,7 @@ import {
 } from "@hometool/geojson";
 import type { MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
-import { writeJson, writeText } from "@hometool/misc/encoding";
+import { writeText } from "@hometool/misc/encoding";
 import { envHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import {
   hasAnyCategory,
@@ -25,7 +25,7 @@ import {
 import { loadIndex } from "../lib/load_index.ts";
 import { toDegrees } from "../lib/grid.ts";
 import { matchesCategory, topLevelCategory } from "../lib/category.ts";
-import { commaListOption, stringOption } from "@hometool/misc/options";
+import { repeatableOption, stringOption } from "@hometool/misc/options";
 import { contains, preparePolygon } from "../lib/polygon.ts";
 
 const FEATURE_ID_PREFIX = "fsq:";
@@ -34,7 +34,7 @@ const argsSchema = z
   .object({
     options: z.strictObject({
       region: regionOption("region"),
-      category: commaListOption("category"),
+      category: repeatableOption("category"),
       index: stringOption("index"),
     }),
     positionals: z.tuple([z.string()], {
@@ -185,13 +185,13 @@ ${envHelp}
 ${exitCodesHelp}`,
   argsSchema,
   envSchema,
-  async run({ args, env, signal, stdout, stderr }) {
-    const { indexPath, index } = await loadIndex(args.index, env);
+  async run({ args, env, signal, stderr }) {
+    const { index } = await loadIndex(args.index, env);
     const { files, regions } = await resolveRegionInputs(args.regions, signal);
     const collections = files.map(({ collection }) => collection);
     requireUniqueFeatureIds(collections);
 
-    const { candidates, places } = placesWithin(
+    const { places } = placesWithin(
       index,
       regions.map((region) => region.geometry),
       matchingCategoryIds(index, args.categories),
@@ -213,14 +213,6 @@ ${exitCodesHelp}`,
       features,
       signal,
     );
-    await writeJson(stdout, {
-      index: indexPath,
-      indexed: index.count,
-      candidates,
-      places: places.length,
-      regions: regions.length,
-      outputFile: args.outputFile,
-    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

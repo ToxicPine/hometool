@@ -31,6 +31,10 @@ pubs, shops, entertainment and other places can indicate how lively an area is
 without checking every property against every venue. Foursquare can run before
 or after Rightmove because both retain the existing contents.
 
+`foursquare download` queries FSQ OS Places for selected countries and writes an
+intermediate Parquet file for `foursquare build`; see
+`packages/foursquare/README.md` for setup.
+
 `crystalroof` checks a postcode, coordinate or property for crime, schools,
 flood risk, broadband, planning and area statistics. It works for early area
 comparisons or later checks on shortlisted homes.
