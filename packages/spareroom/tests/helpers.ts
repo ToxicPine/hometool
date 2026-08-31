@@ -50,6 +50,10 @@ export interface FakeSpareroom {
   /** The myemailreply form posts received, decoded. */
   sentReplies: Record<string, string>[];
   searchesCreated: URL[];
+  /** Stateless map searches received by the JSON API. */
+  mapSearches: URL[];
+  /** Server-side map-search copies created for saving. */
+  copiedSearches: URL[];
   shutdown(): Promise<void>;
 }
 
@@ -62,6 +66,9 @@ export function fakeSpareroom(): FakeSpareroom {
   const sentMessages: Record<string, string>[] = [];
   const sentReplies: Record<string, string>[] = [];
   const searchesCreated: URL[] = [];
+  const mapSearches: URL[] = [];
+  const copiedSearches: URL[] = [];
+  const copiedLocations = new Map<string, Record<string, unknown>>();
   const server = Deno.serve(
     { hostname: "127.0.0.1", port: 0, onListen: () => {} },
     async (request) => {
@@ -78,7 +85,27 @@ export function fakeSpareroom(): FakeSpareroom {
           headers: { location: target },
         });
       }
+      if (pathname === "/flatshare/search_copy_n_edit.pl") {
+        copiedSearches.push(url);
+        const searchId = String(nextSearchId++);
+        copiedLocations.set(searchId, {
+          latitude: searchParams.get("latitude"),
+          longitude: searchParams.get("longitude"),
+          latitude_delta: searchParams.get("latitude_delta"),
+          longitude_delta: searchParams.get("longitude_delta"),
+          gs_ids: [],
+        });
+        return new Response(null, {
+          status: 302,
+          headers: {
+            location: `/flatshare/?search_id=${searchId}&sort_by=`,
+          },
+        });
+      }
       if (pathname === "/flatshares" || pathname === "/flatmates") {
+        if (searchParams.get("search_id") === null) {
+          mapSearches.push(url);
+        }
         const results = searchResponse.results.filter((
           { advert_id }: { advert_id: string },
         ) => listingIds.includes(advert_id));
@@ -86,6 +113,13 @@ export function fakeSpareroom(): FakeSpareroom {
           ...searchResponse,
           count: results.length,
           results,
+          ...(copiedLocations.has(searchParams.get("search_id") ?? "")
+            ? {
+              location_info: copiedLocations.get(
+                searchParams.get("search_id") ?? "",
+              ),
+            }
+            : {}),
         });
       }
       if (pathname === "/flatshare/savesearch.pl") {
@@ -195,6 +229,8 @@ export function fakeSpareroom(): FakeSpareroom {
     sentMessages,
     sentReplies,
     searchesCreated,
+    mapSearches,
+    copiedSearches,
     shutdown: () => server.shutdown(),
   };
 }

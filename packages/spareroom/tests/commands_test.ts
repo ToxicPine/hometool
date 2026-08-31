@@ -4,7 +4,8 @@ import { messageSend } from "../commands/message_send.ts";
 import { savedSearchCreate } from "../commands/saved_search_create.ts";
 import { savedSearchDelete } from "../commands/saved_search_delete.ts";
 import { search } from "../commands/search.ts";
-import { searchMap } from "../commands/search_map.ts";
+import { listingToFeature, searchMap } from "../commands/search_map.ts";
+import { listingSummarySchema } from "../lib/schemas.ts";
 import { fakeSpareroom, runCommand } from "./helpers.ts";
 
 Deno.test("search creates the search and prints the merged page", async () => {
@@ -48,6 +49,24 @@ const regionFile = {
     },
   ],
 };
+
+Deno.test("search-map points preserve SpareRoom listing metadata", () => {
+  const listing = listingSummarySchema.parse({
+    advert_id: "123",
+    ad_type: "offered",
+    accom_type: "Double room",
+    property_type: "Flat",
+    latitude: "51.5",
+    longitude: "-0.1",
+    api_field_added_later: "kept",
+  });
+  const properties = listingToFeature(listing)?.properties;
+  assertEquals(properties?.type, "Room");
+  assertEquals(properties?.ad_type, "offered");
+  assertEquals(properties?.accom_type, "Double room");
+  assertEquals(properties?.property_type, "Flat");
+  assertEquals(properties?.api_field_added_later, "kept");
+});
 
 Deno.test("search-map keeps only listings inside the region", async () => {
   const spareroom = fakeSpareroom();
@@ -94,6 +113,50 @@ Deno.test("search-map refuses people searches", async () => {
     assertEquals(parsed.success, false);
   } finally {
     await spareroom.shutdown();
+  }
+});
+
+Deno.test("search-map saves disjoint boxes as one named group", async () => {
+  const spareroom = fakeSpareroom();
+  const dir = await Deno.makeTempDir();
+  try {
+    const regionPath = `${dir}/region.geojson`;
+    const outputPath = `${dir}/out.geojson`;
+    await Deno.writeTextFile(
+      regionPath,
+      JSON.stringify({
+        type: "FeatureCollection",
+        features: [{
+          type: "Feature",
+          id: "islands",
+          properties: {},
+          geometry: {
+            type: "MultiPolygon",
+            coordinates: [
+              [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]],
+              [[[9, 9], [10, 9], [10, 10], [9, 10], [9, 9]]],
+            ],
+          },
+        }],
+      }),
+    );
+    const run = await runCommand(
+      searchMap,
+      spareroom,
+      { region: [regionPath], "save-as": ["commute"] },
+      [outputPath],
+    );
+    assertEquals(run.code, 0);
+    assertEquals(spareroom.mapSearches.length, 2);
+    assertEquals(spareroom.searchesCreated.length, 1);
+    assertEquals(spareroom.copiedSearches.length, 2);
+    assertEquals(
+      spareroom.savedSearches.map(({ search_name }) => search_name),
+      ["commute/1", "commute/2"],
+    );
+  } finally {
+    await spareroom.shutdown();
+    await Deno.remove(dir, { recursive: true });
   }
 });
 
@@ -155,6 +218,35 @@ Deno.test("saved-search-delete removes by name", async () => {
     ]);
     assertEquals(run.code, 0);
     assertEquals(spareroom.savedSearches.length, 0);
+  } finally {
+    await spareroom.shutdown();
+  }
+});
+
+Deno.test("saved-search-delete removes every part of a map-search group", async () => {
+  const spareroom = fakeSpareroom();
+  try {
+    spareroom.savedSearches.push(
+      {
+        search_id: "201",
+        search_name: "commute/1",
+        search_type: "offered",
+        where: "map box 1",
+        daily_email_alerts_activated: "N",
+        instant_email_alerts_activated: "N",
+      },
+      {
+        search_id: "202",
+        search_name: "commute/2",
+        search_type: "offered",
+        where: "map box 2",
+        daily_email_alerts_activated: "N",
+        instant_email_alerts_activated: "N",
+      },
+    );
+    const run = await runCommand(savedSearchDelete, spareroom, {}, ["commute"]);
+    assertEquals(run.code, 0);
+    assertEquals(spareroom.savedSearches, []);
   } finally {
     await spareroom.shutdown();
   }

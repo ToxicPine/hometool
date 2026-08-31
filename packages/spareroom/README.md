@@ -21,8 +21,12 @@ deno run --allow-env --allow-net --allow-read --allow-write packages/spareroom/m
 
 Run with `--help` to list commands, or `<command> --help` for command usage.
 
-SpareRoom has no polygon search: `search-map` searches the bounding box around
-each selected GeoJSON region and keeps only the listings that fall inside it, so
-isochrones and other polygons work the same way they do with the rightmove
-package. Location searches (`search`, `saved-search-create`) take a named area,
-station or postcode plus an optional `--miles-from-max` radius instead.
+SpareRoom has no polygon search: `search-map` adaptively covers each selected
+GeoJSON region with a bounded number of boxes and keeps only the listings that
+fall inside it. Disjoint and irregular isochrones therefore avoid searching one
+large mostly-empty box; `--box-coverage` and `--max-boxes` control the trade-off
+between tight coverage and request count. With `--save-as`, generated boxes are
+stored as `<name>/1`, `<name>/2`, and so on, while the list and delete commands
+treat them as one logical saved search. Location searches (`search`,
+`saved-search-create`) take a named area, station or postcode plus an optional
+`--miles-from-max` radius instead.

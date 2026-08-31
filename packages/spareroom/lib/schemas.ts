@@ -58,12 +58,24 @@ export type ListingSummary = z.output<typeof listingSummarySchema>;
 // An empty answer (a shortlist with nothing on it, a search matching
 // nothing) omits results and the pagination fields rather than zeroing
 // them, so all three fall back instead of failing the parse.
+const searchLocationSchema = z.looseObject({
+  latitude: numericString.optional(),
+  longitude: numericString.optional(),
+  latitude_delta: numericString.optional(),
+  longitude_delta: numericString.optional(),
+  gs_ids: z.array(z.looseObject({
+    gs_id: numericString.optional(),
+    gs_name: z.string().min(1),
+  })).default([]),
+});
+
 export const searchResponseSchema = z.looseObject({
   success: z.literal(1),
   count: z.coerce.number().int().nonnegative().default(0),
   pages: z.coerce.number().int().nonnegative().default(0),
   page: z.coerce.number().int().positive().default(1),
   results: z.array(listingSummarySchema).default([]),
+  location_info: searchLocationSchema.optional(),
   search_id: z.coerce.string().optional(),
 });
 

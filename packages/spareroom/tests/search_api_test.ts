@@ -1,7 +1,9 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import {
+  copySearch,
   createSearch,
   fetchAdvertDetail,
+  fetchAllSearchPages,
   fetchSearchPage,
   fetchSearchPages,
   lookupLocations,
@@ -60,6 +62,29 @@ Deno.test("createSearch treats a re-rendered form as an unknown location", async
     SpareroomError,
     "did not recognise",
   );
+});
+
+Deno.test("copySearch sends map bounds and reads the cloned id", async () => {
+  let requested: URL | undefined;
+  const client = mockClient((url) => {
+    requested = url;
+    return new Response(null, {
+      status: 302,
+      headers: { location: "/flatshare/?search_id=456&sort_by=" },
+    });
+  });
+  assertEquals(
+    await copySearch(client, "123", {
+      latitude: "51.5",
+      longitude: "-0.05",
+      latitude_delta: "0.04",
+      longitude_delta: "0.06",
+    }),
+    "456",
+  );
+  assertEquals(requested?.pathname, "/flatshare/search_copy_n_edit.pl");
+  assertEquals(requested?.searchParams.get("search_id"), "123");
+  assertEquals(requested?.searchParams.get("latitude_delta"), "0.04");
 });
 
 Deno.test("resultsResource sends people searches to flatmates", () => {
@@ -138,6 +163,53 @@ Deno.test("fetchSearchPages stops at the last page", async () => {
   );
   assertEquals(calls, 1);
   assertEquals(pages.length, 1);
+});
+
+Deno.test("fetchAllSearchPages walks until the answer is complete", async () => {
+  const requestedPages: string[] = [];
+  const client = mockClient((url) => {
+    const page = url.searchParams.get("page") ?? "1";
+    requestedPages.push(page);
+    return Response.json({
+      success: 1,
+      page: Number(page),
+      pages: 2,
+      count: 2,
+      results: page === "1" ? [{ advert_id: "1" }] : [{ advert_id: "2" }],
+    });
+  });
+  const pages = await fetchAllSearchPages(
+    client,
+    "flatshares",
+    { params: { latitude: "51.5" } },
+    2,
+  );
+  assertEquals(requestedPages, ["1", "2"]);
+  assertEquals(mergeSearchResults(pages).map(({ advert_id }) => advert_id), [
+    "1",
+    "2",
+  ]);
+});
+
+Deno.test("fetchAllSearchPages refuses pagination that stops advancing", async () => {
+  const client = mockClient(() =>
+    Response.json({
+      success: 1,
+      page: 1,
+      results: [{ advert_id: "1" }, { advert_id: "2" }],
+    })
+  );
+  await assertRejects(
+    () =>
+      fetchAllSearchPages(
+        client,
+        "flatshares",
+        { params: { latitude: "51.5" } },
+        2,
+      ),
+    SpareroomError,
+    "pagination did not advance",
+  );
 });
 
 Deno.test("a search that matches nothing parses as an empty search", async () => {

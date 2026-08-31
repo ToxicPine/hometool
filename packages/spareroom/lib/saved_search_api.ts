@@ -56,17 +56,6 @@ export async function listSavedSearches(
   return all;
 }
 
-export function requireNameAvailable(
-  savedSearches: readonly SavedSearch[],
-  name: string,
-): void {
-  if (savedSearches.some((savedSearch) => savedSearch.search_name === name)) {
-    throw new SpareroomError(
-      `a saved search named "${name}" already exists (saved-search-delete it first, or pick another name)`,
-    );
-  }
-}
-
 /** Finds one saved search by name or id, never guessing among several. */
 export function findSavedSearch(
   savedSearches: readonly SavedSearch[],

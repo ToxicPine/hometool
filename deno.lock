@@ -14,6 +14,8 @@
     "npm:@testing-library/dom@10.4.1": "10.4.1",
     "npm:@testing-library/react@16.3.0": "16.3.0_@testing-library+dom@10.4.1_@types+react@19.2.0_@types+react-dom@19.2.0__@types+react@19.2.0_react@19.2.0_react-dom@19.2.0__react@19.2.0",
     "npm:@testing-library/user-event@14.6.1": "14.6.1_@testing-library+dom@10.4.1",
+    "npm:@turf/area@^7.4.0": "7.4.0",
+    "npm:@turf/boolean-point-in-polygon@7.4.0": "7.4.0",
     "npm:@turf/boolean-point-in-polygon@^7.4.0": "7.4.0",
     "npm:@turf/intersect@^7.4.0": "7.4.0",
     "npm:@turf/union@^7.4.0": "7.4.0",
@@ -976,6 +978,15 @@
       "integrity": "sha512-vq7fv0rnt+QTXgPxr5Hjc210p6YKq2kmdziLgnsZGgLJ9e6VAShx1pACLuRjd/AS/sr7phAR58OIIpf0LlmQNw==",
       "dependencies": [
         "@testing-library/dom"
+      ]
+    },
+    "@turf/area@7.4.0": {
+      "integrity": "sha512-B7q5f6QwKIxxbl4/L59lAYA+FF7h2hv6st96PuKue0TGCYGSxAG/lV8LHSPUSOuOrLywN4jytJcKK3vOFBs7Nw==",
+      "dependencies": [
+        "@turf/helpers",
+        "@turf/meta",
+        "@types/geojson",
+        "tslib"
       ]
     },
     "@turf/boolean-point-in-polygon@7.4.0": {
@@ -2668,7 +2679,9 @@
       },
       "packages/spareroom": {
         "dependencies": [
-          "npm:@turf/boolean-point-in-polygon@^7.4.0"
+          "npm:@turf/area@^7.4.0",
+          "npm:@turf/boolean-point-in-polygon@^7.4.0",
+          "npm:@turf/intersect@^7.4.0"
         ]
       }
     }

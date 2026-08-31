@@ -5,6 +5,7 @@ import {
   parseJsonResponse,
   request,
   type SpareroomClient,
+  SpareroomError,
 } from "./http.ts";
 import {
   type AdType,
@@ -71,7 +72,6 @@ export async function createSearch(
   }
   const response = await request(client, url);
   const location = response.headers.get("location");
-  await response.body?.cancel();
   const searchId = location === null
     ? null
     : new URL(location, client.baseUrl).searchParams.get("search_id");
@@ -84,6 +84,37 @@ export async function createSearch(
       { exitCode: EXIT_NOT_FOUND },
     );
   }
+  await response.body?.cancel();
+  return searchId;
+}
+
+/**
+ * Clones an existing search session with a new map viewport. SpareRoom's
+ * interactive map uses this endpoint when returning from a stateless map
+ * view to a server-side search; the redirect carries the cloned id.
+ */
+export async function copySearch(
+  client: SpareroomClient,
+  sourceSearchId: string,
+  params: Readonly<Record<string, string>>,
+): Promise<string> {
+  const url = new URL("/flatshare/search_copy_n_edit.pl", client.baseUrl);
+  url.searchParams.set("search_id", sourceSearchId);
+  for (const [name, value] of Object.entries(params)) {
+    url.searchParams.set(name, value);
+  }
+  const response = await request(client, url);
+  const location = response.headers.get("location");
+  const searchId = location === null
+    ? null
+    : new URL(location, client.baseUrl).searchParams.get("search_id");
+  if (searchId === null || searchId === "") {
+    throw await failResponse(
+      response,
+      "SpareRoom did not create a server-side copy of the map search",
+    );
+  }
+  await response.body?.cancel();
   return searchId;
 }
 
@@ -132,21 +163,51 @@ export async function fetchSearchPages(
       maxPerPage,
     );
     pages.push(response);
-    // A short page also ends the walk: some answers omit the page count
-    // (the schema then says 0), and stopping on it alone would either quit
-    // after one page or never quit.
-    if (page >= response.pages || response.results.length < maxPerPage) {
+    // The reported final page is authoritative. A short page is the fallback
+    // only for answers that omit pagination (the schema represents that as 0).
+    if (isLastSearchPage(response, page, maxPerPage)) {
       break;
     }
   }
   return pages;
 }
 
-/** Whether a fetched run of pages stopped short of what the last answer
- * said exists — the caller's cue to say so rather than imply completeness. */
-export function pagesRemain(pages: readonly SearchResponse[]): boolean {
-  const last = pages.at(-1);
-  return last !== undefined && last.page < last.pages;
+function isLastSearchPage(
+  response: SearchResponse,
+  requestedPage: number,
+  maxPerPage: number,
+): boolean {
+  return response.pages > 0
+    ? requestedPage >= response.pages
+    : response.results.length < maxPerPage;
+}
+
+/** Fetches a complete stateless/map search, following SpareRoom's page count. */
+export async function fetchAllSearchPages(
+  client: SpareroomClient,
+  resource: "flatshares" | "flatmates",
+  query: SearchQuery,
+  maxPerPage: number,
+): Promise<SearchResponse[]> {
+  const pages: SearchResponse[] = [];
+  for (let page = 1;; page++) {
+    const response = await fetchSearchPage(
+      client,
+      resource,
+      query,
+      page,
+      maxPerPage,
+    );
+    pages.push(response);
+    if (response.page !== page) {
+      throw new SpareroomError(
+        `SpareRoom pagination did not advance: requested page ${page}, received page ${response.page}`,
+      );
+    }
+    if (isLastSearchPage(response, page, maxPerPage)) {
+      return pages;
+    }
+  }
 }
 
 export function mergeSearchResults(

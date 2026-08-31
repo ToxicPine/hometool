@@ -8,6 +8,7 @@ import {
   exitCodesHelp,
 } from "../lib/env.ts";
 import { listSavedSearches } from "../lib/saved_search_api.ts";
+import { assembleSavedSearchGroups } from "../lib/saved_search_group.ts";
 
 const argsSchema = z.object({
   options: z.strictObject({}),
@@ -19,10 +20,12 @@ const argsSchema = z.object({
 export const savedSearchList = {
   description: "List the saved searches on your SpareRoom account",
   options: {},
-  help: `Prints a JSON array of saved searches across all three ad types:
-search_id, search_name, search_type, the searched location and alert
-settings. The search_id is what saved-search-delete takes, and what the
-site's alert emails are generated from.
+  help: `Prints a JSON array of logical saved searches across all three ad
+types. A map search made from several bounding boxes is stored by SpareRoom
+as <name>/1, <name>/2, ...; those parts are grouped under one name here and
+listed in partIds and searches. Ordinary saved searches form groups of one.
+The name deletes a whole group; a search_id or explicit <name>/<part> deletes
+only that physical saved search.
 
 ${envHelp}
 
@@ -31,7 +34,10 @@ ${exitCodesHelp}`,
   envSchema,
   async run({ env, signal, stdout }) {
     const client = clientFromEnv(env, signal);
-    await writeJson(stdout, await listSavedSearches(client));
+    await writeJson(
+      stdout,
+      assembleSavedSearchGroups(await listSavedSearches(client)),
+    );
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

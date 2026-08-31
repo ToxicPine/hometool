@@ -1,6 +1,7 @@
 import type { CommandOptionDescriptor } from "@hometool/cli/command";
 import { z } from "zod";
 import {
+  commaListEnumOption,
   enumOption,
   flagOption,
   integerOption,
@@ -68,12 +69,28 @@ export const postedByValues = [
   "live_out",
 ] as const;
 
+export const accommodationValues = [
+  "existing-shares",
+  "studios",
+  "whole-properties",
+] as const;
+
+const accommodationWire: Record<
+  (typeof accommodationValues)[number],
+  string
+> = {
+  "existing-shares": "showme_rooms",
+  studios: "showme_1beds",
+  "whole-properties": "showme_buddyup_properties",
+};
+
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
   error: "option --available-from must be a yyyy-mm-dd date",
 });
 
 export const filterOptionSchemas = {
   type: enumOption("type", adTypes),
+  accommodation: commaListEnumOption("accommodation", accommodationValues),
   "min-rent": integerOption("min-rent"),
   "max-rent": integerOption("max-rent"),
   per: enumOption("per", ["pw", "pcm"]),
@@ -154,7 +171,18 @@ const shareTypeWire: Record<(typeof shareTypes)[number], string> = {
 
 /** The wire parameters a set of filter options asks for. */
 export function toSearchFilters(options: FilterOptions): SearchFilters {
+  const adType = options.type ?? DEFAULT_AD_TYPE;
   const params: Record<string, string> = {};
+  if (adType === "offered") {
+    const requested = options.accommodation?.length
+      ? new Set(options.accommodation)
+      : new Set(accommodationValues);
+    for (const value of accommodationValues) {
+      if (requested.has(value)) {
+        params[accommodationWire[value]] = "Y";
+      }
+    }
+  }
   const scalars: Record<string, string | number | undefined> = {
     min_rent: options["min-rent"],
     max_rent: options["max-rent"],
@@ -209,7 +237,7 @@ export function toSearchFilters(options: FilterOptions): SearchFilters {
   setYes(params, "photoadsonly", options["photos-only"]);
   setYes(params, "free_to_contact", options["free-to-contact"]);
   setYes(params, "verified_users", options["verified-only"]);
-  return { adType: options.type ?? DEFAULT_AD_TYPE, params };
+  return { adType, params };
 }
 
 export const filterOptionDescriptors: Readonly<
@@ -220,6 +248,11 @@ export const filterOptionDescriptors: Readonly<
     value: "<kind>",
     description:
       `Ad type: offered (rooms), wanted (people seeking rooms), buddyup (default: ${DEFAULT_AD_TYPE})`,
+  },
+  accommodation: {
+    value: `<${accommodationValues.join("|")}>`,
+    description:
+      "offered: listing kind; repeat or comma-separate (default: all)",
   },
   "min-rent": { value: "<gbp>", description: "Minimum rent" },
   "max-rent": { value: "<gbp>", description: "Maximum rent" },

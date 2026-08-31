@@ -15,19 +15,22 @@ import {
 } from "@hometool/geojson";
 import { z } from "zod";
 import { writeText } from "@hometool/misc/encoding";
-import { integerOption } from "@hometool/misc/options";
-import { boundingBoxParams, boundingBoxQuery } from "../lib/bbox.ts";
+import { flagOption, rangedIntegerOption } from "@hometool/misc/options";
+import { boundingBoxQueries } from "../lib/bbox.ts";
 import {
   clientFromEnv,
   envHelp,
   envSchema,
   exitCodesHelp,
 } from "../lib/env.ts";
+import { fetchBoxSearches } from "../lib/map_search.ts";
+import { saveMapSearches } from "../lib/saved_map_search.ts";
+import { listSavedSearches } from "../lib/saved_search_api.ts";
 import {
-  fetchSearchPages,
-  mergeSearchResults,
-  pagesRemain,
-} from "../lib/search_api.ts";
+  requireNameAvailable,
+  savedSearchNameOption,
+} from "../lib/saved_search_group.ts";
+import { mergeSearchResults } from "../lib/search_api.ts";
 import type { ListingSummary } from "../lib/schemas.ts";
 import {
   filterOptionDescriptors,
@@ -37,7 +40,8 @@ import {
 
 // 100 per page is what the site's own map view requests.
 const MAP_PAGE_SIZE = 100;
-const DEFAULT_MAX_PAGES = 30;
+const DEFAULT_MAX_BOXES = 8;
+const DEFAULT_BOX_COVERAGE = 80;
 
 const FEATURE_ID_PREFIX = "spareroom:";
 
@@ -50,7 +54,14 @@ const argsSchema = z
     options: z.strictObject({
       ...filterOptionSchemas,
       region: regionOption("region"),
-      "max-pages": integerOption("max-pages", { min: 1 }),
+      "max-boxes": rangedIntegerOption("max-boxes", { min: 1, max: 64 }),
+      "box-coverage": rangedIntegerOption("box-coverage", {
+        min: 1,
+        max: 100,
+      }),
+      "save-as": savedSearchNameOption("save-as"),
+      "daily-alerts": flagOption("daily-alerts"),
+      "instant-alerts": flagOption("instant-alerts"),
     }),
     positionals: z.tuple([z.string()], {
       error: "expected exactly one <output-file> argument",
@@ -77,9 +88,27 @@ const argsSchema = z
       });
       return z.NEVER;
     }
+    if (
+      options["save-as"] === undefined &&
+      (options["daily-alerts"] !== undefined ||
+        options["instant-alerts"] !== undefined)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["options", "save-as"],
+        message: "--daily-alerts and --instant-alerts require --save-as",
+      });
+      return z.NEVER;
+    }
     return {
       regions: options.region,
-      maxPages: options["max-pages"] ?? DEFAULT_MAX_PAGES,
+      maxBoxes: options["max-boxes"] ?? DEFAULT_MAX_BOXES,
+      boxCoverage: options["box-coverage"] ?? DEFAULT_BOX_COVERAGE,
+      saveAs: options["save-as"],
+      alerts: {
+        daily: options["daily-alerts"] ?? false,
+        instant: options["instant-alerts"] ?? false,
+      },
       filters,
       outputFile: positionals[0],
     };
@@ -132,26 +161,74 @@ export function withinRegions(
   return { inside, unplaced };
 }
 
+async function reportCounts(
+  stderr: WritableStreamDefaultWriter<Uint8Array>,
+  counts: {
+    found: number;
+    unplaced: number;
+    staleRemoved: number;
+  },
+): Promise<void> {
+  if (counts.unplaced > 0) {
+    await writeText(
+      stderr,
+      `note: ${counts.unplaced} of ${counts.found} listings had no coordinates and were left out\n`,
+    );
+  }
+  if (counts.staleRemoved > 0) {
+    await writeText(
+      stderr,
+      `note: ${counts.staleRemoved} point(s) from an earlier run no longer match this search and were removed\n`,
+    );
+  }
+}
+
 export const searchMap = {
   description:
     "Search rooms inside regions of a GeoJSON file and add the results to it as points",
   options: {
     region: regionOptionDescriptor,
     ...filterOptionDescriptors,
-    "max-pages": {
+    "max-boxes": {
       value: "<n>",
       description:
-        `Stop after N pages of ${MAP_PAGE_SIZE} per region (default: ${DEFAULT_MAX_PAGES})`,
+        `Use at most N bounding-box searches per region (1-64, default: ${DEFAULT_MAX_BOXES})`,
+    },
+    "box-coverage": {
+      value: "<percent>",
+      description:
+        `Stop splitting when boxes are this full of region (default: ${DEFAULT_BOX_COVERAGE})`,
+    },
+    "save-as": {
+      value: "<name>",
+      description: "Also save the generated box searches on SpareRoom",
+    },
+    "daily-alerts": {
+      value: "[true|false]",
+      description: "Receive daily alerts for every saved box (default: false)",
+    },
+    "instant-alerts": {
+      value: "[true|false]",
+      description:
+        "Receive instant alerts for every saved box (default: false)",
     },
   },
   help: `Arguments:
   <output-file>            Output GeoJSON file
 
-SpareRoom has no polygon search, so each selected region is searched as
-the bounding box around it and the answers are cut back down to the
-region: only listings whose coordinates fall inside it are kept. The
-results of every region are de-duplicated by advert id and written as
-one Point layer over the input file's features.
+SpareRoom has no polygon search, so each selected region is adaptively
+covered by bounding boxes and the answers are cut back down to the region:
+only listings whose coordinates fall inside it are kept. Wasteful boxes
+are bisected until --box-coverage percent of their combined area is inside
+the region or --max-boxes would be exceeded. This separates disjoint parts
+and tightens around irregular edges without allowing an unbounded number
+of searches. The results are de-duplicated by advert id and written as one
+Point layer over the input file's features. Every box is read through its
+last results page; a successful run is never silently truncated.
+
+--max-boxes is a hard per-region ceiling; --box-coverage is the desired
+efficiency. If the ceiling is reached first, the boxes remain wider and more
+outside listings are discarded, but the whole selected region stays covered.
 
 Point features are keyed ${FEATURE_ID_PREFIX}<advert-id>, so re-running over a
 previous output replaces those points wholesale: still-listed rooms are
@@ -166,6 +243,12 @@ ${regionHelp} Selected regions are kept in the output.
 Every point carries the listing's own metadata unchanged, plus
 "type": "${POINT_TYPE}".
 
+--save-as stores each generated box as a SpareRoom saved search after the
+map file is safely written. One box uses <name>; several use <name>/1,
+<name>/2, ... and saved-search-list and saved-search-delete treat the parts
+as one logical search. SpareRoom's website still displays the physical
+parts. Alerts are off unless --daily-alerts or --instant-alerts is given.
+
 ${envHelp}
 
 ${exitCodesHelp}`,
@@ -179,23 +262,22 @@ ${exitCodesHelp}`,
     );
     requireUniqueFeatureIds(collections);
 
-    const pages = [];
-    let truncatedRegions = 0;
-    for (const region of regions) {
-      const box = boundingBoxQuery(region.geometry);
-      const fetched = await fetchSearchPages(
-        client,
-        "flatshares",
-        { params: { ...boundingBoxParams(box), ...args.filters.params } },
-        1,
-        args.maxPages,
-        MAP_PAGE_SIZE,
-      );
-      if (pagesRemain(fetched)) {
-        truncatedRegions++;
-      }
-      pages.push(...fetched);
+    const boxes = regions.flatMap((region) =>
+      boundingBoxQueries(region.geometry, {
+        maxBoxes: args.maxBoxes,
+        targetCoverage: args.boxCoverage / 100,
+      })
+    );
+    if (args.saveAs !== undefined) {
+      requireNameAvailable(await listSavedSearches(client), args.saveAs);
     }
+
+    const pages = await fetchBoxSearches(
+      client,
+      boxes,
+      args.filters.params,
+      MAP_PAGE_SIZE,
+    );
     const found = mergeSearchResults(pages);
     const { inside, unplaced } = withinRegions(found, regions);
     const points = inside.flatMap((listing) => listingToFeature(listing) ?? []);
@@ -211,24 +293,21 @@ ${exitCodesHelp}`,
       signal,
     );
 
-    if (truncatedRegions > 0) {
-      await writeText(
-        stderr,
-        `note: ${truncatedRegions} region(s) matched more than --max-pages allows; the map is missing listings (narrow the filters or raise --max-pages)\n`,
+    if (args.saveAs !== undefined) {
+      await saveMapSearches(
+        client,
+        args.saveAs,
+        boxes,
+        pages,
+        args.filters.params,
+        args.alerts,
       );
     }
-    if (unplaced > 0) {
-      await writeText(
-        stderr,
-        `note: ${unplaced} of ${found.length} listings had no coordinates and were left out\n`,
-      );
-    }
-    if (staleRemoved > 0) {
-      await writeText(
-        stderr,
-        `note: ${staleRemoved} point(s) from an earlier run no longer match this search and were removed\n`,
-      );
-    }
+    await reportCounts(stderr, {
+      found: found.length,
+      unplaced,
+      staleRemoved,
+    });
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

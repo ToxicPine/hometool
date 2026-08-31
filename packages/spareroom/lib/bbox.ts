@@ -1,5 +1,10 @@
-import type { MultiPolygon, Polygon, Position } from "geojson";
-import { SpareroomError } from "./http.ts";
+import type { MultiPolygon, Polygon } from "geojson";
+import {
+  boundsOf,
+  type BoxCoverOptions,
+  coverWithRectangles,
+  type Rectangle,
+} from "./box_cover.ts";
 
 export interface BoundingBoxQuery {
   latitude: number;
@@ -8,59 +13,57 @@ export interface BoundingBoxQuery {
   longitudeDelta: number;
 }
 
-function* positionsOf(geometry: Polygon | MultiPolygon): Iterable<Position> {
-  const polygons = geometry.type === "Polygon"
-    ? [geometry.coordinates]
-    : geometry.coordinates;
-  for (const polygon of polygons) {
-    for (const ring of polygon) {
-      yield* ring;
-    }
+export type BoundingBoxCoverOptions = BoxCoverOptions;
+
+/** Expand a box around its centre until it has the requested span ratio. */
+export function expandBoundingBoxToAspect(
+  box: BoundingBoxQuery,
+  longitudeToLatitudeRatio: number,
+): BoundingBoxQuery {
+  if (!(longitudeToLatitudeRatio > 0)) {
+    throw new RangeError("longitudeToLatitudeRatio must be positive");
   }
+  const currentRatio = box.longitudeDelta / box.latitudeDelta;
+  return currentRatio < longitudeToLatitudeRatio
+    ? {
+      ...box,
+      longitudeDelta: box.latitudeDelta * longitudeToLatitudeRatio,
+    }
+    : {
+      ...box,
+      latitudeDelta: box.longitudeDelta / longitudeToLatitudeRatio,
+    };
 }
 
-/**
- * The centre-plus-spans box SpareRoom's search API takes in place of a
- * shape. SpareRoom has no polygon search, so the box around the region is
- * what is asked for, and the caller cuts the answer back down to the
- * region afterwards.
- *
- * The deltas are the box's full width and height — the served results
- * reach centre ± delta/2, measured live — so they are the spans verbatim,
- * not halved.
- */
-export function boundingBoxQuery(
-  geometry: Polygon | MultiPolygon,
-): BoundingBoxQuery {
-  let minLat = Infinity;
-  let maxLat = -Infinity;
-  let minLon = Infinity;
-  let maxLon = -Infinity;
-  for (const [longitude, latitude] of positionsOf(geometry)) {
-    minLat = Math.min(minLat, latitude);
-    maxLat = Math.max(maxLat, latitude);
-    minLon = Math.min(minLon, longitude);
-    maxLon = Math.max(maxLon, longitude);
-  }
-  if (!Number.isFinite(minLat)) {
-    throw new SpareroomError("the selected region has no coordinates");
-  }
-  // Naive min/max cannot box a shape that crosses the antimeridian — it
-  // would produce a near-world-wide box on the wrong side of the planet.
-  // SpareRoom only lists the UK, so the case is refused, not handled.
-  if (maxLon - minLon > 180) {
-    throw new SpareroomError(
-      "the selected region crosses the antimeridian, which SpareRoom's UK search cannot mean",
-    );
-  }
+function queryOf(rectangle: Rectangle): BoundingBoxQuery {
+  const { west, south, east, north } = rectangle;
   return {
-    latitude: (minLat + maxLat) / 2,
-    longitude: (minLon + maxLon) / 2,
-    latitudeDelta: maxLat - minLat,
-    longitudeDelta: maxLon - minLon,
+    latitude: (south + north) / 2,
+    longitude: (west + east) / 2,
+    latitudeDelta: north - south,
+    longitudeDelta: east - west,
   };
 }
 
+/** The one coarse box around a polygon, principally useful for diagnostics. */
+export function boundingBoxQuery(
+  geometry: Polygon | MultiPolygon,
+): BoundingBoxQuery {
+  return queryOf(boundsOf(geometry));
+}
+
+/** Adaptively covers a polygon with a bounded number of SpareRoom queries. */
+export function boundingBoxQueries(
+  geometry: Polygon | MultiPolygon,
+  options: BoundingBoxCoverOptions,
+): BoundingBoxQuery[] {
+  return coverWithRectangles(geometry, options).map(queryOf);
+}
+
+/**
+ * SpareRoom calls full width/height "deltas": results reach the centre plus
+ * or minus half of each value.
+ */
 export function boundingBoxParams(
   box: BoundingBoxQuery,
 ): Record<string, string> {

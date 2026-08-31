@@ -4,7 +4,6 @@ import {
   deleteSavedSearch,
   findSavedSearch,
   listSavedSearches,
-  requireNameAvailable,
 } from "../lib/saved_search_api.ts";
 import { SpareroomError } from "../lib/http.ts";
 import { savedSearchesResponseSchema } from "../lib/schemas.ts";
@@ -24,15 +23,6 @@ Deno.test("listSavedSearches asks per type and de-duplicates the answers", async
   const savedSearches = await listSavedSearches(client);
   assertEquals(asked, ["offered", "wanted", "buddyup"]);
   assertEquals(savedSearches.length, 2);
-});
-
-Deno.test("requireNameAvailable rejects a taken name", () => {
-  requireNameAvailable(recorded, "fresh-name");
-  assertThrows(
-    () => requireNameAvailable(recorded, "hometool-test"),
-    SpareroomError,
-    "already exists",
-  );
 });
 
 Deno.test("findSavedSearch answers by name or id and never guesses", () => {

@@ -14,8 +14,11 @@ import {
 import {
   createSavedSearch,
   listSavedSearches,
-  requireNameAvailable,
 } from "../lib/saved_search_api.ts";
+import {
+  requireNameAvailable,
+  savedSearchNameOption,
+} from "../lib/saved_search_group.ts";
 import { createSearch } from "../lib/search_api.ts";
 import {
   filterOptionDescriptors,
@@ -33,7 +36,7 @@ const argsSchema = z
         "miles-from-max",
         milesFromMaxChoices,
       ),
-      name: stringOption("name"),
+      name: savedSearchNameOption("name"),
       "daily-alerts": flagOption("daily-alerts"),
       "instant-alerts": flagOption("instant-alerts"),
     }),
