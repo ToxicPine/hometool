@@ -1,11 +1,6 @@
 # traveltime
 
-## Environment
-
-- `TRAVELTIME_APP_ID` (required): TravelTime application ID.
-- `TRAVELTIME_API_KEY` (required): TravelTime API key.
-- `TRAVELTIME_API_URL` (optional): API base URL. Defaults to
-  `https://api.traveltimeapp.com`.
+Create travel-time maps and query routes, distances, locations, and postcodes.
 
 ## Usage
 
@@ -16,3 +11,9 @@ deno run --allow-env --allow-net --allow-read packages/traveltime/main.ts <comma
 ```
 
 Run with `--help` to list commands, or `<command> --help` for command usage.
+
+## Environment
+
+- `TRAVELTIME_APP_ID` and `TRAVELTIME_API_KEY` (required): TravelTime
+  credentials.
+- `TRAVELTIME_API_URL` (optional): defaults to `https://api.traveltimeapp.com`.

@@ -10,12 +10,20 @@ within a chosen time. `--from` shows where you can get to from a location;
 `--to` shows where you could live and still reach it. Other TravelTime commands
 check exact routes, distances and travel times.
 
+`geojson-sources postcodes` fetches pinned UK postcode polygons. A postcode area
+such as HA becomes one dissolved feature; district selectors such as HA1 and HA2
+remain separate features. `geojson-sources residential` creates one London
+residential-land feature from OpenStreetMap.
+
 `geojson-ops` combines results. `geojson-ops intersection` produces the
 geographic area shared by every selected polygon, while `geojson-ops union`
 produces the total area covered by any of them. `geojson-ops merge` combines map
-files, and `geojson-ops within` keeps only property or place locations inside
-selected polygons. `path.geojson#feature-id` selects one polygon from a file
-containing several.
+files. `geojson-ops within` keeps selected point and region types from one map
+when they are wholly inside the union of selected boundary regions; tagged
+selectors such as `point:Property - Rightmove` and `region:TravelTime area` say
+what to test. Its `--region path.geojson#feature-id` boundaries may come from
+any file. `geojson-ops select` instead keeps `--region-id` features from its
+single input and selected point types without applying a spatial test.
 
 `rightmove search-map` searches one or more polygon areas using buy or rent,
 price, bedroom, property-type and feature filters. Its output keeps the searched
@@ -49,6 +57,14 @@ A commute-first search can intersect reverse isochrones, then add homes and
 nearby places. A neighbourhood-first search can compare places around several
 centres before searching Rightmove. A market-first search can collect homes
 across a broad area and later keep only those inside stricter travel-time areas.
+
+One useful way to work through a user's request is to start with the commute
+constraints, use Rightmove to see where homes meeting the price and property
+requirements actually occur, and then use the postcode polygons to identify the
+districts or broader areas containing those results programmatically. Those
+areas can become the targets for more focused searches and comparisons, with
+nearby places and other local context added to build a better sense of each
+area's overall character and broader amenities.
 
 The viewer opens any intermediate or finished map file without changing it:
 

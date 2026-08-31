@@ -1,8 +1,6 @@
 # misc
 
-## Environment
-
-No environment variables are required.
+Shared encoding and command-option helpers.
 
 ## Usage
 
