@@ -1,6 +1,7 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals } from "@std/assert";
 import type { Polygon } from "geojson";
 import {
+  perimeterHasHoles,
   perimeterToPolylines,
   polylinesToPerimeter,
   savedAreaIdentifier,
@@ -25,16 +26,14 @@ Deno.test("perimeterToPolylines encodes one polyline per polygon", () => {
   assertEquals(multi.length, 2);
 });
 
-Deno.test("perimeterToPolylines rejects holes", () => {
-  assertThrows(
-    () =>
-      perimeterToPolylines({
-        type: "Polygon",
-        coordinates: [ring, ring],
-      }),
-    Error,
-    "holes",
-  );
+Deno.test("perimeterToPolylines fills holes with the outer ring", () => {
+  const withHole: Polygon = {
+    type: "Polygon",
+    coordinates: [ring, ring],
+  };
+  assertEquals(perimeterHasHoles(withHole), true);
+  assertEquals(perimeterHasHoles(polygon), false);
+  assertEquals(perimeterToPolylines(withHole), perimeterToPolylines(polygon));
 });
 
 Deno.test("polylinesToPerimeter round-trips and closes rings", () => {

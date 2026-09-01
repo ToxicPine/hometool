@@ -85,6 +85,9 @@ export const perimeterUpdate = {
 area, so --region stores replacement regions and deletes the old parts —
 the parts get NEW ids, printed with the updated record.
 
+Rightmove cannot represent polygon holes, so interior rings in replacement
+regions are filled in the saved perimeter.
+
 The record carries visibility, judged by part identity against the ids
 this write created: "visible" (exactly those parts), "partial" (some not
 listed yet), "stray-parts" (parts this write did not create are still

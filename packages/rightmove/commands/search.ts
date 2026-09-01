@@ -1,9 +1,9 @@
 import type { CommandDescriptor } from "@hometool/cli/command";
 import {
+  type RegionFeature,
   regionHelp,
   regionOption,
   regionOptionDescriptor,
-  type RegionSelection,
   resolveRegionInputs,
 } from "@hometool/geojson";
 import { z } from "zod";
@@ -16,7 +16,6 @@ import {
 } from "../lib/env.ts";
 import {
   locationFormsHelp,
-  type LocationSpecifier,
   locationSpecifierSchema,
   radiusAppliesTo,
   resolveLocationIdentifiers,
@@ -28,10 +27,10 @@ import {
   valueOption,
 } from "@hometool/misc/options";
 import {
+  perimeterHasHoles,
   perimeterToPolylines,
   userDefinedAreaIdentifier,
 } from "../lib/perimeter.ts";
-import type { RightmoveClient } from "../lib/http.ts";
 import {
   mergeSearchResults,
   SEARCH_PAGE_SIZE,
@@ -46,6 +45,7 @@ import {
   sortTypes,
   toSearchFilters,
 } from "../lib/search_options.ts";
+import { listingsWithinRegions } from "../lib/region_filter.ts";
 
 const argsSchema = z
   .object({
@@ -104,24 +104,6 @@ const argsSchema = z
     };
   });
 
-async function areaIdentifiers(
-  args: {
-    location: LocationSpecifier | undefined;
-    regions: RegionSelection[];
-    radius: number | undefined;
-  },
-  client: RightmoveClient,
-  signal: AbortSignal,
-): Promise<string[]> {
-  if (args.location !== undefined) {
-    return await resolveLocationIdentifiers(args.location, client, args.radius);
-  }
-  const { regions } = await resolveRegionInputs(args.regions, signal);
-  return regions
-    .flatMap((region) => perimeterToPolylines(region.geometry))
-    .map(userDefinedAreaIdentifier);
-}
-
 export const search = {
   description: "Search Rightmove listings in a location, region or circle",
   options: {
@@ -160,6 +142,11 @@ results are aggregated and de-duplicated, so a saved perimeter or several
 listings per polygon; resultCount sums the per-polygon totals and
 totalPages is reported only for single-polygon searches.
 
+Rightmove cannot represent polygon holes. For --region inputs with holes,
+the outer rings are searched with the holes filled and properties in the
+fetched pages are post-filtered against the original GeoJSON. resultCount
+remains Rightmove's pre-filter candidate count.
+
 ${regionHelp}
 
 ${envHelp}
@@ -169,7 +156,23 @@ ${exitCodesHelp}`,
   envSchema,
   async run({ args, env, signal, stdout }) {
     const client = clientFromEnv(env, signal);
-    const identifiers = await areaIdentifiers(args, client, signal);
+    let identifiers: string[];
+    let exactRegions: RegionFeature[] | undefined;
+    if (args.location !== undefined) {
+      identifiers = await resolveLocationIdentifiers(
+        args.location,
+        client,
+        args.radius,
+      );
+    } else {
+      const { regions } = await resolveRegionInputs(args.regions, signal);
+      identifiers = regions
+        .flatMap((region) => perimeterToPolylines(region.geometry))
+        .map(userDefinedAreaIdentifier);
+      if (regions.some((region) => perimeterHasHoles(region.geometry))) {
+        exactRegions = regions;
+      }
+    }
     const { pages, resultCount } = await searchAllAreas(
       client,
       identifiers,
@@ -177,6 +180,10 @@ ${exitCodesHelp}`,
       args.pages,
       args.filters,
     );
+    const candidates = mergeSearchResults(pages);
+    const properties = exactRegions === undefined
+      ? candidates
+      : listingsWithinRegions(candidates, exactRegions);
     await writeJson(stdout, {
       resultCount,
       channel: args.filters.channel,
@@ -187,7 +194,7 @@ ${exitCodesHelp}`,
         ? pages[0]?.pagination.total ?? 0
         : undefined,
       locations: identifiers,
-      properties: mergeSearchResults(pages),
+      properties,
     });
     return 0;
   },

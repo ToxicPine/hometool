@@ -233,3 +233,47 @@ Deno.test("--save-as stores the polygons once the map is written", async () => {
     await Deno.remove(dir, { recursive: true });
   }
 });
+
+Deno.test("a holed region searches its outer ring and drops listings in the hole", async () => {
+  const rightmove = fakeRightmove();
+  const dir = await Deno.makeTempDir();
+  try {
+    const areas = `${dir}/areas.json`;
+    const out = `${dir}/map.json`;
+    const regionWithHole = {
+      ...cambridge,
+      geometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [0.09, 52.18],
+            [0.15, 52.18],
+            [0.15, 52.23],
+            [0.09, 52.23],
+            [0.09, 52.18],
+          ],
+          [
+            [0.10, 52.19],
+            [0.12, 52.19],
+            [0.12, 52.20],
+            [0.10, 52.20],
+            [0.10, 52.19],
+          ],
+        ],
+      },
+    };
+    await Deno.writeTextFile(areas, areaFile([regionWithHole]));
+
+    const run = await runSearchMap(
+      rightmove,
+      { region: [`${areas}#core`] },
+      out,
+    );
+
+    assertEquals(run.featureIds, ["core", "rightmove:87623418"]);
+    assertEquals(run.notes, "");
+  } finally {
+    await rightmove.shutdown();
+    await Deno.remove(dir, { recursive: true });
+  }
+});
