@@ -60,7 +60,8 @@ export const perimeterCreate = {
 GeoJSON). Each polygon becomes one Rightmove drawn area — named
 <name>/1, <name>/2, ... — but the set is always presented and searched as
 a single perimeter (search --location saved-perimeter:<name>). Rightmove
-may normalise the outlines you upload.
+may normalise the outlines you upload. Because Rightmove cannot represent
+polygon holes, interior rings are filled in the saved perimeter.
 
 Rightmove serves the saved-areas listing stale for up to a minute after a
 write, so a perimeter can be created and not yet readable: visibility

@@ -21,6 +21,7 @@ import {
 } from "../lib/env.ts";
 import { integerOption } from "@hometool/misc/options";
 import {
+  perimeterHasHoles,
   perimeterToPolylines,
   userDefinedAreaIdentifier,
 } from "../lib/perimeter.ts";
@@ -42,6 +43,7 @@ import {
   parseChannelOptions,
   toSearchFilters,
 } from "../lib/search_options.ts";
+import { listingsWithinRegions } from "../lib/region_filter.ts";
 
 // Rightmove stops serving results past 1000 listings, which is 42 pages.
 const DEFAULT_MAX_PAGES = 42;
@@ -53,13 +55,11 @@ const FEATURE_ID_PREFIX = "rightmove:";
 // vocabulary (propertySubType, channel) still rides along untouched.
 const POINT_TYPE = "Property - Rightmove";
 
-const regionsOption = requiredRegionOption("region", "r");
-
 const argsSchema = z
   .object({
     options: z.strictObject({
       ...filterOptionSchemas,
-      region: regionsOption,
+      region: requiredRegionOption("region", "r"),
       "save-as": perimeterNameOption("save-as"),
       "max-pages": integerOption("max-pages", { min: 1 }).default(
         DEFAULT_MAX_PAGES,
@@ -101,26 +101,6 @@ export function listingToFeature(
   };
 }
 
-async function reportCounts(
-  stderr: WritableStreamDefaultWriter<Uint8Array>,
-  counts: { found: number; placed: number; staleRemoved: number },
-): Promise<void> {
-  if (counts.placed < counts.found) {
-    await writeText(
-      stderr,
-      `note: ${
-        counts.found - counts.placed
-      } of ${counts.found} listings had no coordinates and were left out\n`,
-    );
-  }
-  if (counts.staleRemoved > 0) {
-    await writeText(
-      stderr,
-      `note: ${counts.staleRemoved} point(s) from an earlier run no longer match this search and were removed\n`,
-    );
-  }
-}
-
 export const searchMap = {
   description:
     "Search inside regions of a GeoJSON file and add the results to it as points",
@@ -160,6 +140,11 @@ Pages hold ${SEARCH_PAGE_SIZE} listings per polygon, and Rightmove stops
 serving a search past 1000 listings — narrow the filters rather than
 raising --max-pages if you hit that.
 
+Rightmove cannot represent polygon holes. When a selected region has any,
+its outer ring is searched with the holes filled and returned listings are
+post-filtered against the original GeoJSON geometry, so points in holes are
+not written to the map.
+
 --save-as additionally stores the regions as a named saved perimeter,
 reusable via search --location saved-perimeter:<name>. The name is
 checked before the search and the perimeter is stored after the output
@@ -196,7 +181,10 @@ ${exitCodesHelp}`,
       args.filters,
     );
     // de-duplicates across pages and across overlapping polygons at once
-    const found = mergeSearchResults(pages);
+    const candidates = mergeSearchResults(pages);
+    const found = regions.some((region) => perimeterHasHoles(region.geometry))
+      ? listingsWithinRegions(candidates, regions)
+      : candidates;
     const points = found.flatMap((listing) => listingToFeature(listing) ?? []);
     const { features, staleRemoved } = refreshKeyedPoints({
       collections,
@@ -215,11 +203,22 @@ ${exitCodesHelp}`,
     if (args.saveAs !== undefined) {
       await createSavedPerimeter(client, args.saveAs, polylines);
     }
-    await reportCounts(stderr, {
-      found: found.length,
-      placed: points.length,
-      staleRemoved,
-    });
+    const unplaced =
+      candidates.filter((listing) =>
+        listing.location === null || listing.location === undefined
+      ).length;
+    if (unplaced > 0) {
+      await writeText(
+        stderr,
+        `note: ${unplaced} of ${candidates.length} listings had no coordinates and were left out\n`,
+      );
+    }
+    if (staleRemoved > 0) {
+      await writeText(
+        stderr,
+        `note: ${staleRemoved} point(s) from an earlier run no longer match this search and were removed\n`,
+      );
+    }
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;
