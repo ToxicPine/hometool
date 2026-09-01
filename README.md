@@ -49,9 +49,10 @@ or after Rightmove because both retain the existing contents.
 intermediate Parquet file for `foursquare build`; see
 `packages/foursquare/README.md` for setup.
 
-`crystalroof` checks a postcode, coordinate or property for crime, schools,
-flood risk, broadband, planning and area statistics. It works for early area
-comparisons or later checks on shortlisted homes.
+`crystalroof-api` uses Crystal Roof's documented Customer API to check a
+postcode, coordinate or property for crime, schools, flood risk, broadband,
+planning and area statistics. `crystalroof-client` instead uses the aggregate
+data endpoints behind the consumer website with a browser-derived WAF session.
 
 A commute-first search can intersect reverse isochrones, then add homes and
 nearby places. A neighbourhood-first search can compare places around several
