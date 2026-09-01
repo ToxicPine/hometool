@@ -168,7 +168,7 @@ function renderCommandHelp(
   command: CommandDescriptor,
 ): string {
   const sections = [
-    `Usage: ${programName} ${name} [options] [arguments]`,
+    `Usage: ${programName} ${name} ${command.usage ?? "[options] [arguments]"}`,
     command.description,
     renderOptionHelp(command.options),
     command.help,

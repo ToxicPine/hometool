@@ -72,6 +72,17 @@ Deno.test("an unknown command says what was typed and where to look", async () =
   );
 });
 
+Deno.test("a command may provide an explicit usage suffix", async () => {
+  const explicit = { ...ok, usage: "[--from <lat,lng>] <place>" };
+  const result = await run(["demo", "--help"], {
+    commands: { demo: explicit },
+  });
+  assertStringIncludes(
+    result.stdout,
+    "Usage: demo demo [--from <lat,lng>] <place>",
+  );
+});
+
 Deno.test("help goes to stdout, and no command at all is a usage error", async () => {
   const bare = await run([]);
   assertEquals(bare.code, 2);

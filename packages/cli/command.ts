@@ -33,6 +33,8 @@ export interface CommandDescriptor<
   EnvSchema extends z.ZodType = z.ZodType,
 > {
   description: string;
+  /** Text after the command name in its usage line. */
+  usage?: string;
   options: Readonly<
     Record<CommandOptionName<ArgsSchema>, CommandOptionDescriptor>
   >;
