@@ -45,6 +45,7 @@
     "jsdom": "npm:jsdom@27.0.0",
     "leaflet": "npm:leaflet@1.9.4",
     "nitro": "npm:nitro@3.0.260610-beta",
+    "polygon-clipping": "npm:polygon-clipping@0.15.7",
     "react": "npm:react@19.2.0",
     "react-dom": "npm:react-dom@19.2.0",
     "react-feather": "npm:react-feather@2.0.10",

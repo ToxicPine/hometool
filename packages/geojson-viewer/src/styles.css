@@ -73,8 +73,8 @@ summary {
 .leaflet-bar {
   overflow: hidden;
   border: 1px solid rgb(0 0 0 / 14%);
-  border-radius: 0.55rem;
-  box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 14%);
+  border-radius: 0.45rem;
+  box-shadow: none;
 }
 
 .leaflet-control-zoom a {
@@ -170,7 +170,8 @@ summary {
   white-space: nowrap;
 }
 
-.legend__chevron {
+.legend__chevron,
+.map-view-control__chevron {
   display: block;
   flex: 0 0 auto;
   width: 0.8rem;
@@ -251,6 +252,69 @@ summary {
   color: #8a8a8a;
 }
 
+.map-view-control {
+  width: min(16rem, calc(100vw - 2rem));
+}
+
+.map-view-control__field {
+  position: relative;
+}
+
+.map-view-control__select {
+  appearance: none;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  padding: 0.45rem 1.8rem 0.45rem 0.55rem;
+  border: 1px solid rgb(0 0 0 / 14%);
+  border-radius: 0.45rem;
+  background: rgb(255 255 255 / 96%);
+  color: #262626;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-view-control__chevron {
+  position: absolute;
+  top: 50%;
+  right: 0.55rem;
+  pointer-events: none;
+  transform: translateY(-50%) rotate(90deg);
+}
+
+.map-view-control__select option,
+.map-view-control__select optgroup {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-view-control__select:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.crystalroof-loading-tile {
+  background-color: rgb(255 255 255 / 42%);
+  /* One closed 32px square, rather than a repeating gradient whose period is
+     measured diagonally. Since 512 is divisible by 32, every tile edge has
+     exactly the same phase on both axes. */
+  background-image: linear-gradient(
+    135deg,
+    rgb(37 99 235 / 24%) 0 25%,
+    transparent 25% 50%,
+    rgb(37 99 235 / 24%) 50% 75%,
+    transparent 75% 100%
+  );
+  background-size: 32px 32px;
+}
+
 .app-error {
   max-width: 42rem;
   margin: 0 auto;
@@ -288,10 +352,16 @@ summary {
   width: min(30rem, calc(100vw - 2rem));
   max-height: min(80vh, 38rem);
   padding: 0;
-  overflow: auto;
+  overflow: hidden;
   border: 0;
   border-radius: 0.75rem;
   box-shadow: 0 1rem 4rem rgb(0 0 0 / 28%);
+}
+
+.point-dialog > div {
+  display: flex;
+  max-height: min(80vh, 38rem);
+  flex-direction: column;
 }
 
 .point-dialog::backdrop {
@@ -326,8 +396,15 @@ summary {
 }
 
 .point-dialog h3 {
+  flex: 0 0 auto;
   padding: 0.25rem 1rem 0.5rem;
   font-size: 0.82rem;
+}
+
+.point-dialog pre {
+  min-height: 0;
+  flex: 1 1 auto;
+  overscroll-behavior: contain;
 }
 
 .point-dialog button {
@@ -410,6 +487,18 @@ summary {
     top: 0.65rem;
     right: 0.65rem;
     margin: 0;
+  }
+
+  .leaflet-top.leaflet-right:has(.map-view-control) {
+    right: auto;
+    left: 0;
+  }
+
+  .leaflet-top.leaflet-right .map-view-control {
+    max-width: min(13rem, calc(100vw - 4.95rem));
+    margin-top: 0.65rem;
+    margin-right: 0;
+    margin-left: 0.65rem;
   }
 }
 

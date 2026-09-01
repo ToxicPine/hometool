@@ -39,6 +39,7 @@
     "npm:nitro@3.0.260610-beta": "3.0.260610-beta_vite@8.2.2__@types+node@26.4.0__tsx@4.20.5_@types+node@26.4.0_tsx@4.20.5",
     "npm:orval@8.27.0": "8.27.0_typescript@6.0.3",
     "npm:osmtogeojson@^3.0.0-beta.5": "3.0.0-beta.5",
+    "npm:polygon-clipping@0.15.7": "0.15.7",
     "npm:react-dom@19.2.0": "19.2.0_react@19.2.0",
     "npm:react-feather@2.0.10": "2.0.10_react@19.2.0",
     "npm:react@19.2.0": "19.2.0",
@@ -2513,6 +2514,13 @@
         "splaytree-ts"
       ]
     },
+    "polygon-clipping@0.15.7": {
+      "integrity": "sha512-nhfdr83ECBg6xtqOAJab1tbksbBAOMUltN60bU+llHVOL0e5Onm1WpAXXWXVB39L8AJFssoIhEVuy/S90MmotA==",
+      "dependencies": [
+        "robust-predicates@3.0.3",
+        "splaytree"
+      ]
+    },
     "postcss@8.5.26": {
       "integrity": "sha512-u82N74LFzG8ca+dD8puPnplTXoGH4fTPpVGuIbt36G3qvNlkvfD0lEAZSxaly3KX8TS/L1A1gsCEmvKmBcVbkQ==",
       "dependencies": [
@@ -2722,6 +2730,9 @@
     },
     "splaytree-ts@1.0.2": {
       "integrity": "sha512-0kGecIZNIReCSiznK3uheYB8sbstLjCZLiwcQwbmLhgHJj2gz6OnSPkVzJQCMnmEz1BQ4gPK59ylhBoEWOhGNA=="
+    },
+    "splaytree@3.2.3": {
+      "integrity": "sha512-7OXrNWzy6CK+r7Ch9OLPBDTKfB6XlWHjX4P0RU5B3IgFuWPeYN0XtRtlexGRjgbQxpfaUve6jTAwBGWuGntz/w=="
     },
     "srvx@0.11.22": {
       "integrity": "sha512-LqZxxBDMKuMAZzFzJnDCkFOrs9MZQZr0LvHiO/SuSZVdQaXD7xQ5UWTUxheJrQPve1qk9MG2B/yttUvJxw8egQ==",
@@ -3122,6 +3133,7 @@
           "npm:jsdom@27.0.0",
           "npm:leaflet@1.9.4",
           "npm:nitro@3.0.260610-beta",
+          "npm:polygon-clipping@0.15.7",
           "npm:react-dom@19.2.0",
           "npm:react-feather@2.0.10",
           "npm:react@19.2.0",

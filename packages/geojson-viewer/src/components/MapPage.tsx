@@ -1,7 +1,23 @@
 import type { Feature, FeatureCollection, Point } from "geojson";
-import type { GeoJSON as LeafletGeoJSON, Map as LeafletMap } from "leaflet";
-import { useEffect, useRef, useState } from "react";
+import type {
+  Canvas as LeafletCanvas,
+  GeoJSON as LeafletGeoJSON,
+  GeoJSONOptions,
+  Map as LeafletMap,
+  PathOptions,
+} from "leaflet";
+import {
+  useEffect,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
+import type {
+  CrystalRoofDatasetSummary,
+  MapViewId,
+} from "../shared/crystalroof.ts";
 import { inkForColor } from "../shared/point-type.ts";
 import {
   type Bounds,
@@ -16,8 +32,22 @@ import {
 import { Legend } from "./Legend.tsx";
 import { PointDialog } from "./PointDialog.tsx";
 import { ToastRegion } from "./ToastRegion.tsx";
+import {
+  addMapViewLayers,
+  createCrystalRoofPanes,
+  createInnerBoundaryRenderer,
+  createOutsideMaskLayer,
+  CRYSTAL_ROOF_BOUNDARY_PANE,
+  type CrystalRoofMaskLayer,
+  outsideMaskGeometry,
+} from "./crystalroof-map.ts";
 
 type Leaflet = typeof import("leaflet");
+const POINT_PANE = "map-points";
+const EMPTY_CRYSTAL_ROOF_DATASETS: readonly CrystalRoofDatasetSummary[] = [];
+const usePrePaintEffect = typeof document === "undefined"
+  ? useEffect
+  : useLayoutEffect;
 
 const EMPTY_POINTS: FeatureCollection<Point, ViewportProperties> = {
   type: "FeatureCollection",
@@ -99,24 +129,52 @@ function createMap(
   leaflet: Leaflet,
   container: HTMLElement,
   [west, south, east, north]: Bounds,
+  crystalRoofEnabled: boolean,
 ): LeafletMap {
   const londonBounds = leaflet.latLngBounds([south, west], [north, east]);
   const map = leaflet.map(container, {
     maxBounds: londonBounds,
     maxBoundsViscosity: 1,
+    maxZoom: 19,
     zoomControl: false,
     attributionControl: true,
   });
-  const minZoom = map.getBoundsZoom(londonBounds, true, leaflet.point(28, 28));
+  const boundsPadding = leaflet.point(28, 28);
+  const minimumZoom = () =>
+    map.getBoundsZoom(londonBounds, false, boundsPadding);
+  const minZoom = minimumZoom();
   map.setView(londonBounds.getCenter(), minZoom, { animate: false });
   map.setMinZoom(minZoom);
+  map.on("resize", () => {
+    const nextMinZoom = minimumZoom();
+    map.setMinZoom(nextMinZoom);
+    if (map.getZoom() < nextMinZoom) {
+      map.setView(londonBounds.getCenter(), nextMinZoom, { animate: false });
+    }
+  });
   map.attributionControl?.setPrefix(false);
+  if (crystalRoofEnabled) createCrystalRoofPanes(map);
+  const pointPane = map.createPane(POINT_PANE);
+  pointPane.style.zIndex = "900";
   leaflet.control.zoom({ position: "bottomright" }).addTo(map);
-  leaflet.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    subdomains: "abc",
-    attribution: "© OpenStreetMap contributors",
-  }).addTo(map);
   return map;
+}
+
+function normalPolygonStyle(polygon: PolygonSummary): PathOptions {
+  return {
+    color: polygon.color,
+    fillColor: polygon.color,
+    fillOpacity: 0.22,
+    opacity: 0.9,
+    weight: 2,
+    dashArray: undefined,
+    lineCap: "round",
+  };
+}
+
+interface PolygonLayers {
+  normal: LeafletGeoJSON;
+  boundary?: LeafletGeoJSON;
 }
 
 /** The area layers, by feature id and unattached: the legend decides which
@@ -124,7 +182,8 @@ function createMap(
 function createPolygonLayers(
   leaflet: Leaflet,
   polygons: readonly PolygonSummary[],
-): ReadonlyMap<string, LeafletGeoJSON> {
+  boundaryRenderer?: LeafletCanvas,
+): ReadonlyMap<string, PolygonLayers> {
   return new Map(polygons.map((polygon) => {
     const feature: Feature = {
       type: "Feature",
@@ -132,18 +191,29 @@ function createPolygonLayers(
       properties: null,
       geometry: polygon.geometry,
     };
-    return [
-      polygon.id,
-      leaflet.geoJSON(feature, {
+    let boundary: LeafletGeoJSON | undefined;
+    if (boundaryRenderer !== undefined) {
+      const boundaryOptions: GeoJSONOptions & PathOptions = {
+        pane: CRYSTAL_ROOF_BOUNDARY_PANE,
+        renderer: boundaryRenderer,
+        interactive: false,
         style: {
           color: polygon.color,
-          fillColor: polygon.color,
-          fillOpacity: 0.22,
-          opacity: 0.9,
-          weight: 2,
+          fillOpacity: 0,
+          opacity: 1,
+          weight: 6,
+          lineCap: "butt",
+          lineJoin: "bevel",
         },
+      };
+      boundary = leaflet.geoJSON(feature, boundaryOptions);
+    }
+    return [polygon.id, {
+      normal: leaflet.geoJSON(feature, {
+        style: normalPolygonStyle(polygon),
       }),
-    ];
+      boundary,
+    }];
   }));
 }
 
@@ -170,6 +240,7 @@ function createMarkerLayer(
         ? clusterMarkerSize(properties.pointCount)
         : 24;
       const marker = leaflet.marker(position, {
+        pane: POINT_PANE,
         title: markerLabel(properties),
         icon: leaflet.divIcon({
           className: properties.cluster ? "point-cluster" : "point-dot",
@@ -206,13 +277,41 @@ function createMarkerLayer(
   }).addTo(map);
 }
 
+interface ActiveMapState<TMap> {
+  bootstrap: MapBootstrap;
+  map: TMap;
+  viewId: MapViewId;
+}
+
+type ActiveMapAction<TMap> =
+  | { type: "initialize"; bootstrap: MapBootstrap; map: TMap }
+  | { type: "select-view"; map: TMap; viewId: MapViewId }
+  | { type: "dispose"; map: TMap };
+
+export function reduceActiveMapState<TMap>(
+  current: ActiveMapState<TMap> | null,
+  action: ActiveMapAction<TMap>,
+): ActiveMapState<TMap> | null {
+  if (action.type === "initialize") {
+    return { bootstrap: action.bootstrap, map: action.map, viewId: "normal" };
+  }
+  if (current?.map !== action.map) return current;
+  return action.type === "select-view"
+    ? { ...current, viewId: action.viewId }
+    : null;
+}
+
 export function MapPage({ bootstrap }: MapPageProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const polygonLayersRef = useRef<ReadonlyMap<string, LeafletGeoJSON>>(
+  const polygonLayersRef = useRef<ReadonlyMap<string, PolygonLayers>>(
     new Map(),
   );
   const markerLayerRef = useRef<LeafletGeoJSON | null>(null);
-  const [map, setMap] = useState<LeafletMap | null>(null);
+  const maskLayerRef = useRef<CrystalRoofMaskLayer | null>(null);
+  const [activeMapState, dispatchMap] = useReducer(
+    reduceActiveMapState<LeafletMap>,
+    null,
+  );
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
   const [selectedMarker, setSelectedMarker] = useState<HTMLElement | null>(
     null,
@@ -227,10 +326,19 @@ export function MapPage({ bootstrap }: MapPageProps) {
   // Bumped once the map settles somewhere new, so that fetching points stays
   // an effect of state rather than a callback reaching back into the map.
   const [viewportVersion, setViewportVersion] = useState(0);
-  const [mapStatus, setMapStatus] = useState("Loading map");
+  const [mapStatus, setMapStatus] = useState("Loading Map");
   const readyStatus = bootstrap.pointTypes.length === 0
-    ? "Map ready; no points"
-    : "Map ready";
+    ? "Map Ready; no points"
+    : "Map Ready";
+  const crystalRoofDatasets = bootstrap.crystalRoofDatasets ??
+    EMPTY_CRYSTAL_ROOF_DATASETS;
+  // Loader revalidation replaces bootstrap before the old map's passive
+  // cleanup runs. Never combine that old map/view with the new bootstrap.
+  const currentMapState = activeMapState?.bootstrap === bootstrap
+    ? activeMapState
+    : null;
+  const map = currentMapState?.map ?? null;
+  const selectedViewId = currentMapState?.viewId ?? "normal";
 
   useEffect(() => {
     const container = mapContainerRef.current;
@@ -240,24 +348,59 @@ export function MapPage({ bootstrap }: MapPageProps) {
 
     void import("leaflet").then((leaflet) => {
       if (disposed) return;
-      created = createMap(leaflet, container, bootstrap.bounds);
+      const crystalRoofEnabled = crystalRoofDatasets.length > 0;
+      const mapInstance = createMap(
+        leaflet,
+        container,
+        bootstrap.bounds,
+        crystalRoofEnabled,
+      );
+      created = mapInstance;
+      let tileErrorShown = false;
+      addMapViewLayers(
+        leaflet,
+        mapInstance,
+        crystalRoofDatasets,
+        (viewId) => {
+          dispatchMap({ type: "select-view", map: mapInstance, viewId });
+        },
+        () => {
+          if (tileErrorShown) return;
+          tileErrorShown = true;
+          const message = "Could not load the CrystalRoof map tiles";
+          setMapStatus(message);
+          toast.error(message, { id: "crystalroof-tile-error" });
+        },
+      );
       polygonLayersRef.current = createPolygonLayers(
         leaflet,
         bootstrap.polygons,
+        crystalRoofEnabled ? createInnerBoundaryRenderer(leaflet) : undefined,
       );
+      maskLayerRef.current = crystalRoofEnabled
+        ? createOutsideMaskLayer(leaflet, mapInstance)
+        : null;
       markerLayerRef.current = createMarkerLayer(
         leaflet,
-        created,
+        mapInstance,
         (point, marker) => {
           setSelectedMarker(marker);
           setSelectedPointId(point.id);
         },
       );
-      created.on("moveend", () => setViewportVersion((version) => version + 1));
+      mapInstance.on(
+        "moveend",
+        () => setViewportVersion((version) => version + 1),
+      );
       // Last, so that the effects keyed on the map find its layers in place.
-      setMap(created);
+      dispatchMap({ type: "initialize", bootstrap, map: mapInstance });
     }).catch((error: unknown) => {
       if (disposed) return;
+      created?.remove();
+      created = undefined;
+      polygonLayersRef.current = new Map();
+      markerLayerRef.current = null;
+      maskLayerRef.current = null;
       const message = error instanceof Error
         ? error.message
         : "Could not initialize the map";
@@ -270,20 +413,72 @@ export function MapPage({ bootstrap }: MapPageProps) {
       created?.remove();
       polygonLayersRef.current = new Map();
       markerLayerRef.current = null;
-      setMap(null);
+      maskLayerRef.current = null;
+      if (created !== undefined) dispatchMap({ type: "dispose", map: created });
     };
   }, [bootstrap]);
 
+  const isCrystalRoofView = crystalRoofDatasets.some((dataset) =>
+    dataset.metrics.some((metric) => metric.id === selectedViewId)
+  );
+
+  // An actual geometric difference keeps overlaps and MultiPolygon holes
+  // correct. Raster geography is visible only through selected areas; labels
+  // and property points deliberately occupy higher, unclipped panes.
+  usePrePaintEffect(() => {
+    const maskLayer = maskLayerRef.current;
+    if (map === null || maskLayer === null) return;
+    if (!isCrystalRoofView) {
+      maskLayer.hide();
+      return;
+    }
+    try {
+      maskLayer.show(
+        outsideMaskGeometry(
+          bootstrap.polygons,
+          hiddenPolygonIds,
+        ),
+      );
+    } catch (error: unknown) {
+      maskLayer.hide();
+      const message = error instanceof Error
+        ? `Could not mask the CrystalRoof map: ${error.message}`
+        : "Could not mask the CrystalRoof map";
+      setMapStatus(message);
+      toast.error(message, { id: "crystalroof-mask-error" });
+    }
+  }, [
+    bootstrap.polygons,
+    hiddenPolygonIds,
+    isCrystalRoofView,
+    map,
+  ]);
+
   // Which areas are drawn. Keyed on the map as well as on the legend, so a
   // toggle made while Leaflet was still loading is applied once it arrives.
-  useEffect(() => {
+  usePrePaintEffect(() => {
     if (map === null) return;
-    for (const [id, layer] of polygonLayersRef.current) {
+    const polygonById = new Map(
+      bootstrap.polygons.map((polygon) => [polygon.id, polygon]),
+    );
+    for (const [id, layers] of polygonLayersRef.current) {
+      const polygon = polygonById.get(id);
+      if (polygon !== undefined) {
+        layers.normal.setStyle(normalPolygonStyle(polygon));
+      }
       const shouldShow = !hiddenPolygonIds.has(id);
-      if (shouldShow && !map.hasLayer(layer)) layer.addTo(map);
-      if (!shouldShow && map.hasLayer(layer)) layer.removeFrom(map);
+      if (!shouldShow) {
+        layers.normal.removeFrom(map);
+        layers.boundary?.removeFrom(map);
+      } else if (!isCrystalRoofView) {
+        layers.boundary?.removeFrom(map);
+        layers.normal.addTo(map);
+      } else {
+        layers.normal.removeFrom(map);
+        layers.boundary?.addTo(map);
+      }
     }
-  }, [map, hiddenPolygonIds]);
+  }, [bootstrap.polygons, map, hiddenPolygonIds, isCrystalRoofView]);
 
   // Which points are drawn: everything in view, minus the hidden types.
   useEffect(() => {

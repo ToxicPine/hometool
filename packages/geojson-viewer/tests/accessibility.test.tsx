@@ -2,7 +2,7 @@
 
 import "@testing-library/dom";
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Legend } from "../src/components/Legend.tsx";
 import { PointDialog } from "../src/components/PointDialog.tsx";

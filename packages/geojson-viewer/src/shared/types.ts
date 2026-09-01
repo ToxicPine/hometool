@@ -7,6 +7,7 @@ import type {
 } from "geojson";
 import { z } from "zod";
 import { GeoJSONPointSchema } from "zod-geojson";
+import type { CrystalRoofDatasetSummary } from "./crystalroof.ts";
 
 export type Bounds = readonly [
   west: number,
@@ -34,6 +35,8 @@ export interface MapBootstrap {
   bounds: Bounds;
   polygons: PolygonSummary[];
   pointTypes: PointTypeSummary[];
+  /** Present only when every CrystalRoof browser-session variable is valid. */
+  crystalRoofDatasets?: readonly CrystalRoofDatasetSummary[];
 }
 
 export interface ViewportPointProperties {

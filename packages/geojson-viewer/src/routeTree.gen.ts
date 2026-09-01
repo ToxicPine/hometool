@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from "./routes/__root";
 import { Route as IndexRouteImport } from "./routes/index";
 import { Route as ApiPointsRouteImport } from "./routes/api.points";
 import { Route as ApiPointsIdRouteImport } from "./routes/api.points.$id";
+import { Route as ApiCrystalroofTilesLayerZXYRouteImport } from "./routes/api.crystalroof.tiles.$layer.$z.$x.$y";
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -28,34 +29,57 @@ const ApiPointsIdRoute = ApiPointsIdRouteImport.update({
   path: "/$id",
   getParentRoute: () => ApiPointsRoute,
 } as any);
+const ApiCrystalroofTilesLayerZXYRoute =
+  ApiCrystalroofTilesLayerZXYRouteImport.update({
+    id: "/api/crystalroof/tiles/$layer/$z/$x/$y",
+    path: "/api/crystalroof/tiles/$layer/$z/$x/$y",
+    getParentRoute: () => rootRouteImport,
+  } as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
   "/api/points": typeof ApiPointsRouteWithChildren;
   "/api/points/$id": typeof ApiPointsIdRoute;
+  "/api/crystalroof/tiles/$layer/$z/$x/$y": typeof ApiCrystalroofTilesLayerZXYRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
   "/api/points": typeof ApiPointsRouteWithChildren;
   "/api/points/$id": typeof ApiPointsIdRoute;
+  "/api/crystalroof/tiles/$layer/$z/$x/$y": typeof ApiCrystalroofTilesLayerZXYRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/": typeof IndexRoute;
   "/api/points": typeof ApiPointsRouteWithChildren;
   "/api/points/$id": typeof ApiPointsIdRoute;
+  "/api/crystalroof/tiles/$layer/$z/$x/$y": typeof ApiCrystalroofTilesLayerZXYRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/api/points" | "/api/points/$id";
+  fullPaths:
+    | "/"
+    | "/api/points"
+    | "/api/points/$id"
+    | "/api/crystalroof/tiles/$layer/$z/$x/$y";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/api/points" | "/api/points/$id";
-  id: "__root__" | "/" | "/api/points" | "/api/points/$id";
+  to:
+    | "/"
+    | "/api/points"
+    | "/api/points/$id"
+    | "/api/crystalroof/tiles/$layer/$z/$x/$y";
+  id:
+    | "__root__"
+    | "/"
+    | "/api/points"
+    | "/api/points/$id"
+    | "/api/crystalroof/tiles/$layer/$z/$x/$y";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   ApiPointsRoute: typeof ApiPointsRouteWithChildren;
+  ApiCrystalroofTilesLayerZXYRoute: typeof ApiCrystalroofTilesLayerZXYRoute;
 }
 
 declare module "@tanstack/react-router" {
@@ -81,6 +105,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ApiPointsIdRouteImport;
       parentRoute: typeof ApiPointsRoute;
     };
+    "/api/crystalroof/tiles/$layer/$z/$x/$y": {
+      id: "/api/crystalroof/tiles/$layer/$z/$x/$y";
+      path: "/api/crystalroof/tiles/$layer/$z/$x/$y";
+      fullPath: "/api/crystalroof/tiles/$layer/$z/$x/$y";
+      preLoaderRoute: typeof ApiCrystalroofTilesLayerZXYRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -99,6 +130,7 @@ const ApiPointsRouteWithChildren = ApiPointsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiPointsRoute: ApiPointsRouteWithChildren,
+  ApiCrystalroofTilesLayerZXYRoute: ApiCrystalroofTilesLayerZXYRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

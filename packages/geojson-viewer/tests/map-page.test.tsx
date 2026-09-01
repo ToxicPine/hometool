@@ -7,6 +7,7 @@ import {
   MapPage,
   markerLabel,
   pointViewportUrl,
+  reduceActiveMapState,
 } from "../src/components/MapPage.tsx";
 import type { MapBootstrap } from "../src/shared/types.ts";
 
@@ -27,14 +28,18 @@ vi.mock("leaflet", () => {
     added: unknown[];
   }> = [];
   const divIcons: unknown[] = [];
+  const canvas = vi.fn(() => ({ _fillStroke: () => {} }));
   const chain = { addTo: () => chain, removeFrom: () => chain };
   return {
     __markers: markers,
     __geoJSONLayers: geoJSONLayers,
     __divIcons: divIcons,
+    __canvas: canvas,
     latLngBounds: () => ({ getCenter: () => [51.5, -0.1] }),
     point: () => ({}),
+    canvas,
     map: () => ({
+      createPane: () => ({ style: {} }),
       getBoundsZoom: () => 10,
       setView: () => {},
       setMinZoom: () => {},
@@ -94,6 +99,7 @@ vi.mock("leaflet", () => {
             options?.pointToLayer?.(feature, feature.geometry.coordinates);
           }
         },
+        setStyle() {},
       };
       geoJSONLayers.push(layer);
       return layer;
@@ -105,6 +111,7 @@ const leafletMock = await import("leaflet") as unknown as {
   __markers: Array<{ handlers: Map<string, () => void> }>;
   __geoJSONLayers: Array<{ cleared: number; added: unknown[] }>;
   __divIcons: unknown[];
+  __canvas: ReturnType<typeof vi.fn>;
 };
 
 const BOOTSTRAP: MapBootstrap = {
@@ -135,6 +142,45 @@ const DETAIL_PAYLOAD = {
   properties: { address: "1 Test Street" },
 };
 
+describe("map/view ownership", () => {
+  it("resets a replacement map to Normal and ignores stale map actions", () => {
+    const firstMap = { id: "first" };
+    const secondMap = { id: "second" };
+    const nextBootstrap = { ...BOOTSTRAP };
+    let state = reduceActiveMapState(null, {
+      type: "initialize",
+      bootstrap: BOOTSTRAP,
+      map: firstMap,
+    });
+    state = reduceActiveMapState(state, {
+      type: "select-view",
+      map: firstMap,
+      viewId: "religion--muslim",
+    });
+    expect(state?.viewId).toBe("religion--muslim");
+
+    state = reduceActiveMapState(state, {
+      type: "initialize",
+      bootstrap: nextBootstrap,
+      map: secondMap,
+    });
+    expect(state).toMatchObject({
+      bootstrap: nextBootstrap,
+      map: secondMap,
+      viewId: "normal",
+    });
+
+    const replacement = state;
+    state = reduceActiveMapState(state, {
+      type: "select-view",
+      map: firstMap,
+      viewId: "religion--christian",
+    });
+    state = reduceActiveMapState(state, { type: "dispose", map: firstMap });
+    expect(state).toBe(replacement);
+  });
+});
+
 function clickOnlyMarker() {
   const marker = leafletMock.__markers.at(-1);
   expect(marker).toBeDefined();
@@ -146,6 +192,7 @@ describe("map lifecycle", () => {
     leafletMock.__markers.length = 0;
     leafletMock.__geoJSONLayers.length = 0;
     leafletMock.__divIcons.length = 0;
+    leafletMock.__canvas.mockClear();
   });
 
   afterEach(() => {
@@ -185,6 +232,18 @@ describe("map lifecycle", () => {
 
     await waitFor(() => expect(leafletMock.__markers.length).toBe(1));
     expect(leafletMock.__divIcons.at(-1)).not.toHaveProperty("html");
+  });
+
+  it("does not initialize CrystalRoof's private renderer when it is unconfigured", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(Response.json(VIEWPORT_PAYLOAD))),
+    );
+
+    render(<MapPage bootstrap={BOOTSTRAP} />);
+
+    await waitFor(() => expect(leafletMock.__markers.length).toBe(1));
+    expect(leafletMock.__canvas).not.toHaveBeenCalled();
   });
 
   it("clears a failed selection so clicking the marker again retries", async () => {
