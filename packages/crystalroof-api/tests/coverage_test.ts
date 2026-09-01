@@ -13,7 +13,10 @@ import { raw, runCommand } from "./helpers.ts";
  * combination" validation can never drift from the schema.
  */
 
-const specUrl = new URL("../../../schemas/crystalroof.json", import.meta.url);
+const specUrl = new URL(
+  "../../../schemas/crystalroof.json",
+  import.meta.url,
+);
 const spec = JSON.parse(await Deno.readTextFile(specUrl)) as {
   paths: Record<
     string,

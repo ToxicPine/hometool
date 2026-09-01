@@ -689,7 +689,7 @@ import type {
   WorkAndTravelOccupationPostcodeV1GetParams
 } from './schemas/workAndTravelOccupationPostcodeV1GetParams.zod.ts';
 
-import { crystalRoofFetch } from '../fetch.ts';
+import { crystalRoofFetch, type CrystalRoofRequestOptions } from '../fetch.ts';
 export type amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse200 = {
   data: AmenitiesClosestEatingAndDrinkingEstablishmentsV1Get200
   status: 200
@@ -762,7 +762,7 @@ export const getAmenitiesClosestEatingAndDrinkingEstablishmentsV1GetUrl = (locat
  * @summary This method returns the closest eating and drinking establishments like cafes, restaurants, pubs, bars, clubs.
  */
 export const amenitiesClosestEatingAndDrinkingEstablishmentsV1Get = async (location: string,
-    params?: AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams, options?: RequestInit): Promise<amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse> => {
+    params: AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse> => {
 
   return crystalRoofFetch<amenitiesClosestEatingAndDrinkingEstablishmentsV1GetResponse>(getAmenitiesClosestEatingAndDrinkingEstablishmentsV1GetUrl(location,params),
   {
@@ -848,7 +848,7 @@ export const getAmenitiesClosestGroceryStoresV1GetUrl = (location: string,
  * @summary This method returns the closest supermarkets and convenience stores.
  */
 export const amenitiesClosestGroceryStoresV1Get = async (location: string,
-    params?: AmenitiesClosestGroceryStoresV1GetParams, options?: RequestInit): Promise<amenitiesClosestGroceryStoresV1GetResponse> => {
+    params: AmenitiesClosestGroceryStoresV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<amenitiesClosestGroceryStoresV1GetResponse> => {
 
   return crystalRoofFetch<amenitiesClosestGroceryStoresV1GetResponse>(getAmenitiesClosestGroceryStoresV1GetUrl(location,params),
   {
@@ -920,7 +920,7 @@ export const getAreaClassificationLondonOutputAreaByPostcodeV1GetUrl = (location
 <p>The London Output Area Classification (LOAC) is a geodemographic that summarises the built and population characteristics of all 2021 Output Areas within Greater London. The region is organised into a hierarchical typology composed of 7 Supergroups and 16 Groups. The classification was created from the 2021 Census data.</p>
 
  */
-export const areaClassificationLondonOutputAreaByPostcodeV1Get = async (location: string, options?: RequestInit): Promise<areaClassificationLondonOutputAreaByPostcodeV1GetResponse> => {
+export const areaClassificationLondonOutputAreaByPostcodeV1Get = async (location: string, options: CrystalRoofRequestOptions): Promise<areaClassificationLondonOutputAreaByPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<areaClassificationLondonOutputAreaByPostcodeV1GetResponse>(getAreaClassificationLondonOutputAreaByPostcodeV1GetUrl(location),
   {
@@ -983,7 +983,7 @@ export type councilTaxByAddressV1GetResponseError = (councilTaxByAddressV1GetRes
 
 export type councilTaxByAddressV1GetResponse = (councilTaxByAddressV1GetResponseSuccess | councilTaxByAddressV1GetResponseError)
 
-export const getCouncilTaxByAddressV1GetUrl = (address: string = 'Flat 1 at GND FLR Charlotte Court, Invermead Close, London, W6 0WW',) => {
+export const getCouncilTaxByAddressV1GetUrl = (address: string,) => {
 
 
 
@@ -1008,7 +1008,7 @@ export const getCouncilTaxByAddressV1GetUrl = (address: string = 'Flat 1 at GND 
 <p>FLAT 1, CHARLOTTE COURT, INVERMEAD CLOSE, LONDON, W6 0WW<br/>where FLAT 1 is <code>Flat</code>, CHARLOTTE COURT is <code>BuildingName</code>, INVERMEAD CLOSE is <code>StreetName</code>, LONDON is <code>Town</code>, W6 0WW is <code>Postcode</code>.</p>
 
  */
-export const councilTaxByAddressV1Get = async (address: string = 'Flat 1 at GND FLR Charlotte Court, Invermead Close, London, W6 0WW', options?: RequestInit): Promise<councilTaxByAddressV1GetResponse> => {
+export const councilTaxByAddressV1Get = async (address: string, options: CrystalRoofRequestOptions): Promise<councilTaxByAddressV1GetResponse> => {
 
   return crystalRoofFetch<councilTaxByAddressV1GetResponse>(getCouncilTaxByAddressV1GetUrl(address),
   {
@@ -1096,7 +1096,7 @@ comprises 400-1200 households and a population of 1000-3000 persons.">LSOA</span
 
  */
 export const crimeRateByPostcodeV1Get = async (location: string,
-    params?: CrimeRateByPostcodeV1GetParams, options?: RequestInit): Promise<crimeRateByPostcodeV1GetResponse> => {
+    params: CrimeRateByPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<crimeRateByPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<crimeRateByPostcodeV1GetResponse>(getCrimeRateByPostcodeV1GetUrl(location,params),
   {
@@ -1186,7 +1186,7 @@ West Midlands, South East, East of England and the South West) and Wales as a wh
 
  */
 export const crimeHistoricalCrimeRatesByPostcodeV1Get = async (location: string,
-    params?: CrimeHistoricalCrimeRatesByPostcodeV1GetParams, options?: RequestInit): Promise<crimeHistoricalCrimeRatesByPostcodeV1GetResponse> => {
+    params: CrimeHistoricalCrimeRatesByPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<crimeHistoricalCrimeRatesByPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<crimeHistoricalCrimeRatesByPostcodeV1GetResponse>(getCrimeHistoricalCrimeRatesByPostcodeV1GetUrl(location,params),
   {
@@ -1271,7 +1271,7 @@ comprises 400-1200 households and a population of 1000-3000 persons.">LSOA</span
 
  */
 export const crimeMonthlyCrimesByPostcodeV1Get = async (location: string,
-    params?: CrimeMonthlyCrimesByPostcodeV1GetParams, options?: RequestInit): Promise<crimeMonthlyCrimesByPostcodeV1GetResponse> => {
+    params: CrimeMonthlyCrimesByPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<crimeMonthlyCrimesByPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<crimeMonthlyCrimesByPostcodeV1GetResponse>(getCrimeMonthlyCrimesByPostcodeV1GetUrl(location,params),
   {
@@ -1352,7 +1352,7 @@ export const getCrimeMonthlyCrimesByRadiusV1GetUrl = (location: string,
 
  */
 export const crimeMonthlyCrimesByRadiusV1Get = async (location: string,
-    params?: CrimeMonthlyCrimesByRadiusV1GetParams, options?: RequestInit): Promise<crimeMonthlyCrimesByRadiusV1GetResponse> => {
+    params: CrimeMonthlyCrimesByRadiusV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<crimeMonthlyCrimesByRadiusV1GetResponse> => {
 
   return crystalRoofFetch<crimeMonthlyCrimesByRadiusV1GetResponse>(getCrimeMonthlyCrimesByRadiusV1GetUrl(location,params),
   {
@@ -1433,7 +1433,7 @@ export const getDemographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetUrl = 
       <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetResponse>(getDemographicsAndMigrationAgeByFiveYearAgeBandsPostcodeV1GetUrl(location,params),
   {
@@ -1514,7 +1514,7 @@ export const getDemographicsAndMigrationAgeBySingleYearPostcodeV1GetUrl = (locat
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationAgeBySingleYearPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationAgeBySingleYearPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationAgeBySingleYearPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationAgeBySingleYearPostcodeV1GetResponse>(getDemographicsAndMigrationAgeBySingleYearPostcodeV1GetUrl(location,params),
   {
@@ -1595,7 +1595,7 @@ export const getDemographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetUrl 
       <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetResponse>(getDemographicsAndMigrationAgeByTwentyYearAgeBandsPostcodeV1GetUrl(location,params),
   {
@@ -1677,7 +1677,7 @@ export const getDemographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetUrl = (l
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetResponse>(getDemographicsAndMigrationAgeOfArrivalInTheUkPostcodeV1GetUrl(location,params),
   {
@@ -1758,7 +1758,7 @@ export const getDemographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetUrl =
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationCountryOfBirthDetailedPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetResponse>(getDemographicsAndMigrationCountryOfBirthDetailedPostcodeV1GetUrl(location,params),
   {
@@ -1839,7 +1839,7 @@ export const getDemographicsAndMigrationCountryOfBirthPostcodeV1GetUrl = (locati
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationCountryOfBirthPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationCountryOfBirthPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationCountryOfBirthPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationCountryOfBirthPostcodeV1GetResponse>(getDemographicsAndMigrationCountryOfBirthPostcodeV1GetUrl(location,params),
   {
@@ -1921,7 +1921,7 @@ export const getDemographicsAndMigrationHouseholdCompositionPostcodeV1GetUrl = (
       <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationHouseholdCompositionPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationHouseholdCompositionPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationHouseholdCompositionPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationHouseholdCompositionPostcodeV1GetResponse>(getDemographicsAndMigrationHouseholdCompositionPostcodeV1GetUrl(location,params),
   {
@@ -2003,7 +2003,7 @@ export const getDemographicsAndMigrationHouseholdSizePostcodeV1GetUrl = (locatio
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationHouseholdSizePostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationHouseholdSizePostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationHouseholdSizePostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationHouseholdSizePostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationHouseholdSizePostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationHouseholdSizePostcodeV1GetResponse>(getDemographicsAndMigrationHouseholdSizePostcodeV1GetUrl(location,params),
   {
@@ -2091,7 +2091,7 @@ export const getDemographicsAndMigrationHouseholdsByDeprivationDimensionsByPostc
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetResponse>(getDemographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1GetUrl(location,params),
   {
@@ -2172,7 +2172,7 @@ export const getDemographicsAndMigrationLegalPartnershipStatusPostcodeV1GetUrl =
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationLegalPartnershipStatusPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationLegalPartnershipStatusPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationLegalPartnershipStatusPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationLegalPartnershipStatusPostcodeV1GetResponse>(getDemographicsAndMigrationLegalPartnershipStatusPostcodeV1GetUrl(location,params),
   {
@@ -2255,7 +2255,7 @@ export const getDemographicsAndMigrationLengthOfResidencePostcodeV1GetUrl = (loc
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationLengthOfResidencePostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationLengthOfResidencePostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationLengthOfResidencePostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationLengthOfResidencePostcodeV1GetResponse>(getDemographicsAndMigrationLengthOfResidencePostcodeV1GetUrl(location,params),
   {
@@ -2337,7 +2337,7 @@ export const getDemographicsAndMigrationLivingArrangementsPostcodeV1GetUrl = (lo
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationLivingArrangementsPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationLivingArrangementsPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationLivingArrangementsPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationLivingArrangementsPostcodeV1GetResponse>(getDemographicsAndMigrationLivingArrangementsPostcodeV1GetUrl(location,params),
   {
@@ -2419,7 +2419,7 @@ export const getDemographicsAndMigrationMigrantIndicatorPostcodeV1GetUrl = (loca
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationMigrantIndicatorPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationMigrantIndicatorPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationMigrantIndicatorPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationMigrantIndicatorPostcodeV1GetResponse>(getDemographicsAndMigrationMigrantIndicatorPostcodeV1GetUrl(location,params),
   {
@@ -2499,7 +2499,7 @@ export const getDemographicsAndMigrationNumberOfHouseholdsPostcodeV1GetUrl = (lo
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationNumberOfHouseholdsPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationNumberOfHouseholdsPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationNumberOfHouseholdsPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationNumberOfHouseholdsPostcodeV1GetResponse>(getDemographicsAndMigrationNumberOfHouseholdsPostcodeV1GetUrl(location,params),
   {
@@ -2581,7 +2581,7 @@ export const getDemographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPost
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetResponse>(getDemographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1GetUrl(location,params),
   {
@@ -2663,7 +2663,7 @@ export const getDemographicsAndMigrationPassportsHeldDetailedPostcodeV1GetUrl = 
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationPassportsHeldDetailedPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationPassportsHeldDetailedPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationPassportsHeldDetailedPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationPassportsHeldDetailedPostcodeV1GetResponse>(getDemographicsAndMigrationPassportsHeldDetailedPostcodeV1GetUrl(location,params),
   {
@@ -2745,7 +2745,7 @@ export const getDemographicsAndMigrationPassportsHeldPostcodeV1GetUrl = (locatio
       <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationPassportsHeldPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationPassportsHeldPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationPassportsHeldPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationPassportsHeldPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationPassportsHeldPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationPassportsHeldPostcodeV1GetResponse>(getDemographicsAndMigrationPassportsHeldPostcodeV1GetUrl(location,params),
   {
@@ -2825,7 +2825,7 @@ export const getDemographicsAndMigrationPopulationCountPostcodeV1GetUrl = (locat
       <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationPopulationCountPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationPopulationCountPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationPopulationCountPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationPopulationCountPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationPopulationCountPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationPopulationCountPostcodeV1GetResponse>(getDemographicsAndMigrationPopulationCountPostcodeV1GetUrl(location,params),
   {
@@ -2905,7 +2905,7 @@ export const getDemographicsAndMigrationPopulationDensityPostcodeV1GetUrl = (loc
       <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationPopulationDensityPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationPopulationDensityPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationPopulationDensityPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationPopulationDensityPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationPopulationDensityPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationPopulationDensityPostcodeV1GetResponse>(getDemographicsAndMigrationPopulationDensityPostcodeV1GetUrl(location,params),
   {
@@ -2986,7 +2986,7 @@ export const getDemographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetUrl = (
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationSexBySingleYearOfAgePostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetResponse>(getDemographicsAndMigrationSexBySingleYearOfAgePostcodeV1GetUrl(location,params),
   {
@@ -3067,7 +3067,7 @@ export const getDemographicsAndMigrationSexPostcodeV1GetUrl = (location: string,
       <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationSexPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationSexPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationSexPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationSexPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationSexPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationSexPostcodeV1GetResponse>(getDemographicsAndMigrationSexPostcodeV1GetUrl(location,params),
   {
@@ -3149,7 +3149,7 @@ export const getDemographicsAndMigrationYearOfArrivalInUkPostcodeV1GetUrl = (loc
       <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const demographicsAndMigrationYearOfArrivalInUkPostcodeV1Get = async (location: string,
-    params?: DemographicsAndMigrationYearOfArrivalInUkPostcodeV1GetParams, options?: RequestInit): Promise<demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse> => {
+    params: DemographicsAndMigrationYearOfArrivalInUkPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<demographicsAndMigrationYearOfArrivalInUkPostcodeV1GetResponse>(getDemographicsAndMigrationYearOfArrivalInUkPostcodeV1GetUrl(location,params),
   {
@@ -3255,7 +3255,7 @@ comprises 400-1200 households and a population of 1000-3000 persons.">LSOAs</spa
 
 
  */
-export const deprivationIndicesByPostcodeV1Get = async (location: string, options?: RequestInit): Promise<deprivationIndicesByPostcodeV1GetResponse> => {
+export const deprivationIndicesByPostcodeV1Get = async (location: string, options: CrystalRoofRequestOptions): Promise<deprivationIndicesByPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<deprivationIndicesByPostcodeV1GetResponse>(getDeprivationIndicesByPostcodeV1GetUrl(location),
   {
@@ -3344,7 +3344,7 @@ export const getEducationClosestSchoolsV1GetUrl = (location: string,
 
  */
 export const educationClosestSchoolsV1Get = async (location: string,
-    params?: EducationClosestSchoolsV1GetParams, options?: RequestInit): Promise<educationClosestSchoolsV1GetResponse> => {
+    params: EducationClosestSchoolsV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<educationClosestSchoolsV1GetResponse> => {
 
   return crystalRoofFetch<educationClosestSchoolsV1GetResponse>(getEducationClosestSchoolsV1GetUrl(location,params),
   {
@@ -3434,7 +3434,7 @@ export const getEducationHighestLevelOfQualificationPostcodeV1GetUrl = (location
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const educationHighestLevelOfQualificationPostcodeV1Get = async (location: string,
-    params?: EducationHighestLevelOfQualificationPostcodeV1GetParams, options?: RequestInit): Promise<educationHighestLevelOfQualificationPostcodeV1GetResponse> => {
+    params: EducationHighestLevelOfQualificationPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<educationHighestLevelOfQualificationPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<educationHighestLevelOfQualificationPostcodeV1GetResponse>(getEducationHighestLevelOfQualificationPostcodeV1GetUrl(location,params),
   {
@@ -3516,7 +3516,7 @@ export const getEducationSchoolchildrenAndFullTimeStudentsPostcodeV1GetUrl = (lo
       <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const educationSchoolchildrenAndFullTimeStudentsPostcodeV1Get = async (location: string,
-    params?: EducationSchoolchildrenAndFullTimeStudentsPostcodeV1GetParams, options?: RequestInit): Promise<educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse> => {
+    params: EducationSchoolchildrenAndFullTimeStudentsPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<educationSchoolchildrenAndFullTimeStudentsPostcodeV1GetResponse>(getEducationSchoolchildrenAndFullTimeStudentsPostcodeV1GetUrl(location,params),
   {
@@ -3605,7 +3605,7 @@ export const getEnvironmentClosestGreenSpacesV1GetUrl = (location: string,
 
  */
 export const environmentClosestGreenSpacesV1Get = async (location: string,
-    params?: EnvironmentClosestGreenSpacesV1GetParams, options?: RequestInit): Promise<environmentClosestGreenSpacesV1GetResponse> => {
+    params: EnvironmentClosestGreenSpacesV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<environmentClosestGreenSpacesV1GetResponse> => {
 
   return crystalRoofFetch<environmentClosestGreenSpacesV1GetResponse>(getEnvironmentClosestGreenSpacesV1GetUrl(location,params),
   {
@@ -3678,7 +3678,7 @@ export const getEnvironmentFloodRiskV1GetUrl = (location: string,) => {
 <p>This version covers England only and is based on data that is no longer refreshed. Use <b>v2</b> for the current data and for Wales and Scotland.</p>
 
  */
-export const environmentFloodRiskV1Get = async (location: string, options?: RequestInit): Promise<environmentFloodRiskV1GetResponse> => {
+export const environmentFloodRiskV1Get = async (location: string, options: CrystalRoofRequestOptions): Promise<environmentFloodRiskV1GetResponse> => {
 
   return crystalRoofFetch<environmentFloodRiskV1GetResponse>(getEnvironmentFloodRiskV1GetUrl(location),
   {
@@ -3750,7 +3750,7 @@ export const getEnvironmentFloodRiskV2GetUrl = (location: string,) => {
 <p>Possible flood risk levels: <code>No Risk</code>, <code>Very Low</code>, <code>Low</code>, <code>Medium</code>, <code>High</code>.</p>
 
  */
-export const environmentFloodRiskV2Get = async (location: string, options?: RequestInit): Promise<environmentFloodRiskV2GetResponse> => {
+export const environmentFloodRiskV2Get = async (location: string, options: CrystalRoofRequestOptions): Promise<environmentFloodRiskV2GetResponse> => {
 
   return crystalRoofFetch<environmentFloodRiskV2GetResponse>(getEnvironmentFloodRiskV2GetUrl(location),
   {
@@ -3832,7 +3832,7 @@ export const getEthnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetUrl 
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetResponse>(getEthnicityLanguageAndReligionEthnicGroupDetailedPostcodeV1GetUrl(location,params),
   {
@@ -3914,7 +3914,7 @@ export const getEthnicityLanguageAndReligionEthnicGroupPostcodeV1GetUrl = (locat
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionEthnicGroupPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionEthnicGroupPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionEthnicGroupPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionEthnicGroupPostcodeV1GetResponse>(getEthnicityLanguageAndReligionEthnicGroupPostcodeV1GetUrl(location,params),
   {
@@ -3995,7 +3995,7 @@ export const getEthnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetUrl = 
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetResponse>(getEthnicityLanguageAndReligionHouseholdLanguagePostcodeV1GetUrl(location,params),
   {
@@ -4077,7 +4077,7 @@ export const getEthnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetUrl
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetResponse>(getEthnicityLanguageAndReligionMainLanguageDetailedPostcodeV1GetUrl(location,params),
   {
@@ -4159,7 +4159,7 @@ export const getEthnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetU
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetResponse>(getEthnicityLanguageAndReligionMultiReligionHouseholdPostcodeV1GetUrl(location,params),
   {
@@ -4241,7 +4241,7 @@ export const getEthnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetUrl 
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetResponse>(getEthnicityLanguageAndReligionMultipleEthnicGroupPostcodeV1GetUrl(location,params),
   {
@@ -4323,7 +4323,7 @@ export const getEthnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPost
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetResponse>(getEthnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1GetUrl(location,params),
   {
@@ -4405,7 +4405,7 @@ export const getEthnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1Ge
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetResponse>(getEthnicityLanguageAndReligionNationalIdentityDetailedPostcodeV1GetUrl(location,params),
   {
@@ -4487,7 +4487,7 @@ export const getEthnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetUrl =
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetResponse>(getEthnicityLanguageAndReligionNationalIdentityUkPostcodeV1GetUrl(location,params),
   {
@@ -4569,7 +4569,7 @@ export const getEthnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetUrl
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetResponse>(getEthnicityLanguageAndReligionProficiencyInEnglishPostcodeV1GetUrl(location,params),
   {
@@ -4651,7 +4651,7 @@ export const getEthnicityLanguageAndReligionReligionDetailedPostcodeV1GetUrl = (
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionReligionDetailedPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionReligionDetailedPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionReligionDetailedPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionReligionDetailedPostcodeV1GetResponse>(getEthnicityLanguageAndReligionReligionDetailedPostcodeV1GetUrl(location,params),
   {
@@ -4733,7 +4733,7 @@ export const getEthnicityLanguageAndReligionReligionByPostcodeV1GetUrl = (locati
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const ethnicityLanguageAndReligionReligionByPostcodeV1Get = async (location: string,
-    params?: EthnicityLanguageAndReligionReligionByPostcodeV1GetParams, options?: RequestInit): Promise<ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse> => {
+    params: EthnicityLanguageAndReligionReligionByPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<ethnicityLanguageAndReligionReligionByPostcodeV1GetResponse>(getEthnicityLanguageAndReligionReligionByPostcodeV1GetUrl(location,params),
   {
@@ -4805,7 +4805,7 @@ export const getGeographyPostcodeDetailsV1GetUrl = (location: string,) => {
 <p>If coordinates are provided, the method will find the closest postcode to the given coordinates.</p>
 
  */
-export const geographyPostcodeDetailsV1Get = async (location: string, options?: RequestInit): Promise<geographyPostcodeDetailsV1GetResponse> => {
+export const geographyPostcodeDetailsV1Get = async (location: string, options: CrystalRoofRequestOptions): Promise<geographyPostcodeDetailsV1GetResponse> => {
 
   return crystalRoofFetch<geographyPostcodeDetailsV1GetResponse>(getGeographyPostcodeDetailsV1GetUrl(location),
   {
@@ -4887,7 +4887,7 @@ export const getHealthDisabilityPostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const healthDisabilityPostcodeV1Get = async (location: string,
-    params?: HealthDisabilityPostcodeV1GetParams, options?: RequestInit): Promise<healthDisabilityPostcodeV1GetResponse> => {
+    params: HealthDisabilityPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<healthDisabilityPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<healthDisabilityPostcodeV1GetResponse>(getHealthDisabilityPostcodeV1GetUrl(location,params),
   {
@@ -4969,7 +4969,7 @@ export const getHealthGeneralHealthPostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const healthGeneralHealthPostcodeV1Get = async (location: string,
-    params?: HealthGeneralHealthPostcodeV1GetParams, options?: RequestInit): Promise<healthGeneralHealthPostcodeV1GetResponse> => {
+    params: HealthGeneralHealthPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<healthGeneralHealthPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<healthGeneralHealthPostcodeV1GetResponse>(getHealthGeneralHealthPostcodeV1GetUrl(location,params),
   {
@@ -5051,7 +5051,7 @@ export const getHealthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetUrl = (lo
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1Get = async (location: string,
-    params?: HealthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetParams, options?: RequestInit): Promise<healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse> => {
+    params: HealthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<healthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetResponse>(getHealthNumberOfDisabledPeopleInTheHouseholdPostcodeV1GetUrl(location,params),
   {
@@ -5134,7 +5134,7 @@ export const getHealthProvisionOfUnpaidCarePostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const healthProvisionOfUnpaidCarePostcodeV1Get = async (location: string,
-    params?: HealthProvisionOfUnpaidCarePostcodeV1GetParams, options?: RequestInit): Promise<healthProvisionOfUnpaidCarePostcodeV1GetResponse> => {
+    params: HealthProvisionOfUnpaidCarePostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<healthProvisionOfUnpaidCarePostcodeV1GetResponse> => {
 
   return crystalRoofFetch<healthProvisionOfUnpaidCarePostcodeV1GetResponse>(getHealthProvisionOfUnpaidCarePostcodeV1GetUrl(location,params),
   {
@@ -5234,7 +5234,7 @@ export const getHousingAccommodationTypePostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingAccommodationTypePostcodeV1Get = async (location: string,
-    params?: HousingAccommodationTypePostcodeV1GetParams, options?: RequestInit): Promise<housingAccommodationTypePostcodeV1GetResponse> => {
+    params: HousingAccommodationTypePostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingAccommodationTypePostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingAccommodationTypePostcodeV1GetResponse>(getHousingAccommodationTypePostcodeV1GetUrl(location,params),
   {
@@ -5334,7 +5334,7 @@ export const getHousingCarOrVanAvailabilityPostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingCarOrVanAvailabilityPostcodeV1Get = async (location: string,
-    params?: HousingCarOrVanAvailabilityPostcodeV1GetParams, options?: RequestInit): Promise<housingCarOrVanAvailabilityPostcodeV1GetResponse> => {
+    params: HousingCarOrVanAvailabilityPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingCarOrVanAvailabilityPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingCarOrVanAvailabilityPostcodeV1GetResponse>(getHousingCarOrVanAvailabilityPostcodeV1GetUrl(location,params),
   {
@@ -5415,7 +5415,7 @@ export const getHousingCentralHeatingPostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingCentralHeatingPostcodeV1Get = async (location: string,
-    params?: HousingCentralHeatingPostcodeV1GetParams, options?: RequestInit): Promise<housingCentralHeatingPostcodeV1GetResponse> => {
+    params: HousingCentralHeatingPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingCentralHeatingPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingCentralHeatingPostcodeV1GetResponse>(getHousingCentralHeatingPostcodeV1GetUrl(location,params),
   {
@@ -5508,7 +5508,7 @@ export const getHousingCommunalEstablishmentManagementAndTypePostcodeV1GetUrl = 
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingCommunalEstablishmentManagementAndTypePostcodeV1Get = async (location: string,
-    params?: HousingCommunalEstablishmentManagementAndTypePostcodeV1GetParams, options?: RequestInit): Promise<housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse> => {
+    params: HousingCommunalEstablishmentManagementAndTypePostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingCommunalEstablishmentManagementAndTypePostcodeV1GetResponse>(getHousingCommunalEstablishmentManagementAndTypePostcodeV1GetUrl(location,params),
   {
@@ -5591,7 +5591,7 @@ export const getHousingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetUrl
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1Get = async (location: string,
-    params?: HousingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetParams, options?: RequestInit): Promise<housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse> => {
+    params: HousingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetResponse>(getHousingCommunalEstablishmentResidentsByAgeAndSexPostcodeV1GetUrl(location,params),
   {
@@ -5673,7 +5673,7 @@ export const getHousingNumberOfBedroomsPostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingNumberOfBedroomsPostcodeV1Get = async (location: string,
-    params?: HousingNumberOfBedroomsPostcodeV1GetParams, options?: RequestInit): Promise<housingNumberOfBedroomsPostcodeV1GetResponse> => {
+    params: HousingNumberOfBedroomsPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingNumberOfBedroomsPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingNumberOfBedroomsPostcodeV1GetResponse>(getHousingNumberOfBedroomsPostcodeV1GetUrl(location,params),
   {
@@ -5757,7 +5757,7 @@ export const getHousingNumberOfRoomsPostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingNumberOfRoomsPostcodeV1Get = async (location: string,
-    params?: HousingNumberOfRoomsPostcodeV1GetParams, options?: RequestInit): Promise<housingNumberOfRoomsPostcodeV1GetResponse> => {
+    params: HousingNumberOfRoomsPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingNumberOfRoomsPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingNumberOfRoomsPostcodeV1GetResponse>(getHousingNumberOfRoomsPostcodeV1GetUrl(location,params),
   {
@@ -5855,7 +5855,7 @@ export const getHousingOccupancyRatingForBedroomsPostcodeV1GetUrl = (location: s
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingOccupancyRatingForBedroomsPostcodeV1Get = async (location: string,
-    params?: HousingOccupancyRatingForBedroomsPostcodeV1GetParams, options?: RequestInit): Promise<housingOccupancyRatingForBedroomsPostcodeV1GetResponse> => {
+    params: HousingOccupancyRatingForBedroomsPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingOccupancyRatingForBedroomsPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingOccupancyRatingForBedroomsPostcodeV1GetResponse>(getHousingOccupancyRatingForBedroomsPostcodeV1GetUrl(location,params),
   {
@@ -5960,7 +5960,7 @@ export const getHousingOccupancyRatingForRoomsPostcodeV1GetUrl = (location: stri
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingOccupancyRatingForRoomsPostcodeV1Get = async (location: string,
-    params?: HousingOccupancyRatingForRoomsPostcodeV1GetParams, options?: RequestInit): Promise<housingOccupancyRatingForRoomsPostcodeV1GetResponse> => {
+    params: HousingOccupancyRatingForRoomsPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingOccupancyRatingForRoomsPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingOccupancyRatingForRoomsPostcodeV1GetResponse>(getHousingOccupancyRatingForRoomsPostcodeV1GetUrl(location,params),
   {
@@ -6042,7 +6042,7 @@ export const getHousingPurposeOfSecondAddressPostcodeV1GetUrl = (location: strin
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingPurposeOfSecondAddressPostcodeV1Get = async (location: string,
-    params?: HousingPurposeOfSecondAddressPostcodeV1GetParams, options?: RequestInit): Promise<housingPurposeOfSecondAddressPostcodeV1GetResponse> => {
+    params: HousingPurposeOfSecondAddressPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingPurposeOfSecondAddressPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingPurposeOfSecondAddressPostcodeV1GetResponse>(getHousingPurposeOfSecondAddressPostcodeV1GetUrl(location,params),
   {
@@ -6132,7 +6132,7 @@ export const getHousingSecondAddressIndicatorPostcodeV1GetUrl = (location: strin
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingSecondAddressIndicatorPostcodeV1Get = async (location: string,
-    params?: HousingSecondAddressIndicatorPostcodeV1GetParams, options?: RequestInit): Promise<housingSecondAddressIndicatorPostcodeV1GetResponse> => {
+    params: HousingSecondAddressIndicatorPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingSecondAddressIndicatorPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingSecondAddressIndicatorPostcodeV1GetResponse>(getHousingSecondAddressIndicatorPostcodeV1GetUrl(location,params),
   {
@@ -6226,7 +6226,7 @@ export const getHousingTenurePostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const housingTenurePostcodeV1Get = async (location: string,
-    params?: HousingTenurePostcodeV1GetParams, options?: RequestInit): Promise<housingTenurePostcodeV1GetResponse> => {
+    params: HousingTenurePostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<housingTenurePostcodeV1GetResponse> => {
 
   return crystalRoofFetch<housingTenurePostcodeV1GetResponse>(getHousingTenurePostcodeV1GetUrl(location,params),
   {
@@ -6300,7 +6300,7 @@ comprise between 2,000 and 6,000 households and a population of 5,000-15,000 per
 <p>Date of the next update to be announced.</p>
 
  */
-export const incomeMeanHouseholdIncomeByPostcodeV1Get = async (location: string, options?: RequestInit): Promise<incomeMeanHouseholdIncomeByPostcodeV1GetResponse> => {
+export const incomeMeanHouseholdIncomeByPostcodeV1Get = async (location: string, options: CrystalRoofRequestOptions): Promise<incomeMeanHouseholdIncomeByPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<incomeMeanHouseholdIncomeByPostcodeV1GetResponse>(getIncomeMeanHouseholdIncomeByPostcodeV1GetUrl(location),
   {
@@ -6369,7 +6369,7 @@ export const getInternetBroadbandAvailabilityV1GetUrl = (location: string,) => {
 /**
  * @summary <p>This method returns broadband availability in the UK including Superfast Broadband (30Mbit/s or greater download speed), Ultrafast Broadband (100Mbit/s or greater download speed), Gigabit Broadband (1000Mbit/s or greater download speed) availability, and download/upload speed.</p>
  */
-export const internetBroadbandAvailabilityV1Get = async (location: string, options?: RequestInit): Promise<internetBroadbandAvailabilityV1GetResponse> => {
+export const internetBroadbandAvailabilityV1Get = async (location: string, options: CrystalRoofRequestOptions): Promise<internetBroadbandAvailabilityV1GetResponse> => {
 
   return crystalRoofFetch<internetBroadbandAvailabilityV1GetResponse>(getInternetBroadbandAvailabilityV1GetUrl(location),
   {
@@ -6446,7 +6446,7 @@ export const getNoiseClosestNoiseSourcesV1GetUrl = (location: string,) => {
 </ul>
 
  */
-export const noiseClosestNoiseSourcesV1Get = async (location: string, options?: RequestInit): Promise<noiseClosestNoiseSourcesV1GetResponse> => {
+export const noiseClosestNoiseSourcesV1Get = async (location: string, options: CrystalRoofRequestOptions): Promise<noiseClosestNoiseSourcesV1GetResponse> => {
 
   return crystalRoofFetch<noiseClosestNoiseSourcesV1GetResponse>(getNoiseClosestNoiseSourcesV1GetUrl(location),
   {
@@ -6546,7 +6546,7 @@ comprises 400-1200 households and a population of 1000-3000 persons.">LSOAs</spa
 
  */
 export const crimeRateInRadiusOverlayV1Get = async (location: string,
-    params?: CrimeRateInRadiusOverlayV1GetParams, options?: RequestInit): Promise<crimeRateInRadiusOverlayV1GetResponse> => {
+    params: CrimeRateInRadiusOverlayV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<crimeRateInRadiusOverlayV1GetResponse> => {
 
   return crystalRoofFetch<crimeRateInRadiusOverlayV1GetResponse>(getCrimeRateInRadiusOverlayV1GetUrl(location,params),
   {
@@ -6643,7 +6643,7 @@ export const getEnvironmentFloodRiskInRadiusOverlayV2GetUrl = (location: string,
 
  */
 export const environmentFloodRiskInRadiusOverlayV2Get = async (location: string,
-    params?: EnvironmentFloodRiskInRadiusOverlayV2GetParams, options?: RequestInit): Promise<environmentFloodRiskInRadiusOverlayV2GetResponse> => {
+    params: EnvironmentFloodRiskInRadiusOverlayV2GetParams | undefined, options: CrystalRoofRequestOptions): Promise<environmentFloodRiskInRadiusOverlayV2GetResponse> => {
 
   return crystalRoofFetch<environmentFloodRiskInRadiusOverlayV2GetResponse>(getEnvironmentFloodRiskInRadiusOverlayV2GetUrl(location,params),
   {
@@ -6730,7 +6730,7 @@ export const getNoiseTransportInRadiusOverlayV1GetUrl = (location: string,
 
  */
 export const noiseTransportInRadiusOverlayV1Get = async (location: string,
-    params?: NoiseTransportInRadiusOverlayV1GetParams, options?: RequestInit): Promise<noiseTransportInRadiusOverlayV1GetResponse> => {
+    params: NoiseTransportInRadiusOverlayV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<noiseTransportInRadiusOverlayV1GetResponse> => {
 
   return crystalRoofFetch<noiseTransportInRadiusOverlayV1GetResponse>(getNoiseTransportInRadiusOverlayV1GetUrl(location,params),
   {
@@ -6822,7 +6822,7 @@ export const getPlanningApplicationsClosestV1GetUrl = (location: string,
 
  */
 export const planningApplicationsClosestV1Get = async (location: string,
-    params?: PlanningApplicationsClosestV1GetParams, options?: RequestInit): Promise<planningApplicationsClosestV1GetResponse> => {
+    params: PlanningApplicationsClosestV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<planningApplicationsClosestV1GetResponse> => {
 
   return crystalRoofFetch<planningApplicationsClosestV1GetResponse>(getPlanningApplicationsClosestV1GetUrl(location,params),
   {
@@ -6880,10 +6880,10 @@ export type planningApplicationsInTileV1GetResponseError = (planningApplications
 
 export type planningApplicationsInTileV1GetResponse = (planningApplicationsInTileV1GetResponseSuccess | planningApplicationsInTileV1GetResponseError)
 
-export const getPlanningApplicationsInTileV1GetUrl = (params?: PlanningApplicationsInTileV1GetParams,
-    z: number = 17,
-    x: number = 65444,
-    y: number = 43587,) => {
+export const getPlanningApplicationsInTileV1GetUrl = (params: PlanningApplicationsInTileV1GetParams | undefined,
+    z: number,
+    x: number,
+    y: number,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -6929,10 +6929,10 @@ and clarity across all datasets.</p>
 </ul>
 
  */
-export const planningApplicationsInTileV1Get = async (params?: PlanningApplicationsInTileV1GetParams,
-    z: number = 17,
-    x: number = 65444,
-    y: number = 43587, options?: RequestInit): Promise<planningApplicationsInTileV1GetResponse> => {
+export const planningApplicationsInTileV1Get = async (params: PlanningApplicationsInTileV1GetParams | undefined,
+    z: number,
+    x: number,
+    y: number, options: CrystalRoofRequestOptions): Promise<planningApplicationsInTileV1GetResponse> => {
 
   return crystalRoofFetch<planningApplicationsInTileV1GetResponse>(getPlanningApplicationsInTileV1GetUrl(params,z,x,y),
   {
@@ -6990,7 +6990,7 @@ export type planningApplicationsByIdV1GetResponseError = (planningApplicationsBy
 
 export type planningApplicationsByIdV1GetResponse = (planningApplicationsByIdV1GetResponseSuccess | planningApplicationsByIdV1GetResponseError)
 
-export const getPlanningApplicationsByIdV1GetUrl = (id: string = '412d4ea97ea12574b24706899f257ebc',) => {
+export const getPlanningApplicationsByIdV1GetUrl = (id: string,) => {
 
 
 
@@ -7012,7 +7012,7 @@ selected (e.g., by clicking on a map pin), this method can be used to fetch full
 and clarity across all datasets.</p>
 
  */
-export const planningApplicationsByIdV1Get = async (id: string = '412d4ea97ea12574b24706899f257ebc', options?: RequestInit): Promise<planningApplicationsByIdV1GetResponse> => {
+export const planningApplicationsByIdV1Get = async (id: string, options: CrystalRoofRequestOptions): Promise<planningApplicationsByIdV1GetResponse> => {
 
   return crystalRoofFetch<planningApplicationsByIdV1GetResponse>(getPlanningApplicationsByIdV1GetUrl(id),
   {
@@ -7093,7 +7093,7 @@ export const getSexualOrientationAndGenderIdentityGenderIdentityDetailedPostcode
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1Get = async (location: string,
-    params?: SexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetParams, options?: RequestInit): Promise<sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse> => {
+    params: SexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetResponse>(getSexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1GetUrl(location,params),
   {
@@ -7174,7 +7174,7 @@ export const getSexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetUrl
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1Get = async (location: string,
-    params?: SexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetParams, options?: RequestInit): Promise<sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse> => {
+    params: SexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<sexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetResponse>(getSexualOrientationAndGenderIdentityGenderIdentityPostcodeV1GetUrl(location,params),
   {
@@ -7255,7 +7255,7 @@ export const getSexualOrientationAndGenderIdentitySexualOrientationDetailedPostc
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1Get = async (location: string,
-    params?: SexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetParams, options?: RequestInit): Promise<sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse> => {
+    params: SexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetResponse>(getSexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1GetUrl(location,params),
   {
@@ -7336,7 +7336,7 @@ export const getSexualOrientationAndGenderIdentitySexualOrientationPostcodeV1Get
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1Get = async (location: string,
-    params?: SexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetParams, options?: RequestInit): Promise<sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse> => {
+    params: SexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<sexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetResponse>(getSexualOrientationAndGenderIdentitySexualOrientationPostcodeV1GetUrl(location,params),
   {
@@ -7448,7 +7448,7 @@ export const getTransportClosestBusStopsV1GetUrl = (location: string,
 
  */
 export const transportClosestBusStopsV1Get = async (location: string,
-    params?: TransportClosestBusStopsV1GetParams, options?: RequestInit): Promise<transportClosestBusStopsV1GetResponse> => {
+    params: TransportClosestBusStopsV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<transportClosestBusStopsV1GetResponse> => {
 
   return crystalRoofFetch<transportClosestBusStopsV1GetResponse>(getTransportClosestBusStopsV1GetUrl(location,params),
   {
@@ -7546,7 +7546,7 @@ export const getTransportClosestLondonTransportStationsV1GetUrl = (location: str
 
  */
 export const transportClosestLondonTransportStationsV1Get = async (location: string,
-    params?: TransportClosestLondonTransportStationsV1GetParams, options?: RequestInit): Promise<transportClosestLondonTransportStationsV1GetResponse> => {
+    params: TransportClosestLondonTransportStationsV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<transportClosestLondonTransportStationsV1GetResponse> => {
 
   return crystalRoofFetch<transportClosestLondonTransportStationsV1GetResponse>(getTransportClosestLondonTransportStationsV1GetUrl(location,params),
   {
@@ -7624,7 +7624,7 @@ export const getTransportClosestRailStationsV1GetUrl = (location: string,
  * @summary <p>This method returns the closest National Rail stations to a specified location, with distances measured in meters.</p>
  */
 export const transportClosestRailStationsV1Get = async (location: string,
-    params?: TransportClosestRailStationsV1GetParams, options?: RequestInit): Promise<transportClosestRailStationsV1GetResponse> => {
+    params: TransportClosestRailStationsV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<transportClosestRailStationsV1GetResponse> => {
 
   return crystalRoofFetch<transportClosestRailStationsV1GetResponse>(getTransportClosestRailStationsV1GetUrl(location,params),
   {
@@ -7729,7 +7729,7 @@ export const getTransportClosestRoadsV1GetUrl = (location: string,) => {
 </ul>
 
  */
-export const transportClosestRoadsV1Get = async (location: string, options?: RequestInit): Promise<transportClosestRoadsV1GetResponse> => {
+export const transportClosestRoadsV1Get = async (location: string, options: CrystalRoofRequestOptions): Promise<transportClosestRoadsV1GetResponse> => {
 
   return crystalRoofFetch<transportClosestRoadsV1GetResponse>(getTransportClosestRoadsV1GetUrl(location),
   {
@@ -7813,7 +7813,7 @@ export const getWorkAndTravelDistanceTravelledToWorkPostcodeV1GetUrl = (location
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const workAndTravelDistanceTravelledToWorkPostcodeV1Get = async (location: string,
-    params?: WorkAndTravelDistanceTravelledToWorkPostcodeV1GetParams, options?: RequestInit): Promise<workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse> => {
+    params: WorkAndTravelDistanceTravelledToWorkPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<workAndTravelDistanceTravelledToWorkPostcodeV1GetResponse>(getWorkAndTravelDistanceTravelledToWorkPostcodeV1GetUrl(location,params),
   {
@@ -7902,7 +7902,7 @@ export const getWorkAndTravelEconomicActivityStatusPostcodeV1GetUrl = (location:
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const workAndTravelEconomicActivityStatusPostcodeV1Get = async (location: string,
-    params?: WorkAndTravelEconomicActivityStatusPostcodeV1GetParams, options?: RequestInit): Promise<workAndTravelEconomicActivityStatusPostcodeV1GetResponse> => {
+    params: WorkAndTravelEconomicActivityStatusPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<workAndTravelEconomicActivityStatusPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<workAndTravelEconomicActivityStatusPostcodeV1GetResponse>(getWorkAndTravelEconomicActivityStatusPostcodeV1GetUrl(location,params),
   {
@@ -7988,7 +7988,7 @@ export const getWorkAndTravelEmploymentHistoryPostcodeV1GetUrl = (location: stri
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const workAndTravelEmploymentHistoryPostcodeV1Get = async (location: string,
-    params?: WorkAndTravelEmploymentHistoryPostcodeV1GetParams, options?: RequestInit): Promise<workAndTravelEmploymentHistoryPostcodeV1GetResponse> => {
+    params: WorkAndTravelEmploymentHistoryPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<workAndTravelEmploymentHistoryPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<workAndTravelEmploymentHistoryPostcodeV1GetResponse>(getWorkAndTravelEmploymentHistoryPostcodeV1GetUrl(location,params),
   {
@@ -8069,7 +8069,7 @@ export const getWorkAndTravelHoursWorkedPostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const workAndTravelHoursWorkedPostcodeV1Get = async (location: string,
-    params?: WorkAndTravelHoursWorkedPostcodeV1GetParams, options?: RequestInit): Promise<workAndTravelHoursWorkedPostcodeV1GetResponse> => {
+    params: WorkAndTravelHoursWorkedPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<workAndTravelHoursWorkedPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<workAndTravelHoursWorkedPostcodeV1GetResponse>(getWorkAndTravelHoursWorkedPostcodeV1GetUrl(location,params),
   {
@@ -8151,7 +8151,7 @@ export const getWorkAndTravelIndustryPostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const workAndTravelIndustryPostcodeV1Get = async (location: string,
-    params?: WorkAndTravelIndustryPostcodeV1GetParams, options?: RequestInit): Promise<workAndTravelIndustryPostcodeV1GetResponse> => {
+    params: WorkAndTravelIndustryPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<workAndTravelIndustryPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<workAndTravelIndustryPostcodeV1GetResponse>(getWorkAndTravelIndustryPostcodeV1GetUrl(location,params),
   {
@@ -8235,7 +8235,7 @@ Take care when using this data for planning purposes. Read more about specific q
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const workAndTravelMethodUsedToTravelToWorkV1Get = async (location: string,
-    params?: WorkAndTravelMethodUsedToTravelToWorkV1GetParams, options?: RequestInit): Promise<workAndTravelMethodUsedToTravelToWorkV1GetResponse> => {
+    params: WorkAndTravelMethodUsedToTravelToWorkV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<workAndTravelMethodUsedToTravelToWorkV1GetResponse> => {
 
   return crystalRoofFetch<workAndTravelMethodUsedToTravelToWorkV1GetResponse>(getWorkAndTravelMethodUsedToTravelToWorkV1GetUrl(location,params),
   {
@@ -8318,7 +8318,7 @@ export const getWorkAndTravelNsSecOccupationTypesAffluencePostcodeV1GetUrl = (lo
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const workAndTravelNsSecOccupationTypesAffluencePostcodeV1Get = async (location: string,
-    params?: WorkAndTravelNsSecOccupationTypesAffluencePostcodeV1GetParams, options?: RequestInit): Promise<workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse> => {
+    params: WorkAndTravelNsSecOccupationTypesAffluencePostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse> => {
 
   return crystalRoofFetch<workAndTravelNsSecOccupationTypesAffluencePostcodeV1GetResponse>(getWorkAndTravelNsSecOccupationTypesAffluencePostcodeV1GetUrl(location,params),
   {
@@ -8399,7 +8399,7 @@ export const getWorkAndTravelOccupationMinorGroupsPostcodeV1GetUrl = (location: 
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const workAndTravelOccupationMinorGroupsPostcodeV1Get = async (location: string,
-    params?: WorkAndTravelOccupationMinorGroupsPostcodeV1GetParams, options?: RequestInit): Promise<workAndTravelOccupationMinorGroupsPostcodeV1GetResponse> => {
+    params: WorkAndTravelOccupationMinorGroupsPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<workAndTravelOccupationMinorGroupsPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<workAndTravelOccupationMinorGroupsPostcodeV1GetResponse>(getWorkAndTravelOccupationMinorGroupsPostcodeV1GetUrl(location,params),
   {
@@ -8480,7 +8480,7 @@ export const getWorkAndTravelOccupationPostcodeV1GetUrl = (location: string,
     <p>The estimates are as at Census Day, 21 March 2021.</p>
  */
 export const workAndTravelOccupationPostcodeV1Get = async (location: string,
-    params?: WorkAndTravelOccupationPostcodeV1GetParams, options?: RequestInit): Promise<workAndTravelOccupationPostcodeV1GetResponse> => {
+    params: WorkAndTravelOccupationPostcodeV1GetParams | undefined, options: CrystalRoofRequestOptions): Promise<workAndTravelOccupationPostcodeV1GetResponse> => {
 
   return crystalRoofFetch<workAndTravelOccupationPostcodeV1GetResponse>(getWorkAndTravelOccupationPostcodeV1GetUrl(location,params),
   {

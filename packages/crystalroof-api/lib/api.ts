@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { CommandContext } from "@hometool/cli/command";
 import { CliError, exciseSecret, renderIssues } from "@hometool/cli/error";
 import { writeJson } from "@hometool/misc/encoding";
-import type { CrystalRoofRequestOptions } from "@crystalroof-client/fetch.ts";
+import type { CrystalRoofRequestOptions } from "@crystalroof-api-client/fetch.ts";
 import type { Env } from "./env.ts";
 
 export const locationArgumentHelp = `Arguments:
@@ -24,10 +24,9 @@ export type QueryParams = Record<
 /**
  * A generated operation that takes a location, query parameters and request
  * options — the shape of every filterable Crystal Roof method. The type
- * rejects a params-taking operation wired into a location-only command; the
- * converse miswiring compiles (QueryParams' index signature satisfies the
- * weak RequestInit check), and is caught instead by the coverage tests,
- * which invoke every command.
+ * rejects a params-taking operation wired into a location-only command. The
+ * generated request options are required, so authentication configuration is
+ * also enforced at compile time.
  */
 export type GeneratedOperation<Params extends QueryParams> = (
   location: string,

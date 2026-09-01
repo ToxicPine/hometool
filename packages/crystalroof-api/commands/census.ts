@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import * as client from "@crystalroof-client/generated/client.ts";
-import type { CrystalRoofRequestOptions } from "@crystalroof-client/fetch.ts";
+import * as client from "@crystalroof-api-client/generated/client.ts";
+import type { CrystalRoofRequestOptions } from "@crystalroof-api-client/fetch.ts";
 import {
   type ApiResponse,
   callAndEmit,
@@ -411,7 +411,7 @@ const argsSchema = z
     positionals: z.tuple([
       z.enum(datasetNames, {
         error: (issue) =>
-          `unknown dataset "${issue.input}"; run 'crystalroof census --help' for the catalogue`,
+          `unknown dataset "${issue.input}"; run 'crystalroof-api census --help' for the catalogue`,
       }),
       locationSchema,
     ], { error: "expected exactly two arguments: <dataset> <location>" }),

@@ -1,9 +1,9 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import * as client from "@crystalroof-client/generated/client.ts";
-import { CrimeRateInRadiusOverlayV1GetParams } from "@crystalroof-client/generated/schemas/crimeRateInRadiusOverlayV1GetParams.zod.ts";
-import { EnvironmentFloodRiskInRadiusOverlayV2GetParams } from "@crystalroof-client/generated/schemas/environmentFloodRiskInRadiusOverlayV2GetParams.zod.ts";
-import { NoiseTransportInRadiusOverlayV1GetParams } from "@crystalroof-client/generated/schemas/noiseTransportInRadiusOverlayV1GetParams.zod.ts";
+import * as client from "@crystalroof-api-client/generated/client.ts";
+import { CrimeRateInRadiusOverlayV1GetParams } from "@crystalroof-api-client/generated/schemas/crimeRateInRadiusOverlayV1GetParams.zod.ts";
+import { EnvironmentFloodRiskInRadiusOverlayV2GetParams } from "@crystalroof-api-client/generated/schemas/environmentFloodRiskInRadiusOverlayV2GetParams.zod.ts";
+import { NoiseTransportInRadiusOverlayV1GetParams } from "@crystalroof-api-client/generated/schemas/noiseTransportInRadiusOverlayV1GetParams.zod.ts";
 import {
   callAndEmit,
   type GeneratedOperation,

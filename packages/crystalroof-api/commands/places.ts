@@ -3,12 +3,12 @@ import type {
   CommandDescriptor,
   CommandOptionDescriptor,
 } from "@hometool/cli/command";
-import * as client from "@crystalroof-client/generated/client.ts";
-import { AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams } from "@crystalroof-client/generated/schemas/amenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams.zod.ts";
-import { AmenitiesClosestGroceryStoresV1GetParams } from "@crystalroof-client/generated/schemas/amenitiesClosestGroceryStoresV1GetParams.zod.ts";
-import { EducationClosestSchoolsV1GetParams } from "@crystalroof-client/generated/schemas/educationClosestSchoolsV1GetParams.zod.ts";
-import { EnvironmentClosestGreenSpacesV1GetParams } from "@crystalroof-client/generated/schemas/environmentClosestGreenSpacesV1GetParams.zod.ts";
-import { TransportClosestLondonTransportStationsV1GetParams } from "@crystalroof-client/generated/schemas/transportClosestLondonTransportStationsV1GetParams.zod.ts";
+import * as client from "@crystalroof-api-client/generated/client.ts";
+import { AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams } from "@crystalroof-api-client/generated/schemas/amenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams.zod.ts";
+import { AmenitiesClosestGroceryStoresV1GetParams } from "@crystalroof-api-client/generated/schemas/amenitiesClosestGroceryStoresV1GetParams.zod.ts";
+import { EducationClosestSchoolsV1GetParams } from "@crystalroof-api-client/generated/schemas/educationClosestSchoolsV1GetParams.zod.ts";
+import { EnvironmentClosestGreenSpacesV1GetParams } from "@crystalroof-api-client/generated/schemas/environmentClosestGreenSpacesV1GetParams.zod.ts";
+import { TransportClosestLondonTransportStationsV1GetParams } from "@crystalroof-api-client/generated/schemas/transportClosestLondonTransportStationsV1GetParams.zod.ts";
 import {
   callAndEmit,
   type GeneratedOperation,

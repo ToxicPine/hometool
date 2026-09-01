@@ -1,12 +1,12 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import * as client from "@crystalroof-client/generated/client.ts";
+import * as client from "@crystalroof-api-client/generated/client.ts";
 import {
   PlanningApplicationsClosestV1GetParams,
   planningApplicationsClosestV1GetParamsUpdatedWithinDaysMax,
   planningApplicationsClosestV1GetParamsUpdatedWithinDaysMin,
-} from "@crystalroof-client/generated/schemas/planningApplicationsClosestV1GetParams.zod.ts";
-import { PlanningApplicationsInTileV1GetParams } from "@crystalroof-client/generated/schemas/planningApplicationsInTileV1GetParams.zod.ts";
+} from "@crystalroof-api-client/generated/schemas/planningApplicationsClosestV1GetParams.zod.ts";
+import { PlanningApplicationsInTileV1GetParams } from "@crystalroof-api-client/generated/schemas/planningApplicationsInTileV1GetParams.zod.ts";
 import { callAndEmit, locationArgumentHelp } from "../lib/api.ts";
 import { environmentHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import {

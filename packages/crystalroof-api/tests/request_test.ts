@@ -7,7 +7,7 @@ import {
   assertStringIncludes,
 } from "@std/assert";
 import { CliError, EXIT_FAILURE } from "@hometool/cli/error";
-import { crystalRoofFetch } from "@crystalroof-client/fetch.ts";
+import { crystalRoofFetch } from "@crystalroof-api-client/fetch.ts";
 import { commands } from "../registry.ts";
 import { raw, runCommand, testEnv } from "./helpers.ts";
 
@@ -354,6 +354,7 @@ Deno.test("HTML error bodies are not echoed into the message", async () => {
 
 Deno.test("crystalRoofFetch refuses to run unconfigured", async () => {
   await assertRejects(
+    // @ts-expect-error Authentication options are deliberately required.
     () => crystalRoofFetch("/geography/postcode-details/v1/W60WW"),
     Error,
     "requires baseUrl and apiKey",

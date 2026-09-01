@@ -12,23 +12,23 @@ import type { ZodType } from "zod";
 
 export interface CrystalRoofRequestOptions extends RequestInit {
   /** API origin plus path prefix, e.g. https://crystalroof.co.uk/customer-api */
-  baseUrl?: string;
+  baseUrl: string;
   /** Crystal Roof API key, sent as the api_key query parameter. */
-  apiKey?: string;
+  apiKey: string;
   /** Generated response schema supplied by Orval for runtime validation. */
   schema?: ZodType;
 }
 
 export async function crystalRoofFetch<T>(
   url: string,
-  options: CrystalRoofRequestOptions = {},
+  options: CrystalRoofRequestOptions,
 ): Promise<T> {
-  const { baseUrl, apiKey, schema, ...init } = options;
-  if (baseUrl === undefined || apiKey === undefined) {
+  if (options?.baseUrl === undefined || options.apiKey === undefined) {
     throw new Error(
       "crystalRoofFetch requires baseUrl and apiKey in the request options",
     );
   }
+  const { baseUrl, apiKey, schema, ...init } = options;
   const target = new URL(baseUrl.replace(/\/+$/, "") + url);
   target.searchParams.set("api_key", apiKey);
   const response = await fetch(target, init);

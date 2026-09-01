@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import * as client from "@crystalroof-client/generated/client.ts";
+import * as client from "@crystalroof-api-client/generated/client.ts";
 import { callAndEmit, locationArgumentHelp } from "../lib/api.ts";
 import { environmentHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import { locationCommand } from "../lib/command.ts";

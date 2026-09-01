@@ -1,14 +1,14 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import * as client from "@crystalroof-client/generated/client.ts";
-import { CrimeHistoricalCrimeRatesByPostcodeV1GetParams } from "@crystalroof-client/generated/schemas/crimeHistoricalCrimeRatesByPostcodeV1GetParams.zod.ts";
-import { CrimeMonthlyCrimesByPostcodeV1GetParams } from "@crystalroof-client/generated/schemas/crimeMonthlyCrimesByPostcodeV1GetParams.zod.ts";
+import * as client from "@crystalroof-api-client/generated/client.ts";
+import { CrimeHistoricalCrimeRatesByPostcodeV1GetParams } from "@crystalroof-api-client/generated/schemas/crimeHistoricalCrimeRatesByPostcodeV1GetParams.zod.ts";
+import { CrimeMonthlyCrimesByPostcodeV1GetParams } from "@crystalroof-api-client/generated/schemas/crimeMonthlyCrimesByPostcodeV1GetParams.zod.ts";
 import {
   CrimeMonthlyCrimesByRadiusV1GetParams,
   crimeMonthlyCrimesByRadiusV1GetParamsRadiusMax,
   crimeMonthlyCrimesByRadiusV1GetParamsRadiusMin,
-} from "@crystalroof-client/generated/schemas/crimeMonthlyCrimesByRadiusV1GetParams.zod.ts";
-import { CrimeRateByPostcodeV1GetParams } from "@crystalroof-client/generated/schemas/crimeRateByPostcodeV1GetParams.zod.ts";
+} from "@crystalroof-api-client/generated/schemas/crimeMonthlyCrimesByRadiusV1GetParams.zod.ts";
+import { CrimeRateByPostcodeV1GetParams } from "@crystalroof-api-client/generated/schemas/crimeRateByPostcodeV1GetParams.zod.ts";
 import {
   callAndEmit,
   type GeneratedOperation,
