@@ -4,6 +4,7 @@ import {
   exciseSecret,
   EXIT_USAGE,
   renderIssues,
+  retryMetadata,
 } from "@hometool/cli/error";
 import { ErrorResponse } from "@traveltime-client/generated/schemas/errorResponse.zod.ts";
 import type { TravelTimeEnv } from "./env.ts";
@@ -52,26 +53,20 @@ export function apiFetch(
       exciseSecret(await response.text(), env.TRAVELTIME_API_KEY),
       env.TRAVELTIME_APP_ID,
     );
-    if (!isJson(body)) {
+    let info: unknown;
+    try {
+      info = JSON.parse(body);
+    } catch {
       throw new CliError(
         `TravelTime API request failed (HTTP ${response.status}); the response body was not JSON`,
+        retryMetadata(response),
       );
     }
-    return new Response(body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers: response.headers,
-    });
+    // Stop here rather than letting the generated client discard the response
+    // headers when it turns an error response into an Error. Retry-After is
+    // part of the CLI contract and must survive that boundary.
+    throw travelTimeApiError(response.status, info, response.headers);
   };
-}
-
-function isJson(body: string): boolean {
-  try {
-    JSON.parse(body);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /**
@@ -106,27 +101,39 @@ export async function callApi<Data>(
     ) {
       const { status } = error;
       const info: unknown = "info" in error ? error.info : undefined;
-      // The API's own words about the failure are foreign prose (already
-      // credential-free: apiFetch excised the body), so they ride in the
-      // error's `details` slot rather than the authored message.
-      const described = ErrorResponse.safeParse(info);
-      if (described.success) {
-        const { error_code, description, documentation_link } = described.data;
-        const documentation = documentation_link === undefined
-          ? ""
-          : `\n  see ${documentation_link}`;
-        throw new CliError(
-          `TravelTime API request failed (HTTP ${status}, error code ${error_code})`,
-          { details: `${description}${documentation}` },
-        );
-      }
-      throw new CliError(
-        `TravelTime API request failed (HTTP ${status})`,
-        { details: describeBody(info) },
-      );
+      const headers = "headers" in error && error.headers instanceof Headers
+        ? error.headers
+        : new Headers();
+      throw travelTimeApiError(status, info, headers);
     }
     throw error;
   }
+}
+
+function travelTimeApiError(
+  status: number,
+  info: unknown,
+  headers: Headers,
+): CliError {
+  const metadata = retryMetadata({ status, headers });
+  // The API's own words about the failure are foreign prose (already
+  // credential-free: apiFetch excised the body), so they ride in the
+  // error's `details` slot rather than the authored message.
+  const described = ErrorResponse.safeParse(info);
+  if (described.success) {
+    const { error_code, description, documentation_link } = described.data;
+    const documentation = documentation_link === undefined
+      ? ""
+      : `\n  see ${documentation_link}`;
+    return new CliError(
+      `TravelTime API request failed (HTTP ${status}, error code ${error_code})`,
+      { details: `${description}${documentation}`, ...metadata },
+    );
+  }
+  return new CliError(
+    `TravelTime API request failed (HTTP ${status})`,
+    { details: describeBody(info), ...metadata },
+  );
 }
 
 /** A rendering of an error body the documented schema did not match. */

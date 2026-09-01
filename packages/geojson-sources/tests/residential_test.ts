@@ -73,8 +73,8 @@ Deno.test("residential retries transient Overpass failures", async () => {
   ]);
   assertEquals(result.code, 1);
   assertEquals(
-    result.stderr,
-    "error: Overpass request failed with status 503\n",
+    JSON.parse(result.stderr).message,
+    "Overpass request failed with status 503",
   );
 });
 

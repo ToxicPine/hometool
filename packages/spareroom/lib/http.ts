@@ -1,5 +1,10 @@
 import type { z } from "zod";
-import { CliError, describeError } from "@hometool/cli/error";
+import {
+  CliError,
+  type CliErrorOptions,
+  describeError,
+  retryMetadata,
+} from "@hometool/cli/error";
 
 export const EXIT_AUTH = 3;
 export const EXIT_NOT_FOUND = 4;
@@ -7,7 +12,7 @@ export const EXIT_NOT_FOUND = 4;
 export class SpareroomError extends CliError {
   constructor(
     message: string,
-    options: { exitCode?: number; cause?: unknown; details?: string } = {},
+    options: CliErrorOptions = {},
   ) {
     super(message, options);
     this.name = "SpareroomError";
@@ -76,10 +81,11 @@ export async function request(
 export async function failResponse(
   response: Response,
   message: string,
-  details: { exitCode?: number; details?: string } = {},
+  details: CliErrorOptions = {},
 ): Promise<never> {
+  const metadata = retryMetadata(response);
   await response.body?.cancel();
-  throw new SpareroomError(message, details);
+  throw new SpareroomError(message, { ...metadata, ...details });
 }
 
 export async function expectOk(

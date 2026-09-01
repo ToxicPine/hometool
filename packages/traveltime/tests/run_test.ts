@@ -621,7 +621,10 @@ Deno.test("a truncated JSON error body still reports the HTTP status", async () 
 
 Deno.test("an unrecognised error body is quoted alongside the status", async () => {
   const server = serve(() =>
-    Response.json({ message: "rate limited, retry later" }, { status: 429 })
+    Response.json({ message: "rate limited, retry later" }, {
+      status: 429,
+      headers: { "retry-after": "45" },
+    })
   );
   try {
     const args = timeMapCommand.argsSchema.parse({
@@ -640,6 +643,7 @@ Deno.test("an unrecognised error body is quoted alongside the status", async () 
     // The body's words are foreign prose: they ride in `details`, not the
     // authored message.
     assert((error.details ?? "").includes("rate limited, retry later"));
+    assertEquals(typeof error.retryAfter, "string");
   } finally {
     await server.shutdown();
   }

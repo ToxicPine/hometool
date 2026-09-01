@@ -1,6 +1,11 @@
 import { z } from "zod";
 import type { CommandContext } from "@hometool/cli/command";
-import { CliError, exciseSecret, renderIssues } from "@hometool/cli/error";
+import {
+  CliError,
+  exciseSecret,
+  renderIssues,
+  retryMetadata,
+} from "@hometool/cli/error";
 import { writeJson } from "@hometool/misc/encoding";
 import type { CrystalRoofRequestOptions } from "@crystalroof-api-client/fetch.ts";
 import type { Env } from "./env.ts";
@@ -119,6 +124,7 @@ function apiError(response: ApiResponse, apiKey: string): CliError {
     `Crystal Roof API request failed with status ${response.status}${hint}`,
     {
       details: detail === undefined ? undefined : exciseSecret(detail, apiKey),
+      ...retryMetadata(response),
     },
   );
 }

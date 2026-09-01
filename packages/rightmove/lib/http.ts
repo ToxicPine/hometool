@@ -1,5 +1,10 @@
 import type { z } from "zod";
-import { CliError, describeError } from "@hometool/cli/error";
+import {
+  CliError,
+  type CliErrorOptions,
+  describeError,
+  retryMetadata,
+} from "@hometool/cli/error";
 
 export const EXIT_AUTH = 3;
 export const EXIT_NOT_FOUND = 4;
@@ -7,7 +12,7 @@ export const EXIT_NOT_FOUND = 4;
 export class RightmoveError extends CliError {
   constructor(
     message: string,
-    options: { exitCode?: number; cause?: unknown } = {},
+    options: CliErrorOptions = {},
   ) {
     super(message, options);
     this.name = "RightmoveError";
@@ -83,10 +88,11 @@ async function expectAuthorized(response: Response): Promise<void> {
 export async function failResponse(
   response: Response,
   message: string,
-  details: { exitCode?: number } = {},
+  details: CliErrorOptions = {},
 ): Promise<never> {
+  const metadata = retryMetadata(response);
   await response.body?.cancel();
-  throw new RightmoveError(message, { exitCode: details.exitCode });
+  throw new RightmoveError(message, { ...metadata, ...details });
 }
 
 export async function expectOk(

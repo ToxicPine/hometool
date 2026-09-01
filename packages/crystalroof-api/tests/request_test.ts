@@ -285,6 +285,21 @@ Deno.test("API failures throw with status and detail, never the key", async () =
   assertNotMatch(error.details ?? "", new RegExp(testEnv.CRYSTALROOF_API_KEY));
 });
 
+Deno.test("API rate limits expose Retry-After metadata", async () => {
+  const error = await assertRejects(
+    () =>
+      runCommand(commands["deprivation"], raw(["W60WW"]), {
+        response: () =>
+          Response.json({ message: "slow down" }, {
+            status: 429,
+            headers: { "retry-after": "60" },
+          }),
+      }),
+    CliError,
+  );
+  assertEquals(typeof error.retryAfter, "string");
+});
+
 // The regression that motivated boundary-side excision: when the key sat
 // astride the old 400-character truncation cut, the cut ran first and left
 // an unredactable prefix. Excision now happens at the boundary, strictly

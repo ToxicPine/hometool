@@ -100,6 +100,20 @@ Deno.test("searchListings surfaces the recorded 400 notFound error", async () =>
   );
 });
 
+Deno.test("searchListings retains rate-limit retry metadata", async () => {
+  const client = mockClient(() =>
+    new Response("slow down", {
+      status: 429,
+      headers: { "retry-after": "20" },
+    })
+  );
+  const error = await assertRejects(
+    () => searchListings(client, "REGION^274", 0, { channel: "BUY" }),
+    RightmoveError,
+  );
+  assertEquals(typeof error.retryAfter, "string");
+});
+
 Deno.test("searchListings rejects malformed response bodies", async () => {
   const client = mockClient(() => new Response('{"unexpected":[]}'));
   await assertRejects(

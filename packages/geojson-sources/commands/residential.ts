@@ -1,7 +1,7 @@
 import union from "@turf/union";
 import { retry, RetryError, type RetryOptions } from "@std/async/retry";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { CliError } from "@hometool/cli/error";
+import { CliError, retryMetadata } from "@hometool/cli/error";
 import { writeFeatureCollection } from "@hometool/geojson";
 import { stringOption } from "@hometool/misc/options";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
@@ -71,15 +71,20 @@ async function requestOverpass(
         throw new RetryableOverpassError(
           new CliError(`could not reach the Overpass API at ${url}`, {
             cause: error,
+            retryAfter: null,
           }),
         );
       }
       if (![429, 502, 503, 504].includes(response.status)) return response;
 
       const status = response.status;
+      const metadata = retryMetadata(response);
       await response.body?.cancel();
       throw new RetryableOverpassError(
-        new CliError(`Overpass request failed with status ${status}`),
+        new CliError(`Overpass request failed with status ${status}`, {
+          ...metadata,
+          retryAfter: metadata.retryAfter ?? null,
+        }),
       );
     }, {
       maxAttempts: 3,
@@ -137,9 +142,11 @@ ${exitCodesHelp}`,
         retryOptions,
       );
       if (!response.ok) {
+        const metadata = retryMetadata(response);
         await response.body?.cancel();
         throw new CliError(
           `Overpass request failed with status ${response.status}`,
+          metadata,
         );
       }
       let converted: ReturnType<typeof osmtogeojson>;

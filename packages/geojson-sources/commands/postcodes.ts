@@ -1,6 +1,6 @@
 import union from "@turf/union";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { CliError } from "@hometool/cli/error";
+import { CliError, retryMetadata } from "@hometool/cli/error";
 import {
   parseUnkeyedFeatureCollection,
   writeFeatureCollection,
@@ -122,11 +122,13 @@ async function fetchArea(
     });
   }
   if (!response.ok) {
+    const metadata = retryMetadata(response);
     await response.body?.cancel();
     throw new CliError(
       response.status === 404
         ? `postcode area ${area} is not present in the pinned source`
         : `postcode area ${area} request failed with status ${response.status}`,
+      metadata,
     );
   }
   try {

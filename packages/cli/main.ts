@@ -7,11 +7,13 @@ import type {
 } from "./command.ts";
 import {
   CliError,
+  type CliErrorDocument,
   describeError,
   EXIT_FAILURE,
   EXIT_INTERRUPTED,
   EXIT_USAGE,
   renderIssues,
+  type RetryMetadata,
 } from "./error.ts";
 
 // A descriptor's `value` says whether the option needs one: `<lat,lng>` is
@@ -197,37 +199,36 @@ function boundDetails(details: string): string {
     : details;
 }
 
-// The walk stops at the first link that is not a CliError: that link's own
-// message still gives context, but whatever hangs beneath it is the
-// runtime's business — a fetch failure's cause carries the raw request
-// URL, credentials included, and the chain must not follow it there.
-function causeChain(error: Error): string[] {
-  const messages: string[] = [];
-  let cause = error.cause;
-  while (cause !== undefined) {
-    if (cause instanceof CliError) {
-      messages.push(cause.message);
-      cause = cause.cause;
-      continue;
-    }
-    messages.push(describeError(cause));
-    break;
-  }
-  return messages;
+/** A newline-terminated JSON error document shared by every CLI command. */
+function renderError(
+  message: string,
+  options: Omit<CliErrorDocument, "message"> = {},
+): string {
+  const document: CliErrorDocument = {
+    message,
+    ...options,
+    details: options.details === undefined
+      ? undefined
+      : boundDetails(options.details),
+  };
+  return JSON.stringify(document, null, 2) + "\n";
 }
 
-// A CliError renders as its authored message, then the foreign detail its
-// boundary already made safe — bounded here, never re-inspected — then the
-// cause chain.
+function inheritedRetryMetadata(error: CliError): RetryMetadata {
+  const metadata: RetryMetadata = {};
+  let current: CliError | undefined = error;
+  while (current !== undefined) {
+    metadata.retryAfter ??= current.retryAfter;
+    current = current.cause instanceof CliError ? current.cause : undefined;
+  }
+  return metadata;
+}
+
 function renderCliError(error: CliError): string {
-  return [
-    `error: ${error.message}`,
-    ...(error.details === undefined
-      ? []
-      : [`  ${boundDetails(error.details)}`]),
-    ...causeChain(error).map((message) => `  caused by: ${message}`),
-    "",
-  ].join("\n");
+  return renderError(error.message, {
+    details: error.details,
+    ...inheritedRetryMetadata(error),
+  });
 }
 
 export interface CommandLine {
@@ -255,7 +256,12 @@ export async function executeCommandLine(
   try {
     const [first, ...rest] = argv;
     if (first === undefined) {
-      await writeText(stderr, renderRootHelp(programName, commands));
+      await writeText(
+        stderr,
+        renderError("no command provided", {
+          details: renderRootHelp(programName, commands).trimEnd(),
+        }),
+      );
       return EXIT_USAGE;
     }
     if (first === "--help" || first === "-h") {
@@ -265,7 +271,9 @@ export async function executeCommandLine(
     if (!Object.hasOwn(commands, first)) {
       await writeText(
         stderr,
-        `error: unknown command "${first}"\nrun '${programName} --help' to see the commands\n`,
+        renderError(`unknown command "${first}"`, {
+          details: `run '${programName} --help' to see the commands`,
+        }),
       );
       return EXIT_USAGE;
     }
@@ -286,7 +294,9 @@ export async function executeCommandLine(
     if (!args.success) {
       await writeText(
         stderr,
-        `error: invalid arguments\n${renderArgsIssues(args.error)}\n`,
+        renderError("invalid arguments", {
+          details: renderArgsIssues(args.error),
+        }),
       );
       return EXIT_USAGE;
     }
@@ -294,7 +304,9 @@ export async function executeCommandLine(
     if (!commandEnv.success) {
       await writeText(
         stderr,
-        `error: invalid environment\n${renderIssues(commandEnv.error)}\n`,
+        renderError("invalid environment", {
+          details: renderIssues(commandEnv.error),
+        }),
       );
       return EXIT_USAGE;
     }
@@ -311,10 +323,13 @@ export async function executeCommandLine(
       return error.exitCode;
     }
     if (signal.aborted) {
-      await writeText(stderr, "error: interrupted\n");
+      await writeText(stderr, renderError("interrupted"));
       return EXIT_INTERRUPTED;
     }
-    await writeText(stderr, `error: ${describeError(error)}\n`);
+    await writeText(
+      stderr,
+      renderError(describeError(error)),
+    );
     return EXIT_FAILURE;
   }
 }

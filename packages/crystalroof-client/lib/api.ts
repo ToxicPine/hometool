@@ -160,7 +160,10 @@ function explicitCrimeFailure(
   ) {
     return new CrystalRoofClientError(
       `${subject} request failed upstream with status ${error.status}; try --month latest or retry later`,
-      { status: error.status },
+      {
+        status: error.status,
+        retryAfter: error.retryAfter ?? null,
+      },
     );
   }
   return error;

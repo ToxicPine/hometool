@@ -116,6 +116,20 @@ Deno.test("fetchSearchPage asks the API origin with the search id", async () => 
   assertEquals(page.results.length, 3);
 });
 
+Deno.test("fetchSearchPage retains rate-limit retry metadata", async () => {
+  const client = mockClient(() =>
+    new Response("slow down", {
+      status: 429,
+      headers: { "retry-after": "25" },
+    })
+  );
+  const error = await assertRejects(
+    () => fetchSearchPage(client, "flatshares", { searchId: "123" }, 1, 50),
+    SpareroomError,
+  );
+  assertEquals(typeof error.retryAfter, "string");
+});
+
 Deno.test("fetchSearchPage passes stateless parameters through", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {

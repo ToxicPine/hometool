@@ -186,8 +186,8 @@ Deno.test("missing areas and districts produce source-specific failures", async 
     ]);
     assertEquals(missingDistrict.code, 1);
     assertEquals(
-      missingDistrict.stderr,
-      "error: postcode district HA9 is not present in the pinned source\n",
+      JSON.parse(missingDistrict.stderr).message,
+      "postcode district HA9 is not present in the pinned source",
     );
 
     const missingArea = await run(command, [
@@ -197,8 +197,8 @@ Deno.test("missing areas and districts produce source-specific failures", async 
     ]);
     assertEquals(missingArea.code, 1);
     assertEquals(
-      missingArea.stderr,
-      "error: postcode area ZZ is not present in the pinned source\n",
+      JSON.parse(missingArea.stderr).message,
+      "postcode area ZZ is not present in the pinned source",
     );
   });
 });

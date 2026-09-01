@@ -81,3 +81,17 @@ also make it easy to inspect and screenshot with `agent-browser`.
 
 Every command describes its arguments with `--help`, for example
 `deno run packages/traveltime/main.ts --help`.
+
+Successful data is written to stdout. Failures are written to stderr as one
+newline-terminated JSON object while the process carries the non-zero exit code.
+Every error contains `message`, with `details` only when there is useful
+additional context. `retryAfter` is omitted when retrying is not advised, null
+when retrying is appropriate but unscheduled, and an ISO-8601 timestamp when a
+usable schedule is known. For example:
+
+```json
+{
+  "message": "TravelTime API request failed (HTTP 429)",
+  "retryAfter": "2026-09-01T12:01:00.000Z"
+}
+```

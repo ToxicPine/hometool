@@ -66,7 +66,10 @@ Deno.test("download help uses stdout and errors use stderr", async () => {
   const invalidArgs = await runDownload(["download", "places.parquet"]);
   assertEquals(invalidArgs.code, 2);
   assertEquals(invalidArgs.stdout, "");
-  assertStringIncludes(invalidArgs.stderr, "error: invalid arguments\n");
+  assertEquals(
+    JSON.parse(invalidArgs.stderr).message,
+    "invalid arguments",
+  );
 
   const invalidEnv = await runDownload([
     "download",
@@ -76,5 +79,8 @@ Deno.test("download help uses stdout and errors use stderr", async () => {
   ]);
   assertEquals(invalidEnv.code, 2);
   assertEquals(invalidEnv.stdout, "");
-  assertStringIncludes(invalidEnv.stderr, "error: invalid environment\n");
+  assertEquals(
+    JSON.parse(invalidEnv.stderr).message,
+    "invalid environment",
+  );
 });

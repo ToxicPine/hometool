@@ -109,6 +109,24 @@ Deno.test("AWS challenge responses are rejected even with a 2xx status", async (
   assertEquals(error.exitCode, EXIT_AUTH);
 });
 
+Deno.test("rate limits retain the server's retry schedule", async () => {
+  const client = testClient(() =>
+    Promise.resolve(
+      new Response("slow down", {
+        status: 429,
+        headers: { "retry-after": "15" },
+      }),
+    )
+  );
+  const error = await assertRejects(
+    () =>
+      getData(client, "overview/postcode/v5/W60WW", "overview", testDataSchema),
+    CrystalRoofClientError,
+  );
+  assertEquals(typeof error.retryAfter, "string");
+  assertEquals(error.status, 429);
+});
+
 Deno.test("endpoint data is validated, not merely the response envelope", async () => {
   const client = testClient(() => Promise.resolve(jsonData([])));
   await assertRejects(

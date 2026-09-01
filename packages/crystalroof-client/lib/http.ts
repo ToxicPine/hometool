@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { CliError } from "@hometool/cli/error";
+import {
+  CliError,
+  type CliErrorOptions,
+  retryMetadata,
+} from "@hometool/cli/error";
 
 export const EXIT_AUTH = 3;
 export const EXIT_NOT_FOUND = 4;
@@ -23,7 +27,7 @@ export class CrystalRoofClientError extends CliError {
 
   constructor(
     message: string,
-    options: { exitCode?: number; cause?: unknown; status?: number } = {},
+    options: CliErrorOptions & { status?: number } = {},
   ) {
     super(message, options);
     this.name = "CrystalRoofClientError";
@@ -87,16 +91,19 @@ async function expectSuccess(
     wafAction === "challenge" || wafAction === "captcha" ||
     wafAction === "block"
   ) {
+    const metadata = retryMetadata(response);
     await response.body?.cancel();
     throw new CrystalRoofClientError(
       "Crystal Roof rejected the browser session: refresh CRYSTALROOF_CLIENT_AWS_WAF_TOKEN and CRYSTALROOF_CLIENT_USER_AGENT from the same browser profile",
-      { exitCode: EXIT_AUTH },
+      { exitCode: EXIT_AUTH, ...metadata },
     );
   }
   if (response.status === 404) {
+    const metadata = retryMetadata(response);
     await response.body?.cancel();
     throw new CrystalRoofClientError(`${subject} was not found`, {
       exitCode: EXIT_NOT_FOUND,
+      ...metadata,
     });
   }
   if (!response.ok) {
@@ -104,6 +111,7 @@ async function expectSuccess(
     await response.body?.cancel();
     throw new CrystalRoofClientError(`${subject} request failed: ${status}`, {
       status: response.status,
+      ...retryMetadata(response),
     });
   }
 }
