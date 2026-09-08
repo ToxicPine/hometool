@@ -1,0 +1,2 @@
+# nixie: https://github.com/ToxicPine/nixie/commit/8d6b3ae7425fe1dbb2378e0b6d570dc1ab70053e (GPL-2.0; nix.LICENSE)
+nix linguist-generated=true -diff
