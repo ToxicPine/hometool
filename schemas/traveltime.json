@@ -3932,7 +3932,10 @@
             "type": "string"
           },
           "properties": {
-            "$ref": "#/components/schemas/ResponseTimeFilterGetProperties"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResponseTimeFilterGetProperties"
+            }
           }
         }
       },

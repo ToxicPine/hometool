@@ -198,11 +198,11 @@ Deno.test("time-map supports an arrival search with an extended mode", async () 
   }
 });
 
-Deno.test("time-filter serializes the GET matrix query", async () => {
+Deno.test("time-filter serializes the GET matrix query and preserves property arrays", async () => {
   const result = {
     results: [{
       search_id: "search",
-      locations: [{ id: "51.525_-0.088", properties: { travel_time: 1450 } }],
+      locations: [{ id: "51.525_-0.088", properties: [{ travel_time: 1450 }] }],
       unreachable: ["51.503_-0.113"],
     }],
   };

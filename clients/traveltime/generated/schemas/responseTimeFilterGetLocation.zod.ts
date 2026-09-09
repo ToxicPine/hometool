@@ -11,9 +11,9 @@ import * as zod from 'zod';
 
 export const ResponseTimeFilterGetLocation = zod.object({
   "id": zod.string(),
-  "properties": zod.object({
+  "properties": zod.array(zod.object({
   "travel_time": zod.int().optional().describe('Travel time in seconds')
-}).optional()
+})).optional()
 })
 
 export type ResponseTimeFilterGetLocation = zod.input<typeof ResponseTimeFilterGetLocation>;

@@ -14,9 +14,9 @@ export const ResponseTimeFilterGetResponse = zod.object({
   "search_id": zod.string(),
   "locations": zod.array(zod.object({
   "id": zod.string(),
-  "properties": zod.object({
+  "properties": zod.array(zod.object({
   "travel_time": zod.int().optional().describe('Travel time in seconds')
-}).optional()
+})).optional()
 })),
   "unreachable": zod.array(zod.string()).optional()
 }))
