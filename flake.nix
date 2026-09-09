@@ -59,11 +59,18 @@
               done < <(${pkgs.findutils}/bin/find . -type d \( -name .git -o -name node_modules -o -name .direnv \) -prune -o -type f \( -name enc.env -o -name 'enc.env.*' \) -print0)
             )
           '';
+          # DuckDB's npm native module loads the C++ runtime by soname.
+          nativeLibraries = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+            pkgs.stdenv.cc.cc.lib
+          ];
+          nativeLibraryHook = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+            export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath nativeLibraries}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          '';
           devPackages = [
             pkgs.deno
             llm-agents.packages.${system}.agent-browser
             agenix.packages.${system}.default
-          ];
+          ] ++ nativeLibraries;
           jail = jail-nix.lib.init pkgs;
           jailedBash = jail "hometool-shell" "${pkgs.bashInteractive}/bin/bash" (c: with c; [
             network
@@ -84,7 +91,7 @@
         {
           default = pkgs.mkShell {
             packages = devPackages;
-            shellHook = secretsHook;
+            shellHook = secretsHook + nativeLibraryHook;
           };
         }
         // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
@@ -92,6 +99,7 @@
             packages = devPackages ++ [ pkgs.opencode ];
             shellHook = ''
               ${secretsHook}
+              ${nativeLibraryHook}
               exec ${jailedBash}/bin/hometool-shell
             '';
           };
