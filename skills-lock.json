@@ -168,6 +168,12 @@
       "sourceType": "github",
       "skillPath": "skills/recipe-save-email-attachments/SKILL.md",
       "computedHash": "da0db4fdfe3fc215a777110aa3c4cc05f575388217a9688ae0292ee03dda6762"
+    },
+    "stripe-projects": {
+      "source": "stripe/ai",
+      "sourceType": "github",
+      "skillPath": "skills/stripe-projects/SKILL.md",
+      "computedHash": "d5b674901c9eb8b1c21e9d3a22728f9a4e0a8a6e22737ce7c284ff8daa51a765"
     }
   }
 }
