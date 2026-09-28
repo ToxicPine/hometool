@@ -4,8 +4,9 @@ import type { ListingSummary } from "./schemas.ts";
 
 /**
  * Applies the original GeoJSON boundary after Rightmove has searched the
- * hole-filled outer rings. Listings without coordinates cannot be proven to
- * be in the exact region and are omitted.
+ * hole-filled outer rings or enclosing rectangles for collapsed polygons.
+ * Listings without coordinates cannot be proven to be in the exact region
+ * and are omitted.
  */
 export function listingsWithinRegions(
   listings: readonly ListingSummary[],

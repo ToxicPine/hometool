@@ -26,11 +26,7 @@ import {
   numberChoiceOption,
   valueOption,
 } from "@hometool/misc/options";
-import {
-  perimeterHasHoles,
-  perimeterToPolylines,
-  userDefinedAreaIdentifier,
-} from "../lib/perimeter.ts";
+import { userDefinedAreaIdentifier } from "../lib/perimeter.ts";
 import {
   mergeSearchResults,
   SEARCH_PAGE_SIZE,
@@ -45,6 +41,7 @@ import {
   sortTypes,
   toSearchFilters,
 } from "../lib/search_options.ts";
+import { prepareSearchGeometry } from "../lib/search_geometry.ts";
 import { listingsWithinRegions } from "../lib/region_filter.ts";
 
 const argsSchema = z
@@ -166,10 +163,15 @@ ${exitCodesHelp}`,
       );
     } else {
       const { regions } = await resolveRegionInputs(args.regions, signal);
-      identifiers = regions
-        .flatMap((region) => perimeterToPolylines(region.geometry))
+      const searchGeometries = regions.map((region) =>
+        prepareSearchGeometry(region.geometry)
+      );
+      identifiers = searchGeometries
+        .flatMap((geometry) => geometry.polylines)
         .map(userDefinedAreaIdentifier);
-      if (regions.some((region) => perimeterHasHoles(region.geometry))) {
+      if (
+        searchGeometries.some((geometry) => geometry.requiresFiltering)
+      ) {
         exactRegions = regions;
       }
     }

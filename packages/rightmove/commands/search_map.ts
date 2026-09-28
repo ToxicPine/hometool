@@ -20,11 +20,7 @@ import {
   exitCodesHelp,
 } from "../lib/env.ts";
 import { integerOption } from "@hometool/misc/options";
-import {
-  perimeterHasHoles,
-  perimeterToPolylines,
-  userDefinedAreaIdentifier,
-} from "../lib/perimeter.ts";
+import { userDefinedAreaIdentifier } from "../lib/perimeter.ts";
 import {
   mergeSearchResults,
   SEARCH_PAGE_SIZE,
@@ -43,6 +39,7 @@ import {
   parseChannelOptions,
   toSearchFilters,
 } from "../lib/search_options.ts";
+import { prepareSearchGeometry } from "../lib/search_geometry.ts";
 import { listingsWithinRegions } from "../lib/region_filter.ts";
 
 // Rightmove stops serving results past 1000 listings, which is 42 pages.
@@ -164,9 +161,22 @@ ${exitCodesHelp}`,
       ({ collection }) => collection,
     );
     requireUniqueFeatureIds(collections);
-    const polylines = regions.flatMap((region) =>
-      perimeterToPolylines(region.geometry)
+    const searchGeometries = regions.map((region) =>
+      prepareSearchGeometry(region.geometry)
     );
+    const polylines = searchGeometries.flatMap((geometry) =>
+      geometry.polylines
+    );
+    const expandedPolygonCount = searchGeometries.reduce(
+      (sum, geometry) => sum + geometry.expandedPolygonCount,
+      0,
+    );
+    if (expandedPolygonCount > 0) {
+      await writeText(
+        stderr,
+        `note: ${expandedPolygonCount} polygon(s) collapsed at Rightmove precision; searching enclosing rectangles and filtering against the original regions\n`,
+      );
+    }
     if (args.saveAs !== undefined) {
       // A taken name is a usage error: catch it now rather than after a
       // search that can take dozens of requests.
@@ -182,9 +192,10 @@ ${exitCodesHelp}`,
     );
     // de-duplicates across pages and across overlapping polygons at once
     const candidates = mergeSearchResults(pages);
-    const found = regions.some((region) => perimeterHasHoles(region.geometry))
-      ? listingsWithinRegions(candidates, regions)
-      : candidates;
+    const found =
+      searchGeometries.some((geometry) => geometry.requiresFiltering)
+        ? listingsWithinRegions(candidates, regions)
+        : candidates;
     const points = found.flatMap((listing) => listingToFeature(listing) ?? []);
     const { features, staleRemoved } = refreshKeyedPoints({
       collections,

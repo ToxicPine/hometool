@@ -1,6 +1,7 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import type { Feature } from "geojson";
 import { CliError } from "@hometool/cli/error";
+import { decodePolyline } from "../lib/polyline.ts";
 import { listingToFeature, searchMap } from "../commands/search_map.ts";
 import { listingSummarySchema } from "../lib/schemas.ts";
 import {
@@ -272,6 +273,51 @@ Deno.test("a holed region searches its outer ring and drops listings in the hole
 
     assertEquals(run.featureIds, ["core", "rightmove:87623418"]);
     assertEquals(run.notes, "");
+  } finally {
+    await rightmove.shutdown();
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("a collapsed region keeps inside listings and filters its enclosing rectangle", async () => {
+  const rightmove = fakeRightmove();
+  const dir = await Deno.makeTempDir();
+  try {
+    const listing = recordedListing();
+    const { latitude: lat, longitude: lng } = listing.location!;
+    const region = {
+      ...cambridge,
+      geometry: {
+        type: "Polygon",
+        coordinates: [[
+          [lng - 0.0000001, lat - 0.0000001],
+          [lng + 0.0000001, lat - 0.0000001],
+          [lng + 0.0000001, lat + 0.0000001],
+          [lng - 0.0000001, lat + 0.0000001],
+          [lng - 0.0000001, lat - 0.0000001],
+        ]],
+      },
+    };
+    const areas = `${dir}/areas.json`;
+    const out = `${dir}/map.json`;
+    await Deno.writeTextFile(areas, areaFile([region]));
+    const run = await runSearchMap(rightmove, {
+      region: [areas],
+      "save-as": ["tiny"],
+    }, out);
+    assertEquals(run.featureIds, ["core", `rightmove:${listing.id}`]);
+    assertEquals(run.notes.includes("1 polygon(s) collapsed"), true);
+    const output = JSON.parse(await Deno.readTextFile(out));
+    assertEquals(output.features[0], region);
+    // --save-as uses the same searchable rectangle, not the collapsed input.
+    assertEquals(
+      new Set(
+        decodePolyline(rightmove.savedAreas[0].polygons[0]).map((point) =>
+          point.join(",")
+        ),
+      ).size,
+      4,
+    );
   } finally {
     await rightmove.shutdown();
     await Deno.remove(dir, { recursive: true });
