@@ -13,6 +13,12 @@
       "skillPath": "agentmail-cli/SKILL.md",
       "computedHash": "1596cd0b56d1ec376069c70b94eb758ea81d11bc4f6a09f3d2c18888b519d981"
     },
+    "agentphone": {
+      "source": "AgentPhone-AI/skills",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "4bbac11464026d67cb6e681d4efe1ac1bedeed21c0bce198b10871cd22188475"
+    },
     "core": {
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
