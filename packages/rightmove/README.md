@@ -11,6 +11,9 @@ deno run --allow-env --allow-net --allow-read --allow-write packages/rightmove/m
 
 Run with `--help` to list commands, or `<command> --help` for command usage.
 
+For buy searches, `--dont-show auction` excludes auction properties in both
+`search` and `search-map`, matching the website's "Don't show" filter.
+
 ## Environment
 
 - `RIGHTMOVE_SSO2` (required): bare `sso2` cookie from a signed-in session.

@@ -2,12 +2,47 @@ import { assertEquals } from "@std/assert";
 import type { z } from "zod";
 import { search } from "../commands/search.ts";
 import { searchMap } from "../commands/search_map.ts";
+import { searchListings } from "../lib/property_search_api.ts";
+import { fixture, mockClient } from "./helpers.ts";
 
 type RawOptions = Record<string, (string | true)[]>;
 
 function parseSearch(options: RawOptions) {
   return search.argsSchema.safeParse({ options, positionals: [] });
 }
+
+Deno.test("both search commands send the live buy auction exclusion", async () => {
+  // Recorded from Filters > Don't show > Auction property on Rightmove.
+  // Exercise argument validation through to the request: accepting an API
+  // string alone would miss a CLI vocabulary regression.
+  const inputs = [
+    search.argsSchema.parse({
+      options: { location: ["region:85329"], "dont-show": ["auction"] },
+      positionals: [],
+    }),
+    searchMap.argsSchema.parse({
+      options: { region: ["areas.geojson"], "dont-show": ["auction"] },
+      positionals: ["out.geojson"],
+    }),
+  ];
+  for (const { filters } of inputs) {
+    const client = mockClient((url) => {
+      assertEquals(url.searchParams.get("channel"), "BUY");
+      assertEquals(url.searchParams.get("dontShow"), "auction");
+      assertEquals(url.searchParams.get("mustHave"), null);
+      return new Response(fixture("search_response.json"));
+    });
+    await searchListings(client, "REGION^85329", 0, filters);
+  }
+
+  const rent = parseSearch({
+    location: ["region:85329"],
+    channel: ["rent"],
+    "dont-show": ["auction"],
+  });
+  assertEquals(issue(rent).path.startsWith("options.dont-show"), true);
+  assertEquals(issue(rent).message.includes("--channel rent"), true);
+});
 
 // The runner labels issues by option, so the path is half the message.
 function issue(

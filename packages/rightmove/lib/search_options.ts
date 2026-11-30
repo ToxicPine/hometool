@@ -63,6 +63,7 @@ export const buyDontShow = [
   "newHome",
   "retirement",
   "sharedOwnership",
+  "auction",
 ] as const;
 
 export const rentDontShow = [
