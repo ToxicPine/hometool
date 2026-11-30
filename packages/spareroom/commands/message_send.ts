@@ -13,7 +13,8 @@ import { adTypes } from "../lib/schemas.ts";
 import { DEFAULT_AD_TYPE } from "../lib/search_options.ts";
 
 const messageOption = stringOption("message").pipe(
-  z.string({ error: "expected a non-empty --message" })
+  z
+    .string({ error: "expected a non-empty --message" })
     .trim()
     .min(1, { error: "expected a non-empty --message" }),
 );

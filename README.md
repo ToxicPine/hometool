@@ -5,6 +5,20 @@ It can turn commute/travel requirements into candidate areas, filter for
 low-noise neighbourhoods, find suitable homes inside those areas, and display
 the resulting shortlist on a map.
 
+Enter the pinned development environment and install the workspace dependencies:
+
+```sh
+./nix develop
+bun install --frozen-lockfile
+bun run typecheck
+bun run test
+```
+
+The shell provides Bun from unstable nixpkgs and bun2nix. `bun.lock` pins the
+JavaScript dependencies; the install hook regenerates `bun.nix` for Nix builds.
+Commit both files after changing dependencies. `nix build` builds the viewer,
+runs the checks, and packages the CLIs and production viewer.
+
 `traveltime time-map` creates a GeoJSON polygon covering the area reachable
 within a chosen time. `--from` shows where you can get to from a location;
 `--to` shows where you could live and still reach it. Other TravelTime commands
@@ -71,8 +85,8 @@ The viewer opens any intermediate or finished map file without changing it:
 
 ```sh
 cd packages/geojson-viewer
-deno install
-deno task dev /path/to/map.geojson
+bun install
+bun run dev /path/to/map.geojson
 ```
 
 It shows polygon areas, clusters property and place locations, filters
@@ -80,7 +94,7 @@ categories, and displays details for a selected location. Its named controls
 also make it easy to inspect and screenshot with `agent-browser`.
 
 Every command describes its arguments with `--help`, for example
-`deno run packages/traveltime/main.ts --help`.
+`bun run packages/traveltime/main.ts --help`.
 
 Successful data is written to stdout. Failures are written to stderr as one
 newline-terminated JSON object while the process carries the non-zero exit code.

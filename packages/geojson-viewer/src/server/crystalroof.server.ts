@@ -31,15 +31,13 @@ interface TileCoordinates {
 }
 
 let cachedCrimeMonth:
-  | { siteOrigin: string; month: string; expiresAt: number }
-  | undefined;
+  { siteOrigin: string; month: string; expiresAt: number } | undefined;
 let pendingCrimeMonth:
-  | { siteOrigin: string; promise: Promise<string> }
-  | undefined;
+  { siteOrigin: string; promise: Promise<string> } | undefined;
 
 function configuredEnv(): Env | null {
   const raw = Object.fromEntries(
-    ENV_KEYS.map((key) => [key, Deno.env.get(key)]),
+    ENV_KEYS.map((key) => [key, process.env[key]]),
   );
   // The client package has defaults for its CLI, but the viewer is optional:
   // showing its control only after all four explicit values are present makes
@@ -52,8 +50,7 @@ function configuredEnv(): Env | null {
 }
 
 export function configuredCrystalRoofDatasets():
-  | readonly CrystalRoofDatasetSummary[]
-  | undefined {
+  readonly CrystalRoofDatasetSummary[] | undefined {
   return configuredEnv() === null ? undefined : crystalRoofDatasetSummaries();
 }
 
@@ -192,9 +189,10 @@ export async function createCrystalRoofTileResponse(
     const response = await credentialedFetch(env, url, "image/*");
     if (!response.ok) {
       await response.body?.cancel();
-      const status = response.status === 401 || response.status === 403
-        ? 502
-        : response.status;
+      const status =
+        response.status === 401 || response.status === 403
+          ? 502
+          : response.status;
       return errorResponse(
         status,
         `CrystalRoof rejected tile ${layerValue} with HTTP ${response.status}`,

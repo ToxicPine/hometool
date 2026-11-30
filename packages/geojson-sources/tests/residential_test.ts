@@ -1,4 +1,9 @@
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import type { Fetch } from "@hometool/misc/fetch";
+import { test } from "bun:test";
+import { readFile, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { assertEquals, assertStringIncludes } from "../../../tests/assert.ts";
 import { executeCommandLine } from "@hometool/cli/main";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { createResidentialCommand } from "../commands/residential.ts";
@@ -30,7 +35,7 @@ async function run(
   return { code, stdout: stdout.join(""), stderr: stderr.join("") };
 }
 
-Deno.test("residential uses shared option and error conventions", async () => {
+test("residential uses shared option and error conventions", async () => {
   const command = createResidentialCommand(() => {
     throw new Error("fetch should not run");
   });
@@ -46,10 +51,10 @@ Deno.test("residential uses shared option and error conventions", async () => {
   );
 });
 
-Deno.test("residential retries transient Overpass failures", async () => {
+test("residential retries transient Overpass failures", async () => {
   const statuses = [503, 429, 503];
   const requests: string[] = [];
-  const fetcher: typeof fetch = (input) => {
+  const fetcher: Fetch = (input) => {
     requests.push(String(input));
     return Promise.resolve(
       new Response("unavailable", {
@@ -57,15 +62,13 @@ Deno.test("residential retries transient Overpass failures", async () => {
       }),
     );
   };
-  const command = createResidentialCommand(
-    fetcher,
-    { minTimeout: 1, jitter: 0 },
-  );
-  const result = await run(
-    command,
-    ["--city", "London", "out.geojson"],
-    { OVERPASS_API_URL: "https://overpass.example.test/api" },
-  );
+  const command = createResidentialCommand(fetcher, {
+    minTimeout: 1,
+    jitter: 0,
+  });
+  const result = await run(command, ["--city", "London", "out.geojson"], {
+    OVERPASS_API_URL: "https://overpass.example.test/api",
+  });
   assertEquals(requests, [
     "https://overpass.example.test/api",
     "https://overpass.example.test/api",
@@ -78,8 +81,8 @@ Deno.test("residential retries transient Overpass failures", async () => {
   );
 });
 
-Deno.test("residential writes one stable, attributed feature", async () => {
-  const dir = await Deno.makeTempDir();
+test("residential writes one stable, attributed feature", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const output = `${dir}/residential.geojson`;
     const overpass = {
@@ -98,20 +101,17 @@ Deno.test("residential writes one stable, attributed feature", async () => {
       ],
     };
     const command = createResidentialCommand(() =>
-      Promise.resolve(Response.json(overpass))
+      Promise.resolve(Response.json(overpass)),
     );
     const result = await run(command, ["-c", "london", output]);
     assertEquals(result, { code: 0, stdout: "", stderr: "" });
 
-    const collection = JSON.parse(await Deno.readTextFile(output));
+    const collection = JSON.parse(await readFile(output, "utf8"));
     assertEquals(collection.features.length, 1);
-    assertEquals(
-      collection.features[0].id,
-      "osm:landuse:residential:london",
-    );
+    assertEquals(collection.features[0].id, "osm:landuse:residential:london");
     assertEquals(collection.features[0].geometry.type, "Polygon");
     assertEquals(collection.sources[0].license, "ODbL 1.0");
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });

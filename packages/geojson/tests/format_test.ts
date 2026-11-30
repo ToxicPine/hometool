@@ -1,9 +1,12 @@
+import { test } from "bun:test";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readdirSync } from "node:fs";
 import {
   assertEquals,
   assertRejects,
   assertStringIncludes,
   assertThrows,
-} from "@std/assert";
+} from "../../../tests/assert.ts";
 import { CliError } from "@hometool/cli/error";
 import {
   collectSourceMetadata,
@@ -32,20 +35,26 @@ function collection(
   } as InputFeatureCollection;
 }
 
-Deno.test("reading a file keeps its foreign members and feature ids", () =>
+test("reading a file keeps its foreign members and feature ids", () =>
   withTempDir(async (dir) => {
-    const path = await writeCollection(dir, "a.json", [
-      { ...point("p1"), note: "kept" },
-    ], { name: "first" });
+    const path = await writeCollection(
+      dir,
+      "a.json",
+      [{ ...point("p1"), note: "kept" }],
+      { name: "first" },
+    );
 
     const parsed = await readFeatureCollection(path, signal);
 
     assertEquals(parsed.name, "first");
-    assertEquals(parsed.features.map(({ id }) => id), ["p1"]);
+    assertEquals(
+      parsed.features.map(({ id }) => id),
+      ["p1"],
+    );
     assertEquals(parsed.features[0].note, "kept");
   }));
 
-Deno.test("a feature without a usable id names the invariant it broke", () =>
+test("a feature without a usable id names the invariant it broke", () =>
   withTempDir(async (dir) => {
     const path = await writeCollection(dir, "a.json", [point(undefined)]);
 
@@ -59,7 +68,7 @@ Deno.test("a feature without a usable id names the invariant it broke", () =>
 
 // A missing id used to hide the coordinate error that is actually worth
 // fixing, because only the first issue was rendered.
-Deno.test("every problem in a document is reported, not just the first", () =>
+test("every problem in a document is reported, not just the first", () =>
   withTempDir(async (dir) => {
     const path = await writeCollection(dir, "a.json", [
       point(undefined),
@@ -79,7 +88,7 @@ Deno.test("every problem in a document is reported, not just the first", () =>
   }));
 
 // Ids are compared as strings throughout, so a file cannot hold both.
-Deno.test('the number 1 and the string "1" are one id, and clash', () =>
+test('the number 1 and the string "1" are one id, and clash', () =>
   withTempDir(async (dir) => {
     const path = await writeCollection(dir, "a.json", [
       point(1),
@@ -93,7 +102,7 @@ Deno.test('the number 1 and the string "1" are one id, and clash', () =>
     );
   }));
 
-Deno.test("a missing file and malformed JSON each name the path", () =>
+test("a missing file and malformed JSON each name the path", () =>
   withTempDir(async (dir) => {
     await assertRejects(
       () => readFeatureCollection(`${dir}/absent.json`, signal),
@@ -102,7 +111,7 @@ Deno.test("a missing file and malformed JSON each name the path", () =>
     );
 
     const broken = `${dir}/broken.json`;
-    await Deno.writeTextFile(broken, "{");
+    await writeFile(broken, "{");
     await assertRejects(
       () => readFeatureCollection(broken, signal),
       CliError,
@@ -112,7 +121,7 @@ Deno.test("a missing file and malformed JSON each name the path", () =>
 
 // The two entry points look interchangeable and are not: only the strict
 // one guarantees the ids the rest of the workspace keys features by.
-Deno.test("the unkeyed parse accepts features the strict read refuses", () =>
+test("the unkeyed parse accepts features the strict read refuses", () =>
   withTempDir(async (dir) => {
     const document = {
       type: "FeatureCollection",
@@ -128,7 +137,7 @@ Deno.test("the unkeyed parse accepts features the strict read refuses", () =>
     await assertRejects(() => readFeatureCollection(path, signal), CliError);
   }));
 
-Deno.test("ids clashing across input files are refused up front", () => {
+test("ids clashing across input files are refused up front", () => {
   requireUniqueFeatureIds([
     collection([point("p1")]),
     collection([point("p2")]),
@@ -145,7 +154,7 @@ Deno.test("ids clashing across input files are refused up front", () => {
   );
 });
 
-Deno.test("source metadata collects foreign members and stays flat", () => {
+test("source metadata collects foreign members and stays flat", () => {
   assertEquals(
     collectSourceMetadata([
       collection([], { name: "first" }),
@@ -158,14 +167,14 @@ Deno.test("source metadata collects foreign members and stays flat", () => {
 
 // The lifting is for this format's own `sources` array. Anything else under
 // that name is somebody's data, and deleting it would be a lie.
-Deno.test("a sources member that is not an array survives as a foreign member", () => {
+test("a sources member that is not an array survives as a foreign member", () => {
   assertEquals(
     collectSourceMetadata([collection([], { sources: "somewhere", n: 1 })]),
     [{ sources: "somewhere", n: 1 }],
   );
 });
 
-Deno.test("writing a collection round-trips its features and sources", () =>
+test("writing a collection round-trips its features and sources", () =>
   withTempDir(async (dir) => {
     const path = `${dir}/out.json`;
     await writeFeatureCollection(
@@ -177,19 +186,22 @@ Deno.test("writing a collection round-trips its features and sources", () =>
 
     const written = await readFeatureCollection(path, signal);
     assertEquals(written.sources, [{ name: "first" }]);
-    assertEquals(written.features.map(({ id }) => id), ["p1", "r1"]);
+    assertEquals(
+      written.features.map(({ id }) => id),
+      ["p1", "r1"],
+    );
 
     await writeFeatureCollection(path, [], [point("p1")], signal);
-    const again = JSON.parse(await Deno.readTextFile(path));
+    const again = JSON.parse(await readFile(path, "utf8"));
     assertEquals("sources" in again, false);
   }));
 
 // Commands rewrite their own input, so a failed write must leave the file
 // they were reading from — and the directory around it — as it found them.
-Deno.test("a failed write leaves the target and no debris behind", () =>
+test("a failed write leaves the target and no debris behind", () =>
   withTempDir(async (dir) => {
     const target = `${dir}/target`;
-    await Deno.mkdir(target);
+    await mkdir(target);
 
     await assertRejects(
       () => writeFeatureCollection(target, [], [point("p1")], signal),
@@ -197,7 +209,8 @@ Deno.test("a failed write leaves the target and no debris behind", () =>
       `could not write ${target}`,
     );
 
-    assertEquals([...Deno.readDirSync(dir)].map(({ name }) => name), [
-      "target",
-    ]);
+    assertEquals(
+      [...readdirSync(dir, { withFileTypes: true })].map(({ name }) => name),
+      ["target"],
+    );
   }));

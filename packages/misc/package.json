@@ -1,0 +1,16 @@
+{
+  "name": "@hometool/misc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./options": "./options.ts",
+    "./encoding": "./encoding.ts",
+    "./retry": "./retry.ts",
+    "./fetch": "./fetch.ts"
+  },
+  "dependencies": {
+    "@hometool/cli": "workspace:*",
+    "zod": "4.4.3"
+  }
+}

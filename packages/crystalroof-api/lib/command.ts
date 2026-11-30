@@ -1,14 +1,16 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import type { CrystalRoofRequestOptions } from "@crystalroof-api-client/fetch.ts";
+import type { CrystalRoofRequestOptions } from "@hometool/crystalroof-api-client/fetch.ts";
 import { type ApiResponse, callAndEmit, locationArgumentHelp } from "./api.ts";
 import { environmentHelp, envSchema, exitCodesHelp } from "./env.ts";
 import { locationPositional } from "./options.ts";
 
-const locationArgsSchema = z.object({
-  options: z.strictObject({}),
-  positionals: locationPositional,
-}).transform(({ positionals }) => ({ location: positionals[0] }));
+const locationArgsSchema = z
+  .object({
+    options: z.strictObject({}),
+    positionals: locationPositional,
+  })
+  .transform(({ positionals }) => ({ location: positionals[0] }));
 
 /**
  * A command over one of the many Crystal Roof methods that take a location
@@ -34,9 +36,8 @@ ${exitCodesHelp}`,
     argsSchema: locationArgsSchema,
     envSchema,
     async run(context) {
-      return await callAndEmit(
-        context,
-        (options) => invoke(context.args.location, options),
+      return await callAndEmit(context, (options) =>
+        invoke(context.args.location, options),
       );
     },
   };

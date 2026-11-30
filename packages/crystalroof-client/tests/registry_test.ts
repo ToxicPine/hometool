@@ -1,7 +1,8 @@
-import { assert, assertStringIncludes } from "@std/assert";
+import { test } from "bun:test";
+import { assert, assertStringIncludes } from "../../../tests/assert.ts";
 import { commands } from "../registry.ts";
 
-Deno.test("commands document browser-session authentication and exit codes", () => {
+test("commands document browser-session authentication and exit codes", () => {
   for (const [name, command] of Object.entries(commands)) {
     assert(command.description.length > 0, `${name} has no description`);
     assert(command.usage?.includes("<") === true, `${name} has no usage`);

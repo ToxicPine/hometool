@@ -1,4 +1,8 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { test } from "bun:test";
+import { rm, writeFile } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { assertEquals, assertRejects } from "../../../tests/assert.ts";
 import { perimeterCreate } from "../commands/perimeter_create.ts";
 import { perimeterDelete } from "../commands/perimeter_delete.ts";
 import { perimeterUpdate } from "../commands/perimeter_update.ts";
@@ -7,38 +11,42 @@ import { type FakeRightmove, fakeRightmove, runCommand } from "./helpers.ts";
 
 const cambridge = {
   type: "FeatureCollection",
-  features: [{
-    type: "Feature",
-    id: "core",
-    properties: {},
-    geometry: {
-      type: "Polygon",
-      coordinates: [[
-        [0.09, 52.22],
-        [0.15, 52.22],
-        [0.12, 52.18],
-        [0.09, 52.22],
-      ]],
+  features: [
+    {
+      type: "Feature",
+      id: "core",
+      properties: {},
+      geometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [0.09, 52.22],
+            [0.15, 52.22],
+            [0.12, 52.18],
+            [0.09, 52.22],
+          ],
+        ],
+      },
     },
-  }],
+  ],
 };
 
 async function withRightmove(
   body: (rightmove: FakeRightmove, regionFile: string) => Promise<void>,
 ): Promise<void> {
   const rightmove = fakeRightmove();
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   const regionFile = `${dir}/areas.json`;
-  await Deno.writeTextFile(regionFile, JSON.stringify(cambridge));
+  await writeFile(regionFile, JSON.stringify(cambridge));
   try {
     await body(rightmove, regionFile);
   } finally {
     await rightmove.shutdown();
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 }
 
-Deno.test("perimeter-create reports the write in one shape", async () => {
+test("perimeter-create reports the write in one shape", async () => {
   await withRightmove(async (rightmove, regionFile) => {
     const run = await runCommand(perimeterCreate, rightmove, {
       name: ["cambridge"],
@@ -61,7 +69,7 @@ Deno.test("perimeter-create reports the write in one shape", async () => {
   });
 });
 
-Deno.test("a name the account already uses is a usage error", async () => {
+test("a name the account already uses is a usage error", async () => {
   await withRightmove(async (rightmove, regionFile) => {
     const options = { name: ["cambridge"], region: [regionFile] };
     await runCommand(perimeterCreate, rightmove, options);
@@ -75,7 +83,7 @@ Deno.test("a name the account already uses is a usage error", async () => {
   });
 });
 
-Deno.test("perimeter-update reports a rename in the same shape", async () => {
+test("perimeter-update reports a rename in the same shape", async () => {
   await withRightmove(async (rightmove, regionFile) => {
     await runCommand(perimeterCreate, rightmove, {
       name: ["cambridge"],
@@ -97,18 +105,13 @@ Deno.test("perimeter-update reports a rename in the same shape", async () => {
   });
 });
 
-Deno.test("perimeter-delete is silent after removing the perimeter", async () => {
+test("perimeter-delete is silent after removing the perimeter", async () => {
   await withRightmove(async (rightmove, regionFile) => {
     await runCommand(perimeterCreate, rightmove, {
       name: ["cambridge"],
       region: [regionFile],
     });
-    const run = await runCommand(
-      perimeterDelete,
-      rightmove,
-      {},
-      ["cambridge"],
-    );
+    const run = await runCommand(perimeterDelete, rightmove, {}, ["cambridge"]);
     assertEquals(run, { code: 0, stdout: "", stderr: "" });
     assertEquals(rightmove.savedAreas, []);
   });

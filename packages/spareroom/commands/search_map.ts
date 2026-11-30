@@ -57,8 +57,10 @@ const argsSchema = z
     options: z.strictObject({
       ...filterOptionSchemas,
       region: regionsOption,
-      "max-boxes": rangedIntegerOption("max-boxes", { min: 1, max: 64 })
-        .default(DEFAULT_MAX_BOXES),
+      "max-boxes": rangedIntegerOption("max-boxes", {
+        min: 1,
+        max: 64,
+      }).default(DEFAULT_MAX_BOXES),
       "box-coverage": rangedIntegerOption("box-coverage", {
         min: 1,
         max: 100,
@@ -148,7 +150,9 @@ export function withinRegions(
     const point = [Number(listing.longitude), Number(listing.latitude)];
     if (
       regions.some((region) =>
-        booleanPointInPolygon(point, region.geometry, { ignoreBoundary: false })
+        booleanPointInPolygon(point, region.geometry, {
+          ignoreBoundary: false,
+        }),
       )
     ) {
       inside.push(listing);
@@ -187,13 +191,11 @@ export const searchMap = {
     ...filterOptionDescriptors,
     "max-boxes": {
       value: "<n>",
-      description:
-        `Use at most N bounding-box searches per region (1-64, default: ${DEFAULT_MAX_BOXES})`,
+      description: `Use at most N bounding-box searches per region (1-64, default: ${DEFAULT_MAX_BOXES})`,
     },
     "box-coverage": {
       value: "<percent>",
-      description:
-        `Stop splitting when boxes are this full of region (default: ${DEFAULT_BOX_COVERAGE})`,
+      description: `Stop splitting when boxes are this full of region (default: ${DEFAULT_BOX_COVERAGE})`,
     },
     "save-as": {
       value: "<name>",
@@ -262,7 +264,7 @@ ${exitCodesHelp}`,
       boundingBoxQueries(region.geometry, {
         maxBoxes: args.maxBoxes,
         targetCoverage: args.boxCoverage / 100,
-      })
+      }),
     );
     if (args.saveAs !== undefined) {
       requireNameAvailable(await listSavedSearches(client), args.saveAs);

@@ -1,11 +1,11 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { timeFilterFast } from "@traveltime-client/generated/client.ts";
-import { RequestTimeFilterFastProperty } from "@traveltime-client/generated/schemas/requestTimeFilterFastProperty.zod.ts";
+import { timeFilterFast } from "@hometool/traveltime-client/generated/client.ts";
+import { RequestTimeFilterFastProperty } from "@hometool/traveltime-client/generated/schemas/requestTimeFilterFastProperty.zod.ts";
 import {
   TimeFilterFastBody,
   timeFilterFastBodyArrivalSearchesOneToManyItemTravelTimeMax,
-} from "@traveltime-client/generated/schemas/timeFilterFastBody.zod.ts";
+} from "@hometool/traveltime-client/generated/schemas/timeFilterFastBody.zod.ts";
 import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
@@ -63,15 +63,18 @@ const argsSchema = z
       if (ids.has(location.id)) {
         ctx.addIssue({
           code: "custom",
-          message: location.id === SEARCH_POINT_ID
-            ? `location id "${SEARCH_POINT_ID}" is reserved for the --from/--to point`
-            : `duplicate location id "${location.id}"; use --location <id>=<lat,lng> to disambiguate`,
+          message:
+            location.id === SEARCH_POINT_ID
+              ? `location id "${SEARCH_POINT_ID}" is reserved for the --from/--to point`
+              : `duplicate location id "${location.id}"; use --location <id>=<lat,lng> to disambiguate`,
         });
       }
       ids.add(location.id);
     }
     if (
-      search === undefined || !complete || options.location.length === 0 ||
+      search === undefined ||
+      !complete ||
+      options.location.length === 0 ||
       ids.size !== options.location.length + 1
     ) {
       return z.NEVER;
@@ -81,9 +84,10 @@ const argsSchema = z
       locations: options.location,
       travelTime: options["travel-time"],
       mode: options.mode,
-      properties: options.property.length > 0
-        ? options.property
-        : ["travel_time" as const],
+      properties:
+        options.property.length > 0
+          ? options.property
+          : ["travel_time" as const],
     };
   });
 
@@ -119,9 +123,9 @@ export const timeFilterFastCommand = {
     property: {
       aliases: ["p"],
       value: "<name>",
-      description: `Result property (${
-        RequestTimeFilterFastProperty.options.join(", ")
-      }); repeatable, default travel_time`,
+      description: `Result property (${RequestTimeFilterFastProperty.options.join(
+        ", ",
+      )}); repeatable, default travel_time`,
     },
   },
   help: `High-volume travel time matrix served from pre-computed data. Searches
@@ -161,21 +165,26 @@ ${EXIT_CODES_HELP}`,
         { id: SEARCH_POINT_ID, coords: args.search.point },
         ...args.locations,
       ],
-      arrival_searches: args.search.direction === "departure"
-        ? {
-          one_to_many: [{
-            ...common,
-            departure_location_id: SEARCH_POINT_ID,
-            arrival_location_ids: locationIds,
-          }],
-        }
-        : {
-          many_to_one: [{
-            ...common,
-            arrival_location_id: SEARCH_POINT_ID,
-            departure_location_ids: locationIds,
-          }],
-        },
+      arrival_searches:
+        args.search.direction === "departure"
+          ? {
+              one_to_many: [
+                {
+                  ...common,
+                  departure_location_id: SEARCH_POINT_ID,
+                  arrival_location_ids: locationIds,
+                },
+              ],
+            }
+          : {
+              many_to_one: [
+                {
+                  ...common,
+                  arrival_location_id: SEARCH_POINT_ID,
+                  departure_location_ids: locationIds,
+                },
+              ],
+            },
     });
     await writeJson(
       stdout,

@@ -138,9 +138,9 @@ export async function fetchNearbyCrime(
   try {
     return await getData(
       client,
-      `crime/nearby/postcode/v1/${resolvedMonth}/${months}/${
-        encodeURIComponent(postcode)
-      }`,
+      `crime/nearby/postcode/v1/${resolvedMonth}/${months}/${encodeURIComponent(
+        postcode,
+      )}`,
       subject,
       nearbyCrimeSchema,
     );
@@ -155,8 +155,10 @@ function explicitCrimeFailure(
   requestedMonth: CrimeMonth,
 ): unknown {
   if (
-    requestedMonth !== "latest" && error instanceof CrystalRoofClientError &&
-    error.status !== undefined && error.status >= 500
+    requestedMonth !== "latest" &&
+    error instanceof CrystalRoofClientError &&
+    error.status !== undefined &&
+    error.status >= 500
   ) {
     return new CrystalRoofClientError(
       `${subject} request failed upstream with status ${error.status}; try --month latest or retry later`,

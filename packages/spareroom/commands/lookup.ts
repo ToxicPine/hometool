@@ -48,8 +48,9 @@ ${exitCodesHelp}`,
   async run({ args, env, signal, stdout }) {
     const client = clientFromEnv(env, signal);
     // the autocompleter treats its limit loosely, so the cap is enforced here
-    const matches = (await lookupLocations(client, args.query, args.limit))
-      .slice(0, args.limit);
+    const matches = (
+      await lookupLocations(client, args.query, args.limit)
+    ).slice(0, args.limit);
     await writeJson(stdout, matches);
     return 0;
   },

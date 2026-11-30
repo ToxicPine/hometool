@@ -1,3 +1,4 @@
+import { realpath } from "node:fs/promises";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
 import type { CommandOptionDescriptor } from "@hometool/cli/command";
@@ -9,10 +10,9 @@ import {
   readFeatureCollection,
 } from "./format.ts";
 
-export type RegionFeature =
-  & Feature<Polygon | MultiPolygon>
-  & { id: InputFeature["id"] }
-  & Record<string, unknown>;
+export type RegionFeature = Feature<Polygon | MultiPolygon> & {
+  id: InputFeature["id"];
+} & Record<string, unknown>;
 
 export interface RegionInputFile {
   collection: InputFeatureCollection;
@@ -31,12 +31,12 @@ export interface RegionSelection {
 
 // A region is named as a file path, optionally suffixed with #<feature id>.
 export const regionSelectionSchema: z.ZodType<RegionSelection, string> = z
-  .string().transform((selection, ctx) => {
+  .string()
+  .transform((selection, ctx) => {
     const separator = selection.lastIndexOf("#");
     const path = separator === -1 ? selection : selection.slice(0, separator);
-    const selectedId = separator === -1
-      ? undefined
-      : selection.slice(separator + 1);
+    const selectedId =
+      separator === -1 ? undefined : selection.slice(separator + 1);
     if (path.length === 0) {
       ctx.addIssue({
         code: "custom",
@@ -67,9 +67,8 @@ export function requiredRegionOption(
   flag: string,
   alias?: string,
 ): z.ZodType<RegionSelection[], (string | true)[] | undefined> {
-  const renderedFlag = alias === undefined
-    ? `--${flag}`
-    : `--${flag} (-${alias})`;
+  const renderedFlag =
+    alias === undefined ? `--${flag}` : `--${flag} (-${alias})`;
   return regionOption(flag).refine((regions) => regions.length > 0, {
     error: `expected at least one ${renderedFlag} option`,
   });
@@ -82,13 +81,14 @@ export const regionOptionDescriptor: CommandOptionDescriptor = {
 };
 
 /** The paragraph every region-taking command's help ends up needing. */
-export const regionHelp =
-  `Region files must be GeoJSON FeatureCollections whose features each carry
+export const regionHelp = `Region files must be GeoJSON FeatureCollections whose features each carry
 a unique id; add #id to pick one when a file holds several.`;
 
 function isRegionFeature(feature: InputFeature): feature is RegionFeature {
-  return feature.geometry.type === "Polygon" ||
-    feature.geometry.type === "MultiPolygon";
+  return (
+    feature.geometry.type === "Polygon" ||
+    feature.geometry.type === "MultiPolygon"
+  );
 }
 
 // A file is read once however many selections name it, so its regions are
@@ -115,9 +115,9 @@ function selectRegion(
     throw new CliError(
       candidates.length === 0
         ? `${path} has no region features`
-        : `${path} has several region features; select one by id (candidates: ${
-          candidateList(candidates)
-        })`,
+        : `${path} has several region features; select one by id (candidates: ${candidateList(
+            candidates,
+          )})`,
       { exitCode: EXIT_USAGE },
     );
   }
@@ -130,19 +130,19 @@ function selectRegion(
   const other = collection.features.find(({ id }) => String(id) === selectedId);
   throw new CliError(
     other === undefined
-      ? `unknown region id ${
-        JSON.stringify(selectedId)
-      } for ${path} (candidates: ${candidateList(candidates)})`
-      : `feature ${
-        JSON.stringify(selectedId)
-      } in ${path} is a ${other.geometry.type}, not a region`,
+      ? `unknown region id ${JSON.stringify(
+          selectedId,
+        )} for ${path} (candidates: ${candidateList(candidates)})`
+      : `feature ${JSON.stringify(
+          selectedId,
+        )} in ${path} is a ${other.geometry.type}, not a region`,
     { exitCode: EXIT_USAGE },
   );
 }
 
 async function canonicalPathOf(path: string): Promise<string> {
   try {
-    return await Deno.realPath(path);
+    return await realpath(path);
   } catch (error: unknown) {
     throw new CliError(`could not read ${path}`, { cause: error });
   }

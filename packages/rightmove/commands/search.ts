@@ -84,12 +84,12 @@ const argsSchema = z
     }
     const filters: SearchFilters = {
       ...toSearchFilters(options, channelOptions),
-      sortType: options.sort === undefined
-        ? undefined
-        : sortTypes[options.sort],
-      radius: location !== undefined && radiusAppliesTo(location)
-        ? options.radius
-        : undefined,
+      sortType:
+        options.sort === undefined ? undefined : sortTypes[options.sort],
+      radius:
+        location !== undefined && radiusAppliesTo(location)
+          ? options.radius
+          : undefined,
     };
     return {
       location,
@@ -114,9 +114,9 @@ export const search = {
     ...filterOptionDescriptors,
     radius: {
       value: "<miles>",
-      description: `Radius around a typed location or point:, in miles: ${
-        radii.join(", ")
-      }`,
+      description: `Radius around a typed location or point:, in miles: ${radii.join(
+        ", ",
+      )}`,
     },
     sort: {
       aliases: ["s"],
@@ -164,14 +164,12 @@ ${exitCodesHelp}`,
     } else {
       const { regions } = await resolveRegionInputs(args.regions, signal);
       const searchGeometries = regions.map((region) =>
-        prepareSearchGeometry(region.geometry)
+        prepareSearchGeometry(region.geometry),
       );
       identifiers = searchGeometries
         .flatMap((geometry) => geometry.polylines)
         .map(userDefinedAreaIdentifier);
-      if (
-        searchGeometries.some((geometry) => geometry.requiresFiltering)
-      ) {
+      if (searchGeometries.some((geometry) => geometry.requiresFiltering)) {
         exactRegions = regions;
       }
     }
@@ -183,18 +181,20 @@ ${exitCodesHelp}`,
       args.filters,
     );
     const candidates = mergeSearchResults(pages);
-    const properties = exactRegions === undefined
-      ? candidates
-      : listingsWithinRegions(candidates, exactRegions);
+    const properties =
+      exactRegions === undefined
+        ? candidates
+        : listingsWithinRegions(candidates, exactRegions);
     await writeJson(stdout, {
       resultCount,
       channel: args.filters.channel,
       page: args.page,
       pagesFetched: pages.length,
       pageSize: SEARCH_PAGE_SIZE,
-      totalPages: identifiers.length === 1
-        ? pages[0]?.pagination.total ?? 0
-        : undefined,
+      totalPages:
+        identifiers.length === 1
+          ? (pages[0]?.pagination.total ?? 0)
+          : undefined,
       locations: identifiers,
       properties,
     });

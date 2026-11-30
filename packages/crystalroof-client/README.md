@@ -22,8 +22,7 @@ Never commit either value.
 ## Usage
 
 ```sh
-deno run --env-file=packages/crystalroof-client/.env \
-  --allow-env --allow-net \
+bun run --env-file=packages/crystalroof-client/.env \
   packages/crystalroof-client/main.ts overview "W6 0WW"
 ```
 

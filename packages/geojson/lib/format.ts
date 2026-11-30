@@ -1,3 +1,4 @@
+import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { z } from "zod";
 import { CliError, renderIssues } from "@hometool/cli/error";
@@ -9,15 +10,14 @@ import {
 // Every feature carries an id so that regions can be selected as path#id and
 // so that operations can say which features they consumed. Unknown members are
 // preserved on the way through, which is why the schemas are loose.
-export type InputFeature =
-  & Feature<Geometry>
-  & { id: string | number }
-  & Record<string, unknown>;
+export type InputFeature = Feature<Geometry> & { id: string | number } & Record<
+    string,
+    unknown
+  >;
 
-export type InputFeatureCollection =
-  & Omit<FeatureCollection, "features">
-  & { features: InputFeature[] }
-  & Record<string, unknown>;
+export type InputFeatureCollection = Omit<FeatureCollection, "features"> & {
+  features: InputFeature[];
+} & Record<string, unknown>;
 
 /**
  * What a command writes. `sources` is the format's own member — plain
@@ -25,9 +25,10 @@ export type InputFeatureCollection =
  * says so rather than pretending the output is an ordinary
  * FeatureCollection.
  */
-export type OutputFeatureCollection =
-  & Omit<FeatureCollection, "features">
-  & { sources?: unknown[]; features: Feature<Geometry>[] };
+export type OutputFeatureCollection = Omit<FeatureCollection, "features"> & {
+  sources?: unknown[];
+  features: Feature<Geometry>[];
+};
 
 const inputFeatureSchema = GeoJSONFeatureSchema.safeExtend({
   id: z.union([z.string(), z.number()], {
@@ -38,25 +39,28 @@ const inputFeatureSchema = GeoJSONFeatureSchema.safeExtend({
 const inputFeatureCollectionSchema: z.ZodType<InputFeatureCollection, unknown> =
   GeoJSONFeatureCollectionSchema.safeExtend({
     features: z.array(inputFeatureSchema),
-  }).loose().superRefine(({ features }, ctx) => {
-    const ids = new Set<string>();
-    for (let index = 0; index < features.length; index++) {
-      const id = String(features[index].id);
-      if (ids.has(id)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["features", index, "id"],
-          message: `duplicate feature id ${JSON.stringify(id)}`,
-        });
+  })
+    .loose()
+    .superRefine(({ features }, ctx) => {
+      const ids = new Set<string>();
+      for (let index = 0; index < features.length; index++) {
+        const id = String(features[index].id);
+        if (ids.has(id)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["features", index, "id"],
+            message: `duplicate feature id ${JSON.stringify(id)}`,
+          });
+        }
+        ids.add(id);
       }
-      ids.add(id);
-    }
-  });
+    });
 
 /** A collection whose features may or may not carry ids. */
-export type UnkeyedFeatureCollection =
-  & z.output<typeof GeoJSONFeatureCollectionSchema>
-  & Record<string, unknown>;
+export type UnkeyedFeatureCollection = z.output<
+  typeof GeoJSONFeatureCollectionSchema
+> &
+  Record<string, unknown>;
 
 function parseGeoJSON<Output>(
   schema: z.ZodType<Output>,
@@ -70,9 +74,9 @@ function parseGeoJSON<Output>(
   // Every issue, not just the first: a missing id must not hide the
   // coordinate error that is actually worth fixing.
   throw new CliError(
-    `invalid GeoJSON${source === undefined ? "" : ` in ${source}`}:\n${
-      renderIssues(parsed.error)
-    }`,
+    `invalid GeoJSON${source === undefined ? "" : ` in ${source}`}:\n${renderIssues(
+      parsed.error,
+    )}`,
   );
 }
 
@@ -99,7 +103,7 @@ export async function readFeatureCollection(
 ): Promise<InputFeatureCollection> {
   let text: string;
   try {
-    text = await Deno.readTextFile(path, { signal });
+    text = await readFile(path, { encoding: "utf8", signal });
   } catch (error: unknown) {
     // An interrupt is not a read failure: let it surface as one.
     if (signal.aborted) {
@@ -174,14 +178,12 @@ export async function writeFeatureCollection(
   // would otherwise destroy the input it was reading from.
   const pendingPath = `${path}.${crypto.randomUUID()}.tmp`;
   try {
-    await Deno.writeTextFile(
-      pendingPath,
-      JSON.stringify(output, null, 2) + "\n",
-      { signal },
-    );
-    await Deno.rename(pendingPath, path);
+    await writeFile(pendingPath, JSON.stringify(output, null, 2) + "\n", {
+      signal,
+    });
+    await rename(pendingPath, path);
   } catch (error: unknown) {
-    await Deno.remove(pendingPath).catch(() => undefined);
+    await rm(pendingPath).catch(() => undefined);
     // An interrupt is not a write failure: let it surface as one.
     if (signal.aborted) {
       throw error;

@@ -1,3 +1,4 @@
+import type { Fetch } from "@hometool/misc/fetch";
 import type { CrystalRoofWebClient } from "../lib/http.ts";
 
 export const testEnv = {
@@ -8,7 +9,7 @@ export const testEnv = {
 };
 
 export function testClient(
-  fetchImpl: typeof fetch,
+  fetchImpl: Fetch,
   signal = new AbortController().signal,
 ): CrystalRoofWebClient {
   return {

@@ -1,4 +1,13 @@
-import { assert, assertEquals, assertMatch, assertRejects } from "@std/assert";
+import { test } from "bun:test";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import {
+  assert,
+  assertEquals,
+  assertMatch,
+  assertRejects,
+} from "../../../tests/assert.ts";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { CliError } from "@hometool/cli/error";
 import { mergeCommand } from "../commands/merge.ts";
@@ -22,13 +31,15 @@ function square(
     properties: {},
     geometry: {
       type: "Polygon",
-      coordinates: [[
-        [west, south],
-        [west + size, south],
-        [west + size, south + size],
-        [west, south + size],
-        [west, south],
-      ]],
+      coordinates: [
+        [
+          [west, south],
+          [west + size, south],
+          [west + size, south + size],
+          [west, south + size],
+          [west, south],
+        ],
+      ],
     },
     ...extra,
   };
@@ -54,7 +65,7 @@ async function writeCollection(
   metadata: Record<string, unknown> = {},
 ): Promise<string> {
   const path = `${dir}/${name}`;
-  await Deno.writeTextFile(
+  await writeFile(
     path,
     JSON.stringify({ ...metadata, type: "FeatureCollection", features }),
   );
@@ -97,7 +108,7 @@ async function runOp(
   assertEquals(out.join(""), "", "a successful command says nothing on stdout");
   assertEquals(err.join(""), "", "a successful command says nothing on stderr");
   return {
-    output: JSON.parse(await Deno.readTextFile(outputFile)),
+    output: JSON.parse(await readFile(outputFile, "utf8")),
   };
 }
 
@@ -126,8 +137,8 @@ function argsIssues(
   return result.error.issues.map((issue) => issue.message);
 }
 
-Deno.test("merge combines features and refuses clashes", async (t) => {
-  const dir = await Deno.makeTempDir();
+test("merge combines features and refuses clashes", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const a = await writeCollection(dir, "a.json", [point("p1", [0, 0])], {
       name: "first",
@@ -135,39 +146,45 @@ Deno.test("merge combines features and refuses clashes", async (t) => {
     const b = await writeCollection(dir, "b.json", [point("p2", [1, 1])]);
     const out = `${dir}/out.json`;
 
-    await t.step("features from every input survive", async () => {
+    {
+      // "features from every input survive"
+
       const { output } = await runOp(mergeCommand, { input: [a, b] }, out);
       assertEquals(featureIds(output), ["p1", "p2"]);
       assertEquals(output.sources, [{ name: "first" }]);
-    });
+    }
 
-    await t.step("one input is a normalising pass, not an error", async () => {
-      const { output } = await runOp(
-        mergeCommand,
-        { input: [a] },
-        out,
-      );
+    {
+      // "one input is a normalising pass, not an error"
+
+      const { output } = await runOp(mergeCommand, { input: [a] }, out);
       assertEquals(featureIds(output), ["p1"]);
-    });
+    }
 
-    await t.step("the same file twice is refused, not deduped", async () => {
+    {
+      // "the same file twice is refused, not deduped"
+
       await assertRejects(
         () => runOp(mergeCommand, { input: [a, a] }, out),
         CliError,
         "given more than once",
       );
-    });
+    }
 
-    await t.step("a duplicate feature id across files is refused", async () => {
+    {
+      // "a duplicate feature id across files is refused"
+
       const c = await writeCollection(dir, "c.json", [point("p1", [2, 2])]);
       await assertRejects(
         () => runOp(mergeCommand, { input: [a, c] }, out),
         CliError,
         'duplicate feature id "p1"',
       );
-    });
+    }
 
-    await t.step("re-merging an output keeps sources flat", async () => {
+    {
+      // "re-merging an output keeps sources flat"
+
       const merged = await runOp(mergeCommand, { input: [a, b] }, out);
       assertEquals(merged.output.sources, [{ name: "first" }]);
       const d = await writeCollection(dir, "d.json", [point("p3", [3, 3])], {
@@ -178,14 +195,14 @@ Deno.test("merge combines features and refuses clashes", async (t) => {
         { name: "first" },
         { name: "third" },
       ]);
-    });
+    }
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("intersection replaces regions and refuses a null result", async (t) => {
-  const dir = await Deno.makeTempDir();
+test("intersection replaces regions and refuses a null result", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const out = `${dir}/out.json`;
     const a = await writeCollection(dir, "a.json", [
@@ -194,7 +211,9 @@ Deno.test("intersection replaces regions and refuses a null result", async (t) =
     ]);
     const b = await writeCollection(dir, "b.json", [square("b", 1, 1, 2)]);
 
-    await t.step("overlapping squares yield their shared area", async () => {
+    {
+      // "overlapping squares yield their shared area"
+
       const { output } = await runOp(
         intersectionCommand,
         { input: [`${a}#a`, b] },
@@ -208,28 +227,27 @@ Deno.test("intersection replaces regions and refuses a null result", async (t) =
       const ys = ring.map(([, y]) => y);
       assertEquals([Math.min(...xs), Math.max(...xs)], [1, 2]);
       assertEquals([Math.min(...ys), Math.max(...ys)], [1, 2]);
-    });
+    }
 
-    await t.step(
-      "disjoint squares are an error, not an empty shape",
-      async () => {
-        const far = await writeCollection(dir, "far.json", [
-          square("far", 10, 10, 1),
-        ]);
-        await assertRejects(
-          () => runOp(intersectionCommand, { input: [`${a}#a`, far] }, out),
-          CliError,
-          "do not intersect",
-        );
-      },
-    );
+    {
+      // "disjoint squares are an error, not an empty shape"
+
+      const far = await writeCollection(dir, "far.json", [
+        square("far", 10, 10, 1),
+      ]);
+      await assertRejects(
+        () => runOp(intersectionCommand, { input: [`${a}#a`, far] }, out),
+        CliError,
+        "do not intersect",
+      );
+    }
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("union combines the selected regions", async () => {
-  const dir = await Deno.makeTempDir();
+test("union combines the selected regions", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const out = `${dir}/out.json`;
     const a = await writeCollection(dir, "a.json", [square("a", 0, 0, 2)]);
@@ -239,12 +257,12 @@ Deno.test("union combines the selected regions", async () => {
     const xs = newFeature(output).geometry.coordinates[0][0].map(([x]) => x);
     assertEquals([Math.min(...xs), Math.max(...xs)], [0, 3]);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("the new feature's id is derived from what produced it", async (t) => {
-  const dir = await Deno.makeTempDir();
+test("the new feature's id is derived from what produced it", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const a = await writeCollection(dir, "a.json", [square("a", 0, 0, 2)]);
     const b = await writeCollection(dir, "b.json", [square("b", 1, 0, 2)]);
@@ -253,40 +271,44 @@ Deno.test("the new feature's id is derived from what produced it", async (t) => 
     const out = `${dir}/out.json`;
     const other = `${dir}/other.json`;
 
-    await t.step("a re-run writes the same file, byte for byte", async () => {
+    {
+      // "a re-run writes the same file, byte for byte"
+
       await runOp(unionCommand, { input: [a, b] }, out);
       await runOp(unionCommand, { input: [a, b] }, other);
-      assertEquals(
-        await Deno.readTextFile(out),
-        await Deno.readTextFile(other),
-      );
-    });
+      assertEquals(await readFile(out, "utf8"), await readFile(other, "utf8"));
+    }
 
-    await t.step(
-      "the order the regions came in is not part of it",
-      async () => {
-        const first = await runOp(unionCommand, { input: [a, b] }, out);
-        const again = await runOp(unionCommand, { input: [b, a] }, other);
-        assertEquals(newFeature(first.output).id, "union:a+b");
-        assertEquals(newFeature(again.output).id, "union:a+b");
-      },
-    );
+    {
+      // "the order the regions came in is not part of it"
 
-    await t.step("other regions give another id", async () => {
+      const first = await runOp(unionCommand, { input: [a, b] }, out);
+      const again = await runOp(unionCommand, { input: [b, a] }, other);
+      assertEquals(newFeature(first.output).id, "union:a+b");
+      assertEquals(newFeature(again.output).id, "union:a+b");
+    }
+
+    {
+      // "other regions give another id"
+
       const { output } = await runOp(unionCommand, { input: [a, c] }, out);
       assertEquals(newFeature(output).id, "union:a+c");
-    });
+    }
 
-    await t.step("the operation is part of it", async () => {
+    {
+      // "the operation is part of it"
+
       const { output } = await runOp(
         intersectionCommand,
         { input: [a, b] },
         out,
       );
       assertEquals(newFeature(output).id, "intersection:a+b");
-    });
+    }
 
-    await t.step('an id containing "+" cannot forge another pair', async () => {
+    {
+      // 'an id containing "+" cannot forge another pair'
+
       // Without percent-encoding, consuming the single region "a+b" would
       // derive the same id as consuming the pair a, b.
       const forged = await writeCollection(dir, "forged.json", [
@@ -299,9 +321,11 @@ Deno.test("the new feature's id is derived from what produced it", async (t) => 
         out,
       );
       assertEquals(newFeature(output).id, "union:a%2Bb+c");
-    });
+    }
 
-    await t.step("unwieldy id lists collapse to a stable hash", async () => {
+    {
+      // "unwieldy id lists collapse to a stable hash"
+
       const west = "w".repeat(40);
       const east = "e".repeat(40);
       const long = await writeCollection(dir, "long.json", [
@@ -314,9 +338,11 @@ Deno.test("the new feature's id is derived from what produced it", async (t) => 
       const firstId = newFeature(first.output).id;
       assertMatch(String(firstId), /^union:[0-9a-f]{12}$/);
       assertEquals(newFeature(again.output).id, firstId);
-    });
+    }
 
-    await t.step("an id another feature already holds is refused", async () => {
+    {
+      // "an id another feature already holds is refused"
+
       const taken = await writeCollection(dir, "taken.json", [
         square("a", 0, 0, 2),
         square("b", 1, 0, 2),
@@ -327,14 +353,14 @@ Deno.test("the new feature's id is derived from what produced it", async (t) => 
         CliError,
         'feature "union:a+b" already exists',
       );
-    });
+    }
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("chaining operations keeps the consumed regions flat", async () => {
-  const dir = await Deno.makeTempDir();
+test("chaining operations keeps the consumed regions flat", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const first = `${dir}/first.json`;
     const second = `${dir}/second.json`;
@@ -362,12 +388,12 @@ Deno.test("chaining operations keeps the consumed regions flat", async () => {
       { id: "c" },
     ]);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("within filters selected point types against its regions", async () => {
-  const dir = await Deno.makeTempDir();
+test("within filters selected point types against its regions", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const out = `${dir}/out.json`;
     const boundary = await writeCollection(dir, "region.json", [
@@ -382,7 +408,13 @@ Deno.test("within filters selected point types against its regions", async () =>
         type: "Feature",
         id: "straddling",
         properties: { type: "Property" },
-        geometry: { type: "MultiPoint", coordinates: [[5, 5], [15, 5]] },
+        geometry: {
+          type: "MultiPoint",
+          coordinates: [
+            [5, 5],
+            [15, 5],
+          ],
+        },
       },
       {
         type: "Feature",
@@ -403,12 +435,12 @@ Deno.test("within filters selected point types against its regions", async () =>
     );
     assertEquals(featureIds(output), ["inside", "boundary"]);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("within unions several regions before filtering", async () => {
-  const dir = await Deno.makeTempDir();
+test("within unions several regions before filtering", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const out = `${dir}/out.json`;
     const boundaries = await writeCollection(dir, "regions.json", [
@@ -436,8 +468,24 @@ Deno.test("within unions several regions before filtering", async () => {
         geometry: {
           type: "MultiPolygon",
           coordinates: [
-            [[[1, 1], [2, 1], [2, 2], [1, 2], [1, 1]]],
-            [[[7, 1], [8, 1], [8, 2], [7, 2], [7, 1]]],
+            [
+              [
+                [1, 1],
+                [2, 1],
+                [2, 2],
+                [1, 2],
+                [1, 1],
+              ],
+            ],
+            [
+              [
+                [7, 1],
+                [8, 1],
+                [8, 2],
+                [7, 2],
+                [7, 1],
+              ],
+            ],
           ],
         },
       },
@@ -448,8 +496,24 @@ Deno.test("within unions several regions before filtering", async () => {
         geometry: {
           type: "MultiPolygon",
           coordinates: [
-            [[[1, 1], [2, 1], [2, 2], [1, 2], [1, 1]]],
-            [[[11, 1], [12, 1], [12, 2], [11, 2], [11, 1]]],
+            [
+              [
+                [1, 1],
+                [2, 1],
+                [2, 2],
+                [1, 2],
+                [1, 1],
+              ],
+            ],
+            [
+              [
+                [11, 1],
+                [12, 1],
+                [12, 2],
+                [11, 2],
+                [11, 1],
+              ],
+            ],
           ],
         },
       },
@@ -471,12 +535,12 @@ Deno.test("within unions several regions before filtering", async () => {
       "multi-inside",
     ]);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("within's tagged selectors support exact labels and untyped features", async (t) => {
-  const dir = await Deno.makeTempDir();
+test("within's tagged selectors support exact labels and untyped features", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const out = `${dir}/out.json`;
     const boundary = await writeCollection(dir, "region.json", [
@@ -491,52 +555,47 @@ Deno.test("within's tagged selectors support exact labels and untyped features",
       square("untyped-region", 1, 1, 1),
     ]);
 
-    await t.step(
-      "labels are trimmed and may contain commas or colons",
-      async () => {
-        const { output } = await runOp(
-          withinCommand,
-          {
-            input: [subject],
-            region: [boundary],
-            include: [
-              "point: Property - Rightmove ",
-              "point:Food: Drink, Cafe",
-            ],
-          },
-          out,
-        );
-        assertEquals(featureIds(output), ["rightmove", "cafe"]);
-      },
-    );
+    {
+      // "labels are trimmed and may contain commas or colons"
 
-    await t.step(
-      "undefined is scoped separately to points and regions",
-      async () => {
-        const { output } = await runOp(
-          withinCommand,
-          {
-            input: [subject],
-            region: [boundary],
-            include: ["point:undefined", "region:undefined"],
-          },
-          out,
-        );
-        assertEquals(featureIds(output), [
-          "untyped",
-          "blank-type",
-          "non-string-type",
-          "untyped-region",
-        ]);
-      },
-    );
+      const { output } = await runOp(
+        withinCommand,
+        {
+          input: [subject],
+          region: [boundary],
+          include: ["point: Property - Rightmove ", "point:Food: Drink, Cafe"],
+        },
+        out,
+      );
+      assertEquals(featureIds(output), ["rightmove", "cafe"]);
+    }
+
+    {
+      // "undefined is scoped separately to points and regions"
+
+      const { output } = await runOp(
+        withinCommand,
+        {
+          input: [subject],
+          region: [boundary],
+          include: ["point:undefined", "region:undefined"],
+        },
+        out,
+      );
+      assertEquals(featureIds(output), [
+        "untyped",
+        "blank-type",
+        "non-string-type",
+        "untyped-region",
+      ]);
+    }
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("within validates include selectors against the input", async () => {
-  const dir = await Deno.makeTempDir();
+test("within validates include selectors against the input", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const boundary = await writeCollection(dir, "region.json", [
       square("r", 0, 0, 10),
@@ -561,16 +620,18 @@ Deno.test("within validates include selectors against the input", async () => {
     assert(error instanceof CliError);
     assertEquals(error.exitCode, 2);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("within's output records its input and regions", async (t) => {
-  const dir = await Deno.makeTempDir();
+test("within's output records its input and regions", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const out = `${dir}/out.json`;
 
-    await t.step("external region files are sources too", async () => {
+    {
+      // "external region files are sources too"
+
       const boundary = await writeCollection(
         dir,
         "region.json",
@@ -592,13 +653,12 @@ Deno.test("within's output records its input and regions", async (t) => {
         },
         out,
       );
-      assertEquals(output.sources, [
-        { name: "input" },
-        { name: "regions" },
-      ]);
-    });
+      assertEquals(output.sources, [{ name: "input" }, { name: "regions" }]);
+    }
 
-    await t.step("one file serving both roles is listed once", async () => {
+    {
+      // "one file serving both roles is listed once"
+
       const map = await writeCollection(
         dir,
         "map.json",
@@ -616,14 +676,14 @@ Deno.test("within's output records its input and regions", async (t) => {
       );
       assertEquals(featureIds(output), ["inside"]);
       assertEquals(output.sources, [{ name: "map" }]);
-    });
+    }
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("region selection errors are usage errors", async () => {
-  const dir = await Deno.makeTempDir();
+test("region selection errors are usage errors", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const boundaries = await writeCollection(dir, "regions.json", [
       square("a", 0, 0, 1),
@@ -646,12 +706,12 @@ Deno.test("region selection errors are usage errors", async () => {
     assert(error instanceof CliError);
     assertEquals(error.exitCode, 2);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("select keeps explicit region ids and point types without spatial filtering", async () => {
-  const dir = await Deno.makeTempDir();
+test("select keeps explicit region ids and point types without spatial filtering", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const input = await writeCollection(
       dir,
@@ -665,7 +725,13 @@ Deno.test("select keeps explicit region ids and point types without spatial filt
           type: "Feature",
           id: "road",
           properties: { type: "Road" },
-          geometry: { type: "LineString", coordinates: [[0, 0], [1, 1]] },
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [0, 0],
+              [1, 1],
+            ],
+          },
         },
       ],
       { name: "original" },
@@ -682,12 +748,12 @@ Deno.test("select keeps explicit region ids and point types without spatial filt
     assertEquals(featureIds(output), ["outside-home", "central"]);
     assertEquals(output.sources, [{ name: "original" }]);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("select treats omitted feature classes as empty allowlists", async (t) => {
-  const dir = await Deno.makeTempDir();
+test("select treats omitted feature classes as empty allowlists", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const input = await writeCollection(dir, "map.json", [
       square("central", 0, 0, 10),
@@ -695,37 +761,43 @@ Deno.test("select treats omitted feature classes as empty allowlists", async (t)
       point("untyped", [2, 2]),
     ]);
 
-    await t.step("a region-only selection keeps no points", async () => {
+    {
+      // "a region-only selection keeps no points"
+
       const { output } = await runOp(
         selectCommand,
         { input: [input], "region-id": ["central"] },
         `${dir}/regions.json`,
       );
       assertEquals(featureIds(output), ["central"]);
-    });
+    }
 
-    await t.step("a point-only selection keeps no regions", async () => {
+    {
+      // "a point-only selection keeps no regions"
+
       const { output } = await runOp(
         selectCommand,
         { input: [input], "point-type": ["undefined"] },
         `${dir}/points.json`,
       );
       assertEquals(featureIds(output), ["untyped"]);
-    });
+    }
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("select rejects unknown selections as usage errors", async (t) => {
-  const dir = await Deno.makeTempDir();
+test("select rejects unknown selections as usage errors", async () => {
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const input = await writeCollection(dir, "map.json", [
       square("central", 0, 0, 10),
       point("home", [1, 1], { type: "Property" }),
     ]);
 
-    await t.step("an unknown region id names the candidates", async () => {
+    {
+      // "an unknown region id names the candidates"
+
       const error = await assertRejects(
         () =>
           runOp(
@@ -738,9 +810,11 @@ Deno.test("select rejects unknown selections as usage errors", async (t) => {
       );
       assert(error instanceof CliError);
       assertEquals(error.exitCode, 2);
-    });
+    }
 
-    await t.step("a point id is not accepted as a region id", async () => {
+    {
+      // "a point id is not accepted as a region id"
+
       await assertRejects(
         () =>
           runOp(
@@ -751,9 +825,11 @@ Deno.test("select rejects unknown selections as usage errors", async (t) => {
         CliError,
         'feature "home" is a Point, not a region',
       );
-    });
+    }
 
-    await t.step("an unknown point type names the candidates", async () => {
+    {
+      // "an unknown point type names the candidates"
+
       await assertRejects(
         () =>
           runOp(
@@ -764,54 +840,68 @@ Deno.test("select rejects unknown selections as usage errors", async (t) => {
         CliError,
         'unknown point type "Place" (candidates: "Property")',
       );
-    });
+    }
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("merge names the option a wrong command line got wrong", async (t) => {
-  await t.step("a bare --input is refused by name", () => {
+test("merge names the option a wrong command line got wrong", async () => {
+  {
+    // "a bare --input is refused by name"
+
     assertEquals(argsIssues(mergeCommand, { input: [true] }), [
       "option --input requires a value",
     ]);
-  });
+  }
 
-  await t.step("no --input at all asks for one", () => {
+  {
+    // "no --input at all asks for one"
+
     assertEquals(argsIssues(mergeCommand, {}), [
       "expected at least one --input (-i) option",
     ]);
-  });
+  }
 
-  await t.step("an unknown option is named as typed", () => {
+  {
+    // "an unknown option is named as typed"
+
     assertEquals(argsIssues(mergeCommand, { inputs: ["a.json"] }), [
       'Unrecognized key: "inputs"',
     ]);
-  });
+  }
 });
 
-Deno.test("union names the option a wrong command line got wrong", async (t) => {
-  await t.step("a bare --input is refused by name", () => {
+test("union names the option a wrong command line got wrong", async () => {
+  {
+    // "a bare --input is refused by name"
+
     assertEquals(argsIssues(unionCommand, { input: [true] }), [
       "option --input requires a value",
     ]);
-  });
+  }
 
-  await t.step("one region is not an operation", () => {
+  {
+    // "one region is not an operation"
+
     assertEquals(argsIssues(unionCommand, { input: ["a.json"] }), [
       "expected at least two --input (-i) options",
     ]);
-  });
+  }
 
-  await t.step("an empty region id is refused", () => {
+  {
+    // "an empty region id is refused"
+
     assertEquals(argsIssues(unionCommand, { input: ["a.json#", "b.json"] }), [
       "region id must not be empty",
     ]);
-  });
+  }
 });
 
-Deno.test("within names the option a wrong command line got wrong", async (t) => {
-  await t.step("a bare --region is refused by name", () => {
+test("within names the option a wrong command line got wrong", async () => {
+  {
+    // "a bare --region is refused by name"
+
     assertEquals(
       argsIssues(withinCommand, {
         input: ["map.json"],
@@ -820,9 +910,11 @@ Deno.test("within names the option a wrong command line got wrong", async (t) =>
       }),
       ["option --region requires a value"],
     );
-  });
+  }
 
-  await t.step("a bare --input is refused by name", () => {
+  {
+    // "a bare --input is refused by name"
+
     assertEquals(
       argsIssues(withinCommand, {
         input: [true],
@@ -831,17 +923,21 @@ Deno.test("within names the option a wrong command line got wrong", async (t) =>
       }),
       ["option --input requires a value"],
     );
-  });
+  }
 
-  await t.step("all missing options are named at once", () => {
+  {
+    // "all missing options are named at once"
+
     assertEquals(argsIssues(withinCommand, {}), [
       "missing required option --input",
       "expected at least one --region (-r) option",
       "expected at least one --include (-i) option",
     ]);
-  });
+  }
 
-  await t.step("a second --input is refused", () => {
+  {
+    // "a second --input is refused"
+
     assertEquals(
       argsIssues(withinCommand, {
         input: ["a.json", "b.json"],
@@ -850,9 +946,11 @@ Deno.test("within names the option a wrong command line got wrong", async (t) =>
       }),
       ["option --input may only be given once"],
     );
-  });
+  }
 
-  await t.step("a bare or malformed include selector is refused", () => {
+  {
+    // "a bare or malformed include selector is refused"
+
     assertEquals(
       argsIssues(withinCommand, {
         input: ["map.json"],
@@ -877,9 +975,11 @@ Deno.test("within names the option a wrong command line got wrong", async (t) =>
       }),
       ["option --include region: must name a type"],
     );
-  });
+  }
 
-  await t.step("at least one include selector is required", () => {
+  {
+    // "at least one include selector is required"
+
     assertEquals(
       argsIssues(withinCommand, {
         input: ["map.json"],
@@ -887,14 +987,18 @@ Deno.test("within names the option a wrong command line got wrong", async (t) =>
       }),
       ["expected at least one --include (-i) option"],
     );
-  });
+  }
 
-  await t.step("-i aliases --include, while --input stays long-form", () => {
+  {
+    // "-i aliases --include, while --input stays long-form"
+
     assertEquals(withinCommand.options.include.aliases, ["i"]);
     assertEquals("aliases" in withinCommand.options.input, false);
-  });
+  }
 
-  await t.step("a normalized selector may not be repeated", () => {
+  {
+    // "a normalized selector may not be repeated"
+
     assertEquals(
       argsIssues(withinCommand, {
         input: ["map.json"],
@@ -903,17 +1007,21 @@ Deno.test("within names the option a wrong command line got wrong", async (t) =>
       }),
       ["include selector point:Place is repeated"],
     );
-  });
+  }
 });
 
-Deno.test("select names invalid selection options", async (t) => {
-  await t.step("it requires at least one kind of selection", () => {
+test("select names invalid selection options", async () => {
+  {
+    // "it requires at least one kind of selection"
+
     assertEquals(argsIssues(selectCommand, { input: ["map.json"] }), [
       "expected at least one --region-id (-r) or --point-type (-t) option",
     ]);
-  });
+  }
 
-  await t.step("bare and blank selectors are refused by name", () => {
+  {
+    // "bare and blank selectors are refused by name"
+
     assertEquals(
       argsIssues(selectCommand, {
         input: ["map.json"],
@@ -928,9 +1036,11 @@ Deno.test("select names invalid selection options", async (t) => {
       }),
       ["option --point-type must not be blank"],
     );
-  });
+  }
 
-  await t.step("duplicate selections are refused", () => {
+  {
+    // "duplicate selections are refused"
+
     assertEquals(
       argsIssues(selectCommand, {
         input: ["map.json"],
@@ -938,5 +1048,5 @@ Deno.test("select names invalid selection options", async (t) => {
       }),
       ['option --region-id repeats "central"'],
     );
-  });
+  }
 });

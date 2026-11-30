@@ -6,15 +6,15 @@ View hometool GeoJSON features on an interactive London map.
 
 ```sh
 cd packages/geojson-viewer
-deno install
-deno task dev /path/to/features.geojson
+bun install
+bun run dev /path/to/features.geojson
 ```
 
 Build and run the production server with:
 
 ```sh
-deno task build
-deno task start /path/to/features.geojson
+bun run build
+bun run start /path/to/features.geojson
 ```
 
 The input must be a GeoJSON `FeatureCollection` whose features have unique,
@@ -35,7 +35,7 @@ pollutant, and flood source). The token and User-Agent stay on the server; the
 browser loads the tiles through the viewer's same-origin proxy.
 
 ```sh
-deno task --env-file=../crystalroof-client/.env dev /path/to/features.geojson
+bun run --env-file=../crystalroof-client/.env dev /path/to/features.geojson
 ```
 
 In a CrystalRoof view, the enabled areas in the legend are cut out of a

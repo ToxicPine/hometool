@@ -25,5 +25,5 @@ const commands = {
 } satisfies Record<string, CommandDescriptor>;
 
 if (import.meta.main) {
-  await runCli("rightmove", commands, () => Deno.env.toObject());
+  await runCli("rightmove", commands, () => process.env);
 }

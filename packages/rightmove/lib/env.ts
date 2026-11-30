@@ -2,15 +2,16 @@ import { z } from "zod";
 import type { RightmoveClient } from "./http.ts";
 
 export const envSchema = z.object({
-  RIGHTMOVE_BASE_URL: z.url({ protocol: /^https?$/ }).default(
-    "https://www.rightmove.co.uk",
-  ),
-  RIGHTMOVE_TYPEAHEAD_URL: z.url({ protocol: /^https?$/ }).default(
-    "https://los.rightmove.co.uk",
-  ),
-  RIGHTMOVE_USER_AGENT: z.string().min(1).default(
-    "hometool-rightmove/0.1 (+https://github.com/ToxicPine/hometool)",
-  ),
+  RIGHTMOVE_BASE_URL: z
+    .url({ protocol: /^https?$/ })
+    .default("https://www.rightmove.co.uk"),
+  RIGHTMOVE_TYPEAHEAD_URL: z
+    .url({ protocol: /^https?$/ })
+    .default("https://los.rightmove.co.uk"),
+  RIGHTMOVE_USER_AGENT: z
+    .string()
+    .min(1)
+    .default("hometool-rightmove/0.1 (+https://github.com/ToxicPine/hometool)"),
   RIGHTMOVE_SSO2: z
     .string({ error: "set RIGHTMOVE_SSO2 to your rightmove.co.uk sso2 cookie" })
     .min(1, { error: "RIGHTMOVE_SSO2 must not be empty" })
@@ -21,10 +22,7 @@ export const envSchema = z.object({
 
 export type Env = z.output<typeof envSchema>;
 
-export function clientFromEnv(
-  env: Env,
-  signal: AbortSignal,
-): RightmoveClient {
+export function clientFromEnv(env: Env, signal: AbortSignal): RightmoveClient {
   return {
     baseUrl: env.RIGHTMOVE_BASE_URL,
     typeaheadUrl: env.RIGHTMOVE_TYPEAHEAD_URL,

@@ -26,13 +26,13 @@ export function expandBoundingBoxToAspect(
   const currentRatio = box.longitudeDelta / box.latitudeDelta;
   return currentRatio < longitudeToLatitudeRatio
     ? {
-      ...box,
-      longitudeDelta: box.latitudeDelta * longitudeToLatitudeRatio,
-    }
+        ...box,
+        longitudeDelta: box.latitudeDelta * longitudeToLatitudeRatio,
+      }
     : {
-      ...box,
-      latitudeDelta: box.longitudeDelta / longitudeToLatitudeRatio,
-    };
+        ...box,
+        latitudeDelta: box.longitudeDelta / longitudeToLatitudeRatio,
+      };
 }
 
 function queryOf(rectangle: Rectangle): BoundingBoxQuery {

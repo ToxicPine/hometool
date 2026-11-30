@@ -1,4 +1,5 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals, assertThrows } from "../../../tests/assert.ts";
 import { SpareroomError } from "../lib/http.ts";
 import {
   assembleSavedSearchGroups,
@@ -13,14 +14,14 @@ const recorded = savedSearchesResponseSchema.parse(
   JSON.parse(fixture("saved_searches.json")),
 ).saved_searches;
 
-Deno.test("saved search names cannot be confused with ids or part names", () => {
+test("saved search names cannot be confused with ids or part names", () => {
   const schema = savedSearchNameOption("name");
   assertEquals(schema.safeParse(["commute"]).success, true);
   assertEquals(schema.safeParse(["commute/1"]).success, false);
   assertEquals(schema.safeParse(["123456"]).success, false);
 });
 
-Deno.test("requireNameAvailable rejects a taken logical name", () => {
+test("requireNameAvailable rejects a taken logical name", () => {
   requireNameAvailable(recorded, "fresh-name");
   assertThrows(
     () => requireNameAvailable(recorded, "hometool-test"),
@@ -29,16 +30,18 @@ Deno.test("requireNameAvailable rejects a taken logical name", () => {
   );
 });
 
-Deno.test("multipart map searches assemble and resolve as one group", () => {
+test("multipart map searches assemble and resolve as one group", () => {
   const parts = [
     { ...recorded[0], search_id: "201", search_name: "commute/1" },
     { ...recorded[0], search_id: "202", search_name: "commute/2" },
   ];
-  assertEquals(assembleSavedSearchGroups(parts), [{
-    name: "commute",
-    partIds: ["201", "202"],
-    searches: parts,
-  }]);
+  assertEquals(assembleSavedSearchGroups(parts), [
+    {
+      name: "commute",
+      partIds: ["201", "202"],
+      searches: parts,
+    },
+  ]);
   assertEquals(
     findSavedSearchGroup(parts, "commute").map(({ search_id }) => search_id),
     ["201", "202"],

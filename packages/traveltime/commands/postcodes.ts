@@ -4,15 +4,15 @@ import {
   timeFilterPostcodeDistricts,
   timeFilterPostcodes,
   timeFilterPostcodeSectors,
-} from "@traveltime-client/generated/client.ts";
-import { RequestTimeFilterPostcodeDistrictsProperty } from "@traveltime-client/generated/schemas/requestTimeFilterPostcodeDistrictsProperty.zod.ts";
-import { RequestTimeFilterPostcodesProperty } from "@traveltime-client/generated/schemas/requestTimeFilterPostcodesProperty.zod.ts";
+} from "@hometool/traveltime-client/generated/client.ts";
+import { RequestTimeFilterPostcodeDistrictsProperty } from "@hometool/traveltime-client/generated/schemas/requestTimeFilterPostcodeDistrictsProperty.zod.ts";
+import { RequestTimeFilterPostcodesProperty } from "@hometool/traveltime-client/generated/schemas/requestTimeFilterPostcodesProperty.zod.ts";
 import {
   TimeFilterPostcodeDistrictsBody,
   timeFilterPostcodeDistrictsBodyDepartureSearchesItemTravelTimeMax,
-} from "@traveltime-client/generated/schemas/timeFilterPostcodeDistrictsBody.zod.ts";
-import { TimeFilterPostcodesBody } from "@traveltime-client/generated/schemas/timeFilterPostcodesBody.zod.ts";
-import { TimeFilterPostcodeSectorsBody } from "@traveltime-client/generated/schemas/timeFilterPostcodeSectorsBody.zod.ts";
+} from "@hometool/traveltime-client/generated/schemas/timeFilterPostcodeDistrictsBody.zod.ts";
+import { TimeFilterPostcodesBody } from "@hometool/traveltime-client/generated/schemas/timeFilterPostcodesBody.zod.ts";
+import { TimeFilterPostcodeSectorsBody } from "@hometool/traveltime-client/generated/schemas/timeFilterPostcodeSectorsBody.zod.ts";
 import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
@@ -41,16 +41,11 @@ function searchShape(propertySchema: z.ZodType<string, string>) {
   return {
     from: valueOption("from", coordsValue),
     to: valueOption("to", coordsValue),
-    "travel-time": valueOption(
-      "travel-time",
-      travelTimeValue(MAX_TRAVEL_TIME),
-    ),
+    "travel-time": valueOption("travel-time", travelTimeValue(MAX_TRAVEL_TIME)),
     mode: valueOption("mode", fullModes),
     depart: valueOption("depart", timeValue),
     arrive: valueOption("arrive", timeValue),
-    property: repeatableOption("property").pipe(
-      z.array(propertySchema),
-    ),
+    property: repeatableOption("property").pipe(z.array(propertySchema)),
   };
 }
 
@@ -104,17 +99,20 @@ const districtSectorArgsSchema = z
   .object({
     options: z.strictObject({
       ...searchShape(RequestTimeFilterPostcodeDistrictsProperty),
-      threshold: valueOption("threshold", thresholdValue)
-        .default(DEFAULT_THRESHOLD),
+      threshold: valueOption("threshold", thresholdValue).default(
+        DEFAULT_THRESHOLD,
+      ),
     }),
     positionals: noPositionals,
   })
   .transform(({ options }, ctx) => {
     const resolved = resolveSearch(options, ctx);
-    return resolved === undefined ? z.NEVER : {
-      ...resolved,
-      threshold: options.threshold,
-    };
+    return resolved === undefined
+      ? z.NEVER
+      : {
+          ...resolved,
+          threshold: options.threshold,
+        };
   });
 
 function buildSearchBody(
@@ -128,9 +126,8 @@ function buildSearchBody(
     coords: search.point,
     transportation: { type: args.mode },
     travel_time: args.travelTime,
-    properties: args.properties.length > 0
-      ? args.properties
-      : [...defaultProperties],
+    properties:
+      args.properties.length > 0 ? args.properties : [...defaultProperties],
     ...(args.threshold === undefined
       ? {}
       : { reachable_postcodes_threshold: args.threshold }),
@@ -181,13 +178,12 @@ export const postcodesCommand = {
     property: {
       aliases: ["p"],
       value: "<name>",
-      description: `Result property (${
-        RequestTimeFilterPostcodesProperty.options.join(", ")
-      }); repeatable, default travel_time`,
+      description: `Result property (${RequestTimeFilterPostcodesProperty.options.join(
+        ", ",
+      )}); repeatable, default travel_time`,
     },
   },
-  help:
-    `Lists the UK postcodes reachable within --travel-time of a point (UK only).
+  help: `Lists the UK postcodes reachable within --travel-time of a point (UK only).
 Without --depart or --arrive the search uses the current time.
 
 Uses POST /v4/time-filter/postcodes. See
@@ -220,14 +216,13 @@ const districtSectorOptions = {
   property: {
     aliases: ["p"],
     value: "<name>",
-    description: `Result property (${
-      RequestTimeFilterPostcodeDistrictsProperty.options.join(", ")
-    }); repeatable, default coverage`,
+    description: `Result property (${RequestTimeFilterPostcodeDistrictsProperty.options.join(
+      ", ",
+    )}); repeatable, default coverage`,
   },
   threshold: {
     value: "<share>",
-    description:
-      `Share (0 to 1) of postcodes that must be reachable to count; default ${DEFAULT_THRESHOLD}`,
+    description: `Share (0 to 1) of postcodes that must be reachable to count; default ${DEFAULT_THRESHOLD}`,
   },
 } as const;
 
@@ -235,8 +230,7 @@ export const postcodeDistrictsCommand = {
   description:
     "UK postcode districts reachable within a travel time (time-filter/postcode-districts)",
   options: districtSectorOptions,
-  help:
-    `Lists the UK postcode districts (e.g. SE1) where at least --threshold of
+  help: `Lists the UK postcode districts (e.g. SE1) where at least --threshold of
 postcodes are reachable within --travel-time of a point (UK only). Without
 --depart or --arrive the search uses the current time.
 
@@ -261,7 +255,7 @@ ${EXIT_CODES_HELP}`,
     await writeJson(
       stdout,
       await callApi(() =>
-        timeFilterPostcodeDistricts(body, { signal }, fetchFn)
+        timeFilterPostcodeDistricts(body, { signal }, fetchFn),
       ),
     );
     return 0;
@@ -275,8 +269,7 @@ export const postcodeSectorsCommand = {
   description:
     "UK postcode sectors reachable within a travel time (time-filter/postcode-sectors)",
   options: districtSectorOptions,
-  help:
-    `Lists the UK postcode sectors (e.g. SE1 7) where at least --threshold of
+  help: `Lists the UK postcode sectors (e.g. SE1 7) where at least --threshold of
 postcodes are reachable within --travel-time of a point (UK only). Without
 --depart or --arrive the search uses the current time.
 

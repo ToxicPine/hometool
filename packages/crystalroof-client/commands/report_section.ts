@@ -10,12 +10,14 @@ import {
 } from "../lib/env.ts";
 import { postcodeArgumentHelp, postcodeSchema } from "../lib/postcode.ts";
 
-const argsSchema = z.object({
-  options: z.strictObject({}),
-  positionals: z.tuple([postcodeSchema], {
-    error: "expected exactly one <postcode> argument",
-  }),
-}).transform(({ positionals }) => ({ postcode: positionals[0] }));
+const argsSchema = z
+  .object({
+    options: z.strictObject({}),
+    positionals: z.tuple([postcodeSchema], {
+      error: "expected exactly one <postcode> argument",
+    }),
+  })
+  .transform(({ positionals }) => ({ postcode: positionals[0] }));
 
 export function sectionCommand(
   section: Section,

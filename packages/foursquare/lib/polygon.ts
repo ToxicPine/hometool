@@ -30,8 +30,10 @@ export function preparePolygon(
   perimeter: Polygon | MultiPolygon,
 ): PreparedPolygon {
   const edges: Edge[] = [];
-  let minLongitude = Infinity, minLatitude = Infinity;
-  let maxLongitude = -Infinity, maxLatitude = -Infinity;
+  let minLongitude = Infinity,
+    minLatitude = Infinity;
+  let maxLongitude = -Infinity,
+    maxLatitude = -Infinity;
   for (const ring of rings(perimeter)) {
     for (let i = 0; i < ring.length; i++) {
       const [x0, y0] = ring[i];
@@ -75,8 +77,10 @@ export function contains(
 ): boolean {
   const { box } = prepared;
   if (
-    longitude < box.minLongitude || longitude > box.maxLongitude ||
-    latitude < box.minLatitude || latitude > box.maxLatitude
+    longitude < box.minLongitude ||
+    longitude > box.maxLongitude ||
+    latitude < box.minLatitude ||
+    latitude > box.maxLatitude
   ) {
     return false;
   }
@@ -86,8 +90,9 @@ export function contains(
   );
   let inside = false;
   for (const edge of prepared.bands[band]) {
-    if ((edge.y0 > latitude) !== (edge.y1 > latitude)) {
-      const crossing = edge.x0 +
+    if (edge.y0 > latitude !== edge.y1 > latitude) {
+      const crossing =
+        edge.x0 +
         ((latitude - edge.y0) / (edge.y1 - edge.y0)) * (edge.x1 - edge.x0);
       if (crossing > longitude) {
         inside = !inside;

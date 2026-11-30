@@ -7,7 +7,7 @@ import {
   retryMetadata,
 } from "@hometool/cli/error";
 import { writeJson } from "@hometool/misc/encoding";
-import type { CrystalRoofRequestOptions } from "@crystalroof-api-client/fetch.ts";
+import type { CrystalRoofRequestOptions } from "@hometool/crystalroof-api-client/fetch.ts";
 import type { Env } from "./env.ts";
 
 export const locationArgumentHelp = `Arguments:
@@ -68,9 +68,9 @@ export async function callAndEmit(
     // being wrong, not the user's arguments.
     if (error instanceof z.ZodError) {
       throw new CliError(
-        `the Crystal Roof API returned a response that does not match its documented schema:\n${
-          renderIssues(error)
-        }`,
+        `the Crystal Roof API returned a response that does not match its documented schema:\n${renderIssues(
+          error,
+        )}`,
       );
     }
     // Enumerated leak case 1: a transport failure's cause embeds the
@@ -102,11 +102,12 @@ export async function callAndEmit(
 }
 
 function transportDetail(error: TypeError): string {
-  const cause = error.cause === undefined
-    ? ""
-    : error.cause instanceof Error
-    ? error.cause.message
-    : String(error.cause);
+  const cause =
+    error.cause === undefined
+      ? ""
+      : error.cause instanceof Error
+        ? error.cause.message
+        : String(error.cause);
   return cause === "" ? error.message : `${error.message}: ${cause}`;
 }
 
@@ -116,9 +117,10 @@ function transportDetail(error: TypeError): string {
 // so the runner's truncation can never cut a secret into an unmatchable
 // prefix (excision happens strictly before bounding).
 function apiError(response: ApiResponse, apiKey: string): CliError {
-  const hint = response.status === 401 || response.status === 403
-    ? " (is CRYSTALROOF_API_KEY valid for this method?)"
-    : "";
+  const hint =
+    response.status === 401 || response.status === 403
+      ? " (is CRYSTALROOF_API_KEY valid for this method?)"
+      : "";
   const detail = extractDetail(response.data);
   return new CliError(
     `Crystal Roof API request failed with status ${response.status}${hint}`,
@@ -136,7 +138,9 @@ function extractDetail(data: unknown): string | undefined {
     return text === "" || text.startsWith("<") ? undefined : text;
   }
   if (
-    data !== null && typeof data === "object" && !(data instanceof Uint8Array)
+    data !== null &&
+    typeof data === "object" &&
+    !(data instanceof Uint8Array)
   ) {
     const fields = new Map<string, unknown>(Object.entries(data));
     for (const key of ["message", "error", "detail"]) {

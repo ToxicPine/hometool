@@ -118,7 +118,7 @@ ${exitCodesHelp}`,
     } else {
       const { regions } = await resolveRegionInputs(args.regions, signal);
       const polylines = regions.flatMap((region) =>
-        perimeterToPolylines(region.geometry)
+        perimeterToPolylines(region.geometry),
       );
 
       // Create before delete so a failure cannot lose the perimeter — but a
@@ -142,9 +142,9 @@ ${exitCodesHelp}`,
       } catch (error) {
         throw withRecoveryGuidance(
           error,
-          `the replacement parts for "${finalName}" were created, but deleting the old parts failed; perimeter-list now groups old and new parts together — delete the old part ids (${
-            existing.partIds.join(", ")
-          }) before searching`,
+          `the replacement parts for "${finalName}" were created, but deleting the old parts failed; perimeter-list now groups old and new parts together — delete the old part ids (${existing.partIds.join(
+            ", ",
+          )}) before searching`,
         );
       }
     }

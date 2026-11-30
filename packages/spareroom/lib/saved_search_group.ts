@@ -16,9 +16,10 @@ export function savedSearchPartName(
   return total === 1 ? name : `${name}${PART_SEPARATOR}${index + 1}`;
 }
 
-function splitPartName(
-  wireName: string,
-): { name: string; part: number | null } {
+function splitPartName(wireName: string): {
+  name: string;
+  part: number | null;
+} {
   const separator = wireName.lastIndexOf(PART_SEPARATOR);
   if (separator > 0) {
     const suffix = wireName.slice(separator + 1);
@@ -34,12 +35,10 @@ export function savedSearchNameOption(flag: string) {
     .string()
     .min(1, { error: `option --${flag} must not be empty` })
     .refine((name) => !name.includes(PART_SEPARATOR), {
-      error:
-        `option --${flag} must not contain "${PART_SEPARATOR}" (reserved for multipart map searches)`,
+      error: `option --${flag} must not contain "${PART_SEPARATOR}" (reserved for multipart map searches)`,
     })
     .refine((name) => !/^\d+$/.test(name), {
-      error:
-        `option --${flag} must not be purely numeric (saved-search-delete treats digits as a search_id)`,
+      error: `option --${flag} must not be purely numeric (saved-search-delete treats digits as a search_id)`,
     });
   return valueOption(flag, schema);
 }
@@ -58,9 +57,10 @@ export function assembleSavedSearchGroups(
     (search) => splitPartName(search.search_name).name,
   );
   return [...grouped.entries()].map(([name, members]) => {
-    members.sort((a, b) =>
-      (splitPartName(a.search_name).part ?? 0) -
-      (splitPartName(b.search_name).part ?? 0)
+    members.sort(
+      (a, b) =>
+        (splitPartName(a.search_name).part ?? 0) -
+        (splitPartName(b.search_name).part ?? 0),
     );
     return {
       name,
@@ -75,8 +75,8 @@ export function requireNameAvailable(
   name: string,
 ): void {
   if (
-    savedSearches.some((search) =>
-      splitPartName(search.search_name).name === name
+    savedSearches.some(
+      (search) => splitPartName(search.search_name).name === name,
     )
   ) {
     throw new SpareroomError(
@@ -95,15 +95,15 @@ export function findSavedSearchGroup(
     return [byId];
   }
   if (selector.includes(PART_SEPARATOR)) {
-    const byPartName = savedSearches.filter(({ search_name }) =>
-      search_name === selector
+    const byPartName = savedSearches.filter(
+      ({ search_name }) => search_name === selector,
     );
     if (byPartName.length === 1) {
       return byPartName;
     }
   }
-  const group = assembleSavedSearchGroups(savedSearches).find(({ name }) =>
-    name === selector
+  const group = assembleSavedSearchGroups(savedSearches).find(
+    ({ name }) => name === selector,
   );
   if (group !== undefined) {
     return group.searches;

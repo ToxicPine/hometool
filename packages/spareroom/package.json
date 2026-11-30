@@ -1,0 +1,16 @@
+{
+  "name": "@hometool/spareroom",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./main.ts",
+  "dependencies": {
+    "@hometool/cli": "workspace:*",
+    "@hometool/geojson": "workspace:*",
+    "@hometool/misc": "workspace:*",
+    "@turf/area": "7.4.0",
+    "@turf/boolean-point-in-polygon": "7.4.0",
+    "@turf/intersect": "7.4.0",
+    "zod": "4.4.3"
+  }
+}

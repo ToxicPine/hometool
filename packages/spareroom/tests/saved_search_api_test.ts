@@ -1,4 +1,9 @@
-import { assertEquals, assertRejects, assertThrows } from "@std/assert";
+import { test } from "bun:test";
+import {
+  assertEquals,
+  assertRejects,
+  assertThrows,
+} from "../../../tests/assert.ts";
 import {
   createSavedSearch,
   deleteSavedSearch,
@@ -13,7 +18,7 @@ const recorded = savedSearchesResponseSchema.parse(
   JSON.parse(fixture("saved_searches.json")),
 ).saved_searches;
 
-Deno.test("listSavedSearches asks per type and de-duplicates the answers", async () => {
+test("listSavedSearches asks per type and de-duplicates the answers", async () => {
   const asked: (string | null)[] = [];
   const client = mockClient((url) => {
     asked.push(url.searchParams.get("search_type"));
@@ -25,7 +30,7 @@ Deno.test("listSavedSearches asks per type and de-duplicates the answers", async
   assertEquals(savedSearches.length, 2);
 });
 
-Deno.test("findSavedSearch answers by name or id and never guesses", () => {
+test("findSavedSearch answers by name or id and never guesses", () => {
   assertEquals(findSavedSearch(recorded, "E26HR").search_id, "1396949965");
   assertEquals(
     findSavedSearch(recorded, "1485851642").search_name,
@@ -44,16 +49,18 @@ Deno.test("findSavedSearch answers by name or id and never guesses", () => {
   );
 });
 
-Deno.test("createSavedSearch overrides the site's alert defaults", async () => {
+test("createSavedSearch overrides the site's alert defaults", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {
     requested = url;
     return Response.json({
-      saved_searches: [{
-        search_id: "123",
-        search_name: "my search",
-        search_type: "offered",
-      }],
+      saved_searches: [
+        {
+          search_id: "123",
+          search_name: "my search",
+          search_type: "offered",
+        },
+      ],
     });
   });
   await createSavedSearch(client, "123", "offered", "my search", {
@@ -71,7 +78,7 @@ Deno.test("createSavedSearch overrides the site's alert defaults", async () => {
   assertEquals(requested?.searchParams.get("emailnotify_justin"), "Y");
 });
 
-Deno.test("deleteSavedSearch names the search and its type", async () => {
+test("deleteSavedSearch names the search and its type", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {
     requested = url;
@@ -85,7 +92,7 @@ Deno.test("deleteSavedSearch names the search and its type", async () => {
 
 // The listing in the answer is the receipt: a 200 that does not reflect
 // the write is a failure, not a success with a strange body.
-Deno.test("mutations distrust an answer that does not reflect the write", async () => {
+test("mutations distrust an answer that does not reflect the write", async () => {
   const unchanged = () => Response.json({ saved_searches: recorded });
   await assertRejects(
     () =>
@@ -103,14 +110,14 @@ Deno.test("mutations distrust an answer that does not reflect the write", async 
   );
 });
 
-Deno.test("a signed-out saved search listing is a rejected session", async () => {
+test("a signed-out saved search listing is a rejected session", async () => {
   const client = mockClient(() =>
     Response.json({
       response: "You need to be logged in to use saved searches",
       response_id: 600,
       response_type: "error",
       error: "You need to be logged in to use saved searches",
-    })
+    }),
   );
   const error = await assertRejects(
     () => listSavedSearches(client),

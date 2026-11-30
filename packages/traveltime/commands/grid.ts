@@ -5,27 +5,27 @@ import {
   geohashFast,
   h3,
   h3Fast,
-} from "@traveltime-client/generated/client.ts";
+} from "@hometool/traveltime-client/generated/client.ts";
 import {
   GeohashBody,
   geohashBodyDepartureSearchesItemTravelTimeMax,
-} from "@traveltime-client/generated/schemas/geohashBody.zod.ts";
+} from "@hometool/traveltime-client/generated/schemas/geohashBody.zod.ts";
 import {
   GeohashFastBody,
   geohashFastBodyArrivalSearchesOneToManyItemTravelTimeMax,
-} from "@traveltime-client/generated/schemas/geohashFastBody.zod.ts";
+} from "@hometool/traveltime-client/generated/schemas/geohashFastBody.zod.ts";
 import {
   H3Body,
   h3BodyDepartureSearchesItemTravelTimeMax,
-} from "@traveltime-client/generated/schemas/h3Body.zod.ts";
+} from "@hometool/traveltime-client/generated/schemas/h3Body.zod.ts";
 import {
   H3FastBody,
   h3FastBodyArrivalSearchesOneToManyItemTravelTimeMax,
-} from "@traveltime-client/generated/schemas/h3FastBody.zod.ts";
-import { RequestGeohashProperty } from "@traveltime-client/generated/schemas/requestGeohashProperty.zod.ts";
-import { RequestGeohashResolution } from "@traveltime-client/generated/schemas/requestGeohashResolution.zod.ts";
-import { RequestH3Property } from "@traveltime-client/generated/schemas/requestH3Property.zod.ts";
-import { RequestH3Resolution } from "@traveltime-client/generated/schemas/requestH3Resolution.zod.ts";
+} from "@hometool/traveltime-client/generated/schemas/h3FastBody.zod.ts";
+import { RequestGeohashProperty } from "@hometool/traveltime-client/generated/schemas/requestGeohashProperty.zod.ts";
+import { RequestGeohashResolution } from "@hometool/traveltime-client/generated/schemas/requestGeohashResolution.zod.ts";
+import { RequestH3Property } from "@hometool/traveltime-client/generated/schemas/requestH3Property.zod.ts";
+import { RequestH3Resolution } from "@hometool/traveltime-client/generated/schemas/requestH3Resolution.zod.ts";
 import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
@@ -92,13 +92,8 @@ function gridShape(
     from: valueOption("from", pointSchema),
     to: valueOption("to", pointSchema),
     resolution: valueOption("resolution", resolutionSchema),
-    "travel-time": valueOption(
-      "travel-time",
-      travelTimeValue(travelTimeMax),
-    ),
-    property: repeatableOption("property").pipe(
-      z.array(propertySchema),
-    ),
+    "travel-time": valueOption("travel-time", travelTimeValue(travelTimeMax)),
+    property: repeatableOption("property").pipe(z.array(propertySchema)),
   };
 }
 
@@ -154,7 +149,7 @@ function liveArgsSchema(
       positionals: noPositionals,
     })
     .transform(({ options }, ctx) =>
-      gridRequest(options, ctx, resolveTimedSearch(options, ctx))
+      gridRequest(options, ctx, resolveTimedSearch(options, ctx)),
     );
 }
 
@@ -178,7 +173,7 @@ function precomputedArgsSchema(
       positionals: noPositionals,
     })
     .transform(({ options }, ctx) =>
-      gridRequest(options, ctx, resolveUntimedSearch(options, ctx))
+      gridRequest(options, ctx, resolveUntimedSearch(options, ctx)),
     );
 }
 
@@ -220,32 +215,35 @@ function buildLiveBody(
   };
   return search.direction === "departure"
     ? {
-      ...grid,
-      departure_searches: [{ ...searchBody, departure_time: search.time }],
-    }
+        ...grid,
+        departure_searches: [{ ...searchBody, departure_time: search.time }],
+      }
     : {
-      ...grid,
-      arrival_searches: [{ ...searchBody, arrival_time: search.time }],
-    };
+        ...grid,
+        arrival_searches: [{ ...searchBody, arrival_time: search.time }],
+      };
 }
 
 function buildPrecomputedBody(
   { search, ...args }: GridRequest<UntimedSearch<SearchPoint>>,
   commandName: string,
 ) {
-  const searches = [{
-    id: commandName,
-    coords: search.point,
-    transportation: { type: args.mode },
-    travel_time: args.travelTime,
-    arrival_time_period: "weekday_morning" as const,
-  }];
+  const searches = [
+    {
+      id: commandName,
+      coords: search.point,
+      transportation: { type: args.mode },
+      travel_time: args.travelTime,
+      arrival_time_period: "weekday_morning" as const,
+    },
+  ];
   return {
     resolution: args.resolution,
     properties: args.properties,
-    arrival_searches: search.direction === "departure"
-      ? { one_to_many: searches }
-      : { many_to_one: searches },
+    arrival_searches:
+      search.direction === "departure"
+        ? { one_to_many: searches }
+        : { many_to_one: searches },
   };
 }
 
@@ -258,14 +256,12 @@ function precomputedOptions(
     from: {
       aliases: ["f"],
       value: "<lat,lng | cell>",
-      description:
-        `Departure point as coordinates or ${cellKind} cell; cells reachable from here`,
+      description: `Departure point as coordinates or ${cellKind} cell; cells reachable from here`,
     },
     to: {
       aliases: ["t"],
       value: "<lat,lng | cell>",
-      description:
-        `Arrival point as coordinates or ${cellKind} cell; cells this can be reached from`,
+      description: `Arrival point as coordinates or ${cellKind} cell; cells this can be reached from`,
     },
     resolution: {
       value: "<level>",
@@ -341,10 +337,7 @@ ${EXIT_CODES_HELP}`,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
     const body = validateRequest(H3Body, buildLiveBody(args, "h3"));
-    await writeJson(
-      stdout,
-      await callApi(() => h3(body, { signal }, fetchFn)),
-    );
+    await writeJson(stdout, await callApi(() => h3(body, { signal }, fetchFn)));
     return 0;
   },
 } satisfies CommandDescriptor<typeof h3ArgsSchema, typeof envSchema>;
@@ -426,8 +419,7 @@ export const geohashFastCommand = {
     RequestGeohashResolution.options,
     PRECOMPUTED_GEOHASH_MAX_TRAVEL_TIME,
   ),
-  help:
-    `Like geohash, but served from pre-computed data. Searches always use the
+  help: `Like geohash, but served from pre-computed data. Searches always use the
 "weekday_morning" arrival time period instead of a clock time. --from builds
 a one_to_many search; --to builds a many_to_one search. See
 https://docs.traveltime.com/api/reference/geohash-fast.

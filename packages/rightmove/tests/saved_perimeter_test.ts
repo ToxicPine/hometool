@@ -1,4 +1,9 @@
-import { assertEquals, assertRejects, assertThrows } from "@std/assert";
+import { test } from "bun:test";
+import {
+  assertEquals,
+  assertRejects,
+  assertThrows,
+} from "../../../tests/assert.ts";
 import { RightmoveError } from "../lib/http.ts";
 import {
   createSavedPerimeter,
@@ -17,13 +22,13 @@ import { fixture, mockClient } from "./helpers.ts";
 
 const cookie = "sso2=test-token";
 
-Deno.test("partName suffixes only multi-part perimeters", () => {
+test("partName suffixes only multi-part perimeters", () => {
   assertEquals(partName("lakes", 0, 1), "lakes");
   assertEquals(partName("lakes", 0, 3), "lakes/1");
   assertEquals(partName("lakes", 2, 3), "lakes/3");
 });
 
-Deno.test("splitPartName inverts partName and leaves other names alone", () => {
+test("splitPartName inverts partName and leaves other names alone", () => {
   assertEquals(splitPartName("lakes"), { name: "lakes", part: null });
   assertEquals(splitPartName("lakes/2"), { name: "lakes", part: 2 });
   assertEquals(splitPartName("a/b"), { name: "a/b", part: null });
@@ -33,7 +38,7 @@ Deno.test("splitPartName inverts partName and leaves other names alone", () => {
   });
 });
 
-Deno.test("perimeterNameSchema rejects names that break addressing", () => {
+test("perimeterNameSchema rejects names that break addressing", () => {
   const schema = perimeterNameSchema("name");
   assertEquals(schema.safeParse("lakes").success, true);
   assertEquals(schema.safeParse("").success, false);
@@ -41,7 +46,7 @@ Deno.test("perimeterNameSchema rejects names that break addressing", () => {
   assertEquals(schema.safeParse("10828774").success, false);
 });
 
-Deno.test("assembleSavedPerimeters reunites parts in order", async () => {
+test("assembleSavedPerimeters reunites parts in order", async () => {
   const client = mockClient(() => new Response(fixture("drawn_areas.json")), {
     cookie,
   });
@@ -56,7 +61,7 @@ Deno.test("assembleSavedPerimeters reunites parts in order", async () => {
   assertEquals(lakes.updatedAt, new Date(1788048300 * 1000).toISOString());
 });
 
-Deno.test("requireSavedPerimeter reports missing names with exit code 4", () => {
+test("requireSavedPerimeter reports missing names with exit code 4", () => {
   const error = assertThrows(
     () => requireSavedPerimeter([], "nowhere"),
     RightmoveError,
@@ -65,13 +70,15 @@ Deno.test("requireSavedPerimeter reports missing names with exit code 4", () => 
   assertEquals(error.exitCode, 4);
 });
 
-Deno.test("requireNameAvailable refuses a name the account already uses", () => {
-  const perimeters = [{
-    name: "lakes",
-    partIds: [1],
-    updatedAt: "2026-08-26T12:20:06.000Z",
-    perimeter: { type: "Polygon", coordinates: [] },
-  }] as unknown as SavedPerimeter[];
+test("requireNameAvailable refuses a name the account already uses", () => {
+  const perimeters = [
+    {
+      name: "lakes",
+      partIds: [1],
+      updatedAt: "2026-08-26T12:20:06.000Z",
+      perimeter: { type: "Polygon", coordinates: [] },
+    },
+  ] as unknown as SavedPerimeter[];
   const error = assertThrows(
     () => requireNameAvailable(perimeters, "lakes"),
     RightmoveError,
@@ -81,7 +88,7 @@ Deno.test("requireNameAvailable refuses a name the account already uses", () => 
   requireNameAvailable(perimeters, "fens");
 });
 
-Deno.test("a read-back says which of the three things happened", async () => {
+test("a read-back says which of the three things happened", async () => {
   const client = mockClient(() => new Response(fixture("drawn_areas.json")), {
     cookie,
   });
@@ -125,7 +132,7 @@ Deno.test("a read-back says which of the three things happened", async () => {
 // while it still held only the replaced parts. Identity cannot be fooled —
 // the right count of the wrong ids is "partial" (the new parts are missing)
 // and old-plus-new is "stray-parts", never success.
-Deno.test("a stale listing with the wrong part ids never reads as visible", async () => {
+test("a stale listing with the wrong part ids never reads as visible", async () => {
   const client = mockClient(() => new Response(fixture("drawn_areas.json")), {
     cookie,
   });
@@ -152,22 +159,26 @@ Deno.test("a stale listing with the wrong part ids never reads as visible", asyn
   assertEquals(readBackNote(union)?.includes("ids 10500002"), true);
 });
 
-Deno.test("readBackSavedPerimeter returns at once when parts are all visible", async () => {
+test("readBackSavedPerimeter returns at once when parts are all visible", async () => {
   let calls = 0;
-  const client = mockClient(() => {
-    calls++;
-    return new Response(fixture("drawn_areas.json"));
-  }, { cookie });
-  const readBack = await readBackSavedPerimeter(client, "lakes", [
-    10500001,
-    10500002,
-  ]);
+  const client = mockClient(
+    () => {
+      calls++;
+      return new Response(fixture("drawn_areas.json"));
+    },
+    { cookie },
+  );
+  const readBack = await readBackSavedPerimeter(
+    client,
+    "lakes",
+    [10500001, 10500002],
+  );
   assertEquals(readBack.visibility, "visible");
   assertEquals(readBack.partIds, [10500001, 10500002]);
   assertEquals(calls, 1);
 });
 
-Deno.test("readBackSavedPerimeter outwaits a lagging listing", async () => {
+test("readBackSavedPerimeter outwaits a lagging listing", async () => {
   // The listing serves the pre-write view twice before catching up; the
   // loop must keep asking until the exact written ids appear.
   let calls = 0;
@@ -180,10 +191,13 @@ Deno.test("readBackSavedPerimeter outwaits a lagging listing", async () => {
       ),
     },
   });
-  const client = mockClient(() => {
-    calls++;
-    return new Response(calls < 3 ? stale : fresh);
-  }, { cookie });
+  const client = mockClient(
+    () => {
+      calls++;
+      return new Response(calls < 3 ? stale : fresh);
+    },
+    { cookie },
+  );
   const readBack = await readBackSavedPerimeter(
     client,
     "lakes",
@@ -194,12 +208,15 @@ Deno.test("readBackSavedPerimeter outwaits a lagging listing", async () => {
   assertEquals(calls, 3);
 });
 
-Deno.test("readBackSavedPerimeter does not retry a rejected session", async () => {
+test("readBackSavedPerimeter does not retry a rejected session", async () => {
   let calls = 0;
-  const client = mockClient(() => {
-    calls++;
-    return new Response("", { status: 401 });
-  }, { cookie });
+  const client = mockClient(
+    () => {
+      calls++;
+      return new Response("", { status: 401 });
+    },
+    { cookie },
+  );
   const error = await assertRejects(
     () => readBackSavedPerimeter(client, "lakes", [10500001, 10500002]),
     RightmoveError,
@@ -209,15 +226,18 @@ Deno.test("readBackSavedPerimeter does not retry a rejected session", async () =
   assertEquals(calls, 1);
 });
 
-Deno.test("createSavedPerimeter names one part per polygon", async () => {
+test("createSavedPerimeter names one part per polygon", async () => {
   const created: { name: string; polygons: string[] }[] = [];
   let nextId = 1;
-  const client = mockClient((_url, init) => {
-    created.push(JSON.parse(String(init?.body)));
-    return new Response(JSON.stringify({ drawnAreaId: nextId++ }), {
-      status: 201,
-    });
-  }, { cookie });
+  const client = mockClient(
+    (_url, init) => {
+      created.push(JSON.parse(String(init?.body)));
+      return new Response(JSON.stringify({ drawnAreaId: nextId++ }), {
+        status: 201,
+      });
+    },
+    { cookie },
+  );
   const partIds = await createSavedPerimeter(client, "lakes", ["aa", "bb"]);
   assertEquals(partIds, [1, 2]);
   assertEquals(created, [

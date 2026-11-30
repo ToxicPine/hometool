@@ -16,12 +16,9 @@ export function listingsWithinRegions(
     if (listing.location === null || listing.location === undefined) {
       return false;
     }
-    const point = [
-      listing.location.longitude,
-      listing.location.latitude,
-    ];
+    const point = [listing.location.longitude, listing.location.latitude];
     return regions.some((region) =>
-      booleanPointInPolygon(point, region.geometry, { ignoreBoundary: false })
+      booleanPointInPolygon(point, region.geometry, { ignoreBoundary: false }),
     );
   });
 }

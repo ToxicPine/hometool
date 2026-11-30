@@ -1,0 +1,29 @@
+{
+  "name": "hometool",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "clients/*"
+  ],
+  "scripts": {
+    "test": "bun run test:cli && bun run --cwd packages/geojson-viewer test",
+    "test:cli": "bun test ./packages/cli ./packages/crystalroof-api ./packages/crystalroof-client ./packages/foursquare ./packages/geojson-ops ./packages/geojson-sources ./packages/geojson ./packages/misc ./packages/rightmove ./packages/spareroom ./packages/traveltime",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --check packages clients tests package.json tsconfig.json README.md",
+    "postinstall": "bun2nix -o bun.nix"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.13",
+    "@types/geojson": "7946.0.16",
+    "@types/osmtogeojson": "2.2.34",
+    "typescript": "6.0.3",
+    "prettier": "3.9.6",
+    "@types/node": "26.4.0",
+    "orval": "8.27.0"
+  },
+  "engines": {
+    "bun": ">=1.3.13"
+  },
+  "packageManager": "bun@1.3.13"
+}

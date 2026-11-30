@@ -64,8 +64,11 @@ export function parseArgv(
       continue;
     }
     const next = tokens[i + 1];
-    const takesNext = next !== undefined && next !== "--" &&
-      (requiresValue(optionDescriptors[name]) || !next.startsWith("-") ||
+    const takesNext =
+      next !== undefined &&
+      next !== "--" &&
+      (requiresValue(optionDescriptors[name]) ||
+        !next.startsWith("-") ||
         next === "-");
     values.push(takesNext ? tokens[++i] : true);
   }
@@ -99,35 +102,39 @@ function flagName(name: string): string {
  * an option they made up.
  */
 export function renderArgsIssues(error: z.ZodError): string {
-  return error.issues.flatMap((issue) => {
-    if (issue.code === "unrecognized_keys") {
-      return issue.keys.map((key) => `  unknown option ${flagName(key)}`);
-    }
-    const path = [...issue.path];
-    while (typeof path.at(-1) === "number") {
-      path.pop();
-    }
-    const steps = path.map(String);
-    const [first, ...rest] = steps;
-    if (first === undefined) {
-      return `  ${issue.message}`;
-    }
-    const label = first === "options" && rest.length > 0
-      ? [flagName(rest[0]), ...rest.slice(1)].join(".")
-      : steps.join(".");
-    return `  ${label}: ${issue.message}`;
-  }).join("\n");
+  return error.issues
+    .flatMap((issue) => {
+      if (issue.code === "unrecognized_keys") {
+        return issue.keys.map((key) => `  unknown option ${flagName(key)}`);
+      }
+      const path = [...issue.path];
+      while (typeof path.at(-1) === "number") {
+        path.pop();
+      }
+      const steps = path.map(String);
+      const [first, ...rest] = steps;
+      if (first === undefined) {
+        return `  ${issue.message}`;
+      }
+      const label =
+        first === "options" && rest.length > 0
+          ? [flagName(rest[0]), ...rest.slice(1)].join(".")
+          : steps.join(".");
+      return `  ${label}: ${issue.message}`;
+    })
+    .join("\n");
 }
 
 function renderOptionHelp(
   options: Readonly<Record<string, CommandOptionDescriptor>>,
 ): string {
   const lines = Object.entries(options).map(([name, descriptor]) => {
-    const flags = [...descriptor.aliases ?? [], name].map(flagName).join(", ");
+    const flags = [...(descriptor.aliases ?? []), name]
+      .map(flagName)
+      .join(", ");
     return {
-      label: descriptor.value === undefined
-        ? flags
-        : `${flags} ${descriptor.value}`,
+      label:
+        descriptor.value === undefined ? flags : `${flags} ${descriptor.value}`,
       description: descriptor.description,
     };
   });
@@ -137,8 +144,8 @@ function renderOptionHelp(
   const width = Math.max(...lines.map(({ label }) => label.length));
   return [
     "Options:",
-    ...lines.map(({ label, description }) =>
-      `  ${label.padEnd(width)}  ${description}`
+    ...lines.map(
+      ({ label, description }) => `  ${label.padEnd(width)}  ${description}`,
     ),
   ].join("\n");
 }
@@ -155,8 +162,8 @@ function renderRootHelp(
     `Usage: ${programName} <command> [options] [arguments]`,
     "",
     "Commands:",
-    ...Object.entries(commands).map(([name, command]) =>
-      `  ${name.padEnd(width)}  ${command.description}`
+    ...Object.entries(commands).map(
+      ([name, command]) => `  ${name.padEnd(width)}  ${command.description}`,
     ),
     "",
     `Run '${programName} <command> --help' for details on a command.`,
@@ -186,7 +193,7 @@ function reservedOptionNames(
   options: Readonly<Record<string, CommandOptionDescriptor>>,
 ): string[] {
   return Object.entries(options)
-    .flatMap(([name, { aliases }]) => [name, ...aliases ?? []])
+    .flatMap(([name, { aliases }]) => [name, ...(aliases ?? [])])
     .filter((name) => name === "help" || name === "h");
 }
 
@@ -207,9 +214,8 @@ function renderError(
   const document: CliErrorDocument = {
     message,
     ...options,
-    details: options.details === undefined
-      ? undefined
-      : boundDetails(options.details),
+    details:
+      options.details === undefined ? undefined : boundDetails(options.details),
   };
   return JSON.stringify(document, null, 2) + "\n";
 }
@@ -235,24 +241,22 @@ export interface CommandLine {
   programName: string;
   commands: Record<string, CommandDescriptor>;
   argv: readonly string[];
-  readEnvironment: () => Record<string, string>;
+  readEnvironment: () => Record<string, string | undefined>;
   signal: AbortSignal;
   stdout: WritableStreamDefaultWriter<Uint8Array>;
   stderr: WritableStreamDefaultWriter<Uint8Array>;
 }
 
 /** Runs one command line and reports its exit code, printing nothing else. */
-export async function executeCommandLine(
-  {
-    programName,
-    commands,
-    argv,
-    readEnvironment,
-    signal,
-    stdout,
-    stderr,
-  }: CommandLine,
-): Promise<number> {
+export async function executeCommandLine({
+  programName,
+  commands,
+  argv,
+  readEnvironment,
+  signal,
+  stdout,
+  stderr,
+}: CommandLine): Promise<number> {
   try {
     const [first, ...rest] = argv;
     if (first === undefined) {
@@ -281,9 +285,9 @@ export async function executeCommandLine(
     const reserved = reservedOptionNames(command.options);
     if (reserved.length > 0) {
       throw new Error(
-        `command ${first} claims ${
-          reserved.map(flagName).join(" and ")
-        }, which the runner reserves for help`,
+        `command ${first} claims ${reserved
+          .map(flagName)
+          .join(" and ")}, which the runner reserves for help`,
       );
     }
     if (asksForHelp(rest)) {
@@ -326,10 +330,7 @@ export async function executeCommandLine(
       await writeText(stderr, renderError("interrupted"));
       return EXIT_INTERRUPTED;
     }
-    await writeText(
-      stderr,
-      renderError(describeError(error)),
-    );
+    await writeText(stderr, renderError(describeError(error)));
     return EXIT_FAILURE;
   }
 }
@@ -337,35 +338,43 @@ export async function executeCommandLine(
 export async function runCli(
   programName: string,
   commands: Record<string, CommandDescriptor>,
-  readEnvironment: () => Record<string, string> = () => ({}),
+  readEnvironment: () => Record<string, string | undefined> = () => ({}),
 ): Promise<never> {
   const abortController = new AbortController();
-  // Listening suppresses Deno's own SIGINT handling, so a run() that never
+  // Listening suppresses the runtime's default SIGINT handling, so a run() that never
   // polls the signal would be unkillable: the second interrupt is the exit.
   const onInterrupt = () => {
     if (abortController.signal.aborted) {
-      Deno.exit(EXIT_INTERRUPTED);
+      process.exit(EXIT_INTERRUPTED);
     }
     abortController.abort();
   };
-  Deno.addSignalListener("SIGINT", onInterrupt);
-  const stdout = Deno.stdout.writable.getWriter();
-  const stderr = Deno.stderr.writable.getWriter();
+  process.on("SIGINT", onInterrupt);
+  const writer = (stream: NodeJS.WriteStream) =>
+    new WritableStream<Uint8Array>({
+      write(chunk) {
+        return new Promise<void>((resolve, reject) => {
+          stream.write(chunk, (error) => (error ? reject(error) : resolve()));
+        });
+      },
+    }).getWriter();
+  const stdout = writer(process.stdout);
+  const stderr = writer(process.stderr);
   let exitCode: number;
   try {
     exitCode = await executeCommandLine({
       programName,
       commands,
-      argv: Deno.args,
+      argv: process.argv.slice(2),
       readEnvironment,
       signal: abortController.signal,
       stdout,
       stderr,
     });
   } finally {
-    Deno.removeSignalListener("SIGINT", onInterrupt);
+    process.off("SIGINT", onInterrupt);
     stdout.releaseLock();
     stderr.releaseLock();
   }
-  Deno.exit(exitCode);
+  process.exit(exitCode);
 }

@@ -98,8 +98,8 @@ export function rowGroupMayMatchCountries(
   rowGroup: RowGroup,
   countries: ReadonlySet<string>,
 ): boolean {
-  const statistics = rowGroup.columns.find((column) =>
-    column.meta_data?.path_in_schema?.join(".") === "country"
+  const statistics = rowGroup.columns.find(
+    (column) => column.meta_data?.path_in_schema?.join(".") === "country",
   )?.meta_data?.statistics;
   if (
     statistics === undefined ||
@@ -158,18 +158,17 @@ export async function readPlaces(
     file = await asyncBufferFromFile(path);
     metadata = await parquetMetadataAsync(file);
   } catch (error: unknown) {
-    throw new CliError(
-      `could not read ${path}: ${describeError(error)}`,
-      { cause: error },
-    );
+    throw new CliError(`could not read ${path}: ${describeError(error)}`, {
+      cause: error,
+    });
   }
   const available = new Set(metadata.schema.map((element) => element.name));
   const missing = REQUIRED_COLUMNS.filter((name) => !available.has(name));
   if (missing.length > 0) {
     throw new CliError(
-      `${path} is missing the column${missing.length === 1 ? "" : "s"} ${
-        missing.join(", ")
-      } — is it a Foursquare places file?`,
+      `${path} is missing the column${missing.length === 1 ? "" : "s"} ${missing.join(
+        ", ",
+      )} — is it a Foursquare places file?`,
     );
   }
   const columns = [

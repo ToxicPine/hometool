@@ -24,38 +24,11 @@ export const DEFAULT_AD_TYPE = "offered";
 
 // The radii SpareRoom's own search form offers, in miles.
 export const milesFromMaxChoices = [
-  0,
-  1,
-  2,
-  3,
-  4,
-  5,
-  10,
-  15,
-  20,
-  30,
-  40,
+  0, 1, 2, 3, 4, 5, 10, 15, 20, 30, 40,
 ] as const;
 
 export const termMonths = [
-  0,
-  1,
-  2,
-  3,
-  4,
-  5,
-  6,
-  7,
-  8,
-  9,
-  10,
-  11,
-  12,
-  15,
-  18,
-  21,
-  24,
-  36,
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 18, 21, 24, 36,
 ] as const;
 
 export const roomTypes = ["double", "single"] as const;
@@ -76,14 +49,12 @@ export const accommodationValues = [
   "whole-properties",
 ] as const;
 
-const accommodationWire: Record<
-  (typeof accommodationValues)[number],
-  string
-> = {
-  "existing-shares": "showme_rooms",
-  studios: "showme_1beds",
-  "whole-properties": "showme_buddyup_properties",
-};
+const accommodationWire: Record<(typeof accommodationValues)[number], string> =
+  {
+    "existing-shares": "showme_rooms",
+    studios: "showme_1beds",
+    "whole-properties": "showme_buddyup_properties",
+  };
 
 const isoDate = z.iso.date({
   error: "option --available-from must be a yyyy-mm-dd date",
@@ -246,8 +217,7 @@ export const filterOptionDescriptors: Readonly<
   type: {
     aliases: ["t"],
     value: "<kind>",
-    description:
-      `Ad type: offered (rooms), wanted (people seeking rooms), buddyup (default: ${DEFAULT_AD_TYPE})`,
+    description: `Ad type: offered (rooms), wanted (people seeking rooms), buddyup (default: ${DEFAULT_AD_TYPE})`,
   },
   accommodation: {
     value: `<${accommodationValues.join("|")}>`,
@@ -341,9 +311,9 @@ export const filterOptionDescriptors: Readonly<
   },
   "days-of-week": {
     value: "<avail>",
-    description: `offered: availability, one of: ${
-      daysOfWeekValues.join(", ")
-    }`,
+    description: `offered: availability, one of: ${daysOfWeekValues.join(
+      ", ",
+    )}`,
   },
   "posted-by": {
     value: "<who>",

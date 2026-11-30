@@ -1,4 +1,8 @@
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { test } from "bun:test";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { assertEquals, assertStringIncludes } from "../../../tests/assert.ts";
 import { messageReply } from "../commands/message_reply.ts";
 import { messageSend } from "../commands/message_send.ts";
 import { savedSearchCreate } from "../commands/saved_search_create.ts";
@@ -8,7 +12,7 @@ import { listingToFeature, searchMap } from "../commands/search_map.ts";
 import { listingSummarySchema } from "../lib/schemas.ts";
 import { fakeSpareroom, runCommand } from "./helpers.ts";
 
-Deno.test("search creates the search and prints the merged page", async () => {
+test("search creates the search and prints the merged page", async () => {
   const spareroom = fakeSpareroom();
   try {
     const run = await runCommand(search, spareroom, {
@@ -39,18 +43,20 @@ const regionFile = {
       properties: { type: "Isochrone" },
       geometry: {
         type: "Polygon",
-        coordinates: [[
-          [-0.048, 51.544],
-          [-0.038, 51.544],
-          [-0.043, 51.550],
-          [-0.048, 51.544],
-        ]],
+        coordinates: [
+          [
+            [-0.048, 51.544],
+            [-0.038, 51.544],
+            [-0.043, 51.55],
+            [-0.048, 51.544],
+          ],
+        ],
       },
     },
   ],
 };
 
-Deno.test("search-map points preserve SpareRoom listing metadata", () => {
+test("search-map points preserve SpareRoom listing metadata", () => {
   const listing = listingSummarySchema.parse({
     advert_id: "123",
     ad_type: "offered",
@@ -68,13 +74,13 @@ Deno.test("search-map points preserve SpareRoom listing metadata", () => {
   assertEquals(properties?.api_field_added_later, "kept");
 });
 
-Deno.test("search-map keeps only listings inside the region", async () => {
+test("search-map keeps only listings inside the region", async () => {
   const spareroom = fakeSpareroom();
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const regionPath = `${dir}/region.geojson`;
     const outputPath = `${dir}/out.geojson`;
-    await Deno.writeTextFile(regionPath, JSON.stringify(regionFile));
+    await writeFile(regionPath, JSON.stringify(regionFile));
     const run = await runCommand(
       searchMap,
       spareroom,
@@ -82,9 +88,9 @@ Deno.test("search-map keeps only listings inside the region", async () => {
       [outputPath],
     );
     assertEquals(run.code, 0);
-    const output = JSON.parse(await Deno.readTextFile(outputPath));
-    const points = output.features.filter(
-      ({ id }: { id: string }) => String(id).startsWith("spareroom:"),
+    const output = JSON.parse(await readFile(outputPath, "utf8"));
+    const points = output.features.filter(({ id }: { id: string }) =>
+      String(id).startsWith("spareroom:"),
     );
     // 18170073 is inside the triangle; 18399123 is only inside the box;
     // 18400001 has no coordinates and is counted on stderr
@@ -99,11 +105,11 @@ Deno.test("search-map keeps only listings inside the region", async () => {
     assertStringIncludes(run.stderr, "1 of 3 listings had no coordinates");
   } finally {
     await spareroom.shutdown();
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("search-map refuses people searches", async () => {
+test("search-map refuses people searches", async () => {
   const spareroom = fakeSpareroom();
   try {
     const parsed = searchMap.argsSchema.safeParse({
@@ -116,28 +122,46 @@ Deno.test("search-map refuses people searches", async () => {
   }
 });
 
-Deno.test("search-map saves disjoint boxes as one named group", async () => {
+test("search-map saves disjoint boxes as one named group", async () => {
   const spareroom = fakeSpareroom();
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const regionPath = `${dir}/region.geojson`;
     const outputPath = `${dir}/out.geojson`;
-    await Deno.writeTextFile(
+    await writeFile(
       regionPath,
       JSON.stringify({
         type: "FeatureCollection",
-        features: [{
-          type: "Feature",
-          id: "islands",
-          properties: {},
-          geometry: {
-            type: "MultiPolygon",
-            coordinates: [
-              [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]],
-              [[[9, 9], [10, 9], [10, 10], [9, 10], [9, 9]]],
-            ],
+        features: [
+          {
+            type: "Feature",
+            id: "islands",
+            properties: {},
+            geometry: {
+              type: "MultiPolygon",
+              coordinates: [
+                [
+                  [
+                    [0, 0],
+                    [1, 0],
+                    [1, 1],
+                    [0, 1],
+                    [0, 0],
+                  ],
+                ],
+                [
+                  [
+                    [9, 9],
+                    [10, 9],
+                    [10, 10],
+                    [9, 10],
+                    [9, 9],
+                  ],
+                ],
+              ],
+            },
           },
-        }],
+        ],
       }),
     );
     const run = await runCommand(
@@ -156,11 +180,11 @@ Deno.test("search-map saves disjoint boxes as one named group", async () => {
     );
   } finally {
     await spareroom.shutdown();
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("saved-search-create names the created search with alerts off", async () => {
+test("saved-search-create names the created search with alerts off", async () => {
   const spareroom = fakeSpareroom();
   try {
     const run = await runCommand(savedSearchCreate, spareroom, {
@@ -181,7 +205,7 @@ Deno.test("saved-search-create names the created search with alerts off", async 
   }
 });
 
-Deno.test("saved-search-create refuses a taken name before creating", async () => {
+test("saved-search-create refuses a taken name before creating", async () => {
   const spareroom = fakeSpareroom();
   try {
     await runCommand(savedSearchCreate, spareroom, {
@@ -206,7 +230,7 @@ Deno.test("saved-search-create refuses a taken name before creating", async () =
   }
 });
 
-Deno.test("saved-search-delete removes by name", async () => {
+test("saved-search-delete removes by name", async () => {
   const spareroom = fakeSpareroom();
   try {
     await runCommand(savedSearchCreate, spareroom, {
@@ -223,7 +247,7 @@ Deno.test("saved-search-delete removes by name", async () => {
   }
 });
 
-Deno.test("saved-search-delete removes every part of a map-search group", async () => {
+test("saved-search-delete removes every part of a map-search group", async () => {
   const spareroom = fakeSpareroom();
   try {
     spareroom.savedSearches.push(
@@ -254,7 +278,7 @@ Deno.test("saved-search-delete removes every part of a map-search group", async 
 
 // Mutations succeed silently: the exit code is the answer, stdout stays
 // empty for output that is actually asked for.
-Deno.test("message-send posts the form and prints nothing", async () => {
+test("message-send posts the form and prints nothing", async () => {
   const spareroom = fakeSpareroom();
   try {
     const run = await runCommand(
@@ -275,7 +299,7 @@ Deno.test("message-send posts the form and prints nothing", async () => {
   }
 });
 
-Deno.test("message-reply continues the thread through the reply form", async () => {
+test("message-reply continues the thread through the reply form", async () => {
   const spareroom = fakeSpareroom();
   try {
     const run = await runCommand(

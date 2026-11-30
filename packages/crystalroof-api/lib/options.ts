@@ -57,9 +57,9 @@ export function generatedEnumListOption(
         code: "custom",
         message: `option --${flag} has invalid value${
           invalid.length === 1 ? "" : "s"
-        } ${invalid.map((value) => `"${value}"`).join(", ")}; allowed: ${
-          allowed.join(", ")
-        }`,
+        } ${invalid.map((value) => `"${value}"`).join(", ")}; allowed: ${allowed.join(
+          ", ",
+        )}`,
       });
       return z.NEVER;
     }
@@ -88,8 +88,8 @@ export function givenParams<Params extends QueryParams>(
   params: QueryParams,
 ): Params {
   return Object.fromEntries(
-    Object.entries(params).filter(([, value]) =>
-      value !== undefined && value !== false
+    Object.entries(params).filter(
+      ([, value]) => value !== undefined && value !== false,
     ),
   ) as Params;
 }

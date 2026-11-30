@@ -1,0 +1,17 @@
+{
+  "name": "@hometool/foursquare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./main.ts",
+  "dependencies": {
+    "@duckdb/node-api": "1.5.5-r.4",
+    "@hometool/cli": "workspace:*",
+    "@hometool/geojson": "workspace:*",
+    "@hometool/misc": "workspace:*",
+    "hyparquet": "1.29.2",
+    "hyparquet-compressors": "1.1.1",
+    "hyparquet-writer": "0.16.8",
+    "zod": "4.4.3"
+  }
+}

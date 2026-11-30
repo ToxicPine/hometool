@@ -1,3 +1,6 @@
+import { rm, writeFile } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import {
   buildIndex,
   encodeIndex,
@@ -8,11 +11,11 @@ import {
 export async function withTempDir(
   body: (dir: string) => Promise<void>,
 ): Promise<void> {
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     await body(dir);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 }
 
@@ -23,7 +26,7 @@ export async function writeIndex(
   name = "places.idx",
 ): Promise<string> {
   const path = `${dir}/${name}`;
-  await Deno.writeFile(
+  await writeFile(
     path,
     encodeIndex(buildIndex(records, ["GB"], "2026-08-30T00:00:00.000Z")),
   );
@@ -37,7 +40,7 @@ export async function writeCollection(
   metadata: Record<string, unknown> = {},
 ): Promise<string> {
   const path = `${dir}/${name}`;
-  await Deno.writeTextFile(
+  await writeFile(
     path,
     JSON.stringify({ ...metadata, type: "FeatureCollection", features }),
   );
@@ -57,13 +60,15 @@ export function square(
     properties: {},
     geometry: {
       type: "Polygon",
-      coordinates: [[
-        [west, south],
-        [west + size, south],
-        [west + size, south + size],
-        [west, south + size],
-        [west, south],
-      ]],
+      coordinates: [
+        [
+          [west, south],
+          [west + size, south],
+          [west + size, south + size],
+          [west, south + size],
+          [west, south],
+        ],
+      ],
     },
   };
 }

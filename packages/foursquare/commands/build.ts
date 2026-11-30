@@ -1,6 +1,7 @@
+import { mkdir, writeFile } from "node:fs/promises";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { CliError, describeError } from "@hometool/cli/error";
-import { dirname } from "@std/path";
+import { dirname } from "node:path";
 import { z } from "zod";
 import { writeText } from "@hometool/misc/encoding";
 import { envHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
@@ -98,16 +99,16 @@ ${exitCodesHelp}`,
     }
     if (records.length === 0) {
       throw new CliError(
-        `no places matched ${
-          args.countries.join(", ")
-        } — check the --country codes against the input files`,
+        `no places matched ${args.countries.join(
+          ", ",
+        )} — check the --country codes against the input files`,
       );
     }
     const index = buildIndex(records, args.countries, new Date().toISOString());
     const bytes = encodeIndex(index);
     try {
-      await Deno.mkdir(dirname(indexPath), { recursive: true });
-      await Deno.writeFile(indexPath, bytes, { signal });
+      await mkdir(dirname(indexPath), { recursive: true });
+      await writeFile(indexPath, bytes, { signal });
     } catch (error: unknown) {
       // An interrupt is not a write failure: let it surface as one.
       if (signal.aborted) {

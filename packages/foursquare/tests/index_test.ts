@@ -1,9 +1,11 @@
+import { test } from "bun:test";
+import { readFile, writeFile } from "node:fs/promises";
 import {
   assertEquals,
   assertRejects,
   assertStringIncludes,
   assertThrows,
-} from "@std/assert";
+} from "../../../tests/assert.ts";
 import type { MultiPolygon, Polygon, Position } from "geojson";
 import { CliError } from "@hometool/cli/error";
 import { cellRanges, latRow, lonColumn } from "../lib/grid.ts";
@@ -56,7 +58,7 @@ function roundTrip(records: PlaceRecord[]) {
   );
 }
 
-Deno.test("a bounding box reads only the cells it covers", () => {
+test("a bounding box reads only the cells it covers", () => {
   const index = roundTrip(places);
   const spans = pointsInBox(index, {
     minLatitude: 51.49,
@@ -66,17 +68,16 @@ Deno.test("a bounding box reads only the cells it covers", () => {
   });
   const found = spans
     .flatMap(({ start, end }) =>
-      Array.from(
-        { length: end - start },
-        (_, i) => readRecord(index, start + i),
-      )
+      Array.from({ length: end - start }, (_, i) =>
+        readRecord(index, start + i),
+      ),
     )
     .map((place) => place.id)
     .sort();
   assertEquals(found, ["a", "b"]);
 });
 
-Deno.test("cell ranges are contiguous per latitude row", () => {
+test("cell ranges are contiguous per latitude row", () => {
   const ranges = cellRanges({
     minLatitude: 51.5,
     minLongitude: -0.1,
@@ -89,12 +90,24 @@ Deno.test("cell ranges are contiguous per latitude row", () => {
   }
 });
 
-Deno.test("a hole in the polygon is outside it", () => {
+test("a hole in the polygon is outside it", () => {
   const prepared = preparePolygon({
     type: "Polygon",
     coordinates: [
-      [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]],
-      [[4, 4], [6, 4], [6, 6], [4, 6], [4, 4]],
+      [
+        [0, 0],
+        [10, 0],
+        [10, 10],
+        [0, 10],
+        [0, 0],
+      ],
+      [
+        [4, 4],
+        [6, 4],
+        [6, 6],
+        [4, 6],
+        [4, 4],
+      ],
     ],
   });
   assertEquals(contains(prepared, 1, 1), true);
@@ -102,12 +115,28 @@ Deno.test("a hole in the polygon is outside it", () => {
   assertEquals(contains(prepared, 20, 20), false);
 });
 
-Deno.test("a disjoint MultiPolygon keeps both lobes", () => {
+test("a disjoint MultiPolygon keeps both lobes", () => {
   const prepared = preparePolygon({
     type: "MultiPolygon",
     coordinates: [
-      [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]],
-      [[[10, 10], [11, 10], [11, 11], [10, 11], [10, 10]]],
+      [
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+          [0, 0],
+        ],
+      ],
+      [
+        [
+          [10, 10],
+          [11, 10],
+          [11, 11],
+          [10, 11],
+          [10, 10],
+        ],
+      ],
     ],
   });
   assertEquals(contains(prepared, 0.5, 0.5), true);
@@ -133,7 +162,7 @@ function withEditedHeader(
   return copy;
 }
 
-Deno.test("a corrupt index is rejected rather than misread", () => {
+test("a corrupt index is rejected rather than misread", () => {
   const decoding = (file: string) => () =>
     decodeIndex(new TextEncoder().encode(file));
   assertThrows(
@@ -158,7 +187,7 @@ Deno.test("a corrupt index is rejected rather than misread", () => {
   assertThrows(decoding("HOMETOOL/PLACES\n2\n{}"), CliError, "malformed");
 });
 
-Deno.test("an index built from another field list is rejected", () => {
+test("an index built from another field list is rejected", () => {
   const renamed = withEditedHeader(
     encodeIndex(buildIndex(places, ["GB"], "2026-08-30T00:00:00.000Z")),
     (header) => header.replace('"tel"', '"fax"'),
@@ -170,43 +199,41 @@ Deno.test("an index built from another field list is rejected", () => {
   );
 });
 
-Deno.test("an index header requires an ISO build timestamp", () => {
+test("an index header requires an ISO build timestamp", () => {
   const bytes = withEditedHeader(
     encodeIndex(buildIndex(places, ["GB"], "2026-08-30T00:00:00.000Z")),
     (header) =>
-      header.replace(
-        "2026-08-30T00:00:00.000Z",
-        "2026-99-99T99:99:99.999Z",
-      ),
+      header.replace("2026-08-30T00:00:00.000Z", "2026-99-99T99:99:99.999Z"),
   );
   assertThrows(() => decodeIndex(bytes), CliError, "header is malformed");
 });
 
-Deno.test("sections that disagree with each other are rejected", async (t) => {
+test("sections that disagree with each other are rejected", async () => {
   // Every query indexes across sections — cellStarts one past a cellIds hit,
   // categoryValues into the vocabulary, offsets one past a position — so a
   // file whose sections disagree must fail on decode, not answer garbage.
   const built = () => buildIndex(places, ["GB"], "2026-08-30T00:00:00.000Z");
 
-  await t.step("a count the sections cannot honour", () => {
-    const bytes = withEditedHeader(
-      encodeIndex(built()),
-      (header) => header.replace('"count":3', '"count":9'),
+  {
+    // "a count the sections cannot honour"
+
+    const bytes = withEditedHeader(encodeIndex(built()), (header) =>
+      header.replace('"count":3', '"count":9'),
     );
     assertThrows(() => decodeIndex(bytes), CliError, "for 9 places");
-  });
+  }
 
-  await t.step("a category outside the vocabulary", () => {
+  {
+    // "a category outside the vocabulary"
+
     const index = built();
     index.categoryValues[0] = 60000;
-    assertThrows(
-      () => decodeIndex(encodeIndex(index)),
-      CliError,
-      "vocabulary",
-    );
-  });
+    assertThrows(() => decodeIndex(encodeIndex(index)), CliError, "vocabulary");
+  }
 
-  await t.step("cell ids out of order", () => {
+  {
+    // "cell ids out of order"
+
     const index = built();
     index.cellIds.reverse();
     assertThrows(
@@ -214,9 +241,11 @@ Deno.test("sections that disagree with each other are rejected", async (t) => {
       CliError,
       "cell ids are not sorted",
     );
-  });
+  }
 
-  await t.step("text offsets running backwards", () => {
+  {
+    // "text offsets running backwards"
+
     const index = built();
     const offsets = index.text[1].offsets;
     offsets[1] = offsets[offsets.length - 1];
@@ -225,13 +254,13 @@ Deno.test("sections that disagree with each other are rejected", async (t) => {
       CliError,
       "runs backwards",
     );
-  });
+  }
 });
 
-Deno.test("an unreadable index names the file and the fix", async () => {
+test("an unreadable index names the file and the fix", async () => {
   await withTempDir(async (dir) => {
     const garbage = `${dir}/garbage.idx`;
-    await Deno.writeTextFile(garbage, "not an index at all");
+    await writeFile(garbage, "not an index at all");
     const rejected = await assertRejects(
       () => loadIndex(garbage, { defaultIndexPath: undefined }),
       CliError,
@@ -243,8 +272,8 @@ Deno.test("an unreadable index names the file and the fix", async () => {
 
     // a file cut short mid-section decodes no further than a garbage one
     const path = await writeIndex(dir, places);
-    const whole = await Deno.readFile(path);
-    await Deno.writeFile(path, whole.slice(0, whole.length - 8));
+    const whole = await readFile(path);
+    await writeFile(path, whole.slice(0, whole.length - 8));
     const truncated = await assertRejects(
       () => loadIndex(path, { defaultIndexPath: undefined }),
       CliError,
@@ -260,7 +289,7 @@ Deno.test("an unreadable index names the file and the fix", async () => {
   });
 });
 
-Deno.test("more category labels than the index can address is refused", () => {
+test("more category labels than the index can address is refused", () => {
   const everything: PlaceRecord = {
     id: "x",
     name: "Everything",
@@ -276,7 +305,7 @@ Deno.test("more category labels than the index can address is refused", () => {
   );
 });
 
-Deno.test("a point's type is the top of its category hierarchy", () => {
+test("a point's type is the top of its category hierarchy", () => {
   const of = (categories: string[]) => topLevelCategory(categories);
   assertEquals(of(["Dining and Drinking > Bar > Pub"]), "Dining and Drinking");
   assertEquals(of(["Retail"]), "Retail");
@@ -291,7 +320,7 @@ Deno.test("a point's type is the top of its category hierarchy", () => {
   assertEquals(of([]), undefined);
 });
 
-Deno.test("a category filter matches whole path segments, not substrings", () => {
+test("a category filter matches whole path segments, not substrings", () => {
   const bar = "Dining and Drinking > Bar > Pub";
   // as much of the path as you name decides how coarse the filter is
   assertEquals(matchesCategory(bar, "Dining and Drinking"), true);
@@ -316,7 +345,7 @@ Deno.test("a category filter matches whole path segments, not substrings", () =>
   assertEquals(matchesCategory(bar, ""), false);
 });
 
-Deno.test("the vocabulary is reported as the hierarchy it describes", () => {
+test("the vocabulary is reported as the hierarchy it describes", () => {
   const tree = categoryTree([
     "Dining and Drinking > Bar > Pub",
     "Dining and Drinking > Cafe",
@@ -338,7 +367,7 @@ Deno.test("the vocabulary is reported as the hierarchy it describes", () => {
   );
 });
 
-Deno.test("every carried field survives the round trip", () => {
+test("every carried field survives the round trip", () => {
   const full: PlaceRecord = {
     id: "x",
     name: "The Bell",
@@ -358,13 +387,15 @@ Deno.test("every carried field survives the round trip", () => {
   assertEquals(index.countries, ["GB"]);
   assertEquals(readRecord(index, 0), full);
   // absent fields come back absent, not as empty strings
-  const sparse = roundTrip([{
-    id: "y",
-    name: "",
-    latitude: 1,
-    longitude: 1,
-    categories: [],
-  }]);
+  const sparse = roundTrip([
+    {
+      id: "y",
+      name: "",
+      latitude: 1,
+      longitude: 1,
+      categories: [],
+    },
+  ]);
   assertEquals(readRecord(sparse, 0), {
     id: "y",
     name: "",
@@ -382,13 +413,15 @@ function box(
 ): Polygon {
   return {
     type: "Polygon",
-    coordinates: [[
-      [west, south],
-      [east, south],
-      [east, north],
-      [west, north],
-      [west, south],
-    ]],
+    coordinates: [
+      [
+        [west, south],
+        [east, south],
+        [east, north],
+        [west, north],
+        [west, south],
+      ],
+    ],
   };
 }
 
@@ -418,7 +451,7 @@ function fullScanIds(
     if (
       (queries.length === 0 ||
         place.categories.some((label) =>
-          queries.some((query) => matchesCategory(label, query))
+          queries.some((query) => matchesCategory(label, query)),
         )) &&
       contains(polygon, place.longitude, place.latitude)
     ) {
@@ -428,7 +461,7 @@ function fullScanIds(
   return ids.sort();
 }
 
-Deno.test("cell and category filtering returns the exact full-scan id sets", () => {
+test("cell and category filtering returns the exact full-scan id sets", () => {
   const records: PlaceRecord[] = [];
   for (let y = 0; y <= 40; y++) {
     for (let x = 0; x <= 80; x++) {
@@ -438,17 +471,18 @@ Deno.test("cell and category filtering returns the exact full-scan id sets", () 
         name: `Place ${sequence}`,
         latitude: 51.4 + y * 0.005,
         longitude: -0.3 + x * 0.005,
-        categories: sequence % 3 === 0
-          ? ["Dining and Drinking > Bar > Pub"]
-          : sequence % 3 === 1
-          ? ["Dining and Drinking > Cafe"]
-          : ["Retail"],
+        categories:
+          sequence % 3 === 0
+            ? ["Dining and Drinking > Bar > Pub"]
+            : sequence % 3 === 1
+              ? ["Dining and Drinking > Cafe"]
+              : ["Retail"],
       });
     }
   }
   const index = roundTrip(records);
   const wobble: Position[] = Array.from({ length: 48 }, (_, i) => {
-    const angle = i * 2 * Math.PI / 48;
+    const angle = (i * 2 * Math.PI) / 48;
     const radius = 1 + 0.22 * Math.sin(7 * angle);
     return [
       -0.1 + Math.cos(angle) * 0.135 * radius,

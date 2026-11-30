@@ -26,18 +26,18 @@ describe("essential accessible interactions", () => {
       />,
     );
 
-    expect(screen.getByRole("complementary", { name: "Map legend" }))
-      .toBeTruthy();
+    expect(
+      screen.getByRole("complementary", { name: "Map legend" }),
+    ).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Areas" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Points" })).toBeTruthy();
     // The legend names kinds of thing, never the things themselves.
     expect(screen.queryByText("1 Test Street")).toBeNull();
     expect(screen.queryByText("near-a")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Camden test area" }));
-    expect(screen.getByLabelText("Camden test area properties").textContent)
-      .toContain(
-        '"borough": "Camden"',
-      );
+    expect(
+      screen.getByLabelText("Camden test area properties").textContent,
+    ).toContain('"borough": "Camden"');
     await user.click(
       screen.getByRole("button", { name: "Hide Camden test area" }),
     );
@@ -73,9 +73,8 @@ describe("essential accessible interactions", () => {
     const onClose = vi.fn();
     const returnFocus = document.createElement("button");
     document.body.append(returnFocus);
-    const point = createFeatureStore(TEST_COLLECTION).pointDetails.get(
-      "near-a",
-    )!;
+    const point =
+      createFeatureStore(TEST_COLLECTION).pointDetails.get("near-a")!;
     const view = render(
       <PointDialog point={point} returnFocus={returnFocus} onClose={onClose} />,
     );
@@ -86,8 +85,7 @@ describe("essential accessible interactions", () => {
     expect(
       screen.getByRole("heading", { name: "Properties" }).nextElementSibling
         ?.textContent,
-    )
-      .toContain('"address": "1 Test Street"');
+    ).toContain('"address": "1 Test Street"');
     await user.click(
       screen.getByRole("button", { name: "Close point details" }),
     );
@@ -102,20 +100,23 @@ describe("essential accessible interactions", () => {
   it("says which feature a numbered MultiPoint coordinate came from", () => {
     const point = createFeatureStore({
       type: "FeatureCollection",
-      features: [{
-        type: "Feature",
-        id: "pair",
-        properties: null,
-        geometry: {
-          type: "MultiPoint",
-          coordinates: [[-0.1, 51.5], [-0.11, 51.51]],
+      features: [
+        {
+          type: "Feature",
+          id: "pair",
+          properties: null,
+          geometry: {
+            type: "MultiPoint",
+            coordinates: [
+              [-0.1, 51.5],
+              [-0.11, 51.51],
+            ],
+          },
         },
-      }],
+      ],
     }).pointDetails.get("pair:point:2")!;
 
-    render(
-      <PointDialog point={point} returnFocus={null} onClose={vi.fn()} />,
-    );
+    render(<PointDialog point={point} returnFocus={null} onClose={vi.fn()} />);
 
     expect(screen.getByRole("dialog", { name: "pair:point:2" })).toBeTruthy();
     expect(screen.getByText("from feature pair")).toBeTruthy();

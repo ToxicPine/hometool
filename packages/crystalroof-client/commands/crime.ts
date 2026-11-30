@@ -20,17 +20,19 @@ const monthOptionSchema = valueOption("month", crimeMonthSchema).transform(
   (month): CrimeMonth => month ?? "latest",
 );
 
-const crimeArgsSchema = z.object({
-  options: z.strictObject({
-    month: monthOptionSchema,
-  }),
-  positionals: z.tuple([postcodeSchema], {
-    error: "expected exactly one <postcode> argument",
-  }),
-}).transform(({ options, positionals }) => ({
-  postcode: positionals[0],
-  month: options.month,
-}));
+const crimeArgsSchema = z
+  .object({
+    options: z.strictObject({
+      month: monthOptionSchema,
+    }),
+    positionals: z.tuple([postcodeSchema], {
+      error: "expected exactly one <postcode> argument",
+    }),
+  })
+  .transform(({ options, positionals }) => ({
+    postcode: positionals[0],
+    month: options.month,
+  }));
 
 const monthOption = {
   value: "<latest|YYYY-MM>",
@@ -62,21 +64,23 @@ ${exitCodesHelp}`,
   },
 } satisfies CommandDescriptor<typeof crimeArgsSchema, typeof envSchema>;
 
-const nearbyArgsSchema = z.object({
-  options: z.strictObject({
-    month: monthOptionSchema,
-    months: rangedIntegerOption("months", { min: 1, max: 12 }).transform(
-      (months) => crimeWindowMonthsSchema.parse(months ?? 12),
-    ),
-  }),
-  positionals: z.tuple([postcodeSchema], {
-    error: "expected exactly one <postcode> argument",
-  }),
-}).transform(({ options, positionals }) => ({
-  postcode: positionals[0],
-  month: options.month,
-  months: options.months,
-}));
+const nearbyArgsSchema = z
+  .object({
+    options: z.strictObject({
+      month: monthOptionSchema,
+      months: rangedIntegerOption("months", { min: 1, max: 12 }).transform(
+        (months) => crimeWindowMonthsSchema.parse(months ?? 12),
+      ),
+    }),
+    positionals: z.tuple([postcodeSchema], {
+      error: "expected exactly one <postcode> argument",
+    }),
+  })
+  .transform(({ options, positionals }) => ({
+    postcode: positionals[0],
+    month: options.month,
+    months: options.months,
+  }));
 
 export const crimeNearby = {
   description: "Fetch individual nearby crimes and map counts",

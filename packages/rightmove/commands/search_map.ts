@@ -110,8 +110,7 @@ export const searchMap = {
     },
     "max-pages": {
       value: "<n>",
-      description:
-        `Stop after N pages per polygon (default: ${DEFAULT_MAX_PAGES})`,
+      description: `Stop after N pages per polygon (default: ${DEFAULT_MAX_PAGES})`,
     },
   },
   help: `Arguments:
@@ -162,10 +161,10 @@ ${exitCodesHelp}`,
     );
     requireUniqueFeatureIds(collections);
     const searchGeometries = regions.map((region) =>
-      prepareSearchGeometry(region.geometry)
+      prepareSearchGeometry(region.geometry),
     );
-    const polylines = searchGeometries.flatMap((geometry) =>
-      geometry.polylines
+    const polylines = searchGeometries.flatMap(
+      (geometry) => geometry.polylines,
     );
     const expandedPolygonCount = searchGeometries.reduce(
       (sum, geometry) => sum + geometry.expandedPolygonCount,
@@ -192,10 +191,11 @@ ${exitCodesHelp}`,
     );
     // de-duplicates across pages and across overlapping polygons at once
     const candidates = mergeSearchResults(pages);
-    const found =
-      searchGeometries.some((geometry) => geometry.requiresFiltering)
-        ? listingsWithinRegions(candidates, regions)
-        : candidates;
+    const found = searchGeometries.some(
+      (geometry) => geometry.requiresFiltering,
+    )
+      ? listingsWithinRegions(candidates, regions)
+      : candidates;
     const points = found.flatMap((listing) => listingToFeature(listing) ?? []);
     const { features, staleRemoved } = refreshKeyedPoints({
       collections,
@@ -214,10 +214,9 @@ ${exitCodesHelp}`,
     if (args.saveAs !== undefined) {
       await createSavedPerimeter(client, args.saveAs, polylines);
     }
-    const unplaced =
-      candidates.filter((listing) =>
-        listing.location === null || listing.location === undefined
-      ).length;
+    const unplaced = candidates.filter(
+      (listing) => listing.location === null || listing.location === undefined,
+    ).length;
     if (unplaced > 0) {
       await writeText(
         stderr,

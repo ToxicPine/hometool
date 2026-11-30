@@ -108,7 +108,7 @@ export const filterOptionSchemas = {
 
 export type FilterOptions = {
   [Name in keyof typeof filterOptionSchemas]: z.output<
-    typeof filterOptionSchemas[Name]
+    (typeof filterOptionSchemas)[Name]
   >;
 };
 
@@ -128,11 +128,13 @@ function featuresFor<const Values extends readonly [string, ...string[]]>(
   channel: string,
   values: Values,
 ) {
-  return z.array(z.enum(values, {
-    error: `option --${flag} for --channel ${channel} must be one of: ${
-      values.join(", ")
-    }`,
-  }));
+  return z.array(
+    z.enum(values, {
+      error: `option --${flag} for --channel ${channel} must be one of: ${values.join(
+        ", ",
+      )}`,
+    }),
+  );
 }
 
 // Everything that differs between the two channels lives here, so a buy search
@@ -187,8 +189,8 @@ export function parseChannelOptions(
     return parsed.data;
   }
   for (const issue of parsed.error.issues) {
-    const path = issue.path.map((step) =>
-      flagsByField[String(step)] ?? String(step)
+    const path = issue.path.map(
+      (step) => flagsByField[String(step)] ?? String(step),
     );
     ctx.addIssue({
       code: "custom",
@@ -205,9 +207,9 @@ function toChannelFilters(channelOptions: ChannelOptions): ChannelFilters {
   return channelOptions.channel === "buy"
     ? { channel: "BUY", includeSSTC: channelOptions.includeSSTC ?? false }
     : {
-      channel: "RENT",
-      includeLetAgreed: channelOptions.includeLetAgreed ?? false,
-    };
+        channel: "RENT",
+        includeLetAgreed: channelOptions.includeLetAgreed ?? false,
+      };
 }
 
 export function toSearchFilters(
@@ -246,9 +248,9 @@ export const filterOptionDescriptors: Readonly<
   },
   "days-since-added": {
     value: "<days>",
-    description: `Only listings added in the last N days: ${
-      daysSinceAdded.join(", ")
-    }`,
+    description: `Only listings added in the last N days: ${daysSinceAdded.join(
+      ", ",
+    )}`,
   },
   "include-sstc": {
     value: "[true|false]",
@@ -260,15 +262,15 @@ export const filterOptionDescriptors: Readonly<
   },
   "must-have": {
     value: "<feature>",
-    description: `Required feature (repeatable). buy: ${
-      buyMustHave.join(", ")
-    }; rent: ${rentMustHave.join(", ")}`,
+    description: `Required feature (repeatable). buy: ${buyMustHave.join(
+      ", ",
+    )}; rent: ${rentMustHave.join(", ")}`,
   },
   "dont-show": {
     value: "<feature>",
-    description: `Excluded feature (repeatable). buy: ${
-      buyDontShow.join(", ")
-    }; rent: ${rentDontShow.join(", ")}`,
+    description: `Excluded feature (repeatable). buy: ${buyDontShow.join(
+      ", ",
+    )}; rent: ${rentDontShow.join(", ")}`,
   },
   keywords: {
     value: "<word>",

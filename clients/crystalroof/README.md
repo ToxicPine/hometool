@@ -24,11 +24,11 @@ Generated fetch client and zod parameter schemas for the
 From the repository root:
 
 ```sh
-deno task --filter @hometool/crystalroof-api codegen
+bun run --filter @hometool/crystalroof-api codegen
 ```
 
 Regeneration is deterministic: orval is pinned to an exact version in the task
-(and its dependency tree in `deno.lock`), the input is the checked-in
+(and its dependency tree in `bun.lock`), the input is the checked-in
 `schemas/crystalroof.json`, and the output carries no timestamps. Running the
 task twice produces identical output, so a clean `git status` after regenerating
 proves `generated/` is in sync with the schema.
@@ -40,9 +40,8 @@ optional `RequestInit` even though this mutator requires `baseUrl` and `apiKey`.
 Notes on the configuration:
 
 - `tsconfig.compilerOptions.allowImportingTsExtensions` makes orval emit
-  explicit `.ts` import specifiers, which Deno requires.
-- `indexFiles: false` avoids extensionless directory imports of the schema
-  barrel for the same reason.
+  explicit `.ts` import specifiers for the TypeScript source modules.
+- `indexFiles: false` avoids schema barrel imports.
 - `clean: true` removes stale generated files when operations or schemas are
   renamed or deleted.
 - `override.mutator` routes every generated operation through `fetch.ts`, which

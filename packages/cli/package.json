@@ -1,9 +1,15 @@
 {
   "name": "@hometool/cli",
   "version": "0.1.0",
+  "private": true,
+  "type": "module",
   "exports": {
     "./command": "./command.ts",
     "./error": "./error.ts",
     "./main": "./main.ts"
+  },
+  "dependencies": {
+    "@hometool/misc": "workspace:*",
+    "zod": "4.4.3"
   }
 }

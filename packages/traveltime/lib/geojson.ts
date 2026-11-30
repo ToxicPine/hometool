@@ -24,15 +24,17 @@ export function withFeatureIds(
       // their first feature "feature-0".
       let id: string | number | undefined = feature.id;
       if (id === undefined || used.has(String(id))) {
-        id = namespace === undefined
-          ? `feature-${index}`
-          : index === 0
-          ? namespace
-          : `${namespace}:${index}`;
+        id =
+          namespace === undefined
+            ? `feature-${index}`
+            : index === 0
+              ? namespace
+              : `${namespace}:${index}`;
         for (let round = 2; used.has(id); round++) {
-          id = namespace === undefined
-            ? `feature-${index}-${round}`
-            : `${namespace}:${index}:${round}`;
+          id =
+            namespace === undefined
+              ? `feature-${index}-${round}`
+              : `${namespace}:${index}:${round}`;
         }
       }
       used.add(String(id));

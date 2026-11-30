@@ -1,3 +1,4 @@
+import type { Fetch } from "@hometool/misc/fetch";
 import union from "@turf/union";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { CliError, retryMetadata } from "@hometool/cli/error";
@@ -13,8 +14,7 @@ import { exitCodesHelp } from "../lib/env.ts";
 export const POSTCODE_POLYGONS_COMMIT =
   "660f1d1d54a0524731a0ec688d63a3d913508ca3";
 const REPOSITORY = "https://github.com/missinglink/uk-postcode-polygons";
-const RAW_BASE =
-  `https://raw.githubusercontent.com/missinglink/uk-postcode-polygons/${POSTCODE_POLYGONS_COMMIT}/geojson`;
+const RAW_BASE = `https://raw.githubusercontent.com/missinglink/uk-postcode-polygons/${POSTCODE_POLYGONS_COMMIT}/geojson`;
 
 interface Selector {
   code: string;
@@ -22,52 +22,58 @@ interface Selector {
   isArea: boolean;
 }
 
-const selectorSchema = z.string().trim().toUpperCase().transform(
-  (code, ctx): Selector => {
+const selectorSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .transform((code, ctx): Selector => {
     const match = /^([A-Z]{1,2})([0-9][0-9A-Z]?)?$/.exec(code);
     if (match === null) {
       ctx.addIssue({
         code: "custom",
-        message:
-          `must be a UK postcode area or district such as HA, HA1 or EC1A; got ${
-            JSON.stringify(code)
-          }`,
+        message: `must be a UK postcode area or district such as HA, HA1 or EC1A; got ${JSON.stringify(
+          code,
+        )}`,
       });
       return z.NEVER;
     }
     return { code, area: match[1], isArea: match[2] === undefined };
-  },
-);
+  });
 
 const postcodeOption = repeatableOption("postcode").pipe(
-  z.array(selectorSchema).min(1, {
-    error: "expected at least one --postcode (-p) option",
-  }).superRefine((selectors, ctx) => {
-    const seen = new Set<string>();
-    selectors.forEach(({ code }, index) => {
-      if (seen.has(code)) {
-        ctx.addIssue({
-          code: "custom",
-          path: [index],
-          message: `postcode selector ${
-            JSON.stringify(code)
-          } is given more than once`,
-        });
-      }
-      seen.add(code);
-    });
-  }),
+  z
+    .array(selectorSchema)
+    .min(1, {
+      error: "expected at least one --postcode (-p) option",
+    })
+    .superRefine((selectors, ctx) => {
+      const seen = new Set<string>();
+      selectors.forEach(({ code }, index) => {
+        if (seen.has(code)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [index],
+            message: `postcode selector ${JSON.stringify(
+              code,
+            )} is given more than once`,
+          });
+        }
+        seen.add(code);
+      });
+    }),
 );
 
-const argsSchema = z.object({
-  options: z.strictObject({ postcode: postcodeOption }),
-  positionals: z.tuple([z.string().min(1)], {
-    error: "expected exactly one <output-file> argument",
-  }),
-}).transform(({ options, positionals }) => ({
-  selectors: options.postcode,
-  outputFile: positionals[0],
-}));
+const argsSchema = z
+  .object({
+    options: z.strictObject({ postcode: postcodeOption }),
+    positionals: z.tuple([z.string().min(1)], {
+      error: "expected exactly one <output-file> argument",
+    }),
+  })
+  .transform(({ options, positionals }) => ({
+    selectors: options.postcode,
+    outputFile: positionals[0],
+  }));
 
 const envSchema = z.object({});
 type AreaFeature = Feature<Polygon | MultiPolygon>;
@@ -107,7 +113,7 @@ function parseArea(document: unknown, area: string): Districts {
 async function fetchArea(
   area: string,
   signal: AbortSignal,
-  fetcher: typeof fetch,
+  fetcher: Fetch,
 ): Promise<Districts> {
   let response: Response;
   try {
@@ -160,9 +166,10 @@ function districtFeature(
 
 function areaFeature(districts: Districts, area: string): AreaFeature {
   const names = [...districts.keys()];
-  const dissolved = names.length === 1
-    ? districts.get(names[0])!
-    : union({ type: "FeatureCollection", features: [...districts.values()] });
+  const dissolved =
+    names.length === 1
+      ? districts.get(names[0])!
+      : union({ type: "FeatureCollection", features: [...districts.values()] });
   if (dissolved === null) {
     throw new CliError(`could not aggregate postcode area ${area}`);
   }
@@ -179,7 +186,7 @@ function areaFeature(districts: Districts, area: string): AreaFeature {
   };
 }
 
-export function createPostcodesCommand(fetcher: typeof fetch = fetch) {
+export function createPostcodesCommand(fetcher: Fetch = fetch) {
   return {
     description: "Fetch UK postcode area or district polygons as GeoJSON",
     options: {
@@ -213,25 +220,28 @@ ${exitCodesHelp}`,
       const areas = [...new Set(args.selectors.map(({ area }) => area))];
       const fetched = new Map(
         await Promise.all(
-          areas.map(async (area) =>
-            [area, await fetchArea(area, signal, fetcher)] as const
+          areas.map(
+            async (area) =>
+              [area, await fetchArea(area, signal, fetcher)] as const,
           ),
         ),
       );
       const features = args.selectors.map((selector) =>
         selector.isArea
           ? areaFeature(fetched.get(selector.area)!, selector.area)
-          : districtFeature(fetched.get(selector.area)!, selector)
+          : districtFeature(fetched.get(selector.area)!, selector),
       );
       await writeFeatureCollection(
         args.outputFile,
-        [{
-          name: "missinglink/uk-postcode-polygons",
-          repository: REPOSITORY,
-          commit: POSTCODE_POLYGONS_COMMIT,
-          license: "CC BY-SA 3.0",
-          attribution: "Data © Wikipedia contributors",
-        }],
+        [
+          {
+            name: "missinglink/uk-postcode-polygons",
+            repository: REPOSITORY,
+            commit: POSTCODE_POLYGONS_COMMIT,
+            license: "CC BY-SA 3.0",
+            attribution: "Data © Wikipedia contributors",
+          },
+        ],
         features,
         signal,
       );

@@ -10,12 +10,10 @@ export function encodePolyline(points: readonly LatLng[]): string {
   for (const [latitude, longitude] of points) {
     const scaledLatitude = Math.round(latitude * 1e5);
     const scaledLongitude = Math.round(longitude * 1e5);
-    for (
-      let delta of [
-        scaledLatitude - previousLatitude,
-        scaledLongitude - previousLongitude,
-      ]
-    ) {
+    for (let delta of [
+      scaledLatitude - previousLatitude,
+      scaledLongitude - previousLongitude,
+    ]) {
       delta = delta < 0 ? ~(delta << 1) : delta << 1;
       while (delta >= 0x20) {
         output += String.fromCharCode((0x20 | (delta & 0x1f)) + 63);

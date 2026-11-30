@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { Coords } from "@traveltime-client/generated/schemas/coords.zod.ts";
-import { RequestTransportation } from "@traveltime-client/generated/schemas/requestTransportation.zod.ts";
-import { RequestTransportationDistanceMap } from "@traveltime-client/generated/schemas/requestTransportationDistanceMap.zod.ts";
-import { RequestTransportationFast } from "@traveltime-client/generated/schemas/requestTransportationFast.zod.ts";
-import { TimeMapGetParams } from "@traveltime-client/generated/schemas/timeMapGetParams.zod.ts";
+import { Coords } from "@hometool/traveltime-client/generated/schemas/coords.zod.ts";
+import { RequestTransportation } from "@hometool/traveltime-client/generated/schemas/requestTransportation.zod.ts";
+import { RequestTransportationDistanceMap } from "@hometool/traveltime-client/generated/schemas/requestTransportationDistanceMap.zod.ts";
+import { RequestTransportationFast } from "@hometool/traveltime-client/generated/schemas/requestTransportationFast.zod.ts";
+import { TimeMapGetParams } from "@hometool/traveltime-client/generated/schemas/timeMapGetParams.zod.ts";
 
 // Transportation mode enums, reused from the generated Zod schemas so the CLI
 // can never drift from the OpenAPI specification.
@@ -48,9 +48,7 @@ export function requireAll<
 }
 
 function parseNumberPair(text: string): [number, number] | undefined {
-  const match = text.match(
-    /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/,
-  );
+  const match = text.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
   if (match === null) {
     return undefined;
   }
@@ -77,9 +75,7 @@ export type Coordinates = z.output<typeof Coords>;
 
 /** Where a grid search starts or ends: coordinates, or a cell's centroid. */
 export type SearchPoint =
-  | Coordinates
-  | { h3_centroid: string }
-  | { geohash_centroid: string };
+  Coordinates | { h3_centroid: string } | { geohash_centroid: string };
 
 /**
  * A location for the H3 and geohash endpoints: either "lat,lng" coordinates
@@ -102,9 +98,10 @@ export function pointValue(
     if (!/^[0-9a-z]+$/i.test(text)) {
       ctx.addIssue({
         code: "custom",
-        message: `expected <lat>,<lng> coordinates or a ${
-          centroidKey.replace("_centroid", "")
-        } cell index, got "${text}"`,
+        message: `expected <lat>,<lng> coordinates or a ${centroidKey.replace(
+          "_centroid",
+          "",
+        )} cell index, got "${text}"`,
       });
       return z.NEVER;
     }
@@ -213,7 +210,7 @@ export const distanceValue = z
  */
 export const timeValue = z
   .string()
-  .transform((text) => text === "now" ? new Date().toISOString() : text)
+  .transform((text) => (text === "now" ? new Date().toISOString() : text))
   .pipe(
     z.iso.datetime({
       offset: true,
@@ -251,7 +248,8 @@ export const boundsValue = z.string().transform((text, ctx) => {
   const parts = text.split(",").map((part) => part.trim());
   const numbers = parts.map(Number);
   if (
-    parts.length !== 4 || parts.some((part) => part === "") ||
+    parts.length !== 4 ||
+    parts.some((part) => part === "") ||
     numbers.some((value) => !Number.isFinite(value))
   ) {
     return reject(

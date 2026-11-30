@@ -16,14 +16,13 @@ import {
   readFeatureType,
 } from "../lib/features.ts";
 
-const inputOption = stringOption("input").pipe(z.string({
-  error: "missing required option --input (-i)",
-}));
+const inputOption = stringOption("input").pipe(
+  z.string({
+    error: "missing required option --input (-i)",
+  }),
+);
 
-function uniqueValues<Output>(
-  name: string,
-  schema: z.ZodType<Output, string>,
-) {
+function uniqueValues<Output>(name: string, schema: z.ZodType<Output, string>) {
   return repeatableOption(name).pipe(
     z.array(schema).superRefine((values, ctx) => {
       const seen = new Set<string>();
@@ -49,38 +48,46 @@ const regionIdsOption = uniqueValues(
   }),
 );
 
-const pointType = z.string().trim().min(1, {
-  error: "option --point-type must not be blank",
-}).transform((type): FeatureType => type === "undefined" ? undefined : type);
+const pointType = z
+  .string()
+  .trim()
+  .min(1, {
+    error: "option --point-type must not be blank",
+  })
+  .transform((type): FeatureType => (type === "undefined" ? undefined : type));
 
 const pointTypesOption = uniqueValues("point-type", pointType);
 
-const argsSchema = z.object({
-  options: z.strictObject({
-    input: inputOption,
-    "region-id": regionIdsOption,
-    "point-type": pointTypesOption,
-  }).superRefine((options, ctx) => {
-    if (
-      options["region-id"].length === 0 &&
-      options["point-type"].length === 0
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        message:
-          "expected at least one --region-id (-r) or --point-type (-t) option",
-      });
-    }
-  }),
-  positionals: z.tuple([z.string()], {
-    error: "expected exactly one <output-file> argument",
-  }),
-}).transform(({ options, positionals }) => ({
-  input: options.input,
-  regionIds: options["region-id"],
-  pointTypes: options["point-type"],
-  outputFile: positionals[0],
-}));
+const argsSchema = z
+  .object({
+    options: z
+      .strictObject({
+        input: inputOption,
+        "region-id": regionIdsOption,
+        "point-type": pointTypesOption,
+      })
+      .superRefine((options, ctx) => {
+        if (
+          options["region-id"].length === 0 &&
+          options["point-type"].length === 0
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            message:
+              "expected at least one --region-id (-r) or --point-type (-t) option",
+          });
+        }
+      }),
+    positionals: z.tuple([z.string()], {
+      error: "expected exactly one <output-file> argument",
+    }),
+  })
+  .transform(({ options, positionals }) => ({
+    input: options.input,
+    regionIds: options["region-id"],
+    pointTypes: options["point-type"],
+    outputFile: positionals[0],
+  }));
 
 function candidateList(values: Iterable<string>): string {
   const candidates = [...new Set(values)];
@@ -135,22 +142,22 @@ ${exitCodesHelp}`,
 
     const requestedRegions = new Set(args.regionIds);
     for (const id of requestedRegions) {
-      const feature = subject.features.find((feature) =>
-        String(feature.id) === id
+      const feature = subject.features.find(
+        (feature) => String(feature.id) === id,
       );
       if (feature !== undefined && !isRegionFeature(feature)) {
         throw new CliError(
-          `feature ${
-            JSON.stringify(id)
-          } is a ${feature.geometry.type}, not a region`,
+          `feature ${JSON.stringify(
+            id,
+          )} is a ${feature.geometry.type}, not a region`,
           { exitCode: EXIT_USAGE },
         );
       }
       if (feature === undefined) {
         throw new CliError(
-          `unknown region id ${JSON.stringify(id)} (candidates: ${
-            candidateList(regions.map(({ id }) => String(id)))
-          })`,
+          `unknown region id ${JSON.stringify(id)} (candidates: ${candidateList(
+            regions.map(({ id }) => String(id)),
+          )})`,
           { exitCode: EXIT_USAGE },
         );
       }
@@ -161,19 +168,21 @@ ${exitCodesHelp}`,
       if (!availablePointTypes.has(type)) {
         throw new CliError(
           `unknown point type ${JSON.stringify(describeFeatureType(type))} ` +
-            `(candidates: ${
-              candidateList([...availablePointTypes].map(describeFeatureType))
-            })`,
+            `(candidates: ${candidateList(
+              [...availablePointTypes].map(describeFeatureType),
+            )})`,
           { exitCode: EXIT_USAGE },
         );
       }
     }
 
     const requestedPointTypes = new Set(args.pointTypes);
-    const kept = subject.features.filter((feature) =>
-      (isRegionFeature(feature) && requestedRegions.has(String(feature.id))) ||
-      (isPointFeature(feature) &&
-        requestedPointTypes.has(readFeatureType(feature)))
+    const kept = subject.features.filter(
+      (feature) =>
+        (isRegionFeature(feature) &&
+          requestedRegions.has(String(feature.id))) ||
+        (isPointFeature(feature) &&
+          requestedPointTypes.has(readFeatureType(feature))),
     );
     const sources = collectSourceMetadata([subject]);
     await writeFeatureCollection(args.outputFile, sources, kept, signal);

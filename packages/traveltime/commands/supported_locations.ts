@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { supportedLocations } from "@traveltime-client/generated/client.ts";
-import { SupportedLocationsBody } from "@traveltime-client/generated/schemas/supportedLocationsBody.zod.ts";
+import { supportedLocations } from "@hometool/traveltime-client/generated/client.ts";
+import { SupportedLocationsBody } from "@hometool/traveltime-client/generated/schemas/supportedLocationsBody.zod.ts";
 import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
@@ -10,9 +10,7 @@ import { locationValue, repeatableOption } from "../lib/options.ts";
 const argsSchema = z
   .object({
     options: z.strictObject({
-      location: repeatableOption("location").pipe(
-        z.array(locationValue),
-      ),
+      location: repeatableOption("location").pipe(z.array(locationValue)),
     }),
     positionals: z.tuple([], {
       error: "supported-locations takes no positional arguments",
@@ -31,8 +29,7 @@ const argsSchema = z
       if (ids.has(location.id)) {
         ctx.addIssue({
           code: "custom",
-          message:
-            `duplicate location id "${location.id}"; use --location <id>=<lat,lng> to disambiguate`,
+          message: `duplicate location id "${location.id}"; use --location <id>=<lat,lng> to disambiguate`,
         });
         return z.NEVER;
       }
@@ -67,10 +64,9 @@ ${EXIT_CODES_HELP}`,
   envSchema,
   async run({ args, env, signal, stdout }) {
     const fetchFn = apiFetch(env, signal);
-    const body = validateRequest(
-      SupportedLocationsBody,
-      { locations: args.locations },
-    );
+    const body = validateRequest(SupportedLocationsBody, {
+      locations: args.locations,
+    });
     await writeJson(
       stdout,
       await callApi(() => supportedLocations(body, { signal }, fetchFn)),

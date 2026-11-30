@@ -1,3 +1,5 @@
+import type { Fetch } from "@hometool/misc/fetch";
+import { readFileSync } from "node:fs";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import type { RightmoveClient } from "../lib/http.ts";
 import { envSchema } from "../lib/env.ts";
@@ -12,16 +14,13 @@ export function mockClient(
     userAgent: "test",
     cookie: options.cookie ?? "sso2=test-token",
     signal: new AbortController().signal,
-    fetchImpl:
-      ((input: URL | Request | string, init?: RequestInit) =>
-        Promise.resolve(handler(new URL(String(input)), init))) as typeof fetch,
+    fetchImpl: ((input: URL | Request | string, init?: RequestInit) =>
+      Promise.resolve(handler(new URL(String(input)), init))) as Fetch,
   };
 }
 
 export function fixture(name: string): string {
-  return Deno.readTextFileSync(
-    new URL(`../fixtures/${name}`, import.meta.url),
-  );
+  return readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8");
 }
 
 const searchResponse = JSON.parse(fixture("search_response.json"));
@@ -55,17 +54,18 @@ export function fakeRightmove(): FakeRightmove {
   let searchesFail = false;
   const savedAreas: SavedArea[] = [];
   const propertyNotes = new Map<number, string>();
-  const server = Deno.serve(
-    { hostname: "127.0.0.1", port: 0, onListen: () => {} },
-    async (request) => {
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: async (request) => {
       const { pathname } = new URL(request.url);
       if (pathname === "/api/property-search/listing/search") {
         if (searchesFail) {
           return new Response("nope", { status: 500 });
         }
-        const properties = searchResponse.properties.filter((
-          { id }: { id: number },
-        ) => listingIds.includes(id));
+        const properties = searchResponse.properties.filter(
+          ({ id }: { id: number }) => listingIds.includes(id),
+        );
         return Response.json({
           resultCount: String(properties.length),
           // one page, so the pagination walk stops without a "next"
@@ -109,11 +109,11 @@ export function fakeRightmove(): FakeRightmove {
       }
       return new Response("unexpected request", { status: 404 });
     },
-  );
+  });
   return {
     env: envSchema.parse({
       RIGHTMOVE_SSO2: "test-token",
-      RIGHTMOVE_BASE_URL: `http://127.0.0.1:${server.addr.port}`,
+      RIGHTMOVE_BASE_URL: `http://127.0.0.1:${server.port}`,
     }),
     serveListings: (ids) => {
       listingIds = ids;
@@ -123,7 +123,9 @@ export function fakeRightmove(): FakeRightmove {
     },
     savedAreas,
     propertyNotes,
-    shutdown: () => server.shutdown(),
+    shutdown: async () => {
+      await server.stop(true);
+    },
   };
 }
 

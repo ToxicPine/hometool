@@ -5,13 +5,11 @@
 those files by hand; regenerate them instead:
 
 ```sh
-deno task --filter @hometool/traveltime codegen
+bun run --filter @hometool/traveltime codegen
 ```
 
-The task runs a pinned Orval version through Deno's npm compatibility layer,
-then applies the narrow Deno `HeadersInit` compatibility fix in
-`patch_orval_deno.ts`. The input schema, generator version, and dependency
-tree in `deno.lock` are all checked in, so regeneration is deterministic.
+The task runs a pinned Orval version with Bun. The input schema, generator version, and dependency
+tree in `bun.lock` are all checked in, so regeneration is deterministic.
 
 The input schema includes a local correction to upstream version 1.3.0:
 `ResponseTimeFilterGetLocation.properties` is an array, matching live GET
@@ -21,7 +19,7 @@ defines it as an object. Preserve this correction when refreshing the schema
 until upstream fixes it.
 
 `orval.config.ts` emits explicit `.ts` import specifiers and disables schema
-barrel files, so the generated modules work directly in Deno. Runtime response
+barrel files, so the generated modules work directly in Bun. Runtime response
 validation and non-success response handling remain enabled.
 
 `packages/traveltime` is the CLI that consumes this client.

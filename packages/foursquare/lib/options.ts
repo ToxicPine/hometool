@@ -6,9 +6,9 @@ const countryCode = z
   .toUpperCase()
   .regex(/^[A-Z]{2}$/, {
     error: (issue) =>
-      `country must be a two-letter ISO code, got ${
-        JSON.stringify(issue.input)
-      }`,
+      `country must be a two-letter ISO code, got ${JSON.stringify(
+        issue.input,
+      )}`,
   });
 
 /** Required, repeatable ISO-2 country codes, normalised and deduplicated. */

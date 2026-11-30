@@ -1,3 +1,4 @@
+import type { Fetch } from "@hometool/misc/fetch";
 import type { z } from "zod";
 import {
   CliError,
@@ -10,10 +11,7 @@ export const EXIT_AUTH = 3;
 export const EXIT_NOT_FOUND = 4;
 
 export class SpareroomError extends CliError {
-  constructor(
-    message: string,
-    options: CliErrorOptions = {},
-  ) {
+  constructor(message: string, options: CliErrorOptions = {}) {
     super(message, options);
     this.name = "SpareroomError";
   }
@@ -25,12 +23,14 @@ export interface SpareroomClient {
   userAgent: string;
   cookie: string;
   signal: AbortSignal;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: Fetch;
 }
 
 function sameSite(origin: string, client: SpareroomClient): boolean {
-  return origin === new URL(client.baseUrl).origin ||
-    origin === new URL(client.apiUrl).origin;
+  return (
+    origin === new URL(client.baseUrl).origin ||
+    origin === new URL(client.apiUrl).origin
+  );
 }
 
 export async function request(
@@ -77,7 +77,7 @@ export async function request(
   }
 }
 
-// Bodies must be drained before throwing, or Deno reports a leaked resource.
+// Release response bodies before throwing so connections can be reused.
 export async function failResponse(
   response: Response,
   message: string,
@@ -120,7 +120,8 @@ function raiseBodyError(body: unknown, subject: string): void {
     );
   }
   if (
-    record.success !== undefined && Number(record.success) === 0 &&
+    record.success !== undefined &&
+    Number(record.success) === 0 &&
     typeof error === "string"
   ) {
     throw new SpareroomError(`SpareRoom rejected the ${subject} request`, {

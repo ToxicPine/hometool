@@ -1,0 +1,15 @@
+{
+  "name": "@hometool/geojson-sources",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./main.ts",
+  "dependencies": {
+    "@hometool/cli": "workspace:*",
+    "@hometool/geojson": "workspace:*",
+    "@hometool/misc": "workspace:*",
+    "@turf/union": "7.4.0",
+    "osmtogeojson": "3.0.0-beta.5",
+    "zod": "4.4.3"
+  }
+}

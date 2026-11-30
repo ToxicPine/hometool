@@ -91,10 +91,7 @@ export class CliError extends Error {
   readonly details?: string;
   readonly retryAfter?: string | null;
 
-  constructor(
-    message: string,
-    options: CliErrorOptions = {},
-  ) {
+  constructor(message: string, options: CliErrorOptions = {}) {
     // Passed straight through: Error only installs `cause` when the key is
     // present, so an options object without one leaves it uninstalled.
     super(message, options);
@@ -107,11 +104,13 @@ export class CliError extends Error {
 
 /** One indented `path: message` line per issue, newline-separated. */
 export function renderIssues(error: z.ZodError): string {
-  return error.issues.map((issue) =>
-    issue.path.length > 0
-      ? `  ${issue.path.map(String).join(".")}: ${issue.message}`
-      : `  ${issue.message}`
-  ).join("\n");
+  return error.issues
+    .map((issue) =>
+      issue.path.length > 0
+        ? `  ${issue.path.map(String).join(".")}: ${issue.message}`
+        : `  ${issue.message}`,
+    )
+    .join("\n");
 }
 
 /**

@@ -1,3 +1,4 @@
+import type { Fetch } from "@hometool/misc/fetch";
 import type { CommandDescriptor, RawArgs } from "@hometool/cli/command";
 
 export const testEnv = {
@@ -59,21 +60,21 @@ export async function runCommand(
   const stdoutChunks: Uint8Array[] = [];
   const stderrChunks: Uint8Array[] = [];
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = ((
-    input: URL | Request | string,
-    init?: RequestInit,
-  ) => {
-    const url = new URL(input instanceof Request ? input.url : String(input));
-    requests.push({ url, init });
-    if (init?.signal?.aborted) {
-      return Promise.reject(
-        new DOMException("The signal has been aborted", "AbortError"),
-      );
-    }
-    const response = options.response?.() ??
-      new Response(null, { status: 204 });
-    return Promise.resolve(response);
-  }) as typeof fetch;
+  globalThis.fetch = Object.assign(
+    ((input: URL | Request | string, init?: RequestInit) => {
+      const url = new URL(input instanceof Request ? input.url : String(input));
+      requests.push({ url, init });
+      if (init?.signal?.aborted) {
+        return Promise.reject(
+          new DOMException("The signal has been aborted", "AbortError"),
+        );
+      }
+      const response =
+        options.response?.() ?? new Response(null, { status: 204 });
+      return Promise.resolve(response);
+    }) as Fetch,
+    { preconnect: originalFetch.preconnect },
+  );
   try {
     await command.run({
       args,

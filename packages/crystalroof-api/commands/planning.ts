@@ -1,12 +1,12 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import * as client from "@crystalroof-api-client/generated/client.ts";
+import * as client from "@hometool/crystalroof-api-client/generated/client.ts";
 import {
   PlanningApplicationsClosestV1GetParams,
   planningApplicationsClosestV1GetParamsUpdatedWithinDaysMax,
   planningApplicationsClosestV1GetParamsUpdatedWithinDaysMin,
-} from "@crystalroof-api-client/generated/schemas/planningApplicationsClosestV1GetParams.zod.ts";
-import { PlanningApplicationsInTileV1GetParams } from "@crystalroof-api-client/generated/schemas/planningApplicationsInTileV1GetParams.zod.ts";
+} from "@hometool/crystalroof-api-client/generated/schemas/planningApplicationsClosestV1GetParams.zod.ts";
+import { PlanningApplicationsInTileV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/planningApplicationsInTileV1GetParams.zod.ts";
 import { callAndEmit, locationArgumentHelp } from "../lib/api.ts";
 import { environmentHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import {
@@ -43,23 +43,22 @@ const UPDATED_WITHIN_DAYS = {
 const statusOptionDescriptor = {
   aliases: ["s"],
   value: "<status[,status]>",
-  description: `Application status: ${
-    statuses.join(", ")
-  } (repeatable; default: all)`,
+  description: `Application status: ${statuses.join(
+    ", ",
+  )} (repeatable; default: all)`,
 };
 
 const typeOptionDescriptor = {
   aliases: ["t"],
   value: "<type[,type]>",
-  description: `Application type: ${
-    types.join(", ")
-  } (repeatable; default: all)`,
+  description: `Application type: ${types.join(
+    ", ",
+  )} (repeatable; default: all)`,
 };
 
 const updatedWithinDaysOptionDescriptor = {
   value: "<days>",
-  description:
-    `Only applications updated within this many days, ${UPDATED_WITHIN_DAYS.min} to ${UPDATED_WITHIN_DAYS.max} (default: 3650)`,
+  description: `Only applications updated within this many days, ${UPDATED_WITHIN_DAYS.min} to ${UPDATED_WITHIN_DAYS.max} (default: 3650)`,
 };
 
 const planningArgsSchema = z
@@ -112,33 +111,36 @@ ${exitCodesHelp}`,
   envSchema,
   async run(context) {
     const args = context.args;
-    return await callAndEmit(
-      context,
-      (options) =>
-        client.planningApplicationsClosestV1Get(
-          args.location,
-          givenParams({
-            status: args.status,
-            type: args.type,
-            updated_within_days: args.updatedWithinDays,
-            documents: args.documents,
-            limit: args.limit,
-          }),
-          options,
-        ),
+    return await callAndEmit(context, (options) =>
+      client.planningApplicationsClosestV1Get(
+        args.location,
+        givenParams({
+          status: args.status,
+          type: args.type,
+          updated_within_days: args.updatedWithinDays,
+          documents: args.documents,
+          limit: args.limit,
+        }),
+        options,
+      ),
     );
   },
 } satisfies CommandDescriptor<typeof planningArgsSchema, typeof envSchema>;
 
-const planningDetailsArgsSchema = z.object({
-  options: z.strictObject({}),
-  positionals: z.tuple([
-    z.string().regex(/^[A-Za-z0-9_-]+$/, {
-      error:
-        "expected a planning application id as returned by the planning command, e.g. 412d4ea97ea12574b24706899f257ebc",
-    }),
-  ], { error: "expected exactly one <application-id> argument" }),
-}).transform(({ positionals }) => ({ id: positionals[0] }));
+const planningDetailsArgsSchema = z
+  .object({
+    options: z.strictObject({}),
+    positionals: z.tuple(
+      [
+        z.string().regex(/^[A-Za-z0-9_-]+$/, {
+          error:
+            "expected a planning application id as returned by the planning command, e.g. 412d4ea97ea12574b24706899f257ebc",
+        }),
+      ],
+      { error: "expected exactly one <application-id> argument" },
+    ),
+  })
+  .transform(({ positionals }) => ({ id: positionals[0] }));
 
 export const planningDetails = {
   description:
@@ -154,10 +156,8 @@ ${exitCodesHelp}`,
   argsSchema: planningDetailsArgsSchema,
   envSchema,
   async run(context) {
-    return await callAndEmit(
-      context,
-      (options) =>
-        client.planningApplicationsByIdV1Get(context.args.id, options),
+    return await callAndEmit(context, (options) =>
+      client.planningApplicationsByIdV1Get(context.args.id, options),
     );
   },
 } satisfies CommandDescriptor<
@@ -215,17 +215,19 @@ const planningTileArgsSchema = z
     const [zoom, x, y] = positionals;
     // A slippy-map tile grid at zoom z is 2^z tiles wide and tall.
     const gridSize = 2 ** zoom;
-    const offGrid = ([["x", x], ["y", y]] as const).filter(
-      ([, value]) => value >= gridSize,
-    );
+    const offGrid = (
+      [
+        ["x", x],
+        ["y", y],
+      ] as const
+    ).filter(([, value]) => value >= gridSize);
     for (const [axis, value] of offGrid) {
       ctx.addIssue({
         code: "custom",
         path: [axis],
-        message:
-          `tile ${axis}=${value} does not exist at zoom ${zoom} (valid range: 0 to ${
-            gridSize - 1
-          })`,
+        message: `tile ${axis}=${value} does not exist at zoom ${zoom} (valid range: 0 to ${
+          gridSize - 1
+        })`,
       });
     }
     if (offGrid.length > 0) {
@@ -284,24 +286,22 @@ ${exitCodesHelp}`,
   envSchema,
   async run(context) {
     const args = context.args;
-    return await callAndEmit(
-      context,
-      (options) =>
-        client.planningApplicationsInTileV1Get(
-          givenParams({
-            epsg: args.epsg,
-            tile_size: args.tileSize,
-            format: args.format,
-            updated_within_days: args.updatedWithinDays,
-            status: args.status,
-            type: args.type,
-            limit: args.limit,
-          }),
-          args.zoom,
-          args.x,
-          args.y,
-          options,
-        ),
+    return await callAndEmit(context, (options) =>
+      client.planningApplicationsInTileV1Get(
+        givenParams({
+          epsg: args.epsg,
+          tile_size: args.tileSize,
+          format: args.format,
+          updated_within_days: args.updatedWithinDays,
+          status: args.status,
+          type: args.type,
+          limit: args.limit,
+        }),
+        args.zoom,
+        args.x,
+        args.y,
+        options,
+      ),
     );
   },
 } satisfies CommandDescriptor<typeof planningTileArgsSchema, typeof envSchema>;

@@ -1,3 +1,5 @@
+import type { Fetch } from "@hometool/misc/fetch";
+import { readFileSync } from "node:fs";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import type { SpareroomClient } from "../lib/http.ts";
 import { envSchema } from "../lib/env.ts";
@@ -12,16 +14,13 @@ export function mockClient(
     userAgent: "test",
     cookie: options.cookie ?? "session_key=test-key; session_id=test-id",
     signal: new AbortController().signal,
-    fetchImpl:
-      ((input: URL | Request | string, init?: RequestInit) =>
-        Promise.resolve(handler(new URL(String(input)), init))) as typeof fetch,
+    fetchImpl: ((input: URL | Request | string, init?: RequestInit) =>
+      Promise.resolve(handler(new URL(String(input)), init))) as Fetch,
   };
 }
 
 export function fixture(name: string): string {
-  return Deno.readTextFileSync(
-    new URL(`../fixtures/${name}`, import.meta.url),
-  );
+  return readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8");
 }
 
 const searchResponse = JSON.parse(fixture("search_response.json"));
@@ -69,16 +68,18 @@ export function fakeSpareroom(): FakeSpareroom {
   const mapSearches: URL[] = [];
   const copiedSearches: URL[] = [];
   const copiedLocations = new Map<string, Record<string, unknown>>();
-  const server = Deno.serve(
-    { hostname: "127.0.0.1", port: 0, onListen: () => {} },
-    async (request) => {
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: async (request) => {
       const url = new URL(request.url);
       const { pathname, searchParams } = url;
       if (pathname === "/flatshare/search.pl") {
         searchesCreated.push(url);
-        const target = searchParams.get("flatshare_type") === "offered"
-          ? `/flatshare/?search_id=${nextSearchId}&`
-          : `/flatmate/flatmates.pl?search_id=${nextSearchId}&`;
+        const target =
+          searchParams.get("flatshare_type") === "offered"
+            ? `/flatshare/?search_id=${nextSearchId}&`
+            : `/flatmate/flatmates.pl?search_id=${nextSearchId}&`;
         nextSearchId++;
         return new Response(null, {
           status: 302,
@@ -106,19 +107,20 @@ export function fakeSpareroom(): FakeSpareroom {
         if (searchParams.get("search_id") === null) {
           mapSearches.push(url);
         }
-        const results = searchResponse.results.filter((
-          { advert_id }: { advert_id: string },
-        ) => listingIds.includes(advert_id));
+        const results = searchResponse.results.filter(
+          ({ advert_id }: { advert_id: string }) =>
+            listingIds.includes(advert_id),
+        );
         return Response.json({
           ...searchResponse,
           count: results.length,
           results,
           ...(copiedLocations.has(searchParams.get("search_id") ?? "")
             ? {
-              location_info: copiedLocations.get(
-                searchParams.get("search_id") ?? "",
-              ),
-            }
+                location_info: copiedLocations.get(
+                  searchParams.get("search_id") ?? "",
+                ),
+              }
             : {}),
         });
       }
@@ -164,9 +166,9 @@ export function fakeSpareroom(): FakeSpareroom {
       if (pathname === "/flatshare/flatshare_detail.pl") {
         if (request.method === "POST") {
           const form: Record<string, string> = {};
-          for (
-            const [key, value] of new URLSearchParams(await request.text())
-          ) {
+          for (const [key, value] of new URLSearchParams(
+            await request.text(),
+          )) {
             form[key] = value;
           }
           sentMessages.push(form);
@@ -194,27 +196,25 @@ export function fakeSpareroom(): FakeSpareroom {
         });
       }
       if (
-        pathname === "/flatshare/myemailreply.pl" && request.method === "POST"
+        pathname === "/flatshare/myemailreply.pl" &&
+        request.method === "POST"
       ) {
         const form: Record<string, string> = {};
-        for (
-          const [key, value] of new URLSearchParams(await request.text())
-        ) {
+        for (const [key, value] of new URLSearchParams(await request.text())) {
           form[key] = value;
         }
         sentReplies.push(form);
         return new Response(null, {
           status: 302,
           headers: {
-            location:
-              `/flatshare/mythreads_beta.pl?thread_id=${form.thread_id}`,
+            location: `/flatshare/mythreads_beta.pl?thread_id=${form.thread_id}`,
           },
         });
       }
       return new Response("unexpected request", { status: 404 });
     },
-  );
-  const origin = `http://127.0.0.1:${server.addr.port}`;
+  });
+  const origin = `http://127.0.0.1:${server.port}`;
   return {
     env: envSchema.parse({
       SPAREROOM_SESSION_KEY: "test-key",
@@ -231,7 +231,9 @@ export function fakeSpareroom(): FakeSpareroom {
     searchesCreated,
     mapSearches,
     copiedSearches,
-    shutdown: () => server.shutdown(),
+    shutdown: async () => {
+      await server.stop(true);
+    },
   };
 }
 

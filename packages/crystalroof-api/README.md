@@ -6,7 +6,7 @@ Query Crystal Roof for property, area, crime, planning, and nearby-place data.
 
 ```sh
 export CRYSTALROOF_API_KEY=...
-deno run --allow-env --allow-net packages/crystalroof-api/main.ts <command> [options] [arguments]
+bun run packages/crystalroof-api/main.ts <command> [options] [arguments]
 ```
 
 Run with `--help` to list commands, or `<command> --help` for command usage.

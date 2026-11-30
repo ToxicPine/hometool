@@ -1,4 +1,5 @@
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals } from "../../../tests/assert.ts";
 import type { CommandOptionDescriptor, RawArgs } from "../command.ts";
 import { asksForHelp, parseArgv } from "../main.ts";
 
@@ -100,15 +101,17 @@ const cases: [name: string, argv: string[], expected: RawArgs][] = [
   ],
 ];
 
-Deno.test("parseArgv splits tokens into occurrences and positionals", async (t) => {
+test("parseArgv splits tokens into occurrences and positionals", async () => {
   for (const [name, argv, expected] of cases) {
-    await t.step(name, () => {
+    {
+      // name
+
       assertEquals(parseArgv(argv, descriptors), expected);
-    });
+    }
   }
 });
 
-Deno.test("help is spotted before aliases and before the terminator", () => {
+test("help is spotted before aliases and before the terminator", () => {
   assertEquals(asksForHelp(["--help"]), true);
   assertEquals(asksForHelp(["-h"]), true);
   assertEquals(asksForHelp(["query", "--help"]), true);

@@ -22,16 +22,18 @@ const inputsOption = requiredRegionOption("input", "i").refine(
   { error: "expected at least two --input (-i) options" },
 );
 
-const argsSchema = z.object({
-  options: z.strictObject({
-    input: inputsOption,
-  }),
-  positionals: z.tuple([z.string()], {
-    error: "expected exactly one <output-file> argument",
-  }),
-}).transform(({ options, positionals }) => {
-  return { inputs: options.input, outputFile: positionals[0] };
-});
+const argsSchema = z
+  .object({
+    options: z.strictObject({
+      input: inputsOption,
+    }),
+    positionals: z.tuple([z.string()], {
+      error: "expected exactly one <output-file> argument",
+    }),
+  })
+  .transform(({ options, positionals }) => {
+    return { inputs: options.input, outputFile: positionals[0] };
+  });
 
 // Regions, under the name these commands have always given them.
 const optionDescriptors = {
@@ -59,9 +61,8 @@ async function derivedFeatureId(
     return `${operationName}:${joined}`;
   }
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(joined));
-  const fingerprint = Array.from(
-    new Uint8Array(digest).slice(0, 6),
-    (byte) => byte.toString(16).padStart(2, "0"),
+  const fingerprint = Array.from(new Uint8Array(digest).slice(0, 6), (byte) =>
+    byte.toString(16).padStart(2, "0"),
   ).join("");
   return `${operationName}:${fingerprint}`;
 }
@@ -82,7 +83,7 @@ function consumedRegionMetadata(regions: readonly RegionFeature[]): unknown[] {
     const { type: _type, geometry: _geometry, properties, ...rest } = region;
     const { sources, ...withoutSources } = properties ?? {};
     const inherits = Array.isArray(sources);
-    const kept = inherits ? withoutSources : properties ?? {};
+    const kept = inherits ? withoutSources : (properties ?? {});
     return [
       ...(inherits ? sources : []),
       {
@@ -154,31 +155,35 @@ function createRegionOperationCommand({
       const consumedIds = regions.map(({ id }) => String(id));
       const featureId = await derivedFeatureId(operationName, consumedIds);
       const preserved = files.flatMap(({ collection, selectedIds }) =>
-        collection.features.filter(({ id }) => !selectedIds.has(String(id)))
+        collection.features.filter(({ id }) => !selectedIds.has(String(id))),
       );
       // The derived id is not negotiable, so a feature already holding it is
       // a clash to report rather than an id to work around.
       if (preserved.some(({ id }) => String(id) === featureId)) {
         throw new CliError(
-          `feature ${
-            JSON.stringify(featureId)
-          } already exists and was not consumed by this ${operationName}`,
+          `feature ${JSON.stringify(
+            featureId,
+          )} already exists and was not consumed by this ${operationName}`,
         );
       }
       await writeFeatureCollection(
         args.outputFile,
         collectSourceMetadata(collections),
-        [...preserved, {
-          type: "Feature",
-          id: featureId,
-          properties: { sources: consumedRegionMetadata(regions) },
-          geometry: {
-            type: "MultiPolygon",
-            coordinates: combined.geometry.type === "Polygon"
-              ? [combined.geometry.coordinates]
-              : combined.geometry.coordinates,
+        [
+          ...preserved,
+          {
+            type: "Feature",
+            id: featureId,
+            properties: { sources: consumedRegionMetadata(regions) },
+            geometry: {
+              type: "MultiPolygon",
+              coordinates:
+                combined.geometry.type === "Polygon"
+                  ? [combined.geometry.coordinates]
+                  : combined.geometry.coordinates,
+            },
           },
-        }],
+        ],
         signal,
       );
       return 0;

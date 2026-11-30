@@ -44,10 +44,7 @@ interface CanvasPathLayer {
 }
 
 interface InnerBoundaryCanvas extends LeafletCanvas {
-  _fillStroke(
-    context: CanvasRenderingContext2D,
-    layer: CanvasPathLayer,
-  ): void;
+  _fillStroke(context: CanvasRenderingContext2D, layer: CanvasPathLayer): void;
 }
 
 type ClippingGeometry = ClippingPolygon | ClippingMultiPolygon;
@@ -55,13 +52,12 @@ type ClippingGeometry = ClippingPolygon | ClippingMultiPolygon;
 function isInnerBoundaryCanvas(
   renderer: LeafletCanvas,
 ): renderer is InnerBoundaryCanvas {
-  return "_fillStroke" in renderer &&
-    typeof renderer._fillStroke === "function";
+  return (
+    "_fillStroke" in renderer && typeof renderer._fillStroke === "function"
+  );
 }
 
-export function createCrystalRoofPanes(
-  map: LeafletMap,
-): void {
+export function createCrystalRoofPanes(map: LeafletMap): void {
   const boundaryPane = map.createPane(CRYSTAL_ROOF_BOUNDARY_PANE);
   boundaryPane.style.zIndex = "710";
   boundaryPane.style.pointerEvents = "none";
@@ -78,9 +74,7 @@ export function createCrystalRoofPanes(
 /** Leaflet has already built the polygon's exact canvas path when this hook
  * runs. Clipping both strokes to it produces a genuinely inward-facing edge
  * without separately projected or zoom-sensitive offset geometry. */
-export function createInnerBoundaryRenderer(
-  leaflet: Leaflet,
-): LeafletCanvas {
+export function createInnerBoundaryRenderer(leaflet: Leaflet): LeafletCanvas {
   const renderer = leaflet.canvas({
     pane: CRYSTAL_ROOF_BOUNDARY_PANE,
     padding: 1,
@@ -96,14 +90,14 @@ export function createInnerBoundaryRenderer(
     context.save();
     context.clip(options.fillRule === "nonzero" ? "nonzero" : "evenodd");
     context.lineWidth = weight;
-    context.lineCap = options.lineCap === "butt" ||
-        options.lineCap === "square"
-      ? options.lineCap
-      : "round";
-    context.lineJoin = options.lineJoin === "bevel" ||
-        options.lineJoin === "miter"
-      ? options.lineJoin
-      : "round";
+    context.lineCap =
+      options.lineCap === "butt" || options.lineCap === "square"
+        ? options.lineCap
+        : "round";
+    context.lineJoin =
+      options.lineJoin === "bevel" || options.lineJoin === "miter"
+        ? options.lineJoin
+        : "round";
 
     context.setLineDash([]);
     context.globalAlpha = 0.75;
@@ -150,19 +144,22 @@ export function outsideMaskGeometry(
   hiddenPolygonIds: ReadonlySet<string>,
 ): GeoJsonMultiPolygon {
   const webMercatorLatitudeLimit = 85.051_128_779_806_6;
-  const world: ClippingPolygon = [[
-    [-180, -webMercatorLatitudeLimit],
-    [180, -webMercatorLatitudeLimit],
-    [180, webMercatorLatitudeLimit],
-    [-180, webMercatorLatitudeLimit],
-    [-180, -webMercatorLatitudeLimit],
-  ]];
+  const world: ClippingPolygon = [
+    [
+      [-180, -webMercatorLatitudeLimit],
+      [180, -webMercatorLatitudeLimit],
+      [180, webMercatorLatitudeLimit],
+      [-180, webMercatorLatitudeLimit],
+      [-180, -webMercatorLatitudeLimit],
+    ],
+  ];
   const visible = polygons
     .filter((polygon) => !hiddenPolygonIds.has(polygon.id))
     .map((polygon) => clippingGeometry(polygon.geometry));
-  const coordinates = visible.length === 0
-    ? [world]
-    : polygonClipping.difference(world, ...visible);
+  const coordinates =
+    visible.length === 0
+      ? [world]
+      : polygonClipping.difference(world, ...visible);
   return {
     type: "MultiPolygon",
     coordinates,
@@ -273,10 +270,7 @@ function fetchedTileLayerFactory(leaflet: Leaflet) {
       });
     }
 
-    override createTile(
-      coordinates: Coords,
-      done: DoneCallback,
-    ): HTMLElement {
+    override createTile(coordinates: Coords, done: DoneCallback): HTMLElement {
       const tile = document.createElement("img");
       tile.alt = "";
       tile.decoding = "async";
@@ -297,18 +291,20 @@ function fetchedTileLayerFactory(leaflet: Leaflet) {
       };
       void fetch(this.getTileUrl(coordinates), {
         signal: state.controller.signal,
-      }).then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`tile request returned HTTP ${response.status}`);
-        }
-        state.objectUrl = URL.createObjectURL(await response.blob());
-        tile.onload = () => finish();
-        tile.onerror = () => finish(new Error("could not decode map tile"));
-        tile.src = state.objectUrl;
-      }).catch((error: unknown) => {
-        if (state.controller.signal.aborted) return;
-        finish(error instanceof Error ? error : new Error(String(error)));
-      });
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error(`tile request returned HTTP ${response.status}`);
+          }
+          state.objectUrl = URL.createObjectURL(await response.blob());
+          tile.onload = () => finish();
+          tile.onerror = () => finish(new Error("could not decode map tile"));
+          tile.src = state.objectUrl;
+        })
+        .catch((error: unknown) => {
+          if (state.controller.signal.aborted) return;
+          finish(error instanceof Error ? error : new Error(String(error)));
+        });
       return tile;
     }
   }
@@ -400,13 +396,11 @@ export function createCrystalRoofRasterStack(
       datasetByMetric.set(metric.id, dataset);
     }
   }
-  for (
-    const layer of [
-      ...bases.values(),
-      placeLabels,
-      ...metricLayers.values(),
-    ]
-  ) {
+  for (const layer of [
+    ...bases.values(),
+    placeLabels,
+    ...metricLayers.values(),
+  ]) {
     layer.once("tileerror", onError);
   }
 
@@ -488,9 +482,10 @@ function mapViewOption(
   indent = false,
 ): HTMLOptionElement {
   const available = MAP_VIEW_OPTION_LENGTH - (indent ? 2 : 0);
-  const visibleLabel = label.length > available
-    ? `${label.slice(0, available - 1).trimEnd()}…`
-    : label;
+  const visibleLabel =
+    label.length > available
+      ? `${label.slice(0, available - 1).trimEnd()}…`
+      : label;
   const option = new Option(
     `${indent ? "\u00a0\u00a0" : ""}${visibleLabel}`,
     value,
@@ -509,13 +504,15 @@ export function addMapViewLayers(
   onViewChange: (viewId: MapViewId) => void,
   onError: () => void,
 ): void {
-  leaflet.tileLayer(NORMAL_TILE_URL, {
-    subdomains: "abc",
-    attribution: "© OpenStreetMap contributors",
-    maxNativeZoom: 19,
-    maxZoom: 19,
-    zIndex: 0,
-  }).addTo(map);
+  leaflet
+    .tileLayer(NORMAL_TILE_URL, {
+      subdomains: "abc",
+      attribution: "© OpenStreetMap contributors",
+      maxNativeZoom: 19,
+      maxZoom: 19,
+      zIndex: 0,
+    })
+    .addTo(map);
   if (datasets.length === 0) return;
   const rasterStack = createCrystalRoofRasterStack(
     leaflet,
@@ -526,7 +523,7 @@ export function addMapViewLayers(
   );
   const metricById = new Map<string, CrystalRoofMetricSummary>(
     datasets.flatMap(({ metrics }) =>
-      metrics.map((metric) => [metric.id, metric])
+      metrics.map((metric) => [metric.id, metric]),
     ),
   );
 

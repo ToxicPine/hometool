@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { timeFilterGet } from "@traveltime-client/generated/client.ts";
-import { TimeFilterGetParams } from "@traveltime-client/generated/schemas/timeFilterGetParams.zod.ts";
+import { timeFilterGet } from "@hometool/traveltime-client/generated/client.ts";
+import { TimeFilterGetParams } from "@hometool/traveltime-client/generated/schemas/timeFilterGetParams.zod.ts";
 import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
@@ -89,8 +89,7 @@ export const timeFilterCommand = {
       description: 'Arrival time: "now" or ISO 8601 (with --to)',
     },
   },
-  help:
-    `Calculates travel times between one search point and up to 2000 locations.
+  help: `Calculates travel times between one search point and up to 2000 locations.
 With --from travel goes from the search point to each --location; with --to
 travel goes from each --location to the search point. Without --depart or
 --arrive the search uses the current time.
@@ -125,7 +124,7 @@ ${EXIT_CODES_HELP}`,
         : { arrival_time: args.search.time }),
     });
     const data = await callApi(() =>
-      timeFilterGet(params, { signal }, fetchFn)
+      timeFilterGet(params, { signal }, fetchFn),
     );
     await writeJson(stdout, data);
     return 0;

@@ -96,10 +96,11 @@ export type SearchResponse = z.output<typeof searchResponseSchema>;
 
 export const propertyDetailsSchema = z.object({
   id: numericString,
-  status: z
-    .object({ published: z.boolean(), archived: z.boolean() })
+  status: z.object({ published: z.boolean(), archived: z.boolean() }).nullish(),
+  channel: z
+    .string()
+    .regex(/^[A-Z_]+$/)
     .nullish(),
-  channel: z.string().regex(/^[A-Z_]+$/).nullish(),
   transactionType: z.string().nullish(),
   bedrooms: roomCount.nullish(),
   bathrooms: roomCount.nullish(),
@@ -116,8 +117,14 @@ export const propertyDetailsSchema = z.object({
       displayAddress: z.string().nullish(),
       countryCode: z.string().length(2).nullish(),
       ukCountry: z.string().nullish(),
-      outcode: z.string().regex(/^[A-Z]{1,2}\d[A-Z\d]?$/).nullish(),
-      incode: z.string().regex(/^\d[A-Z]{2}$/).nullish(),
+      outcode: z
+        .string()
+        .regex(/^[A-Z]{1,2}\d[A-Z\d]?$/)
+        .nullish(),
+      incode: z
+        .string()
+        .regex(/^\d[A-Z]{2}$/)
+        .nullish(),
     })
     .nullish(),
   keyFeatures: z.array(z.string()).nullish(),
@@ -166,9 +173,7 @@ export const propertyDetailsSchema = z.object({
       }),
     )
     .nullish(),
-  floorplans: z
-    .array(z.object({ url: webUrl.nullish() }))
-    .nullish(),
+  floorplans: z.array(z.object({ url: webUrl.nullish() })).nullish(),
   sizings: z
     .array(
       z.object({

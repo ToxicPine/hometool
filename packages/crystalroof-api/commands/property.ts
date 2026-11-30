@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import * as client from "@crystalroof-api-client/generated/client.ts";
+import * as client from "@hometool/crystalroof-api-client/generated/client.ts";
 import { callAndEmit, locationArgumentHelp } from "../lib/api.ts";
 import { environmentHelp, envSchema, exitCodesHelp } from "../lib/env.ts";
 import { locationCommand } from "../lib/command.ts";
@@ -28,12 +28,14 @@ export const areaClassification = locationCommand(
   "Only locations within Greater London are classified.",
 );
 
-const postcodeDetailsArgsSchema = z.object({
-  options: z.strictObject({}),
-  positionals: z.tuple([postcodeOrCoordinatesSchema], {
-    error: "expected exactly one <location> argument",
-  }),
-}).transform(({ positionals }) => ({ location: positionals[0] }));
+const postcodeDetailsArgsSchema = z
+  .object({
+    options: z.strictObject({}),
+    positionals: z.tuple([postcodeOrCoordinatesSchema], {
+      error: "expected exactly one <location> argument",
+    }),
+  })
+  .transform(({ positionals }) => ({ location: positionals[0] }));
 
 export const postcodeDetails = {
   description:
@@ -49,10 +51,8 @@ ${exitCodesHelp}`,
   argsSchema: postcodeDetailsArgsSchema,
   envSchema,
   async run(context) {
-    return await callAndEmit(
-      context,
-      (options) =>
-        client.geographyPostcodeDetailsV1Get(context.args.location, options),
+    return await callAndEmit(context, (options) =>
+      client.geographyPostcodeDetailsV1Get(context.args.location, options),
     );
   },
 } satisfies CommandDescriptor<
@@ -60,22 +60,29 @@ ${exitCodesHelp}`,
   typeof envSchema
 >;
 
-const councilTaxArgsSchema = z.object({
-  options: z.strictObject({}),
-  positionals: z.tuple([
-    z.string()
-      .min(5, {
-        error:
-          'expected a full property address, e.g. "Flat 1, Invermead Close, London, W6 0WW"',
-      })
-      // The address is the last segment of the request path, so a "?", "#" or
-      // "/" in it would silently turn the rest into query parameters or
-      // another path segment: a different question, quietly answered.
-      .refine((address) => !/[?#/]/.test(address), {
-        error: "an address cannot contain ?, # or /; drop them and try again",
-      }),
-  ], { error: "expected exactly one <address> argument (quote it)" }),
-}).transform(({ positionals }) => ({ address: positionals[0] }));
+const councilTaxArgsSchema = z
+  .object({
+    options: z.strictObject({}),
+    positionals: z.tuple(
+      [
+        z
+          .string()
+          .min(5, {
+            error:
+              'expected a full property address, e.g. "Flat 1, Invermead Close, London, W6 0WW"',
+          })
+          // The address is the last segment of the request path, so a "?", "#" or
+          // "/" in it would silently turn the rest into query parameters or
+          // another path segment: a different question, quietly answered.
+          .refine((address) => !/[?#/]/.test(address), {
+            error:
+              "an address cannot contain ?, # or /; drop them and try again",
+          }),
+      ],
+      { error: "expected exactly one <address> argument (quote it)" },
+    ),
+  })
+  .transform(({ positionals }) => ({ address: positionals[0] }));
 
 export const councilTax = {
   description: "Council tax band and current charges for a property address",
@@ -90,10 +97,8 @@ ${exitCodesHelp}`,
   argsSchema: councilTaxArgsSchema,
   envSchema,
   async run(context) {
-    return await callAndEmit(
-      context,
-      (options) =>
-        client.councilTaxByAddressV1Get(context.args.address, options),
+    return await callAndEmit(context, (options) =>
+      client.councilTaxByAddressV1Get(context.args.address, options),
     );
   },
 } satisfies CommandDescriptor<typeof councilTaxArgsSchema, typeof envSchema>;
@@ -128,12 +133,10 @@ ${exitCodesHelp}`,
   envSchema,
   async run(context) {
     const { location, apiVersion } = context.args;
-    return await callAndEmit(
-      context,
-      (options) =>
-        apiVersion === "1"
-          ? client.environmentFloodRiskV1Get(location, options)
-          : client.environmentFloodRiskV2Get(location, options),
+    return await callAndEmit(context, (options) =>
+      apiVersion === "1"
+        ? client.environmentFloodRiskV1Get(location, options)
+        : client.environmentFloodRiskV2Get(location, options),
     );
   },
 } satisfies CommandDescriptor<typeof floodRiskArgsSchema, typeof envSchema>;

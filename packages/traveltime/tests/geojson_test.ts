@@ -1,12 +1,24 @@
-import { assertEquals, assertNotEquals, assertThrows } from "@std/assert";
+import { test } from "bun:test";
+import {
+  assertEquals,
+  assertNotEquals,
+  assertThrows,
+} from "../../../tests/assert.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
 
 const polygon = {
   type: "Polygon" as const,
-  coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]],
+  coordinates: [
+    [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 0],
+    ],
+  ],
 };
 
-Deno.test("features receive unique ids without losing API data", () => {
+test("features receive unique ids without losing API data", () => {
   const result = withFeatureIds({
     type: "FeatureCollection",
     source: "TravelTime",
@@ -38,7 +50,7 @@ Deno.test("features receive unique ids without losing API data", () => {
   assertEquals(result.features[2].properties, { searchId: "three" });
 });
 
-Deno.test("assigned ids are deterministic across runs", () => {
+test("assigned ids are deterministic across runs", () => {
   const payload = {
     type: "FeatureCollection",
     features: [
@@ -52,26 +64,30 @@ Deno.test("assigned ids are deterministic across runs", () => {
   assertEquals(ids(), ids());
 });
 
-Deno.test("a search namespace keeps independently generated maps composable", () => {
+test("a search namespace keeps independently generated maps composable", () => {
   const first = withFeatureIds(
     {
       type: "FeatureCollection",
-      features: [{
-        type: "Feature",
-        properties: {},
-        geometry: polygon,
-      }],
+      features: [
+        {
+          type: "Feature",
+          properties: {},
+          geometry: polygon,
+        },
+      ],
     },
     "time-map:departure:51.508,-0.1281:walking:600:now",
   );
   const second = withFeatureIds(
     {
       type: "FeatureCollection",
-      features: [{
-        type: "Feature",
-        properties: {},
-        geometry: polygon,
-      }],
+      features: [
+        {
+          type: "Feature",
+          properties: {},
+          geometry: polygon,
+        },
+      ],
     },
     "time-map:departure:51.5117,-0.124:walking:600:now",
   );
@@ -79,7 +95,7 @@ Deno.test("a search namespace keeps independently generated maps composable", ()
   assertNotEquals(first.features[0].id, second.features[0].id);
 });
 
-Deno.test("a positional id already taken probes to the next free one", () => {
+test("a positional id already taken probes to the next free one", () => {
   const result = withFeatureIds({
     type: "FeatureCollection",
     features: [
@@ -87,13 +103,13 @@ Deno.test("a positional id already taken probes to the next free one", () => {
       { type: "Feature", id: "feature-1", properties: {}, geometry: polygon },
     ],
   });
-  assertEquals(result.features.map(({ id }) => id), [
-    "feature-1",
-    "feature-1-2",
-  ]);
+  assertEquals(
+    result.features.map(({ id }) => id),
+    ["feature-1", "feature-1-2"],
+  );
 });
 
-Deno.test("invalid GeoJSON is rejected before transformation", () => {
+test("invalid GeoJSON is rejected before transformation", () => {
   assertThrows(
     () => withFeatureIds({ type: "FeatureCollection", features: "nope" }),
     Error,

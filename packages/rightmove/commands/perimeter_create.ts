@@ -80,7 +80,7 @@ ${exitCodesHelp}`,
     requireNameAvailable(await listSavedPerimeters(client), args.name);
     const { regions } = await resolveRegionInputs(args.regions, signal);
     const polylines = regions.flatMap((region) =>
-      perimeterToPolylines(region.geometry)
+      perimeterToPolylines(region.geometry),
     );
     const partIds = await createSavedPerimeter(client, args.name, polylines);
     const readBack = await readBackSavedPerimeter(client, args.name, partIds);

@@ -3,11 +3,11 @@ import type { CommandDescriptor } from "@hometool/cli/command";
 import {
   geocodingSearch,
   reverseGeocoding,
-} from "@traveltime-client/generated/client.ts";
+} from "@hometool/traveltime-client/generated/client.ts";
 import {
   GeocodingSearchParams,
   geocodingSearchParamsLimitMax,
-} from "@traveltime-client/generated/schemas/geocodingSearchParams.zod.ts";
+} from "@hometool/traveltime-client/generated/schemas/geocodingSearchParams.zod.ts";
 import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
@@ -64,8 +64,7 @@ export const geocodeCommand = {
     limit: {
       aliases: ["n"],
       value: "<count>",
-      description:
-        `Maximum number of results (${MIN_LIMIT} to ${geocodingSearchParamsLimitMax})`,
+      description: `Maximum number of results (${MIN_LIMIT} to ${geocodingSearchParamsLimitMax})`,
     },
     bounds: {
       value: "<box>",
@@ -125,10 +124,9 @@ ${EXIT_CODES_HELP}`,
 const reverseArgsSchema = z
   .object({
     options: z.strictObject({}),
-    positionals: z.tuple(
-      [coordsValue],
-      { error: "expected exactly one <lat,lng> argument" },
-    ),
+    positionals: z.tuple([coordsValue], {
+      error: "expected exactly one <lat,lng> argument",
+    }),
   })
   .transform(({ positionals }) => ({ coords: positionals[0] }));
 
@@ -159,7 +157,7 @@ ${EXIT_CODES_HELP}`,
             { lat: args.coords.lat, lng: args.coords.lng },
             { signal },
             fetchFn,
-          )
+          ),
         ),
       ),
     );

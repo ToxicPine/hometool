@@ -16,30 +16,33 @@ const numberParam = z
   })
   .transform(Number);
 
-const viewportSchema = z.object({
-  west: numberParam.pipe(z.number().finite().min(-180).max(180)),
-  south: numberParam.pipe(z.number().finite().min(-90).max(90)),
-  east: numberParam.pipe(z.number().finite().min(-180).max(180)),
-  north: numberParam.pipe(z.number().finite().min(-90).max(90)),
-  zoom: numberParam.pipe(z.number().finite().min(0).max(24)),
-}).refine(({ west, east }) => west < east, {
-  message: "must be less than east",
-  path: ["west"],
-}).refine(({ south, north }) => south < north, {
-  message: "must be less than north",
-  path: ["south"],
-});
+const viewportSchema = z
+  .object({
+    west: numberParam.pipe(z.number().finite().min(-180).max(180)),
+    south: numberParam.pipe(z.number().finite().min(-90).max(90)),
+    east: numberParam.pipe(z.number().finite().min(-180).max(180)),
+    north: numberParam.pipe(z.number().finite().min(-90).max(90)),
+    zoom: numberParam.pipe(z.number().finite().min(0).max(24)),
+  })
+  .refine(({ west, east }) => west < east, {
+    message: "must be less than east",
+    path: ["west"],
+  })
+  .refine(({ south, north }) => south < north, {
+    message: "must be less than north",
+    path: ["south"],
+  });
 
 /** A viewport the map can actually be asked for, or why it cannot. */
 export type ViewportRequest =
   | {
-    ok: true;
-    /** The requested box clipped to London, or null once nothing is left. */
-    bounds: Bounds | null;
-    /** Floored: supercluster indexes integer zoom levels. */
-    zoom: number;
-    hiddenTypes: string[];
-  }
+      ok: true;
+      /** The requested box clipped to London, or null once nothing is left. */
+      bounds: Bounds | null;
+      /** Floored: supercluster indexes integer zoom levels. */
+      zoom: number;
+      hiddenTypes: string[];
+    }
   | { ok: false; message: string };
 
 function createJsonErrorResponse(message: string, status: number): Response {
@@ -52,9 +55,7 @@ function createJsonErrorResponse(message: string, status: number): Response {
  */
 export function parseLondonViewport(requestUrl: string): ViewportRequest {
   const searchParameters = new URL(requestUrl).searchParams;
-  const parsed = viewportSchema.safeParse(
-    Object.fromEntries(searchParameters),
-  );
+  const parsed = viewportSchema.safeParse(Object.fromEntries(searchParameters));
   if (!parsed.success) {
     return { ok: false, message: z.prettifyError(parsed.error) };
   }

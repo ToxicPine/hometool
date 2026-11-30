@@ -1,9 +1,10 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals, assertRejects } from "../../../tests/assert.ts";
 import { savedMapBoxParams, saveMapSearches } from "../lib/saved_map_search.ts";
 import { searchResponseSchema } from "../lib/schemas.ts";
 import { mockClient } from "./helpers.ts";
 
-Deno.test("saved map bounds contain a skinny source box", () => {
+test("saved map bounds contain a skinny source box", () => {
   const params = savedMapBoxParams({
     latitude: 51.55,
     longitude: -0.05,
@@ -16,7 +17,7 @@ Deno.test("saved map bounds contain a skinny source box", () => {
   assertEquals(Number(params.longitude_delta) > 0.04 * 1.61, true);
 });
 
-Deno.test("a failed multipart save rolls back earlier parts", async () => {
+test("a failed multipart save rolls back earlier parts", async () => {
   let nextId = 10;
   const copiedLocations = new Map<string, Record<string, string>>();
   const saved: Record<string, string>[] = [];
@@ -55,7 +56,10 @@ Deno.test("a failed multipart save rolls back earlier parts", async () => {
     const id = url.searchParams.get("search_id") ?? "";
     if (url.searchParams.get("delete") === "1") {
       deleted.push(id);
-      saved.splice(saved.findIndex(({ search_id }) => search_id === id), 1);
+      saved.splice(
+        saved.findIndex(({ search_id }) => search_id === id),
+        1,
+      );
     } else {
       const name = url.searchParams.get("search_name");
       if (name?.endsWith("/1")) {
@@ -68,10 +72,12 @@ Deno.test("a failed multipart save rolls back earlier parts", async () => {
     }
     return Response.json({ saved_searches: saved });
   });
-  const pages = [searchResponseSchema.parse({
-    success: 1,
-    results: [{ advert_id: "1", postcode: "E9" }],
-  })];
+  const pages = [
+    searchResponseSchema.parse({
+      success: 1,
+      results: [{ advert_id: "1", postcode: "E9" }],
+    }),
+  ];
   await assertRejects(() =>
     saveMapSearches(
       client,
@@ -93,7 +99,7 @@ Deno.test("a failed multipart save rolls back earlier parts", async () => {
       pages,
       {},
       { daily: false, instant: false },
-    )
+    ),
   );
   assertEquals(saved, []);
   assertEquals(deleted, ["10"]);

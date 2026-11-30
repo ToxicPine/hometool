@@ -65,14 +65,14 @@ export function matchingCategoryIds(
   }
   const ids = new Set(
     index.categories.flatMap((label, id) =>
-      queries.some((query) => matchesCategory(label, query)) ? [id] : []
+      queries.some((query) => matchesCategory(label, query)) ? [id] : [],
     ),
   );
   if (ids.size === 0) {
     throw new CliError(
-      `no category in the index matches ${
-        queries.join(", ")
-      } — run 'foursquare categories' to see the vocabulary`,
+      `no category in the index matches ${queries.join(
+        ", ",
+      )} — run 'foursquare categories' to see the vocabulary`,
       { exitCode: EXIT_USAGE },
     );
   }
@@ -123,8 +123,12 @@ export function placesWithin(
 
 function placeToFeature(place: PlaceRecord): KeyedPoint {
   const type = topLevelCategory(place.categories);
-  const { id: _id, latitude: _latitude, longitude: _longitude, ...rest } =
-    place;
+  const {
+    id: _id,
+    latitude: _latitude,
+    longitude: _longitude,
+    ...rest
+  } = place;
   return {
     type: "Feature",
     id: `${FEATURE_ID_PREFIX}${place.id}`,

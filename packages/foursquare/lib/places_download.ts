@@ -1,6 +1,7 @@
+import { mkdir, rename, rm } from "node:fs/promises";
 import type { DuckDBConnection, DuckDBInstance } from "@duckdb/node-api";
 import { CliError, describeError, exciseSecret } from "@hometool/cli/error";
-import { basename, dirname, join } from "@std/path";
+import { basename, dirname, join } from "node:path";
 import { z } from "zod";
 
 const CATALOG_ENDPOINT = "https://catalog.h3-hub.foursquare.com/iceberg";
@@ -24,10 +25,12 @@ function decodeClaims(token: string): z.output<typeof tokenClaimsSchema> {
   }
 }
 
-const placesTokenSchema = z.string({
-  error: `set ${TOKEN_ENV} to a token from the Foursquare Places Portal`,
-}).min(1, { error: `${TOKEN_ENV} must not be empty` }).transform(
-  (token, ctx) => {
+const placesTokenSchema = z
+  .string({
+    error: `set ${TOKEN_ENV} to a token from the Foursquare Places Portal`,
+  })
+  .min(1, { error: `${TOKEN_ENV} must not be empty` })
+  .transform((token, ctx) => {
     try {
       const { exp } = decodeClaims(token);
       if (exp <= Date.now() / 1000) {
@@ -42,14 +45,15 @@ const placesTokenSchema = z.string({
       });
       return z.NEVER;
     }
-  },
-);
+  });
 
-export const placesEnvSchema = z.object({
-  FOURSQUARE_PLACES_TOKEN: placesTokenSchema,
-}).transform(({ FOURSQUARE_PLACES_TOKEN }) => ({
-  token: FOURSQUARE_PLACES_TOKEN,
-}));
+export const placesEnvSchema = z
+  .object({
+    FOURSQUARE_PLACES_TOKEN: placesTokenSchema,
+  })
+  .transform(({ FOURSQUARE_PLACES_TOKEN }) => ({
+    token: FOURSQUARE_PLACES_TOKEN,
+  }));
 
 const PLACE_COLUMNS = [
   "fsq_place_id",
@@ -131,25 +135,28 @@ interface DownloadPlacesOptions {
   signal: AbortSignal;
 }
 
-export async function downloadPlaces(
-  { countries, outputFile, token, signal }: DownloadPlacesOptions,
-): Promise<void> {
+export async function downloadPlaces({
+  countries,
+  outputFile,
+  token,
+  signal,
+}: DownloadPlacesOptions): Promise<void> {
   const directory = dirname(outputFile);
   const temporary = join(
     directory,
     `.${basename(outputFile)}.${crypto.randomUUID()}.tmp`,
   );
   try {
-    await Deno.mkdir(directory, { recursive: true });
+    await mkdir(directory, { recursive: true });
     await runDuckDb(
       buildDownloadSql(token, countries, temporary),
       token,
       signal,
     );
-    await Deno.rename(temporary, outputFile);
+    await rename(temporary, outputFile);
   } catch (error: unknown) {
     try {
-      await Deno.remove(temporary);
+      await rm(temporary);
     } catch {
       // DuckDB may have failed before creating its output.
     }

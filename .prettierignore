@@ -1,0 +1,5 @@
+node_modules/
+clients/*/generated/
+packages/geojson-viewer/src/routeTree.gen.ts
+packages/geojson-viewer/.output/
+packages/geojson-viewer/.tanstack/

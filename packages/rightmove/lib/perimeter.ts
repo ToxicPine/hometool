@@ -3,9 +3,10 @@ import { decodePolyline, encodePolyline, type LatLng } from "./polyline.ts";
 
 /** Whether at least one polygon component has an interior ring. */
 export function perimeterHasHoles(perimeter: Polygon | MultiPolygon): boolean {
-  const polygons = perimeter.type === "Polygon"
-    ? [perimeter.coordinates]
-    : perimeter.coordinates;
+  const polygons =
+    perimeter.type === "Polygon"
+      ? [perimeter.coordinates]
+      : perimeter.coordinates;
   return polygons.some((rings) => rings.length > 1);
 }
 
@@ -16,13 +17,14 @@ export function perimeterHasHoles(perimeter: Polygon | MultiPolygon): boolean {
 export function perimeterToPolylines(
   perimeter: Polygon | MultiPolygon,
 ): string[] {
-  const polygons = perimeter.type === "Polygon"
-    ? [perimeter.coordinates]
-    : perimeter.coordinates;
+  const polygons =
+    perimeter.type === "Polygon"
+      ? [perimeter.coordinates]
+      : perimeter.coordinates;
   return polygons.map((rings) =>
     encodePolyline(
       rings[0].map(([longitude, latitude]): LatLng => [latitude, longitude]),
-    )
+    ),
   );
 }
 
@@ -30,9 +32,9 @@ export function polylinesToPerimeter(
   polylines: readonly string[],
 ): Polygon | MultiPolygon {
   const polygons = polylines.map((polyline) => {
-    const ring: Position[] = decodePolyline(polyline).map((
-      [latitude, longitude],
-    ) => [longitude, latitude]);
+    const ring: Position[] = decodePolyline(polyline).map(
+      ([latitude, longitude]) => [longitude, latitude],
+    );
     const [first] = ring;
     const last = ring[ring.length - 1];
     if (first[0] !== last[0] || first[1] !== last[1]) {

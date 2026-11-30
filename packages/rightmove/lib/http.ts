@@ -1,3 +1,4 @@
+import type { Fetch } from "@hometool/misc/fetch";
 import type { z } from "zod";
 import {
   CliError,
@@ -10,10 +11,7 @@ export const EXIT_AUTH = 3;
 export const EXIT_NOT_FOUND = 4;
 
 export class RightmoveError extends CliError {
-  constructor(
-    message: string,
-    options: CliErrorOptions = {},
-  ) {
+  constructor(message: string, options: CliErrorOptions = {}) {
     super(message, options);
     this.name = "RightmoveError";
   }
@@ -25,7 +23,7 @@ export interface RightmoveClient {
   userAgent: string;
   cookie: string;
   signal: AbortSignal;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: Fetch;
 }
 
 export async function request(
@@ -84,7 +82,7 @@ async function expectAuthorized(response: Response): Promise<void> {
   }
 }
 
-// Bodies must be drained before throwing, or Deno reports a leaked resource.
+// Release response bodies before throwing so connections can be reused.
 export async function failResponse(
   response: Response,
   message: string,

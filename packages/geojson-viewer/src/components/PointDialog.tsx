@@ -38,10 +38,8 @@ export function PointDialog({ point, returnFocus, onClose }: PointDialogProps) {
           <header>
             <div>
               <h2 id={titleId}>{point.id}</h2>
-              {
-                /* A MultiPoint's coordinates are numbered under their feature's
-                  id, so say which feature this one came out of. */
-              }
+              {/* A MultiPoint's coordinates are numbered under their feature's
+                  id, so say which feature this one came out of. */}
               {point.sourceFeatureId !== point.id && (
                 <p>from feature {point.sourceFeatureId}</p>
               )}

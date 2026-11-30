@@ -1,3 +1,4 @@
+import type { Fetch } from "@hometool/misc/fetch";
 import { z } from "zod";
 import {
   CliError,
@@ -6,7 +7,7 @@ import {
   renderIssues,
   retryMetadata,
 } from "@hometool/cli/error";
-import { ErrorResponse } from "@traveltime-client/generated/schemas/errorResponse.zod.ts";
+import { ErrorResponse } from "@hometool/traveltime-client/generated/schemas/errorResponse.zod.ts";
 import type { TravelTimeEnv } from "./env.ts";
 
 /**
@@ -20,13 +21,16 @@ export function apiFetch(
   signal: AbortSignal,
 ): typeof globalThis.fetch {
   const apiUrl = new URL(env.TRAVELTIME_API_URL);
-  return async (input, init) => {
+  const request: Fetch = async (input, init) => {
     const value = input instanceof Request ? input.url : String(input);
-    const target = URL.canParse(value) ? new URL(value) : new URL(
-      `${env.TRAVELTIME_API_URL.replace(/\/+$/, "")}/${
-        value.replace(/^\/+/, "")
-      }`,
-    );
+    const target = URL.canParse(value)
+      ? new URL(value)
+      : new URL(
+          `${env.TRAVELTIME_API_URL.replace(/\/+$/, "")}/${value.replace(
+            /^\/+/,
+            "",
+          )}`,
+        );
     if (target.origin !== apiUrl.origin) {
       throw new Error(
         "refusing to send TravelTime credentials to another origin",
@@ -67,6 +71,7 @@ export function apiFetch(
     // part of the CLI contract and must survive that boundary.
     throw travelTimeApiError(response.status, info, response.headers);
   };
+  return Object.assign(request, { preconnect: fetch.preconnect });
 }
 
 /**
@@ -82,9 +87,9 @@ export async function callApi<Data>(
   } catch (error: unknown) {
     if (error instanceof z.ZodError) {
       throw new Error(
-        `the TravelTime API response did not match its documented schema\n${
-          renderIssues(error)
-        }`,
+        `the TravelTime API response did not match its documented schema\n${renderIssues(
+          error,
+        )}`,
       );
     }
     if (error instanceof SyntaxError) {
@@ -96,14 +101,16 @@ export async function callApi<Data>(
     // `status` and the decoded body on a bare Error. Anything else carrying
     // a `status` came from elsewhere and is rethrown as it is.
     if (
-      error instanceof Error && "status" in error &&
+      error instanceof Error &&
+      "status" in error &&
       typeof error.status === "number"
     ) {
       const { status } = error;
       const info: unknown = "info" in error ? error.info : undefined;
-      const headers = "headers" in error && error.headers instanceof Headers
-        ? error.headers
-        : new Headers();
+      const headers =
+        "headers" in error && error.headers instanceof Headers
+          ? error.headers
+          : new Headers();
       throw travelTimeApiError(status, info, headers);
     }
     throw error;
@@ -122,23 +129,22 @@ function travelTimeApiError(
   const described = ErrorResponse.safeParse(info);
   if (described.success) {
     const { error_code, description, documentation_link } = described.data;
-    const documentation = documentation_link === undefined
-      ? ""
-      : `\n  see ${documentation_link}`;
+    const documentation =
+      documentation_link === undefined ? "" : `\n  see ${documentation_link}`;
     return new CliError(
       `TravelTime API request failed (HTTP ${status}, error code ${error_code})`,
       { details: `${description}${documentation}`, ...metadata },
     );
   }
-  return new CliError(
-    `TravelTime API request failed (HTTP ${status})`,
-    { details: describeBody(info), ...metadata },
-  );
+  return new CliError(`TravelTime API request failed (HTTP ${status})`, {
+    details: describeBody(info),
+    ...metadata,
+  });
 }
 
 /** A rendering of an error body the documented schema did not match. */
 function describeBody(info: unknown): string | undefined {
-  const text = typeof info === "string" ? info : JSON.stringify(info) ?? "";
+  const text = typeof info === "string" ? info : (JSON.stringify(info) ?? "");
   return text === "" || text === "{}" ? undefined : text;
 }
 
@@ -158,9 +164,9 @@ export function validateRequest<Schema extends z.ZodType>(
   const parsed = schema.safeParse(value);
   if (!parsed.success) {
     throw new CliError(
-      `these options do not build a valid request\n${
-        renderIssues(parsed.error)
-      }`,
+      `these options do not build a valid request\n${renderIssues(
+        parsed.error,
+      )}`,
       { exitCode: EXIT_USAGE },
     );
   }

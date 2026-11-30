@@ -1,3 +1,5 @@
+import type { Fetch } from "@hometool/misc/fetch";
+import { test } from "bun:test";
 import {
   assert,
   assertEquals,
@@ -5,13 +7,13 @@ import {
   assertNotMatch,
   assertRejects,
   assertStringIncludes,
-} from "@std/assert";
+} from "../../../tests/assert.ts";
 import { CliError, EXIT_FAILURE } from "@hometool/cli/error";
-import { crystalRoofFetch } from "@crystalroof-api-client/fetch.ts";
+import { crystalRoofFetch } from "@hometool/crystalroof-api-client/fetch.ts";
 import { commands } from "../registry.ts";
 import { raw, runCommand, testEnv } from "./helpers.ts";
 
-Deno.test("requests join the base URL and carry the api_key parameter", async () => {
+test("requests join the base URL and carry the api_key parameter", async () => {
   const { requests } = await runCommand(
     commands["census"],
     raw(["tenure", "W60WW"], { "area-type": ["lsoa"] }),
@@ -24,7 +26,7 @@ Deno.test("requests join the base URL and carry the api_key parameter", async ()
   assertEquals(url.searchParams.get("area_type"), "lsoa");
 });
 
-Deno.test("a trailing slash on the base URL does not double up", async () => {
+test("a trailing slash on the base URL does not double up", async () => {
   const { requests } = await runCommand(
     commands["deprivation"],
     raw(["W60WW"]),
@@ -41,7 +43,7 @@ Deno.test("a trailing slash on the base URL does not double up", async () => {
   );
 });
 
-Deno.test("repeatable filters explode into repeated query parameters", async () => {
+test("repeatable filters explode into repeated query parameters", async () => {
   const { requests } = await runCommand(
     commands["schools"],
     raw(["W60WW"], { phase: ["primary,secondary"], limit: ["10"] }),
@@ -54,7 +56,7 @@ Deno.test("repeatable filters explode into repeated query parameters", async () 
   assertEquals(url.searchParams.get("limit"), "10");
 });
 
-Deno.test("boolean and numeric parameters serialize as expected", async () => {
+test("boolean and numeric parameters serialize as expected", async () => {
   const { requests } = await runCommand(
     commands["crime-nearby"],
     raw(["W60WW"], {
@@ -69,12 +71,12 @@ Deno.test("boolean and numeric parameters serialize as expected", async () => {
   assertEquals(url.searchParams.get("counts_only"), "true");
 });
 
-Deno.test("unset options send no query parameters beyond the api key", async () => {
+test("unset options send no query parameters beyond the api key", async () => {
   const { requests } = await runCommand(commands["crime-rate"], raw(["W60WW"]));
   assertEquals([...requests[0].url.searchParams.keys()], ["api_key"]);
 });
 
-Deno.test("a bare request pins none of the vendored defaults", async () => {
+test("a bare request pins none of the vendored defaults", async () => {
   // The generated schemas carry the API's defaults as of codegen time; sending
   // them would freeze what the server is free to change, and would send an
   // "off" switch as an explicit no.
@@ -93,7 +95,7 @@ Deno.test("a bare request pins none of the vendored defaults", async () => {
   }
 });
 
-Deno.test("an off switch drops out rather than being sent as false", async () => {
+test("an off switch drops out rather than being sent as false", async () => {
   const { requests } = await runCommand(
     commands["planning"],
     raw(["W60WW"], { documents: ["false"] }),
@@ -101,7 +103,7 @@ Deno.test("an off switch drops out rather than being sent as false", async () =>
   assertEquals([...requests[0].url.searchParams.keys()], ["api_key"]);
 });
 
-Deno.test("the abort signal is passed through to fetch", async () => {
+test("the abort signal is passed through to fetch", async () => {
   const controller = new AbortController();
   controller.abort();
   await assertRejects(
@@ -113,7 +115,7 @@ Deno.test("the abort signal is passed through to fetch", async () => {
   );
 });
 
-Deno.test("successful responses print formatted JSON on stdout", async () => {
+test("successful responses print formatted JSON on stdout", async () => {
   const { stdoutText } = await runCommand(
     commands["broadband"],
     raw(["W60WW"]),
@@ -136,7 +138,7 @@ Deno.test("successful responses print formatted JSON on stdout", async () => {
   });
 });
 
-Deno.test("postcode details accepts the API's numeric coordinates", async () => {
+test("postcode details accepts the API's numeric coordinates", async () => {
   const payload = {
     data: {
       postcode: "W6 0WW",
@@ -154,7 +156,7 @@ Deno.test("postcode details accepts the API's numeric coordinates", async () => 
   assertEquals(JSON.parse(stdoutText), payload);
 });
 
-Deno.test("crime rate responses accept fractional aggregate rates", async () => {
+test("crime rate responses accept fractional aggregate rates", async () => {
   const cases = [
     {
       command: commands["crime-rate"],
@@ -178,7 +180,7 @@ Deno.test("crime rate responses accept fractional aggregate rates", async () => 
   }
 });
 
-Deno.test("nearby responses accept the API's nullable measurements", async () => {
+test("nearby responses accept the API's nullable measurements", async () => {
   const cases = [
     {
       command: commands["bus-stops"],
@@ -218,15 +220,17 @@ Deno.test("nearby responses accept the API's nullable measurements", async () =>
   }
 });
 
-Deno.test("planning responses accept applications without a UPRN", async () => {
+test("planning responses accept applications without a UPRN", async () => {
   const payload = {
-    data: [{
-      id: "a".repeat(32),
-      uprn: null,
-      status: "Pending",
-      decided: null,
-      decision: null,
-    }],
+    data: [
+      {
+        id: "a".repeat(32),
+        uprn: null,
+        status: "Pending",
+        decided: null,
+        decision: null,
+      },
+    ],
   };
   const { stdoutText } = await runCommand(
     commands["planning"],
@@ -236,7 +240,7 @@ Deno.test("planning responses accept applications without a UPRN", async () => {
   assertEquals(JSON.parse(stdoutText), payload);
 });
 
-Deno.test("a response that breaks its schema is reported as the API's fault", async () => {
+test("a response that breaks its schema is reported as the API's fault", async () => {
   const error = await assertRejects(
     () =>
       runCommand(commands["broadband"], raw(["W60WW"]), {
@@ -248,7 +252,7 @@ Deno.test("a response that breaks its schema is reported as the API's fault", as
   assertEquals(error.exitCode, EXIT_FAILURE);
 });
 
-Deno.test("binary responses are written to stdout verbatim", async () => {
+test("binary responses are written to stdout verbatim", async () => {
   const bytes = new Uint8Array([0x1a, 0x00, 0xff, 0x42]);
   const { stdout } = await runCommand(
     commands["planning-tile"],
@@ -263,7 +267,7 @@ Deno.test("binary responses are written to stdout verbatim", async () => {
   assertEquals(stdout, bytes);
 });
 
-Deno.test("API failures throw with status and detail, never the key", async () => {
+test("API failures throw with status and detail, never the key", async () => {
   const error = await assertRejects(
     () =>
       runCommand(commands["deprivation"], raw(["W60WW"]), {
@@ -285,15 +289,18 @@ Deno.test("API failures throw with status and detail, never the key", async () =
   assertNotMatch(error.details ?? "", new RegExp(testEnv.CRYSTALROOF_API_KEY));
 });
 
-Deno.test("API rate limits expose Retry-After metadata", async () => {
+test("API rate limits expose Retry-After metadata", async () => {
   const error = await assertRejects(
     () =>
       runCommand(commands["deprivation"], raw(["W60WW"]), {
         response: () =>
-          Response.json({ message: "slow down" }, {
-            status: 429,
-            headers: { "retry-after": "60" },
-          }),
+          Response.json(
+            { message: "slow down" },
+            {
+              status: 429,
+              headers: { "retry-after": "60" },
+            },
+          ),
       }),
     CliError,
   );
@@ -304,7 +311,7 @@ Deno.test("API rate limits expose Retry-After metadata", async () => {
 // astride the old 400-character truncation cut, the cut ran first and left
 // an unredactable prefix. Excision now happens at the boundary, strictly
 // before the runner bounds the text, so the position cannot matter.
-Deno.test("a key astride the truncation boundary still never leaks", async () => {
+test("a key astride the truncation boundary still never leaks", async () => {
   const padding = "x".repeat(395);
   const error = await assertRejects(
     () =>
@@ -312,8 +319,7 @@ Deno.test("a key astride the truncation boundary still never leaks", async () =>
         response: () =>
           new Response(
             JSON.stringify({
-              message:
-                `${padding} api_key=${testEnv.CRYSTALROOF_API_KEY} rejected`,
+              message: `${padding} api_key=${testEnv.CRYSTALROOF_API_KEY} rejected`,
             }),
             { status: 403, headers: { "content-type": "application/json" } },
           ),
@@ -330,7 +336,7 @@ Deno.test("a key astride the truncation boundary still never leaks", async () =>
   }
 });
 
-Deno.test("transport failures name the API URL and redact the key", async () => {
+test("transport failures name the API URL and redact the key", async () => {
   const error = await assertRejects(
     () =>
       runCommand(commands["deprivation"], raw(["W60WW"]), {
@@ -352,7 +358,7 @@ Deno.test("transport failures name the API URL and redact the key", async () => 
   assertNotMatch(error.details ?? "", new RegExp(testEnv.CRYSTALROOF_API_KEY));
 });
 
-Deno.test("HTML error bodies are not echoed into the message", async () => {
+test("HTML error bodies are not echoed into the message", async () => {
   const error = await assertRejects(
     () =>
       runCommand(commands["deprivation"], raw(["W60WW"]), {
@@ -367,7 +373,7 @@ Deno.test("HTML error bodies are not echoed into the message", async () => {
   assertMatch(error.message, /status 500$/);
 });
 
-Deno.test("crystalRoofFetch refuses to run unconfigured", async () => {
+test("crystalRoofFetch refuses to run unconfigured", async () => {
   await assertRejects(
     // @ts-expect-error Authentication options are deliberately required.
     () => crystalRoofFetch("/geography/postcode-details/v1/W60WW"),
@@ -376,14 +382,17 @@ Deno.test("crystalRoofFetch refuses to run unconfigured", async () => {
   );
 });
 
-Deno.test("crystalRoofFetch tolerates non-JSON bodies", async () => {
+test("crystalRoofFetch tolerates non-JSON bodies", async () => {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = (() =>
-    Promise.resolve(
-      new Response("plain text", {
-        headers: { "content-type": "application/json" },
-      }),
-    )) as typeof fetch;
+  globalThis.fetch = Object.assign(
+    (() =>
+      Promise.resolve(
+        new Response("plain text", {
+          headers: { "content-type": "application/json" },
+        }),
+      )) as Fetch,
+    { preconnect: originalFetch.preconnect },
+  );
   try {
     const response = await crystalRoofFetch<{ data: unknown; status: number }>(
       "/x",

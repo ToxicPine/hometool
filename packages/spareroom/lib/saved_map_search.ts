@@ -40,7 +40,8 @@ async function createSeedSearch(
       );
     } catch (error: unknown) {
       if (
-        !(error instanceof SpareroomError) || error.exitCode !== EXIT_NOT_FOUND
+        !(error instanceof SpareroomError) ||
+        error.exitCode !== EXIT_NOT_FOUND
       ) {
         throw error;
       }
@@ -58,15 +59,13 @@ function seedLocationsOf(pages: readonly SearchResponse[]): string[] {
     ...page.results.flatMap(({ neighbourhood_name, postcode }) =>
       [neighbourhood_name, postcode].filter(
         (value): value is string => value !== undefined && value.length > 0,
-      )
+      ),
     ),
   ]);
   return [...new Set(locations)];
 }
 
-function savedMapBoxQuery(
-  box: BoundingBoxQuery,
-): BoundingBoxQuery {
+function savedMapBoxQuery(box: BoundingBoxQuery): BoundingBoxQuery {
   const expanded = expandBoundingBoxToAspect(box, MAP_VIEWPORT_ASPECT_RATIO);
   return {
     ...expanded,
@@ -85,23 +84,20 @@ function containsBox(
   container: BoundingBoxQuery,
   source: BoundingBoxQuery,
 ): boolean {
-  return Math.abs(container.latitude - source.latitude) * 2 +
-          source.latitudeDelta <= container.latitudeDelta &&
+  return (
+    Math.abs(container.latitude - source.latitude) * 2 + source.latitudeDelta <=
+      container.latitudeDelta &&
     Math.abs(container.longitude - source.longitude) * 2 +
-          source.longitudeDelta <= container.longitudeDelta;
+      source.longitudeDelta <=
+      container.longitudeDelta
+  );
 }
 
 async function copiedSearchBox(
   client: SpareroomClient,
   searchId: string,
 ): Promise<BoundingBoxQuery> {
-  const page = await fetchSearchPage(
-    client,
-    "flatshares",
-    { searchId },
-    1,
-    1,
-  );
+  const page = await fetchSearchPage(client, "flatshares", { searchId }, 1, 1);
   const location = page.location_info;
   const values = [
     location?.latitude,
@@ -111,8 +107,10 @@ async function copiedSearchBox(
   ].map(Number);
   const [latitude, longitude, latitudeDelta, longitudeDelta] = values;
   if (
-    !Number.isFinite(latitude) || !Number.isFinite(longitude) ||
-    !(latitudeDelta > 0) || !(longitudeDelta > 0)
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    !(latitudeDelta > 0) ||
+    !(longitudeDelta > 0)
   ) {
     throw new SpareroomError(
       "SpareRoom did not return usable bounds for a copied map search",
@@ -137,14 +135,15 @@ async function createBoxSearch(
     if (containsBox(actual, source)) {
       return searchId;
     }
-    const requiredLatitude = source.latitudeDelta +
-      Math.abs(actual.latitude - source.latitude) * 2;
-    const requiredLongitude = source.longitudeDelta +
-      Math.abs(actual.longitude - source.longitude) * 2;
-    const scale = Math.max(
-      requiredLatitude / actual.latitudeDelta,
-      requiredLongitude / actual.longitudeDelta,
-    ) * MAP_VIEWPORT_MARGIN;
+    const requiredLatitude =
+      source.latitudeDelta + Math.abs(actual.latitude - source.latitude) * 2;
+    const requiredLongitude =
+      source.longitudeDelta + Math.abs(actual.longitude - source.longitude) * 2;
+    const scale =
+      Math.max(
+        requiredLatitude / actual.latitudeDelta,
+        requiredLongitude / actual.longitudeDelta,
+      ) * MAP_VIEWPORT_MARGIN;
     requested = {
       ...requested,
       latitudeDelta: requested.latitudeDelta * scale,

@@ -1,0 +1,20 @@
+{
+  "name": "@hometool/traveltime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./main.ts",
+  "scripts": {
+    "codegen": "bun --bun orval --config ../../clients/traveltime/orval.config.ts"
+  },
+  "devDependencies": {
+    "orval": "8.27.0"
+  },
+  "dependencies": {
+    "@hometool/cli": "workspace:*",
+    "@hometool/geojson": "workspace:*",
+    "@hometool/misc": "workspace:*",
+    "@hometool/traveltime-client": "workspace:*",
+    "zod": "4.4.3"
+  }
+}

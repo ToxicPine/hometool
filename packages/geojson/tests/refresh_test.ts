@@ -1,4 +1,5 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals, assertThrows } from "../../../tests/assert.ts";
 import { CliError } from "@hometool/cli/error";
 import {
   type InputFeatureCollection,
@@ -25,46 +26,48 @@ function refresh(features: unknown[], points: KeyedPoint[]) {
   });
 }
 
-Deno.test("features the command does not own pass through in file order", () => {
+test("features the command does not own pass through in file order", () => {
   const { features, staleRemoved } = refresh(
     [square("region"), point("other:1")],
     [keyed("fsq:a")],
   );
 
-  assertEquals(features.map(({ id }) => id), ["region", "other:1", "fsq:a"]);
+  assertEquals(
+    features.map(({ id }) => id),
+    ["region", "other:1", "fsq:a"],
+  );
   assertEquals(staleRemoved, 0);
 });
 
 // The whole point of the prefix: last run's points are replaced, not merged,
 // so a place that has closed leaves the map.
-Deno.test("points from an earlier run are replaced and the stale ones counted", () => {
+test("points from an earlier run are replaced and the stale ones counted", () => {
   const { features, staleRemoved } = refresh(
     [point("fsq:kept", [1, 1]), point("fsq:gone", [2, 2]), square("region")],
     [keyed("fsq:kept", [3, 3]), keyed("fsq:new")],
   );
 
-  assertEquals(features.map(({ id }) => id), [
-    "region",
-    "fsq:kept",
-    "fsq:new",
-  ]);
   assertEquals(
-    (features[1] as KeyedPoint).geometry.coordinates,
-    [3, 3],
+    features.map(({ id }) => id),
+    ["region", "fsq:kept", "fsq:new"],
   );
+  assertEquals((features[1] as KeyedPoint).geometry.coordinates, [3, 3]);
   assertEquals(staleRemoved, 1);
 });
 
 // Only points are the command's to replace: a region that happens to be
 // named fsq:… is somebody else's feature.
-Deno.test("a prefixed feature that is not a point is left alone", () => {
+test("a prefixed feature that is not a point is left alone", () => {
   const { features, staleRemoved } = refresh([square("fsq:region")], []);
 
-  assertEquals(features.map(({ id }) => id), ["fsq:region"]);
+  assertEquals(
+    features.map(({ id }) => id),
+    ["fsq:region"],
+  );
   assertEquals(staleRemoved, 0);
 });
 
-Deno.test("a new point clashing with another feature is refused", () => {
+test("a new point clashing with another feature is refused", () => {
   assertThrows(
     () => refresh([square("fsq:region")], [keyed("fsq:region")]),
     CliError,
@@ -75,7 +78,7 @@ Deno.test("a new point clashing with another feature is refused", () => {
 // A Point is no more this command's to replace than a Polygon: only ids
 // under the prefix were dropped as the previous run's, so a foreign point
 // holding the id must survive — by refusing, not by silent overwrite.
-Deno.test("a new point clashing with a foreign point is refused too", () => {
+test("a new point clashing with a foreign point is refused too", () => {
   assertThrows(
     () => refresh([point("other:1")], [keyed("other:1")]),
     CliError,
@@ -84,14 +87,14 @@ Deno.test("a new point clashing with a foreign point is refused too", () => {
 });
 
 // Regions overlap, and a place inside two of them is still one place.
-Deno.test("the same point found twice yields one feature", () => {
+test("the same point found twice yields one feature", () => {
   const { features } = refresh([], [keyed("fsq:a"), keyed("fsq:a", [4, 4])]);
 
   assertEquals(features.length, 1);
   assertEquals((features[0] as KeyedPoint).geometry.coordinates, [4, 4]);
 });
 
-Deno.test("points are refreshed across every input collection", () => {
+test("points are refreshed across every input collection", () => {
   const { features, staleRemoved } = refreshKeyedPoints({
     collections: [
       collection([point("fsq:a"), square("west")]),
@@ -101,6 +104,9 @@ Deno.test("points are refreshed across every input collection", () => {
     points: [keyed("fsq:b")],
   });
 
-  assertEquals(features.map(({ id }) => id), ["west", "east", "fsq:b"]);
+  assertEquals(
+    features.map(({ id }) => id),
+    ["west", "east", "fsq:b"],
+  );
   assertEquals(staleRemoved, 1);
 });

@@ -1,4 +1,4 @@
-import { retry, RetryError } from "@std/async/retry";
+import { retry, RetryError } from "@hometool/misc/retry";
 import type { MultiPolygon, Polygon } from "geojson";
 import { z } from "zod";
 import { valueOption } from "@hometool/misc/options";
@@ -34,9 +34,10 @@ export function partName(name: string, index: number, total: number): string {
   return total === 1 ? name : `${name}${PART_SEPARATOR}${index + 1}`;
 }
 
-export function splitPartName(
-  wireName: string,
-): { name: string; part: number | null } {
+export function splitPartName(wireName: string): {
+  name: string;
+  part: number | null;
+} {
   const separator = wireName.lastIndexOf(PART_SEPARATOR);
   if (separator > 0) {
     const suffix = wireName.slice(separator + 1);
@@ -60,12 +61,10 @@ export function perimeterNameSchema(flag: string) {
     .string()
     .min(1, { error: `option --${flag} must not be empty` })
     .refine((name) => !name.includes(PART_SEPARATOR), {
-      error:
-        `option --${flag} must not contain "${PART_SEPARATOR}" (reserved for perimeter parts)`,
+      error: `option --${flag} must not contain "${PART_SEPARATOR}" (reserved for perimeter parts)`,
     })
     .refine((name) => !/^\d+$/.test(name), {
-      error:
-        `option --${flag} must not be purely numeric (saved-perimeter:<digits> means an id)`,
+      error: `option --${flag} must not be purely numeric (saved-perimeter:<digits> means an id)`,
     });
 }
 
@@ -141,11 +140,9 @@ export async function createSavedPerimeter(
   const partIds: number[] = [];
   for (const [index, polyline] of polylines.entries()) {
     partIds.push(
-      await createDrawnArea(
-        client,
-        partName(name, index, polylines.length),
-        [polyline],
-      ),
+      await createDrawnArea(client, partName(name, index, polylines.length), [
+        polyline,
+      ]),
     );
   }
   return partIds;
@@ -216,11 +213,12 @@ export function describeReadBack(
   const strayPartIds = seen.partIds.filter((id) => !expected.has(id));
   return {
     name: seen.name,
-    visibility: missingPartIds.length > 0
-      ? "partial"
-      : strayPartIds.length > 0
-      ? "stray-parts"
-      : "visible",
+    visibility:
+      missingPartIds.length > 0
+        ? "partial"
+        : strayPartIds.length > 0
+          ? "stray-parts"
+          : "visible",
     expectedPartIds: [...expectedPartIds],
     partIds: seen.partIds,
     missingPartIds,
@@ -239,18 +237,20 @@ export function readBackNote(
   if (visibility === "visible") {
     return undefined;
   }
-  const strays = strayPartIds.length === 0
-    ? ""
-    : ` alongside ${strayPartIds.length} part(s) this write did not create (ids ${
-      strayPartIds.join(", ")
-    })`;
-  const seen = visibility === "not-yet-visible"
-    ? "is not in the saved-areas listing yet"
-    : visibility === "partial"
-    ? `is showing ${
-      expectedPartIds.length - missingPartIds.length
-    } of the ${expectedPartIds.length} written parts${strays}`
-    : `is showing${strays.replace(" alongside", "")}`;
+  const strays =
+    strayPartIds.length === 0
+      ? ""
+      : ` alongside ${strayPartIds.length} part(s) this write did not create (ids ${strayPartIds.join(
+          ", ",
+        )})`;
+  const seen =
+    visibility === "not-yet-visible"
+      ? "is not in the saved-areas listing yet"
+      : visibility === "partial"
+        ? `is showing ${
+            expectedPartIds.length - missingPartIds.length
+          } of the ${expectedPartIds.length} written parts${strays}`
+        : `is showing${strays.replace(" alongside", "")}`;
   return `note: "${name}" ${seen}; Rightmove serves that listing stale for up to a minute after a write — run perimeter-list in a moment, and delete any stray parts it still shows\n`;
 }
 
@@ -269,25 +269,28 @@ export async function readBackSavedPerimeter(
 ): Promise<SavedPerimeterReadBack> {
   let latest = describeReadBack(name, expectedPartIds, undefined);
   try {
-    return await retry(async () => {
-      latest = describeReadBack(
-        name,
-        expectedPartIds,
-        findSavedPerimeter(await listSavedPerimeters(client), name),
-      );
-      if (latest.visibility !== "visible") {
-        throw new PerimeterNotWholeYet();
-      }
-      return latest;
-    }, {
-      maxAttempts: timing.maxAttempts ?? 5,
-      minTimeout: timing.minTimeout ?? 1500,
-      multiplier: 2,
-      jitter: 0,
-      signal: client.signal,
-      // An expired cookie must not cost 22s of retries before surfacing.
-      isRetriable: (error) => error instanceof PerimeterNotWholeYet,
-    });
+    return await retry(
+      async () => {
+        latest = describeReadBack(
+          name,
+          expectedPartIds,
+          findSavedPerimeter(await listSavedPerimeters(client), name),
+        );
+        if (latest.visibility !== "visible") {
+          throw new PerimeterNotWholeYet();
+        }
+        return latest;
+      },
+      {
+        maxAttempts: timing.maxAttempts ?? 5,
+        minTimeout: timing.minTimeout ?? 1500,
+        multiplier: 2,
+        jitter: 0,
+        signal: client.signal,
+        // An expired cookie must not cost 22s of retries before surfacing.
+        isRetriable: (error) => error instanceof PerimeterNotWholeYet,
+      },
+    );
   } catch (error) {
     if (error instanceof RetryError) {
       return latest;

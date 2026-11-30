@@ -1,3 +1,4 @@
+import { realpath } from "node:fs/promises";
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import booleanWithin from "@turf/boolean-within";
 import union from "@turf/union";
@@ -27,9 +28,11 @@ import {
   selectableKind,
 } from "../lib/features.ts";
 
-const inputOption = stringOption("input").pipe(z.string({
-  error: "missing required option --input",
-}));
+const inputOption = stringOption("input").pipe(
+  z.string({
+    error: "missing required option --input",
+  }),
+);
 
 const regionsOption = requiredRegionOption("region", "r");
 
@@ -71,64 +74,77 @@ function describeSelector({ kind, type }: IncludeSelector): string {
 }
 
 const includesOption = repeatableOption("include").pipe(
-  z.array(includeSelector).min(1, {
-    error: "expected at least one --include (-i) option",
-  }).superRefine((selectors, ctx) => {
-    const seen = new Set<string>();
-    selectors.forEach((selector, index) => {
-      const key = selectorKey(selector);
-      if (seen.has(key)) {
-        ctx.addIssue({
-          code: "custom",
-          path: [index],
-          message: `include selector ${describeSelector(selector)} is repeated`,
-        });
-      }
-      seen.add(key);
-    });
-  }),
+  z
+    .array(includeSelector)
+    .min(1, {
+      error: "expected at least one --include (-i) option",
+    })
+    .superRefine((selectors, ctx) => {
+      const seen = new Set<string>();
+      selectors.forEach((selector, index) => {
+        const key = selectorKey(selector);
+        if (seen.has(key)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [index],
+            message: `include selector ${describeSelector(selector)} is repeated`,
+          });
+        }
+        seen.add(key);
+      });
+    }),
 );
 
-const argsSchema = z.object({
-  options: z.strictObject({
-    input: inputOption,
-    region: regionsOption,
-    include: includesOption,
-  }),
-  positionals: z.tuple([z.string()], {
-    error: "expected exactly one <output-file> argument",
-  }),
-}).transform(({ options, positionals }) => ({
-  input: options.input,
-  regions: options.region,
-  includes: options.include,
-  outputFile: positionals[0],
-}));
+const argsSchema = z
+  .object({
+    options: z.strictObject({
+      input: inputOption,
+      region: regionsOption,
+      include: includesOption,
+    }),
+    positionals: z.tuple([z.string()], {
+      error: "expected exactly one <output-file> argument",
+    }),
+  })
+  .transform(({ options, positionals }) => ({
+    input: options.input,
+    regions: options.region,
+    includes: options.include,
+    outputFile: positionals[0],
+  }));
 
 function matchesSelector(
   feature: SelectableFeature,
   selectors: ReadonlySet<string>,
 ): boolean {
   const kind = selectableKind(feature);
-  return kind !== undefined && selectors.has(selectorKey({
-    kind,
-    type: readFeatureType(feature),
-  }));
+  return (
+    kind !== undefined &&
+    selectors.has(
+      selectorKey({
+        kind,
+        type: readFeatureType(feature),
+      }),
+    )
+  );
 }
 
 function pointIsInside(
   feature: PointFeature,
   boundary: Feature<Polygon | MultiPolygon>,
 ): boolean {
-  const points = feature.geometry.type === "Point"
-    ? [feature.geometry.coordinates]
-    : feature.geometry.coordinates;
+  const points =
+    feature.geometry.type === "Point"
+      ? [feature.geometry.coordinates]
+      : feature.geometry.coordinates;
   // A MultiPoint is one feature and is never split. An empty one is within
   // no area, despite Array.every's vacuous answer.
-  return points.length > 0 &&
+  return (
+    points.length > 0 &&
     points.every((point) =>
-      booleanPointInPolygon(point, boundary, { ignoreBoundary: false })
-    );
+      booleanPointInPolygon(point, boundary, { ignoreBoundary: false }),
+    )
+  );
 }
 
 function isInside(
@@ -152,27 +168,33 @@ function candidateTypes(
   );
   return types.size === 0
     ? "none"
-    : [...types].sort().map((type) => JSON.stringify(type)).join(", ");
+    : [...types]
+        .sort()
+        .map((type) => JSON.stringify(type))
+        .join(", ");
 }
 
 function requireKnownSelectors(
   features: readonly SelectableFeature[],
   includes: readonly IncludeSelector[],
 ): void {
-  const present = new Set(features.map((feature) => {
-    const kind = selectableKind(feature);
-    if (kind === undefined) throw new Error("expected a selectable feature");
-    return selectorKey({ kind, type: readFeatureType(feature) });
-  }));
+  const present = new Set(
+    features.map((feature) => {
+      const kind = selectableKind(feature);
+      if (kind === undefined) throw new Error("expected a selectable feature");
+      return selectorKey({ kind, type: readFeatureType(feature) });
+    }),
+  );
   for (const selector of includes) {
     if (!present.has(selectorKey(selector))) {
       throw new CliError(
-        `unknown include selector ${
-          JSON.stringify(describeSelector(selector))
-        } ` +
-          `(candidate ${selector.kind} types: ${
-            candidateTypes(features, selector.kind)
-          })`,
+        `unknown include selector ${JSON.stringify(
+          describeSelector(selector),
+        )} ` +
+          `(candidate ${selector.kind} types: ${candidateTypes(
+            features,
+            selector.kind,
+          )})`,
         { exitCode: EXIT_USAGE },
       );
     }
@@ -230,33 +252,35 @@ ${exitCodesHelp}`,
       readFeatureCollection(args.input, signal),
       resolveRegionInputs(args.regions, signal),
     ]);
-    const selectable = subject.features.filter((feature) =>
-      isPointFeature(feature) || isRegionFeature(feature)
+    const selectable = subject.features.filter(
+      (feature) => isPointFeature(feature) || isRegionFeature(feature),
     );
     requireKnownSelectors(selectable, args.includes);
 
-    const combinedBoundary = regionInputs.regions.length === 1
-      ? regionInputs.regions[0]
-      : union({
-        type: "FeatureCollection",
-        features: regionInputs.regions,
-      });
+    const combinedBoundary =
+      regionInputs.regions.length === 1
+        ? regionInputs.regions[0]
+        : union({
+            type: "FeatureCollection",
+            features: regionInputs.regions,
+          });
     if (combinedBoundary === null) {
       throw new CliError("the selected regions produced no combined area");
     }
     const selected = new Set(args.includes.map(selectorKey));
-    const kept = selectable.filter((feature) =>
-      matchesSelector(feature, selected) &&
-      isInside(feature, combinedBoundary)
+    const kept = selectable.filter(
+      (feature) =>
+        matchesSelector(feature, selected) &&
+        isInside(feature, combinedBoundary),
     );
 
     const [subjectPath, ...regionPaths] = await Promise.all(
       [args.input, ...args.regions.map(({ path }) => path)].map((path) =>
-        Deno.realPath(path).catch(() => path)
+        realpath(path).catch(() => path),
       ),
     );
-    const regionCollections = regionInputs.files.map(({ collection }) =>
-      collection
+    const regionCollections = regionInputs.files.map(
+      ({ collection }) => collection,
     );
     const sources = collectSourceMetadata(
       regionPaths.includes(subjectPath)

@@ -1,0 +1,12 @@
+{
+  "name": "@hometool/traveltime-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "zod": "4.4.3"
+  }
+}

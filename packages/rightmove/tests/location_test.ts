@@ -1,4 +1,5 @@
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals } from "../../../tests/assert.ts";
 import {
   circlePolyline,
   type LocationSpecifier,
@@ -21,7 +22,7 @@ function reason(specifier: string): string {
   return parsed.error.issues[0]?.message ?? "";
 }
 
-Deno.test("the location schema understands every documented form", () => {
+test("the location schema understands every documented form", () => {
   assertEquals(parseLocation("region:274"), {
     kind: "typed",
     type: "REGION",
@@ -51,7 +52,7 @@ Deno.test("the location schema understands every documented form", () => {
   });
 });
 
-Deno.test("the location schema names what is wrong with a bad value", () => {
+test("the location schema names what is wrong with a bad value", () => {
   assertEquals(
     reason("cambridge"),
     'location "cambridge" is not a <form>:<value> specifier or raw TYPE^ID identifier',
@@ -74,14 +75,14 @@ Deno.test("the location schema names what is wrong with a bad value", () => {
   );
 });
 
-Deno.test("radius applies to typed locations but not perimeters", () => {
+test("radius applies to typed locations but not perimeters", () => {
   assertEquals(radiusAppliesTo(parseLocation("region:274")), true);
   assertEquals(radiusAppliesTo(parseLocation("REGION^274")), true);
   assertEquals(radiusAppliesTo(parseLocation("saved-perimeter:1")), false);
   assertEquals(radiusAppliesTo(parseLocation("point:0,52")), false);
 });
 
-Deno.test("typed, raw and saved-id specifiers resolve without auth", async () => {
+test("typed, raw and saved-id specifiers resolve without auth", async () => {
   const client = mockClient(() => new Response("{}"));
   assertEquals(
     await resolveLocationIdentifiers(
@@ -101,11 +102,10 @@ Deno.test("typed, raw and saved-id specifiers resolve without auth", async () =>
   );
 });
 
-Deno.test("saved-perimeter names resolve to one identifier per part", async () => {
-  const client = mockClient(
-    () => new Response(fixture("drawn_areas.json")),
-    { cookie: "sso2=t" },
-  );
+test("saved-perimeter names resolve to one identifier per part", async () => {
+  const client = mockClient(() => new Response(fixture("drawn_areas.json")), {
+    cookie: "sso2=t",
+  });
   assertEquals(
     await resolveLocationIdentifiers(
       parseLocation("saved-perimeter:lakes"),
@@ -116,7 +116,7 @@ Deno.test("saved-perimeter names resolve to one identifier per part", async () =
   );
 });
 
-Deno.test("point resolves to a circle of the requested radius", async () => {
+test("point resolves to a circle of the requested radius", async () => {
   const client = mockClient(() => new Response("{}"));
   const [identifier] = await resolveLocationIdentifiers(
     parseLocation("point:0.1218,52.2053"),
@@ -135,7 +135,7 @@ Deno.test("point resolves to a circle of the requested radius", async () => {
   assertEquals(Math.abs(52.2053 - minLatitude - 3 / 69) < 0.001, true);
 });
 
-Deno.test("circlePolyline produces a closed ring around the centre", () => {
+test("circlePolyline produces a closed ring around the centre", () => {
   const ring = decodePolyline(circlePolyline(-0.1276, 51.5072, 1));
   const longitudes = ring.map(([, longitude]) => longitude);
   assertEquals(Math.min(...longitudes) < -0.1276, true);

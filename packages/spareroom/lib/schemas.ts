@@ -63,10 +63,14 @@ const searchLocationSchema = z.looseObject({
   longitude: numericString.optional(),
   latitude_delta: numericString.optional(),
   longitude_delta: numericString.optional(),
-  gs_ids: z.array(z.looseObject({
-    gs_id: numericString.optional(),
-    gs_name: z.string().min(1),
-  })).default([]),
+  gs_ids: z
+    .array(
+      z.looseObject({
+        gs_id: numericString.optional(),
+        gs_name: z.string().min(1),
+      }),
+    )
+    .default([]),
 });
 
 export const searchResponseSchema = z.looseObject({

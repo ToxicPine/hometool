@@ -6,7 +6,7 @@ Search SpareRoom and manage saved searches, shortlists, threads, and messages.
 
 ```sh
 export SPAREROOM_SESSION_KEY=... SPAREROOM_SESSION_ID=...
-deno run --allow-env --allow-net --allow-read --allow-write packages/spareroom/main.ts <command> [options] [arguments]
+bun run packages/spareroom/main.ts <command> [options] [arguments]
 ```
 
 Run with `--help` to list commands, or `<command> --help` for command usage.

@@ -1,0 +1,19 @@
+{
+  "name": "@hometool/crystalroof-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./main.ts",
+  "scripts": {
+    "codegen": "bun --bun orval --config ../../clients/crystalroof/orval.config.ts && bun ../../clients/crystalroof/patch_orval_client.ts ../../clients/crystalroof/generated/client.ts"
+  },
+  "devDependencies": {
+    "orval": "8.27.0"
+  },
+  "dependencies": {
+    "@hometool/cli": "workspace:*",
+    "@hometool/crystalroof-api-client": "workspace:*",
+    "@hometool/misc": "workspace:*",
+    "zod": "4.4.3"
+  }
+}

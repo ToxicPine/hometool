@@ -54,9 +54,10 @@ const mutateArgsSchema = z
 
 function shortlistMutation(operation: "add" | "remove") {
   return {
-    description: operation === "add"
-      ? "Save an ad to your SpareRoom shortlist"
-      : "Remove an ad from your SpareRoom shortlist",
+    description:
+      operation === "add"
+        ? "Save an ad to your SpareRoom shortlist"
+        : "Remove an ad from your SpareRoom shortlist",
     options: { type: adTypeOptionDescriptor },
     help: `Arguments:
   <advert-id>              The ad's numeric id (advert_id in search output)
@@ -66,11 +67,13 @@ ${envHelp}
 ${exitCodesHelp}`,
     argsSchema: mutateArgsSchema,
     envSchema,
-    async run(
-      { args, env, signal }: Parameters<
-        CommandDescriptor<typeof mutateArgsSchema, typeof envSchema>["run"]
-      >[0],
-    ) {
+    async run({
+      args,
+      env,
+      signal,
+    }: Parameters<
+      CommandDescriptor<typeof mutateArgsSchema, typeof envSchema>["run"]
+    >[0]) {
       const client = clientFromEnv(env, signal);
       await mutateShortlist(client, operation, args.advertId, args.adType);
       return 0;

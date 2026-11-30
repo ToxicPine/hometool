@@ -27,9 +27,11 @@ import {
 
 const DEFAULT_PAGE_SIZE = 25;
 
-const whereOption = stringOption("where").pipe(z.string({
-  error: "expected a --where location (lookup finds the exact names)",
-}));
+const whereOption = stringOption("where").pipe(
+  z.string({
+    error: "expected a --where location (lookup finds the exact names)",
+  }),
+);
 
 const argsSchema = z
   .object({
@@ -71,9 +73,9 @@ export const search = {
     },
     "miles-from-max": {
       value: "<miles>",
-      description: `Widen the search this many miles: ${
-        milesFromMaxChoices.join(", ")
-      }`,
+      description: `Widen the search this many miles: ${milesFromMaxChoices.join(
+        ", ",
+      )}`,
     },
     ...filterOptionDescriptors,
     page: { value: "<n>", description: "1-based results page (default: 1)" },

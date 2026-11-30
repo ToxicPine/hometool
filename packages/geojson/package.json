@@ -1,0 +1,13 @@
+{
+  "name": "@hometool/geojson",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./mod.ts",
+  "dependencies": {
+    "@hometool/cli": "workspace:*",
+    "@hometool/misc": "workspace:*",
+    "zod": "4.4.3",
+    "zod-geojson": "1.7.1"
+  }
+}

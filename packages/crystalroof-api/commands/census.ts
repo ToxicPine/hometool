@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import * as client from "@crystalroof-api-client/generated/client.ts";
-import type { CrystalRoofRequestOptions } from "@crystalroof-api-client/fetch.ts";
+import * as client from "@hometool/crystalroof-api-client/generated/client.ts";
+import type { CrystalRoofRequestOptions } from "@hometool/crystalroof-api-client/fetch.ts";
 import {
   type ApiResponse,
   callAndEmit,
@@ -95,8 +95,7 @@ export const censusDatasets = {
   "households-by-deprivation-dimensions": dataset(
     "demographics-and-migration",
     FROM_OA,
-    client
-      .demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1Get,
+    client.demographicsAndMigrationHouseholdsByDeprivationDimensionsByPostcodeV1Get,
   ),
   "legal-partnership-status": dataset(
     "demographics-and-migration",
@@ -126,8 +125,7 @@ export const censusDatasets = {
   "number-of-non-uk-short-term-residents-by-sex": dataset(
     "demographics-and-migration",
     FROM_OA,
-    client
-      .demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1Get,
+    client.demographicsAndMigrationNumberOfNonUkShortTermResidentsBySexPostcodeV1Get,
   ),
   "passports-held-detailed": dataset(
     "demographics-and-migration",
@@ -154,7 +152,7 @@ export const censusDatasets = {
     FROM_LAD,
     client.demographicsAndMigrationSexBySingleYearOfAgePostcodeV1Get,
   ),
-  "sex": dataset(
+  sex: dataset(
     "demographics-and-migration",
     FROM_OA,
     client.demographicsAndMigrationSexPostcodeV1Get,
@@ -209,8 +207,7 @@ export const censusDatasets = {
   "multiple-main-languages-in-household": dataset(
     "ethnicity-language-and-religion",
     FROM_OA,
-    client
-      .ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1Get,
+    client.ethnicityLanguageAndReligionMultipleMainLanguagesInHouseholdPostcodeV1Get,
   ),
   "national-identity-detailed": dataset(
     "ethnicity-language-and-religion",
@@ -232,17 +229,13 @@ export const censusDatasets = {
     FROM_MSOA,
     client.ethnicityLanguageAndReligionReligionDetailedPostcodeV1Get,
   ),
-  "religion": dataset(
+  religion: dataset(
     "ethnicity-language-and-religion",
     FROM_OA,
     client.ethnicityLanguageAndReligionReligionByPostcodeV1Get,
   ),
   // health
-  "disability": dataset(
-    "health",
-    FROM_OA,
-    client.healthDisabilityPostcodeV1Get,
-  ),
+  disability: dataset("health", FROM_OA, client.healthDisabilityPostcodeV1Get),
   "general-health": dataset(
     "health",
     FROM_OA,
@@ -314,13 +307,12 @@ export const censusDatasets = {
     FROM_OA,
     client.housingSecondAddressIndicatorPostcodeV1Get,
   ),
-  "tenure": dataset("housing", FROM_OA, client.housingTenurePostcodeV1Get),
+  tenure: dataset("housing", FROM_OA, client.housingTenurePostcodeV1Get),
   // sexual-orientation-and-gender-identity
   "gender-identity-detailed": dataset(
     "sexual-orientation-and-gender-identity",
     FROM_LAD,
-    client
-      .sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1Get,
+    client.sexualOrientationAndGenderIdentityGenderIdentityDetailedPostcodeV1Get,
   ),
   "gender-identity": dataset(
     "sexual-orientation-and-gender-identity",
@@ -330,8 +322,7 @@ export const censusDatasets = {
   "sexual-orientation-detailed": dataset(
     "sexual-orientation-and-gender-identity",
     FROM_LAD,
-    client
-      .sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1Get,
+    client.sexualOrientationAndGenderIdentitySexualOrientationDetailedPostcodeV1Get,
   ),
   "sexual-orientation": dataset(
     "sexual-orientation-and-gender-identity",
@@ -359,7 +350,7 @@ export const censusDatasets = {
     FROM_OA,
     client.workAndTravelHoursWorkedPostcodeV1Get,
   ),
-  "industry": dataset(
+  industry: dataset(
     "work-and-travel",
     FROM_MSOA,
     client.workAndTravelIndustryPostcodeV1Get,
@@ -379,7 +370,7 @@ export const censusDatasets = {
     FROM_MSOA,
     client.workAndTravelOccupationMinorGroupsPostcodeV1Get,
   ),
-  "occupation": dataset(
+  occupation: dataset(
     "work-and-travel",
     FROM_OA,
     client.workAndTravelOccupationPostcodeV1Get,
@@ -408,13 +399,16 @@ function datasetCatalogue(): string {
 const argsSchema = z
   .object({
     options: z.strictObject({ "area-type": stringOption("area-type") }),
-    positionals: z.tuple([
-      z.enum(datasetNames, {
-        error: (issue) =>
-          `unknown dataset "${issue.input}"; run 'crystalroof-api census --help' for the catalogue`,
-      }),
-      locationSchema,
-    ], { error: "expected exactly two arguments: <dataset> <location>" }),
+    positionals: z.tuple(
+      [
+        z.enum(datasetNames, {
+          error: (issue) =>
+            `unknown dataset "${issue.input}"; run 'crystalroof-api census --help' for the catalogue`,
+        }),
+        locationSchema,
+      ],
+      { error: "expected exactly two arguments: <dataset> <location>" },
+    ),
   })
   .transform(({ options, positionals }, ctx) => {
     const [dataset, location] = positionals;
@@ -424,9 +418,9 @@ const argsSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["options", "area-type"],
-        message: `dataset ${dataset} accepts --area-type values ${
-          areaTypes.join(", ")
-        } (default: ${areaTypes[0]})`,
+        message: `dataset ${dataset} accepts --area-type values ${areaTypes.join(
+          ", ",
+        )} (default: ${areaTypes[0]})`,
       });
       return z.NEVER;
     }
@@ -436,8 +430,7 @@ const argsSchema = z
 let helpText: string | undefined;
 
 export const censusCommand = {
-  description:
-    `Census 2021 statistics for the area around a location (${datasetNames.length} datasets)`,
+  description: `Census 2021 statistics for the area around a location (${datasetNames.length} datasets)`,
   options: {
     "area-type": {
       aliases: ["a"],
@@ -449,7 +442,7 @@ export const censusCommand = {
   // Rendering the whole catalogue is work for `census --help` alone, not for
   // every run of every command in the package.
   get help(): string {
-    return helpText ??= `Arguments:
+    return (helpText ??= `Arguments:
   <dataset>   Dataset name from the catalogue below
   <location>  UK postcode ("W6 0WW" or w60ww), coordinates as <lat>,<long>
               (51.496105,-0.242921), or a UPRN such as uprn34134534
@@ -465,15 +458,14 @@ layer Super Output Area), lad (Local Authority District), region, country.
 
 ${environmentHelp}
 
-${exitCodesHelp}`;
+${exitCodesHelp}`);
   },
   argsSchema,
   envSchema,
   async run(context) {
     const { dataset, location, areaType } = context.args;
-    return await callAndEmit(
-      context,
-      (options) => censusDatasets[dataset].invoke(location, areaType, options),
+    return await callAndEmit(context, (options) =>
+      censusDatasets[dataset].invoke(location, areaType, options),
     );
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

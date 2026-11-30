@@ -1,7 +1,13 @@
-import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
+import { test } from "bun:test";
+import {
+  assert,
+  assertEquals,
+  assertRejects,
+  assertThrows,
+} from "../../../tests/assert.ts";
 import type { CommandContext } from "@hometool/cli/command";
 import { CliError, EXIT_USAGE } from "@hometool/cli/error";
-import { H3Body } from "@traveltime-client/generated/schemas/h3Body.zod.ts";
+import { H3Body } from "@hometool/traveltime-client/generated/schemas/h3Body.zod.ts";
 import { envSchema, type TravelTimeEnv } from "../lib/env.ts";
 import { apiFetch, validateRequest } from "../lib/http.ts";
 import {
@@ -38,9 +44,10 @@ function serve(
   basePath = "",
 ): MockServer {
   const requests: RecordedRequest[] = [];
-  const server = Deno.serve(
-    { hostname: "127.0.0.1", port: 0, onListen: () => {} },
-    async (request) => {
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: async (request) => {
       const url = new URL(request.url);
       const text = await request.text();
       const recorded: RecordedRequest = {
@@ -53,16 +60,22 @@ function serve(
       requests.push(recorded);
       return handler(recorded);
     },
-  );
+  });
   const env = envSchema.parse({
     TRAVELTIME_APP_ID: "test-app-id",
     TRAVELTIME_API_KEY: "test-api-key",
-    TRAVELTIME_API_URL: `http://127.0.0.1:${server.addr.port}${basePath}`,
+    TRAVELTIME_API_URL: `http://127.0.0.1:${server.port}${basePath}`,
   });
-  return { env, requests, shutdown: () => server.shutdown() };
+  return {
+    env,
+    requests,
+    shutdown: async () => {
+      await server.stop(true);
+    },
+  };
 }
 
-Deno.test("apiFetch preserves a custom API base path", async () => {
+test("apiFetch preserves a custom API base path", async () => {
   const server = serve(() => Response.json({}), "/proxy");
   try {
     const response = await apiFetch(
@@ -76,14 +89,15 @@ Deno.test("apiFetch preserves a custom API base path", async () => {
   }
 });
 
-Deno.test("apiFetch refuses to send credentials to another origin", async () => {
+test("apiFetch refuses to send credentials to another origin", async () => {
   const server = serve(() => Response.json({}));
   try {
     await assertRejects(
       async () => {
-        await apiFetch(server.env, new AbortController().signal)(
-          "https://example.com/v4/status",
-        );
+        await apiFetch(
+          server.env,
+          new AbortController().signal,
+        )("https://example.com/v4/status");
       },
       Error,
       "refusing to send TravelTime credentials",
@@ -119,11 +133,11 @@ function makeContext<Args>(
 
 const timeMapCollection = { type: "FeatureCollection", features: [] };
 
-Deno.test("time-map posts a built search and asks for GeoJSON", async () => {
+test("time-map posts a built search and asks for GeoJSON", async () => {
   const server = serve(() =>
     Response.json(timeMapCollection, {
       headers: { "content-type": "application/geo+json" },
-    })
+    }),
   );
   try {
     const args = timeMapCommand.argsSchema.parse({
@@ -145,14 +159,15 @@ Deno.test("time-map posts a built search and asks for GeoJSON", async () => {
     assertEquals(request.headers.get("x-application-id"), "test-app-id");
     assertEquals(request.headers.get("x-api-key"), "test-api-key");
     assertEquals(request.body, {
-      departure_searches: [{
-        id:
-          "time-map:departure:51.507,-0.128:walking:1800:2026-09-01T08:30:00Z",
-        coords: { lat: 51.507, lng: -0.128 },
-        transportation: { type: "walking" },
-        travel_time: 1800,
-        departure_time: "2026-09-01T08:30:00Z",
-      }],
+      departure_searches: [
+        {
+          id: "time-map:departure:51.507,-0.128:walking:1800:2026-09-01T08:30:00Z",
+          coords: { lat: 51.507, lng: -0.128 },
+          transportation: { type: "walking" },
+          travel_time: 1800,
+          departure_time: "2026-09-01T08:30:00Z",
+        },
+      ],
     });
     assertEquals(JSON.parse(context.stdoutText()), timeMapCollection);
   } finally {
@@ -160,11 +175,11 @@ Deno.test("time-map posts a built search and asks for GeoJSON", async () => {
   }
 });
 
-Deno.test("time-map supports an arrival search with an extended mode", async () => {
+test("time-map supports an arrival search with an extended mode", async () => {
   const server = serve(() =>
     Response.json(timeMapCollection, {
       headers: { "content-type": "application/geo+json" },
-    })
+    }),
   );
   try {
     const args = timeMapCommand.argsSchema.parse({
@@ -184,13 +199,15 @@ Deno.test("time-map supports an arrival search with an extended mode", async () 
     assertEquals(request.headers.get("accept"), "application/geo+json");
     assertEquals(request.headers.get("x-application-id"), "test-app-id");
     assertEquals(request.body, {
-      arrival_searches: [{
-        id: "time-map:arrival:51.507,-0.128:bus:2700:2026-09-01T09:00:00Z",
-        coords: { lat: 51.507, lng: -0.128 },
-        transportation: { type: "bus" },
-        travel_time: 2700,
-        arrival_time: "2026-09-01T09:00:00Z",
-      }],
+      arrival_searches: [
+        {
+          id: "time-map:arrival:51.507,-0.128:bus:2700:2026-09-01T09:00:00Z",
+          coords: { lat: 51.507, lng: -0.128 },
+          transportation: { type: "bus" },
+          travel_time: 2700,
+          arrival_time: "2026-09-01T09:00:00Z",
+        },
+      ],
     });
     assertEquals(JSON.parse(context.stdoutText()), timeMapCollection);
   } finally {
@@ -198,13 +215,17 @@ Deno.test("time-map supports an arrival search with an extended mode", async () 
   }
 });
 
-Deno.test("time-filter serializes the GET matrix query and preserves property arrays", async () => {
+test("time-filter serializes the GET matrix query and preserves property arrays", async () => {
   const result = {
-    results: [{
-      search_id: "search",
-      locations: [{ id: "51.525_-0.088", properties: [{ travel_time: 1450 }] }],
-      unreachable: ["51.503_-0.113"],
-    }],
+    results: [
+      {
+        search_id: "search",
+        locations: [
+          { id: "51.525_-0.088", properties: [{ travel_time: 1450 }] },
+        ],
+        unreachable: ["51.503_-0.113"],
+      },
+    ],
   };
   const server = serve(() => Response.json(result));
   try {
@@ -236,7 +257,7 @@ Deno.test("time-filter serializes the GET matrix query and preserves property ar
   }
 });
 
-Deno.test("supported-locations posts built locations and validates the response", async () => {
+test("supported-locations posts built locations and validates the response", async () => {
   const result = {
     locations: [{ id: "51.507,-0.128", map_name: "gb" }],
     unsupported_locations: ["0,0"],
@@ -263,7 +284,7 @@ Deno.test("supported-locations posts built locations and validates the response"
   }
 });
 
-Deno.test("supported-locations surfaces a response that fails validation", async () => {
+test("supported-locations surfaces a response that fails validation", async () => {
   const server = serve(() => Response.json({ bogus: true }));
   try {
     const args = supportedLocationsCommand.argsSchema.parse({
@@ -281,14 +302,17 @@ Deno.test("supported-locations surfaces a response that fails validation", async
   }
 });
 
-Deno.test("API failures are reported with status and description", async () => {
+test("API failures are reported with status and description", async () => {
   const server = serve(() =>
-    Response.json({
-      error_code: 2,
-      description: "The application id or key is invalid",
-      documentation_link:
-        "https://docs.traveltime.com/api/overview/error-codes",
-    }, { status: 401 })
+    Response.json(
+      {
+        error_code: 2,
+        description: "The application id or key is invalid",
+        documentation_link:
+          "https://docs.traveltime.com/api/overview/error-codes",
+      },
+      { status: 401 },
+    ),
   );
   try {
     const args = routesCommand.argsSchema.parse({
@@ -315,12 +339,13 @@ Deno.test("API failures are reported with status and description", async () => {
   }
 });
 
-Deno.test("a non-JSON error body still reports the HTTP status", async () => {
-  const server = serve(() =>
-    new Response("<html>Bad Gateway</html>", {
-      status: 502,
-      headers: { "content-type": "text/html" },
-    })
+test("a non-JSON error body still reports the HTTP status", async () => {
+  const server = serve(
+    () =>
+      new Response("<html>Bad Gateway</html>", {
+        status: 502,
+        headers: { "content-type": "text/html" },
+      }),
   );
   try {
     const args = routesCommand.argsSchema.parse({
@@ -343,14 +368,13 @@ Deno.test("a non-JSON error body still reports the HTTP status", async () => {
   }
 });
 
-Deno.test("requests are cancelled when the command signal aborts", async () => {
+test("requests are cancelled when the command signal aborts", async () => {
   const gate = Promise.withResolvers<void>();
   const server = serve(() => {
     gate.resolve();
-    return new Response(
-      new ReadableStream<Uint8Array>({ start() {} }),
-      { headers: { "content-type": "application/json" } },
-    );
+    return new Response(new ReadableStream<Uint8Array>({ start() {} }), {
+      headers: { "content-type": "application/json" },
+    });
   });
   try {
     const args = timeMapCommand.argsSchema.parse({
@@ -379,7 +403,7 @@ const h3Cells = {
   results: [{ search_id: "h3", cells: [{ id: "87283472bffffff" }] }],
 };
 
-Deno.test("h3 posts a live departure search at the given clock time", async () => {
+test("h3 posts a live departure search at the given clock time", async () => {
   const server = serve(() => Response.json(h3Cells));
   try {
     const args = h3Command.argsSchema.parse({
@@ -400,13 +424,15 @@ Deno.test("h3 posts a live departure search at the given clock time", async () =
     assertEquals(request.body, {
       resolution: "8",
       properties: ["mean", "max"],
-      departure_searches: [{
-        id: "h3",
-        coords: { lat: 51.507, lng: -0.128 },
-        transportation: { type: "public_transport" },
-        travel_time: 1800,
-        departure_time: "2026-09-01T08:30:00Z",
-      }],
+      departure_searches: [
+        {
+          id: "h3",
+          coords: { lat: 51.507, lng: -0.128 },
+          transportation: { type: "public_transport" },
+          travel_time: 1800,
+          departure_time: "2026-09-01T08:30:00Z",
+        },
+      ],
     });
     assertEquals(JSON.parse(context.stdoutText()), h3Cells);
   } finally {
@@ -414,9 +440,9 @@ Deno.test("h3 posts a live departure search at the given clock time", async () =
   }
 });
 
-Deno.test("geohash posts a live arrival search from a cell centroid", async () => {
+test("geohash posts a live arrival search from a cell centroid", async () => {
   const server = serve(() =>
-    Response.json({ results: [{ search_id: "geohash", cells: [] }] })
+    Response.json({ results: [{ search_id: "geohash", cells: [] }] }),
   );
   try {
     const args = geohashCommand.argsSchema.parse({
@@ -436,20 +462,22 @@ Deno.test("geohash posts a live arrival search from a cell centroid", async () =
       resolution: "5",
       // No --property: the API is asked for the mean travel time only.
       properties: ["mean"],
-      arrival_searches: [{
-        id: "geohash",
-        coords: { geohash_centroid: "gcpvj0" },
-        transportation: { type: "driving" },
-        travel_time: 2700,
-        arrival_time: "2026-09-01T09:00:00Z",
-      }],
+      arrival_searches: [
+        {
+          id: "geohash",
+          coords: { geohash_centroid: "gcpvj0" },
+          transportation: { type: "driving" },
+          travel_time: 2700,
+          arrival_time: "2026-09-01T09:00:00Z",
+        },
+      ],
     });
   } finally {
     await server.shutdown();
   }
 });
 
-Deno.test("h3-fast posts a one_to_many search for the arrival period", async () => {
+test("h3-fast posts a one_to_many search for the arrival period", async () => {
   const server = serve(() => Response.json(h3Cells));
   try {
     const args = h3FastCommand.argsSchema.parse({
@@ -468,13 +496,15 @@ Deno.test("h3-fast posts a one_to_many search for the arrival period", async () 
       resolution: "8",
       properties: ["mean"],
       arrival_searches: {
-        one_to_many: [{
-          id: "h3-fast",
-          coords: { lat: 51.507, lng: -0.128 },
-          transportation: { type: "public_transport" },
-          travel_time: 2700,
-          arrival_time_period: "weekday_morning",
-        }],
+        one_to_many: [
+          {
+            id: "h3-fast",
+            coords: { lat: 51.507, lng: -0.128 },
+            transportation: { type: "public_transport" },
+            travel_time: 2700,
+            arrival_time_period: "weekday_morning",
+          },
+        ],
       },
     });
   } finally {
@@ -482,9 +512,9 @@ Deno.test("h3-fast posts a one_to_many search for the arrival period", async () 
   }
 });
 
-Deno.test("geohash-fast posts a many_to_one search for the arrival period", async () => {
+test("geohash-fast posts a many_to_one search for the arrival period", async () => {
   const server = serve(() =>
-    Response.json({ results: [{ search_id: "geohash-fast", cells: [] }] })
+    Response.json({ results: [{ search_id: "geohash-fast", cells: [] }] }),
   );
   try {
     const args = geohashFastCommand.argsSchema.parse({
@@ -503,13 +533,15 @@ Deno.test("geohash-fast posts a many_to_one search for the arrival period", asyn
       resolution: "5",
       properties: ["mean"],
       arrival_searches: {
-        many_to_one: [{
-          id: "geohash-fast",
-          coords: { lat: 51.507, lng: -0.128 },
-          transportation: { type: "driving+ferry" },
-          travel_time: 3600,
-          arrival_time_period: "weekday_morning",
-        }],
+        many_to_one: [
+          {
+            id: "geohash-fast",
+            coords: { lat: 51.507, lng: -0.128 },
+            transportation: { type: "driving+ferry" },
+            travel_time: 3600,
+            arrival_time_period: "weekday_morning",
+          },
+        ],
       },
     });
   } finally {
@@ -517,14 +549,16 @@ Deno.test("geohash-fast posts a many_to_one search for the arrival period", asyn
   }
 });
 
-Deno.test("postcode-districts sends the default reachable threshold", async () => {
+test("postcode-districts sends the default reachable threshold", async () => {
   const server = serve(() =>
     Response.json({
-      results: [{
-        search_id: "postcode-districts",
-        districts: [{ code: "SE1", properties: { coverage: 0.42 } }],
-      }],
-    })
+      results: [
+        {
+          search_id: "postcode-districts",
+          districts: [{ code: "SE1", properties: { coverage: 0.42 } }],
+        },
+      ],
+    }),
   );
   try {
     const args = postcodeDistrictsCommand.argsSchema.parse({
@@ -540,26 +574,28 @@ Deno.test("postcode-districts sends the default reachable threshold", async () =
     const request = server.requests[0];
     assertEquals(request.path, "/v4/time-filter/postcode-districts");
     assertEquals(request.body, {
-      departure_searches: [{
-        id: "postcode-districts",
-        coords: { lat: 51.507, lng: -0.128 },
-        transportation: { type: "driving" },
-        travel_time: 1800,
-        properties: ["coverage"],
-        reachable_postcodes_threshold: 0.1,
-        departure_time: "2026-09-01T08:00:00Z",
-      }],
+      departure_searches: [
+        {
+          id: "postcode-districts",
+          coords: { lat: 51.507, lng: -0.128 },
+          transportation: { type: "driving" },
+          travel_time: 1800,
+          properties: ["coverage"],
+          reachable_postcodes_threshold: 0.1,
+          departure_time: "2026-09-01T08:00:00Z",
+        },
+      ],
     });
   } finally {
     await server.shutdown();
   }
 });
 
-Deno.test("postcode-sectors sends an explicit threshold and properties", async () => {
+test("postcode-sectors sends an explicit threshold and properties", async () => {
   const server = serve(() =>
     Response.json({
       results: [{ search_id: "postcode-sectors", sectors: [] }],
-    })
+    }),
   );
   try {
     const args = postcodeSectorsCommand.argsSchema.parse({
@@ -577,27 +613,30 @@ Deno.test("postcode-sectors sends an explicit threshold and properties", async (
     const request = server.requests[0];
     assertEquals(request.path, "/v4/time-filter/postcode-sectors");
     assertEquals(request.body, {
-      arrival_searches: [{
-        id: "postcode-sectors",
-        coords: { lat: 51.507, lng: -0.128 },
-        transportation: { type: "public_transport" },
-        travel_time: 2700,
-        properties: ["coverage", "travel_time_all"],
-        reachable_postcodes_threshold: 0.5,
-        arrival_time: "2026-09-01T09:00:00Z",
-      }],
+      arrival_searches: [
+        {
+          id: "postcode-sectors",
+          coords: { lat: 51.507, lng: -0.128 },
+          transportation: { type: "public_transport" },
+          travel_time: 2700,
+          properties: ["coverage", "travel_time_all"],
+          reachable_postcodes_threshold: 0.5,
+          arrival_time: "2026-09-01T09:00:00Z",
+        },
+      ],
     });
   } finally {
     await server.shutdown();
   }
 });
 
-Deno.test("a truncated JSON error body still reports the HTTP status", async () => {
-  const server = serve(() =>
-    new Response('{"error_code": 2, "descrip', {
-      status: 500,
-      headers: { "content-type": "application/json" },
-    })
+test("a truncated JSON error body still reports the HTTP status", async () => {
+  const server = serve(
+    () =>
+      new Response('{"error_code": 2, "descrip', {
+        status: 500,
+        headers: { "content-type": "application/json" },
+      }),
   );
   try {
     const args = timeMapCommand.argsSchema.parse({
@@ -619,12 +658,15 @@ Deno.test("a truncated JSON error body still reports the HTTP status", async () 
   }
 });
 
-Deno.test("an unrecognised error body is quoted alongside the status", async () => {
+test("an unrecognised error body is quoted alongside the status", async () => {
   const server = serve(() =>
-    Response.json({ message: "rate limited, retry later" }, {
-      status: 429,
-      headers: { "retry-after": "45" },
-    })
+    Response.json(
+      { message: "rate limited, retry later" },
+      {
+        status: 429,
+        headers: { "retry-after": "45" },
+      },
+    ),
   );
   try {
     const args = timeMapCommand.argsSchema.parse({
@@ -651,7 +693,7 @@ Deno.test("an unrecognised error body is quoted alongside the status", async () 
 
 // What reaches validateRequest was typed by the user, so a body the schema
 // refuses is a usage error and must not read as a failed run.
-Deno.test("a request the schema refuses exits as invalid usage", () => {
+test("a request the schema refuses exits as invalid usage", () => {
   const error = assertThrows(
     () => validateRequest(H3Body, { resolution: "8" }),
     CliError,

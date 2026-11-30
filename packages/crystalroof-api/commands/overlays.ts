@@ -1,9 +1,9 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import * as client from "@crystalroof-api-client/generated/client.ts";
-import { CrimeRateInRadiusOverlayV1GetParams } from "@crystalroof-api-client/generated/schemas/crimeRateInRadiusOverlayV1GetParams.zod.ts";
-import { EnvironmentFloodRiskInRadiusOverlayV2GetParams } from "@crystalroof-api-client/generated/schemas/environmentFloodRiskInRadiusOverlayV2GetParams.zod.ts";
-import { NoiseTransportInRadiusOverlayV1GetParams } from "@crystalroof-api-client/generated/schemas/noiseTransportInRadiusOverlayV1GetParams.zod.ts";
+import * as client from "@hometool/crystalroof-api-client/generated/client.ts";
+import { CrimeRateInRadiusOverlayV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/crimeRateInRadiusOverlayV1GetParams.zod.ts";
+import { EnvironmentFloodRiskInRadiusOverlayV2GetParams } from "@hometool/crystalroof-api-client/generated/schemas/environmentFloodRiskInRadiusOverlayV2GetParams.zod.ts";
+import { NoiseTransportInRadiusOverlayV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/noiseTransportInRadiusOverlayV1GetParams.zod.ts";
 import {
   callAndEmit,
   type GeneratedOperation,
@@ -31,9 +31,7 @@ interface OverlaySpec<Params extends QueryParams> {
  * `variant` and `radius` enums. Allowed values come from the generated zod
  * schemas so they always match the OpenAPI document.
  */
-function overlayCommand<Params extends QueryParams>(
-  spec: OverlaySpec<Params>,
-) {
+function overlayCommand<Params extends QueryParams>(spec: OverlaySpec<Params>) {
   const argsSchema = z
     .object({
       options: z.strictObject({
@@ -54,16 +52,16 @@ function overlayCommand<Params extends QueryParams>(
       variant: {
         aliases: ["v"],
         value: "<variant>",
-        description: `${spec.variantDescription}: ${
-          spec.variants.join(", ")
-        } (default: ${spec.variants[0]})`,
+        description: `${spec.variantDescription}: ${spec.variants.join(
+          ", ",
+        )} (default: ${spec.variants[0]})`,
       },
       radius: {
         aliases: ["r"],
         value: "<metres>",
-        description: `Overlay radius around the location: ${
-          spec.radii.join(", ")
-        } (default: ${spec.radii[0]})`,
+        description: `Overlay radius around the location: ${spec.radii.join(
+          ", ",
+        )} (default: ${spec.radii[0]})`,
       },
     },
     help: `${locationArgumentHelp}
@@ -75,10 +73,8 @@ ${exitCodesHelp}`,
     envSchema,
     async run(context) {
       const { location, variant, radius } = context.args;
-      return await callAndEmit(
-        context,
-        (options) =>
-          spec.operation(location, givenParams({ variant, radius }), options),
+      return await callAndEmit(context, (options) =>
+        spec.operation(location, givenParams({ variant, radius }), options),
       );
     },
   } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

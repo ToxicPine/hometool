@@ -1,4 +1,8 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { test } from "bun:test";
+import { readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { assertEquals, assertRejects } from "../../../tests/assert.ts";
 import type { Feature } from "geojson";
 import { CliError } from "@hometool/cli/error";
 import { decodePolyline } from "../lib/polyline.ts";
@@ -20,13 +24,13 @@ function recordedListing(overrides: Record<string, unknown> = {}) {
   });
 }
 
-Deno.test("every point has a source-qualified property type", () => {
+test("every point has a source-qualified property type", () => {
   const properties = listingToFeature(recordedListing())?.properties;
 
   assertEquals(properties?.type, "Property - Rightmove");
 });
 
-Deno.test("the listing's own metadata rides along untouched", () => {
+test("the listing's own metadata rides along untouched", () => {
   const listing = recordedListing({ propertySubType: "Maisonette" });
   const { location: _location, ...expected } = listing;
   const { type: _type, ...carried } = listingToFeature(listing)
@@ -35,7 +39,7 @@ Deno.test("the listing's own metadata rides along untouched", () => {
   assertEquals(carried, expected);
 });
 
-Deno.test("listings without coordinates stay unplaced", () => {
+test("listings without coordinates stay unplaced", () => {
   assertEquals(
     listingToFeature(recordedListing({ location: null })),
     undefined,
@@ -59,7 +63,7 @@ async function runSearchMap(
   const run = await runCommand(searchMap, rightmove, options, [outputFile]);
   assertEquals(run.code, 0);
   assertEquals(run.stdout, "");
-  const output = JSON.parse(await Deno.readTextFile(outputFile));
+  const output = JSON.parse(await readFile(outputFile, "utf8"));
   return {
     sources: output.sources,
     featureIds: output.features.map(({ id }: Feature) => String(id)),
@@ -77,12 +81,14 @@ const cambridge = {
   properties: {},
   geometry: {
     type: "Polygon",
-    coordinates: [[
-      [0.09, 52.22],
-      [0.15, 52.22],
-      [0.12, 52.18],
-      [0.09, 52.22],
-    ]],
+    coordinates: [
+      [
+        [0.09, 52.22],
+        [0.15, 52.22],
+        [0.12, 52.18],
+        [0.09, 52.22],
+      ],
+    ],
   },
 };
 
@@ -103,17 +109,19 @@ const soldLastTime = {
 const staleNote =
   "note: 1 point(s) from an earlier run no longer match this search and were removed\n";
 
-Deno.test("a re-run refreshes the points it owns and keeps the rest", async (t) => {
+test("a re-run refreshes the points it owns and keeps the rest", async () => {
   const rightmove = fakeRightmove();
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   const areas = `${dir}/areas.json`;
   const out = `${dir}/map.json`;
-  await Deno.writeTextFile(
+  await writeFile(
     areas,
     areaFile([cambridge, landmark, soldLastTime], { name: "cambridge" }),
   );
   try {
-    await t.step("the first run places every listing it can", async () => {
+    {
+      // "the first run places every listing it can"
+
       const run = await runSearchMap(
         rightmove,
         { region: [`${areas}#core`] },
@@ -128,9 +136,11 @@ Deno.test("a re-run refreshes the points it owns and keeps the rest", async (t) 
       assertEquals(run.sources, [{ name: "cambridge" }]);
       // the point an earlier run left behind is not carried forward
       assertEquals(run.notes, staleNote);
-    });
+    }
 
-    await t.step("a listing that stops matching leaves the map", async () => {
+    {
+      // "a listing that stops matching leaves the map"
+
       rightmove.serveListings([92408700]);
       const run = await runSearchMap(
         rightmove,
@@ -143,9 +153,11 @@ Deno.test("a re-run refreshes the points it owns and keeps the rest", async (t) 
         "rightmove:92408700",
       ]);
       assertEquals(run.notes, staleNote);
-    });
+    }
 
-    await t.step("re-running does not nest the sources deeper", async () => {
+    {
+      // "re-running does not nest the sources deeper"
+
       const run = await runSearchMap(
         rightmove,
         { region: [`${out}#core`] },
@@ -153,21 +165,21 @@ Deno.test("a re-run refreshes the points it owns and keeps the rest", async (t) 
       );
       assertEquals(run.sources, [{ name: "cambridge" }]);
       assertEquals(run.notes, "");
-    });
+    }
   } finally {
     await rightmove.shutdown();
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("input files that share a feature id are refused", async () => {
+test("input files that share a feature id are refused", async () => {
   const rightmove = fakeRightmove();
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const first = `${dir}/first.json`;
     const second = `${dir}/second.json`;
-    await Deno.writeTextFile(first, areaFile([cambridge]));
-    await Deno.writeTextFile(second, areaFile([cambridge]));
+    await writeFile(first, areaFile([cambridge]));
+    await writeFile(second, areaFile([cambridge]));
     await assertRejects(
       () =>
         runSearchMap(
@@ -180,18 +192,18 @@ Deno.test("input files that share a feature id are refused", async () => {
     );
   } finally {
     await rightmove.shutdown();
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("a failed search leaves no perimeter on the account", async () => {
+test("a failed search leaves no perimeter on the account", async () => {
   const rightmove = fakeRightmove();
   rightmove.failSearches();
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   const out = `${dir}/map.json`;
   try {
     const areas = `${dir}/areas.json`;
-    await Deno.writeTextFile(areas, areaFile([cambridge]));
+    await writeFile(areas, areaFile([cambridge]));
     await assertRejects(
       () =>
         runSearchMap(
@@ -203,19 +215,19 @@ Deno.test("a failed search leaves no perimeter on the account", async () => {
       "search failed: 500",
     );
     assertEquals(rightmove.savedAreas, []);
-    assertEquals(await Deno.stat(out).catch(() => undefined), undefined);
+    assertEquals(await stat(out).catch(() => undefined), undefined);
   } finally {
     await rightmove.shutdown();
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("--save-as stores the polygons once the map is written", async () => {
+test("--save-as stores the polygons once the map is written", async () => {
   const rightmove = fakeRightmove();
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const areas = `${dir}/areas.json`;
-    await Deno.writeTextFile(areas, areaFile([cambridge]));
+    await writeFile(areas, areaFile([cambridge]));
     const run = await runSearchMap(
       rightmove,
       { region: [`${areas}#core`], "save-as": ["cambridge"] },
@@ -231,13 +243,13 @@ Deno.test("--save-as stores the polygons once the map is written", async () => {
     );
   } finally {
     await rightmove.shutdown();
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("a holed region searches its outer ring and drops listings in the hole", async () => {
+test("a holed region searches its outer ring and drops listings in the hole", async () => {
   const rightmove = fakeRightmove();
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const areas = `${dir}/areas.json`;
     const out = `${dir}/map.json`;
@@ -254,16 +266,16 @@ Deno.test("a holed region searches its outer ring and drops listings in the hole
             [0.09, 52.18],
           ],
           [
-            [0.10, 52.19],
+            [0.1, 52.19],
             [0.12, 52.19],
-            [0.12, 52.20],
-            [0.10, 52.20],
-            [0.10, 52.19],
+            [0.12, 52.2],
+            [0.1, 52.2],
+            [0.1, 52.19],
           ],
         ],
       },
     };
-    await Deno.writeTextFile(areas, areaFile([regionWithHole]));
+    await writeFile(areas, areaFile([regionWithHole]));
 
     const run = await runSearchMap(
       rightmove,
@@ -275,13 +287,13 @@ Deno.test("a holed region searches its outer ring and drops listings in the hole
     assertEquals(run.notes, "");
   } finally {
     await rightmove.shutdown();
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });
 
-Deno.test("a collapsed region keeps inside listings and filters its enclosing rectangle", async () => {
+test("a collapsed region keeps inside listings and filters its enclosing rectangle", async () => {
   const rightmove = fakeRightmove();
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     const listing = recordedListing();
     const { latitude: lat, longitude: lng } = listing.location!;
@@ -289,37 +301,43 @@ Deno.test("a collapsed region keeps inside listings and filters its enclosing re
       ...cambridge,
       geometry: {
         type: "Polygon",
-        coordinates: [[
-          [lng - 0.0000001, lat - 0.0000001],
-          [lng + 0.0000001, lat - 0.0000001],
-          [lng + 0.0000001, lat + 0.0000001],
-          [lng - 0.0000001, lat + 0.0000001],
-          [lng - 0.0000001, lat - 0.0000001],
-        ]],
+        coordinates: [
+          [
+            [lng - 0.0000001, lat - 0.0000001],
+            [lng + 0.0000001, lat - 0.0000001],
+            [lng + 0.0000001, lat + 0.0000001],
+            [lng - 0.0000001, lat + 0.0000001],
+            [lng - 0.0000001, lat - 0.0000001],
+          ],
+        ],
       },
     };
     const areas = `${dir}/areas.json`;
     const out = `${dir}/map.json`;
-    await Deno.writeTextFile(areas, areaFile([region]));
-    const run = await runSearchMap(rightmove, {
-      region: [areas],
-      "save-as": ["tiny"],
-    }, out);
+    await writeFile(areas, areaFile([region]));
+    const run = await runSearchMap(
+      rightmove,
+      {
+        region: [areas],
+        "save-as": ["tiny"],
+      },
+      out,
+    );
     assertEquals(run.featureIds, ["core", `rightmove:${listing.id}`]);
     assertEquals(run.notes.includes("1 polygon(s) collapsed"), true);
-    const output = JSON.parse(await Deno.readTextFile(out));
+    const output = JSON.parse(await readFile(out, "utf8"));
     assertEquals(output.features[0], region);
     // --save-as uses the same searchable rectangle, not the collapsed input.
     assertEquals(
       new Set(
         decodePolyline(rightmove.savedAreas[0].polygons[0]).map((point) =>
-          point.join(",")
+          point.join(","),
         ),
       ).size,
       4,
     );
   } finally {
     await rightmove.shutdown();
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 });

@@ -1,4 +1,6 @@
-import { join } from "@std/path";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createFeatureStore,
@@ -28,14 +30,14 @@ describe("point API", () => {
 
     expect(response.status).toBe(200);
     expect(
-      body.features.map((feature: { properties: ViewportPointProperties }) =>
-        feature.properties
+      body.features.map(
+        (feature: { properties: ViewportPointProperties }) =>
+          feature.properties,
       ),
-    )
-      .toEqual([
-        { id: "near-a", cluster: false, type: "property", color: "#cc28ac" },
-        { id: "near-b", cluster: false, type: "station", color: "#1cb0ba" },
-      ]);
+    ).toEqual([
+      { id: "near-a", cluster: false, type: "property", color: "#cc28ac" },
+      { id: "near-b", cluster: false, type: "station", color: "#1cb0ba" },
+    ]);
   });
 
   it("hides the types the legend has switched off, before clustering", async () => {
@@ -62,9 +64,10 @@ describe("point API", () => {
         store,
         `http://localhost/api/points?west=-0.2&south=51.4&east=0&north=51.6&zoom=8${query}`,
       ).json();
-      return body.features.find((
-        feature: { properties: { cluster: boolean } },
-      ) => feature.properties.cluster)?.properties.color;
+      return body.features.find(
+        (feature: { properties: { cluster: boolean } }) =>
+          feature.properties.cluster,
+      )?.properties.color;
     };
 
     // near-a is a property and near-b a station, so the pair reads as neither
@@ -118,14 +121,12 @@ describe("point API", () => {
 
   it("rejects blank coordinates instead of coercing them to zero", async () => {
     // Number("") === 0: an empty west must not silently become the meridian.
-    for (
-      const query of [
-        "west=&south=51&east=1&north=52&zoom=9",
-        "west=-1&south=51&east=1&north=52&zoom=",
-        "west=%20&south=51&east=1&north=52&zoom=9",
-        "south=51&east=1&north=52&zoom=9",
-      ]
-    ) {
+    for (const query of [
+      "west=&south=51&east=1&north=52&zoom=9",
+      "west=-1&south=51&east=1&north=52&zoom=",
+      "west=%20&south=51&east=1&north=52&zoom=9",
+      "south=51&east=1&north=52&zoom=9",
+    ]) {
       const response = createPointViewportResponse(
         store,
         `http://localhost/api/points?${query}`,
@@ -137,11 +138,12 @@ describe("point API", () => {
 });
 
 describe("store failures reaching the client", () => {
-  const configuredPath = Deno.env.get("HOMETOOL_GEOJSON_PATH");
+  const configuredPath = process.env["HOMETOOL_GEOJSON_PATH"];
 
   afterEach(() => {
-    if (configuredPath === undefined) Deno.env.delete("HOMETOOL_GEOJSON_PATH");
-    else Deno.env.set("HOMETOOL_GEOJSON_PATH", configuredPath);
+    if (configuredPath === undefined)
+      delete process.env["HOMETOOL_GEOJSON_PATH"];
+    else process.env["HOMETOOL_GEOJSON_PATH"] = configuredPath;
   });
 
   async function respondToLoadFailure(): Promise<{
@@ -149,9 +151,8 @@ describe("store failures reaching the client", () => {
     error: unknown;
   }> {
     vi.resetModules();
-    const { withFeatureStore } = await import(
-      "../src/server/point-api.server.ts"
-    );
+    const { withFeatureStore } =
+      await import("../src/server/point-api.server.ts");
     const response = await withFeatureStore(() => {
       throw new Error("the handler must not run without a store");
     });
@@ -159,7 +160,7 @@ describe("store failures reaching the client", () => {
   }
 
   it("says the app was started without an input file", async () => {
-    Deno.env.delete("HOMETOOL_GEOJSON_PATH");
+    delete process.env["HOMETOOL_GEOJSON_PATH"];
 
     expect(await respondToLoadFailure()).toMatchObject({
       status: 500,
@@ -169,10 +170,10 @@ describe("store failures reaching the client", () => {
 
   it("names the file it could not read", async () => {
     const path = join(
-      await Deno.makeTempDir({ prefix: "point-api-" }),
+      await mkdtemp(`${tmpdir()}/${"point-api-"}`),
       "absent.geojson",
     );
-    Deno.env.set("HOMETOOL_GEOJSON_PATH", path);
+    process.env["HOMETOOL_GEOJSON_PATH"] = path;
 
     expect(await respondToLoadFailure()).toMatchObject({
       status: 500,

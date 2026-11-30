@@ -1,4 +1,4 @@
-import { join } from "@std/path";
+import { join } from "node:path";
 import { z } from "zod";
 
 // The index is derived data: reproducible from the source parquet, far too big
@@ -16,12 +16,13 @@ export const envSchema = z
     if (FOURSQUARE_INDEX !== undefined) {
       return { defaultIndexPath: FOURSQUARE_INDEX };
     }
-    const cacheHome = XDG_CACHE_HOME ??
-      (HOME === undefined ? undefined : join(HOME, ".cache"));
+    const cacheHome =
+      XDG_CACHE_HOME ?? (HOME === undefined ? undefined : join(HOME, ".cache"));
     return {
-      defaultIndexPath: cacheHome === undefined
-        ? undefined
-        : join(cacheHome, "hometool", "foursquare.idx"),
+      defaultIndexPath:
+        cacheHome === undefined
+          ? undefined
+          : join(cacheHome, "hometool", "foursquare.idx"),
     };
   });
 

@@ -1,14 +1,14 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import * as client from "@crystalroof-api-client/generated/client.ts";
-import { CrimeHistoricalCrimeRatesByPostcodeV1GetParams } from "@crystalroof-api-client/generated/schemas/crimeHistoricalCrimeRatesByPostcodeV1GetParams.zod.ts";
-import { CrimeMonthlyCrimesByPostcodeV1GetParams } from "@crystalroof-api-client/generated/schemas/crimeMonthlyCrimesByPostcodeV1GetParams.zod.ts";
+import * as client from "@hometool/crystalroof-api-client/generated/client.ts";
+import { CrimeHistoricalCrimeRatesByPostcodeV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/crimeHistoricalCrimeRatesByPostcodeV1GetParams.zod.ts";
+import { CrimeMonthlyCrimesByPostcodeV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/crimeMonthlyCrimesByPostcodeV1GetParams.zod.ts";
 import {
   CrimeMonthlyCrimesByRadiusV1GetParams,
   crimeMonthlyCrimesByRadiusV1GetParamsRadiusMax,
   crimeMonthlyCrimesByRadiusV1GetParamsRadiusMin,
-} from "@crystalroof-api-client/generated/schemas/crimeMonthlyCrimesByRadiusV1GetParams.zod.ts";
-import { CrimeRateByPostcodeV1GetParams } from "@crystalroof-api-client/generated/schemas/crimeRateByPostcodeV1GetParams.zod.ts";
+} from "@hometool/crystalroof-api-client/generated/schemas/crimeMonthlyCrimesByRadiusV1GetParams.zod.ts";
+import { CrimeRateByPostcodeV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/crimeRateByPostcodeV1GetParams.zod.ts";
 import {
   callAndEmit,
   type GeneratedOperation,
@@ -46,12 +46,13 @@ function monthOption(allowed: readonly string[]) {
   const oldest = allowed.at(-1) ?? "";
   return stringOption("month").refine(
     (month) =>
-      month === undefined || month === "latest" ||
-      (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month >= oldest &&
+      month === undefined ||
+      month === "latest" ||
+      (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) &&
+        month >= oldest &&
         month <= currentMonth()),
     {
-      error:
-        `option --month must be "latest" or a month in YYYY-MM format from ${oldest} up to the current month`,
+      error: `option --month must be "latest" or a month in YYYY-MM format from ${oldest} up to the current month`,
     },
   );
 }
@@ -60,9 +61,9 @@ function monthOptionDescriptor(allowed: readonly string[]) {
   return {
     aliases: ["m"],
     value: "<YYYY-MM>",
-    description: `Month to report, or "latest"; data reaches back to ${
-      allowed.at(-1)
-    } (default: latest)`,
+    description: `Month to report, or "latest"; data reaches back to ${allowed.at(
+      -1,
+    )} (default: latest)`,
   };
 }
 
@@ -99,9 +100,9 @@ function areaRatesCommand<Params extends QueryParams>(
       "area-type": {
         aliases: ["a"],
         value: "<area>",
-        description: `Area to report on: ${
-          spec.areaTypes.join(", ")
-        } (default: ${spec.areaTypes[0]})`,
+        description: `Area to report on: ${spec.areaTypes.join(
+          ", ",
+        )} (default: ${spec.areaTypes[0]})`,
       },
     },
     help: `${locationArgumentHelp}
@@ -113,14 +114,8 @@ ${exitCodesHelp}`,
     envSchema,
     async run(context) {
       const { location, areaType } = context.args;
-      return await callAndEmit(
-        context,
-        (options) =>
-          spec.operation(
-            location,
-            givenParams({ area_type: areaType }),
-            options,
-          ),
+      return await callAndEmit(context, (options) =>
+        spec.operation(location, givenParams({ area_type: areaType }), options),
       );
     },
   } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;
@@ -166,14 +161,12 @@ ${exitCodesHelp}`,
   envSchema,
   async run(context) {
     const { location, month } = context.args;
-    return await callAndEmit(
-      context,
-      (options) =>
-        client.crimeMonthlyCrimesByPostcodeV1Get(
-          location,
-          givenParams({ month }),
-          options,
-        ),
+    return await callAndEmit(context, (options) =>
+      client.crimeMonthlyCrimesByPostcodeV1Get(
+        location,
+        givenParams({ month }),
+        options,
+      ),
     );
   },
 } satisfies CommandDescriptor<typeof crimeMonthlyArgsSchema, typeof envSchema>;
@@ -204,8 +197,7 @@ export const crimeNearby = {
     radius: {
       aliases: ["r"],
       value: "<metres>",
-      description:
-        `Radius around the location, ${crimeMonthlyCrimesByRadiusV1GetParamsRadiusMin} to ${crimeMonthlyCrimesByRadiusV1GetParamsRadiusMax} metres (default: 1609, one mile)`,
+      description: `Radius around the location, ${crimeMonthlyCrimesByRadiusV1GetParamsRadiusMin} to ${crimeMonthlyCrimesByRadiusV1GetParamsRadiusMax} metres (default: 1609, one mile)`,
     },
     month: monthOptionDescriptor(nearbyMonths),
     "counts-only": {
@@ -222,14 +214,12 @@ ${exitCodesHelp}`,
   envSchema,
   async run(context) {
     const { location, radius, month, countsOnly } = context.args;
-    return await callAndEmit(
-      context,
-      (options) =>
-        client.crimeMonthlyCrimesByRadiusV1Get(
-          location,
-          givenParams({ radius, month, counts_only: countsOnly }),
-          options,
-        ),
+    return await callAndEmit(context, (options) =>
+      client.crimeMonthlyCrimesByRadiusV1Get(
+        location,
+        givenParams({ radius, month, counts_only: countsOnly }),
+        options,
+      ),
     );
   },
 } satisfies CommandDescriptor<typeof crimeNearbyArgsSchema, typeof envSchema>;

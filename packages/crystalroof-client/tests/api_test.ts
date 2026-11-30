@@ -1,4 +1,5 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals, assertRejects } from "../../../tests/assert.ts";
 import {
   fetchAutosuggest,
   fetchCrime,
@@ -20,29 +21,29 @@ import { jsonData, testClient } from "./helpers.ts";
 
 const postcode = postcodeSchema.parse("W60WW");
 
-Deno.test("every report section uses its observed postcode route", async () => {
+test("every report section uses its observed postcode route", async () => {
   const requested: string[] = [];
   const client = testClient((input) => {
     requested.push(String(input));
     const section = Object.entries(sectionPaths).find(([, path]) =>
-      String(input).includes(path)
+      String(input).includes(path),
     )?.[0] as keyof typeof sectionFixtures;
     return Promise.resolve(jsonData(sectionFixtures[section]));
   });
-  for (
-    const section of Object.keys(sectionPaths) as (keyof typeof sectionPaths)[]
-  ) {
+  for (const section of Object.keys(
+    sectionPaths,
+  ) as (keyof typeof sectionPaths)[]) {
     await fetchSection(client, section, postcode);
   }
   assertEquals(
     requested,
-    Object.values(sectionPaths).map((path) =>
-      `https://crystalroof.invalid/data-api/${path}/W60WW`
+    Object.values(sectionPaths).map(
+      (path) => `https://crystalroof.invalid/data-api/${path}/W60WW`,
     ),
   );
 });
 
-Deno.test("autosuggest URL-encodes the browser search query", async () => {
+test("autosuggest URL-encodes the browser search query", async () => {
   let requested = "";
   const client = testClient((input) => {
     requested = String(input);
@@ -55,7 +56,7 @@ Deno.test("autosuggest URL-encodes the browser search query", async () => {
   );
 });
 
-Deno.test("latest crime month is discovered before the data request", async () => {
+test("latest crime month is discovered before the data request", async () => {
   const requested: string[] = [];
   const client = testClient((input) => {
     const url = String(input);
@@ -77,7 +78,7 @@ Deno.test("latest crime month is discovered before the data request", async () =
   ]);
 });
 
-Deno.test("explicit nearby-crime month is checked against the latest month", async () => {
+test("explicit nearby-crime month is checked against the latest month", async () => {
   const requested: string[] = [];
   const client = testClient((input) => {
     const url = String(input);
@@ -95,16 +96,13 @@ Deno.test("explicit nearby-crime month is checked against the latest month", asy
     crimeMonthSchema.parse("2026-05"),
     crimeWindowMonthsSchema.parse(6),
   );
-  assertEquals(
-    requested,
-    [
-      "https://crystalroof.invalid/report/postcode/W60WW/crime",
-      "https://crystalroof.invalid/data-api/crime/nearby/postcode/v1/2026-05/6/W60WW",
-    ],
-  );
+  assertEquals(requested, [
+    "https://crystalroof.invalid/report/postcode/W60WW/crime",
+    "https://crystalroof.invalid/data-api/crime/nearby/postcode/v1/2026-05/6/W60WW",
+  ]);
 });
 
-Deno.test("a month beyond Crystal Roof's latest is rejected locally", async () => {
+test("a month beyond Crystal Roof's latest is rejected locally", async () => {
   const requested: string[] = [];
   const client = testClient((input) => {
     const url = String(input);
@@ -124,7 +122,7 @@ Deno.test("a month beyond Crystal Roof's latest is rejected locally", async () =
   ]);
 });
 
-Deno.test("a historical-month 5xx remains an upstream failure with advice", async () => {
+test("a historical-month 5xx remains an upstream failure with advice", async () => {
   const client = testClient((input) => {
     const url = String(input);
     if (url.includes("/report/postcode/")) {

@@ -107,7 +107,7 @@ vi.mock("leaflet", () => {
   };
 });
 
-const leafletMock = await import("leaflet") as unknown as {
+const leafletMock = (await import("leaflet")) as unknown as {
   __markers: Array<{ handlers: Map<string, () => void> }>;
   __geoJSONLayers: Array<{ cleared: number; added: unknown[] }>;
   __divIcons: unknown[];
@@ -122,17 +122,19 @@ const BOOTSTRAP: MapBootstrap = {
 
 const VIEWPORT_PAYLOAD = {
   type: "FeatureCollection",
-  features: [{
-    type: "Feature",
-    id: "near-a",
-    geometry: { type: "Point", coordinates: [-0.1, 51.5] },
-    properties: {
+  features: [
+    {
+      type: "Feature",
       id: "near-a",
-      cluster: false,
-      type: "station",
-      color: "#1cb0ba",
+      geometry: { type: "Point", coordinates: [-0.1, 51.5] },
+      properties: {
+        id: "near-a",
+        cluster: false,
+        type: "station",
+        color: "#1cb0ba",
+      },
     },
-  }],
+  ],
 };
 
 const DETAIL_PAYLOAD = {
@@ -203,10 +205,12 @@ describe("map lifecycle", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() =>
-        Promise.resolve(Response.json({
-          type: "FeatureCollection",
-          features: [{ bogus: true }],
-        }))
+        Promise.resolve(
+          Response.json({
+            type: "FeatureCollection",
+            features: [{ bogus: true }],
+          }),
+        ),
       ),
     );
 
@@ -215,7 +219,7 @@ describe("map lifecycle", () => {
     await waitFor(() =>
       expect(screen.getByRole("status").textContent).toBe(
         "the server's point payload does not match what this viewer expects",
-      )
+      ),
     );
     for (const layer of leafletMock.__geoJSONLayers) {
       expect(layer.cleared).toBe(0);
@@ -255,9 +259,10 @@ describe("map lifecycle", () => {
       const url = String(input);
       if (url.includes("/api/points/")) {
         return Promise.resolve(
-          detailResponses.shift() ?? new Response("", {
-            status: 404,
-          }),
+          detailResponses.shift() ??
+            new Response("", {
+              status: 404,
+            }),
         );
       }
       return Promise.resolve(Response.json(VIEWPORT_PAYLOAD));
@@ -271,17 +276,17 @@ describe("map lifecycle", () => {
     await waitFor(() =>
       expect(screen.getByRole("status").textContent).toBe(
         "point detail request failed (500): boom",
-      )
+      ),
     );
 
     // Without the id cleared on failure this second click would be a no-op:
     // same id, no state change, no new request.
     clickOnlyMarker();
     await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toBe("Point details open")
+      expect(screen.getByRole("status").textContent).toBe("Point details open"),
     );
     const detailRequests = fetchMock.mock.calls.filter(([input]) =>
-      String(input).includes("/api/points/")
+      String(input).includes("/api/points/"),
     );
     expect(detailRequests.length).toBe(2);
   });
@@ -291,40 +296,48 @@ describe("map lifecycle", () => {
       status: 502,
       json: () => Promise.reject(new DOMException("aborted", "AbortError")),
     } as unknown as Response;
-    await expect(describeFailure(response, "point request failed")).rejects
-      .toMatchObject({ name: "AbortError" });
+    await expect(
+      describeFailure(response, "point request failed"),
+    ).rejects.toMatchObject({ name: "AbortError" });
   });
 });
 
 describe("map markers", () => {
   it("labels a marker the same way for the pointer and for a screen reader", () => {
-    expect(markerLabel({
-      id: "cluster:4",
-      cluster: true,
-      pointCount: 12,
-      expansionZoom: 14,
-      color: "#262626",
-    })).toBe("Zoom into cluster of 12 points");
-    expect(markerLabel({
-      id: "near-a",
-      cluster: false,
-      type: "station",
-      color: "#1cb0ba",
-    })).toBe("Open details for this station");
+    expect(
+      markerLabel({
+        id: "cluster:4",
+        cluster: true,
+        pointCount: 12,
+        expansionZoom: 14,
+        color: "#262626",
+      }),
+    ).toBe("Zoom into cluster of 12 points");
+    expect(
+      markerLabel({
+        id: "near-a",
+        cluster: false,
+        type: "station",
+        color: "#1cb0ba",
+      }),
+    ).toBe("Open details for this station");
     // The untyped bucket has no kind to name.
-    expect(markerLabel({
-      id: "far",
-      cluster: false,
-      type: "",
-      color: "#262626",
-    })).toBe("Open point details");
+    expect(
+      markerLabel({
+        id: "far",
+        cluster: false,
+        type: "",
+        color: "#262626",
+      }),
+    ).toBe("Open point details");
   });
 });
 
 describe("viewport requests", () => {
   it("asks for what is on screen, minus the types the legend hides", () => {
-    expect(pointViewportUrl([-0.2, 51.4, 0.1, 51.6], 12, new Set()))
-      .toBe("/api/points?west=-0.2&south=51.4&east=0.1&north=51.6&zoom=12");
+    expect(pointViewportUrl([-0.2, 51.4, 0.1, 51.6], 12, new Set())).toBe(
+      "/api/points?west=-0.2&south=51.4&east=0.1&north=51.6&zoom=12",
+    );
   });
 
   it("repeats hide for each hidden type, the untyped bucket included", () => {
@@ -334,7 +347,8 @@ describe("viewport requests", () => {
       new Set(["station", ""]),
     );
 
-    expect([...new URL(url, "http://localhost").searchParams.getAll("hide")])
-      .toEqual(["station", ""]);
+    expect([
+      ...new URL(url, "http://localhost").searchParams.getAll("hide"),
+    ]).toEqual(["station", ""]);
   });
 });

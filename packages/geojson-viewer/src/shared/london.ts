@@ -7,8 +7,12 @@ export function containsCoordinate(
   bounds: Bounds,
   [longitude, latitude]: readonly [number, number],
 ): boolean {
-  return longitude >= bounds[0] && longitude <= bounds[2] &&
-    latitude >= bounds[1] && latitude <= bounds[3];
+  return (
+    longitude >= bounds[0] &&
+    longitude <= bounds[2] &&
+    latitude >= bounds[1] &&
+    latitude <= bounds[3]
+  );
 }
 
 export function intersectBounds(

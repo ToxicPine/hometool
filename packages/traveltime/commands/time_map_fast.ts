@@ -1,10 +1,10 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { timeMapFast } from "@traveltime-client/generated/client.ts";
+import { timeMapFast } from "@hometool/traveltime-client/generated/client.ts";
 import {
   TimeMapFastBody,
   timeMapFastBodyArrivalSearchesOneToManyItemTravelTimeMax,
-} from "@traveltime-client/generated/schemas/timeMapFastBody.zod.ts";
+} from "@hometool/traveltime-client/generated/schemas/timeMapFastBody.zod.ts";
 import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
@@ -80,8 +80,7 @@ export const timeMapFastCommand = {
       description: "Return a GeoJSON FeatureCollection",
     },
   },
-  help:
-    `Like time-map, but served from pre-computed data for much faster responses.
+  help: `Like time-map, but served from pre-computed data for much faster responses.
 Searches always use the "weekday_morning" arrival time period instead of an
 explicit clock time, so there are no --depart/--arrive options. --from builds
 a one_to_many search (leaving the point during the period); --to builds a
@@ -107,22 +106,20 @@ ${EXIT_CODES_HELP}`,
       : { signal };
     const body = validateRequest(TimeMapFastBody, {
       arrival_searches: {
-        [
-          args.search.direction === "departure" ? "one_to_many" : "many_to_one"
-        ]: [{
-          id: "time-map-fast",
-          coords: args.search.point,
-          transportation: { type: args.mode },
-          travel_time: args.travelTime,
-          arrival_time_period: "weekday_morning",
-        }],
+        [args.search.direction === "departure" ? "one_to_many" : "many_to_one"]:
+          [
+            {
+              id: "time-map-fast",
+              coords: args.search.point,
+              transportation: { type: args.mode },
+              travel_time: args.travelTime,
+              arrival_time_period: "weekday_morning",
+            },
+          ],
       },
     });
     const response = await callApi(() => timeMapFast(body, options, fetchFn));
-    await writeJson(
-      stdout,
-      args.geojson ? withFeatureIds(response) : response,
-    );
+    await writeJson(stdout, args.geojson ? withFeatureIds(response) : response);
     return 0;
   },
 } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

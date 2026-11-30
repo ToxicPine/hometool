@@ -9,16 +9,21 @@ import {
   exitCodesHelp,
 } from "../lib/env.ts";
 
-const argsSchema = z.object({
-  options: z.strictObject({}),
-  positionals: z.tuple([
-    z.string().trim().min(1, {
-      error: "expected a non-empty <query> argument",
-    }),
-  ], {
-    error: "expected exactly one <query> argument",
-  }),
-}).transform(({ positionals }) => ({ query: positionals[0] }));
+const argsSchema = z
+  .object({
+    options: z.strictObject({}),
+    positionals: z.tuple(
+      [
+        z.string().trim().min(1, {
+          error: "expected a non-empty <query> argument",
+        }),
+      ],
+      {
+        error: "expected exactly one <query> argument",
+      },
+    ),
+  })
+  .transform(({ positionals }) => ({ query: positionals[0] }));
 
 export const autosuggest = {
   description: "Suggest postcodes, streets, stations and areas",
@@ -33,10 +38,7 @@ ${exitCodesHelp}`,
   argsSchema,
   envSchema,
   async run({ args, env, signal, stdout }) {
-    const data = await fetchAutosuggest(
-      clientFromEnv(env, signal),
-      args.query,
-    );
+    const data = await fetchAutosuggest(clientFromEnv(env, signal), args.query);
     await writeJson(stdout, data);
     return 0;
   },

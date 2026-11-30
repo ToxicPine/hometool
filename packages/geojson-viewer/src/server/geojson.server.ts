@@ -1,4 +1,5 @@
-import { basename } from "@std/path";
+import { readFile } from "node:fs/promises";
+import { basename } from "node:path";
 import type {
   Feature,
   FeatureCollection,
@@ -75,9 +76,9 @@ const featureIdSchema = z.custom<string | number>(
 );
 
 /** A FeatureCollection every feature of which is addressable by its id. */
-export type KeyedFeatureCollection =
-  & Omit<FeatureCollection, "features">
-  & { features: (Feature & { id: string | number })[] };
+export type KeyedFeatureCollection = Omit<FeatureCollection, "features"> & {
+  features: (Feature & { id: string | number })[];
+};
 
 const keyedFeatureCollectionSchema: z.ZodType<KeyedFeatureCollection, unknown> =
   GeoJSONFeatureCollectionSchema.safeExtend({
@@ -132,7 +133,7 @@ export async function readFeatureCollectionFile(
 ): Promise<KeyedFeatureCollection> {
   let text: string;
   try {
-    text = await Deno.readTextFile(filePath);
+    text = await readFile(filePath, "utf8");
   } catch (error: unknown) {
     throw new Error(
       `could not read ${filePath}: ${
@@ -194,22 +195,20 @@ export function createFeatureStore(
     if (geometry.type !== "Point" && geometry.type !== "MultiPoint") {
       continue;
     }
-    const coordinates = geometry.type === "Point"
-      ? [geometry.coordinates]
-      : geometry.coordinates;
+    const coordinates =
+      geometry.type === "Point" ? [geometry.coordinates] : geometry.coordinates;
     const type = readPointType(properties) ?? UNTYPED_POINT_TYPE;
     const color = colorForPointType(type);
     coordinates.forEach((coordinate, coordinateIndex) => {
-      const pointId = geometry.type === "Point"
-        ? id
-        : `${id}:point:${coordinateIndex + 1}`;
+      const pointId =
+        geometry.type === "Point" ? id : `${id}:point:${coordinateIndex + 1}`;
       // Unique feature ids do not make the numbered MultiPoint ids unique: a
       // file may also hold a feature literally called "somewhere:point:1".
       if (pointDetails.has(pointId)) {
         throw new Error(
-          `invalid GeoJSON in ${sourceName}: two features claim the point id ${
-            JSON.stringify(pointId)
-          }`,
+          `invalid GeoJSON in ${sourceName}: two features claim the point id ${JSON.stringify(
+            pointId,
+          )}`,
         );
       }
       const pair: [number, number] = [coordinate[0], coordinate[1]];
@@ -238,11 +237,12 @@ export function createFeatureStore(
       polygons,
       // Commonest kind first, and the points that named no kind last: they are
       // the residue of the legend rather than an entry in it.
-      pointTypes: [...pointTypes.values()].sort((left, right) =>
-        Number(left.label === UNTYPED_POINT_TYPE) -
-          Number(right.label === UNTYPED_POINT_TYPE) ||
-        right.count - left.count ||
-        left.label.localeCompare(right.label)
+      pointTypes: [...pointTypes.values()].sort(
+        (left, right) =>
+          Number(left.label === UNTYPED_POINT_TYPE) -
+            Number(right.label === UNTYPED_POINT_TYPE) ||
+          right.count - left.count ||
+          left.label.localeCompare(right.label),
       ),
     },
     pointDetails,
@@ -278,8 +278,8 @@ function pointIndexForHiddenTypes(
     return cached;
   }
   const index = createPointIndex(
-    store.pointFeatures.filter(({ properties }) =>
-      !hidden.has(properties.type)
+    store.pointFeatures.filter(
+      ({ properties }) => !hidden.has(properties.type),
     ),
   );
   for (const evictable of [...store.pointIndexes.keys()]) {

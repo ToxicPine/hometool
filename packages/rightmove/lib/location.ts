@@ -85,8 +85,8 @@ export function circlePolyline(
 ): string {
   const MILES_PER_DEGREE = 69;
   const latitudeDelta = radiusMiles / MILES_PER_DEGREE;
-  const longitudeDelta = radiusMiles /
-    (MILES_PER_DEGREE * Math.cos((latitude * Math.PI) / 180));
+  const longitudeDelta =
+    radiusMiles / (MILES_PER_DEGREE * Math.cos((latitude * Math.PI) / 180));
   const SEGMENTS = 32;
   const ring: LatLng[] = [];
   for (let i = 0; i <= SEGMENTS; i++) {

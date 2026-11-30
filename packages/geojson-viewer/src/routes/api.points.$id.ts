@@ -9,7 +9,7 @@ export const Route = createFileRoute("/api/points/$id")({
     handlers: {
       GET: ({ params }) =>
         withFeatureStore((store) =>
-          createPointDetailResponse(store, params.id)
+          createPointDetailResponse(store, params.id),
         ),
     },
   },

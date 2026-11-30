@@ -18,15 +18,13 @@ interface LegendProps {
   onTogglePointType: (label: string) => void;
 }
 
-export function Legend(
-  {
-    bootstrap,
-    hiddenPolygonIds,
-    hiddenPointTypes,
-    onTogglePolygon,
-    onTogglePointType,
-  }: LegendProps,
-) {
+export function Legend({
+  bootstrap,
+  hiddenPolygonIds,
+  hiddenPointTypes,
+  onTogglePolygon,
+  onTogglePointType,
+}: LegendProps) {
   const { polygons, pointTypes } = bootstrap;
 
   return (
@@ -75,9 +73,7 @@ export function Legend(
                       role="region"
                       aria-label={`${polygon.label} properties`}
                     >
-                      <pre>
-                  {JSON.stringify(polygon.properties, null, 2)}
-                      </pre>
+                      <pre>{JSON.stringify(polygon.properties, null, 2)}</pre>
                     </DisclosureContent>
                   </DisclosureProvider>
                 </li>
@@ -89,16 +85,15 @@ export function Legend(
       {pointTypes.length > 0 && (
         <section className="legend__section">
           <h2 className="legend__heading">Points</h2>
-          {
-            /* Point types are a legend of kinds, not of features: there is no
-              per-type metadata to disclose, so the row is the button. */
-          }
+          {/* Point types are a legend of kinds, not of features: there is no
+              per-type metadata to disclose, so the row is the button. */}
           <ol className="legend__items">
             {pointTypes.map((pointType) => {
               const isVisible = !hiddenPointTypes.has(pointType.label);
-              const label = pointType.label === UNTYPED_POINT_TYPE
-                ? UNTYPED_POINT_LABEL
-                : pointType.label;
+              const label =
+                pointType.label === UNTYPED_POINT_TYPE
+                  ? UNTYPED_POINT_LABEL
+                  : pointType.label;
               return (
                 <li key={pointType.label}>
                   <button

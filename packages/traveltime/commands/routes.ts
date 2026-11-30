@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { routesGet } from "@traveltime-client/generated/client.ts";
-import { RoutesGetParams } from "@traveltime-client/generated/schemas/routesGetParams.zod.ts";
+import { routesGet } from "@hometool/traveltime-client/generated/client.ts";
+import { RoutesGetParams } from "@hometool/traveltime-client/generated/schemas/routesGetParams.zod.ts";
 import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { writeJson } from "@hometool/misc/encoding";
@@ -42,9 +42,10 @@ const argsSchema = z
       origin: options.from,
       destination: options.to,
       mode: options.mode,
-      time: options.arrive !== undefined
-        ? { arrival_time: options.arrive }
-        : { departure_time: options.depart ?? new Date().toISOString() },
+      time:
+        options.arrive !== undefined
+          ? { arrival_time: options.arrive }
+          : { departure_time: options.depart ?? new Date().toISOString() },
     };
   });
 
@@ -77,8 +78,7 @@ export const routesCommand = {
       description: 'Arrival time: "now" or ISO 8601',
     },
   },
-  help:
-    `Calculates a route with turn-by-turn parts between --from and --to (both
+  help: `Calculates a route with turn-by-turn parts between --from and --to (both
 required). Give --depart to leave at a time, or --arrive to arrive by a time;
 without either the route departs now.
 

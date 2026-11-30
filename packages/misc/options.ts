@@ -8,10 +8,7 @@ import { z } from "zod";
 /** One occurrence: its value, or `true` for a bare flag. Mirrors RawArgs. */
 export type OptionValue = string | true;
 
-export type OptionSchema<Out> = z.ZodType<
-  Out,
-  OptionValue[] | undefined
->;
+export type OptionSchema<Out> = z.ZodType<Out, OptionValue[] | undefined>;
 
 // The tokenizer pushes `true` for an option given without a value, so every
 // value-taking helper must reject it by name rather than letting the item
@@ -81,9 +78,10 @@ export function integerOption(
         .number()
         .int({ error: `option --${flag} must be an integer` })
         .min(min, {
-          error: min === 0
-            ? `option --${flag} must not be negative`
-            : `option --${flag} must be at least ${min}`,
+          error:
+            min === 0
+              ? `option --${flag} must not be negative`
+              : `option --${flag} must be at least ${min}`,
         }),
     ),
   );
@@ -112,17 +110,19 @@ export function rangedIntegerOption(
       `rangedIntegerOption("${flag}"): multipleOf must be a positive integer, got ${multipleOf}`,
     );
   }
-  const message =
-    `option --${flag} must be an integer between ${min} and ${max}${
-      multipleOf === undefined ? "" : ` and a multiple of ${multipleOf}`
-    }`;
+  const message = `option --${flag} must be an integer between ${min} and ${max}${
+    multipleOf === undefined ? "" : ` and a multiple of ${multipleOf}`
+  }`;
   return valueOption(
     flag,
     z.string({ error: message }).transform((value, ctx) => {
       const parsed = Number(value);
       if (
-        value.trim() === "" || !Number.isInteger(parsed) || parsed < min ||
-        parsed > max || (multipleOf !== undefined && parsed % multipleOf !== 0)
+        value.trim() === "" ||
+        !Number.isInteger(parsed) ||
+        parsed < min ||
+        parsed > max ||
+        (multipleOf !== undefined && parsed % multipleOf !== 0)
       ) {
         ctx.addIssue({ code: "custom", message });
         return z.NEVER;
@@ -198,7 +198,7 @@ export function repeatableOption(flag: string): OptionSchema<string[]> {
 export function commaListOption(flag: string): OptionSchema<string[]> {
   return repeatableOption(flag).transform((values, ctx) => {
     const parts = values.flatMap((value) =>
-      value.split(",").map((part) => part.trim())
+      value.split(",").map((part) => part.trim()),
     );
     if (parts.some((part) => part === "")) {
       ctx.addIssue({
@@ -226,9 +226,9 @@ export function commaListEnumOption<
       code: "custom",
       message: `option --${flag} has invalid value${
         invalid.length === 1 ? "" : "s"
-      } ${invalid.map((value) => `"${value}"`).join(", ")}; allowed: ${
-        values.join(", ")
-      }`,
+      } ${invalid.map((value) => `"${value}"`).join(", ")}; allowed: ${values.join(
+        ", ",
+      )}`,
     });
     return z.NEVER;
   });

@@ -1,3 +1,4 @@
+import { realpath } from "node:fs/promises";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { z } from "zod";
 import { CliError, describeError, EXIT_USAGE } from "@hometool/cli/error";
@@ -11,20 +12,23 @@ import {
 import { repeatableOption } from "@hometool/misc/options";
 import { envSchema, exitCodesHelp } from "../lib/env.ts";
 
-const argsSchema = z.object({
-  options: z.strictObject({
-    input: repeatableOption("input"),
-  }),
-  positionals: z.tuple([z.string()], {
-    error: "expected exactly one <output-file> argument",
-  }),
-}).refine(({ options }) => options.input.length > 0, {
-  path: ["options", "input"],
-  error: "expected at least one --input (-i) option",
-}).transform(({ options, positionals }) => ({
-  inputs: options.input,
-  outputFile: positionals[0],
-}));
+const argsSchema = z
+  .object({
+    options: z.strictObject({
+      input: repeatableOption("input"),
+    }),
+    positionals: z.tuple([z.string()], {
+      error: "expected exactly one <output-file> argument",
+    }),
+  })
+  .refine(({ options }) => options.input.length > 0, {
+    path: ["options", "input"],
+    error: "expected at least one --input (-i) option",
+  })
+  .transform(({ options, positionals }) => ({
+    inputs: options.input,
+    outputFile: positionals[0],
+  }));
 
 export const mergeCommand = {
   description: "Combine every feature from one or more files",
@@ -57,7 +61,7 @@ ${exitCodesHelp}`,
     for (const path of args.inputs) {
       let canonicalPath: string;
       try {
-        canonicalPath = await Deno.realPath(path);
+        canonicalPath = await realpath(path);
       } catch (error: unknown) {
         throw new CliError(`could not read ${path}: ${describeError(error)}`, {
           cause: error,

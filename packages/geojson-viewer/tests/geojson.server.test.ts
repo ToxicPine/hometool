@@ -1,4 +1,7 @@
-import { join } from "@std/path";
+import { writeFile } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   createFeatureStore,
@@ -48,15 +51,20 @@ describe("GeoJSON file validation", () => {
   it("counts every coordinate of a MultiPoint under its feature's type", () => {
     const store = createFeatureStore({
       type: "FeatureCollection",
-      features: [{
-        type: "Feature",
-        id: "pair",
-        properties: { type: "station" },
-        geometry: {
-          type: "MultiPoint",
-          coordinates: [[-0.1, 51.5], [-0.11, 51.51]],
+      features: [
+        {
+          type: "Feature",
+          id: "pair",
+          properties: { type: "station" },
+          geometry: {
+            type: "MultiPoint",
+            coordinates: [
+              [-0.1, 51.5],
+              [-0.11, 51.51],
+            ],
+          },
         },
-      }],
+      ],
     });
 
     expect(store.bootstrap.pointTypes).toEqual([
@@ -74,7 +82,10 @@ describe("GeoJSON file validation", () => {
           properties: null,
           geometry: {
             type: "MultiPoint" as const,
-            coordinates: [[-0.1, 51.5], [-0.11, 51.51]],
+            coordinates: [
+              [-0.1, 51.5],
+              [-0.11, 51.51],
+            ],
           },
         },
         pointFeature("pair:point:2", [-0.12, 51.52]),
@@ -96,7 +107,13 @@ describe("GeoJSON file validation", () => {
           type: "Feature",
           id: "a-route",
           properties: null,
-          geometry: { type: "LineString", coordinates: [[0, 0], [1, 1]] },
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [0, 0],
+              [1, 1],
+            ],
+          },
         },
       ],
     });
@@ -162,16 +179,15 @@ describe("GeoJSON file validation", () => {
         { ...TEST_COLLECTION.features[2], id: "near-a" },
       ],
     };
-    expect(() => parseFeatureCollection(duplicate, "duplicate.geojson"))
-      .toThrow('duplicate feature id "near-a"');
+    expect(() =>
+      parseFeatureCollection(duplicate, "duplicate.geojson"),
+    ).toThrow('duplicate feature id "near-a"');
   });
 
   it("reports malformed JSON with the input path", async () => {
-    const directory = await Deno.makeTempDir({
-      prefix: "geojson-viewer-test-",
-    });
+    const directory = await mkdtemp(`${tmpdir()}/${"geojson-viewer-test-"}`);
     const path = join(directory, "broken.geojson");
-    await Deno.writeTextFile(path, "{broken");
+    await writeFile(path, "{broken");
 
     await expect(readFeatureCollectionFile(path)).rejects.toThrow(
       `invalid GeoJSON in ${path}`,

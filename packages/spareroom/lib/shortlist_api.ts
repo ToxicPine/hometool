@@ -40,7 +40,7 @@ export async function listShortlist(
   client: SpareroomClient,
 ): Promise<ListingSummary[]> {
   const listings: ListingSummary[] = [];
-  for (let page = 1;; page++) {
+  for (let page = 1; ; page++) {
     const url = new URL("/flatshare/api.pl", client.baseUrl);
     url.searchParams.set("format", "json");
     url.searchParams.set("filter", "shortlist");

@@ -1,10 +1,10 @@
 import { z } from "zod";
 import type { CommandDescriptor } from "@hometool/cli/command";
-import { timeMap } from "@traveltime-client/generated/client.ts";
+import { timeMap } from "@hometool/traveltime-client/generated/client.ts";
 import {
   TimeMapBody,
   timeMapBodyDepartureSearchesItemTravelTimeMax,
-} from "@traveltime-client/generated/schemas/timeMapBody.zod.ts";
+} from "@hometool/traveltime-client/generated/schemas/timeMapBody.zod.ts";
 import { ENV_HELP, envSchema, EXIT_CODES_HELP } from "../lib/env.ts";
 import { apiFetch, callApi, validateRequest } from "../lib/http.ts";
 import { withFeatureIds } from "../lib/geojson.ts";
@@ -115,8 +115,7 @@ export const timeMapCommand = {
       description: 'Arrival time: "now" or ISO 8601 (with --to)',
     },
   },
-  help:
-    `Draws the area reachable within --travel-time of a point. With --from the
+  help: `Draws the area reachable within --travel-time of a point. With --from the
 shape covers everywhere you can reach when leaving that point; with --to it
 covers everywhere you can start from and still arrive there in time. Without
 --depart or --arrive the search uses the current time.

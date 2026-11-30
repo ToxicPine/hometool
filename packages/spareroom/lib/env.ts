@@ -10,15 +10,16 @@ const cookieValue = (name: string) =>
     });
 
 export const envSchema = z.object({
-  SPAREROOM_BASE_URL: z.url({ protocol: /^https?$/ }).default(
-    "https://www.spareroom.co.uk",
-  ),
-  SPAREROOM_API_URL: z.url({ protocol: /^https?$/ }).default(
-    "https://iphoneapp.spareroom.co.uk",
-  ),
-  SPAREROOM_USER_AGENT: z.string().min(1).default(
-    "hometool-spareroom/0.1 (+https://github.com/ToxicPine/hometool)",
-  ),
+  SPAREROOM_BASE_URL: z
+    .url({ protocol: /^https?$/ })
+    .default("https://www.spareroom.co.uk"),
+  SPAREROOM_API_URL: z
+    .url({ protocol: /^https?$/ })
+    .default("https://iphoneapp.spareroom.co.uk"),
+  SPAREROOM_USER_AGENT: z
+    .string()
+    .min(1)
+    .default("hometool-spareroom/0.1 (+https://github.com/ToxicPine/hometool)"),
   SPAREROOM_SESSION_KEY: cookieValue("SPAREROOM_SESSION_KEY"),
   SPAREROOM_SESSION_ID: cookieValue("SPAREROOM_SESSION_ID"),
 });
@@ -30,8 +31,7 @@ export function clientFromEnv(env: Env, signal: AbortSignal): SpareroomClient {
     baseUrl: env.SPAREROOM_BASE_URL,
     apiUrl: env.SPAREROOM_API_URL,
     userAgent: env.SPAREROOM_USER_AGENT,
-    cookie:
-      `session_key=${env.SPAREROOM_SESSION_KEY}; session_id=${env.SPAREROOM_SESSION_ID}`,
+    cookie: `session_key=${env.SPAREROOM_SESSION_KEY}; session_id=${env.SPAREROOM_SESSION_ID}`,
     signal,
   };
 }

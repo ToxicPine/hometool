@@ -43,14 +43,14 @@ function defaultTitleCase(label: string): string {
   // custom indexes sometimes carry an all-lowercase/all-uppercase branch;
   // those get a readable default at the point where `type` originates.
   if (
-    label !== label.toLocaleLowerCase() && label !== label.toLocaleUpperCase()
+    label !== label.toLocaleLowerCase() &&
+    label !== label.toLocaleUpperCase()
   ) {
     return label;
   }
-  return label.toLocaleLowerCase().replace(
-    /(^|[\s/&(+\-])\p{L}/gu,
-    (match) => match.toLocaleUpperCase(),
-  );
+  return label
+    .toLocaleLowerCase()
+    .replace(/(^|[\s/&(+\-])\p{L}/gu, (match) => match.toLocaleUpperCase());
 }
 
 /**

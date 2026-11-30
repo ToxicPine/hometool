@@ -46,9 +46,10 @@ const argsSchema = z
   })
   .transform(({ options }, ctx) => {
     const { where, name } = options;
-    for (
-      const [flag, value] of [["where", where], ["name", name]] as const
-    ) {
+    for (const [flag, value] of [
+      ["where", where],
+      ["name", name],
+    ] as const) {
       if (value === undefined) {
         ctx.addIssue({
           code: "custom",
@@ -87,9 +88,9 @@ export const savedSearchCreate = {
     },
     "miles-from-max": {
       value: "<miles>",
-      description: `Widen the search this many miles: ${
-        milesFromMaxChoices.join(", ")
-      }`,
+      description: `Widen the search this many miles: ${milesFromMaxChoices.join(
+        ", ",
+      )}`,
     },
     "daily-alerts": {
       value: "[true|false]",

@@ -1,4 +1,5 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals, assertRejects } from "../../../tests/assert.ts";
 import {
   copySearch,
   createSearch,
@@ -14,7 +15,7 @@ import { SpareroomError } from "../lib/http.ts";
 import { searchResponseSchema } from "../lib/schemas.ts";
 import { fixture, mockClient } from "./helpers.ts";
 
-Deno.test("createSearch builds the form's query and reads the redirect", async () => {
+test("createSearch builds the form's query and reads the redirect", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {
     requested = url;
@@ -39,15 +40,16 @@ Deno.test("createSearch builds the form's query and reads the redirect", async (
 
 // wanted and buddyup searches redirect to the flatmates results page; the
 // search id is carried the same way
-Deno.test("createSearch reads a flatmates redirect too", async () => {
-  const client = mockClient(() =>
-    new Response(null, {
-      status: 302,
-      headers: {
-        location:
-          "https://spareroom.invalid/flatmate/flatmates.pl?search_id=99&",
-      },
-    })
+test("createSearch reads a flatmates redirect too", async () => {
+  const client = mockClient(
+    () =>
+      new Response(null, {
+        status: 302,
+        headers: {
+          location:
+            "https://spareroom.invalid/flatmate/flatmates.pl?search_id=99&",
+        },
+      }),
   );
   assertEquals(
     await createSearch(client, "buddyup", "Hackney", undefined, {}),
@@ -55,7 +57,7 @@ Deno.test("createSearch reads a flatmates redirect too", async () => {
   );
 });
 
-Deno.test("createSearch treats a re-rendered form as an unknown location", async () => {
+test("createSearch treats a re-rendered form as an unknown location", async () => {
   const client = mockClient(() => new Response("<html>choose one</html>"));
   await assertRejects(
     () => createSearch(client, "offered", "Nowhereshire", undefined, {}),
@@ -64,7 +66,7 @@ Deno.test("createSearch treats a re-rendered form as an unknown location", async
   );
 });
 
-Deno.test("copySearch sends map bounds and reads the cloned id", async () => {
+test("copySearch sends map bounds and reads the cloned id", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {
     requested = url;
@@ -87,13 +89,13 @@ Deno.test("copySearch sends map bounds and reads the cloned id", async () => {
   assertEquals(requested?.searchParams.get("latitude_delta"), "0.04");
 });
 
-Deno.test("resultsResource sends people searches to flatmates", () => {
+test("resultsResource sends people searches to flatmates", () => {
   assertEquals(resultsResource("offered"), "flatshares");
   assertEquals(resultsResource("wanted"), "flatmates");
   assertEquals(resultsResource("buddyup"), "flatmates");
 });
 
-Deno.test("fetchSearchPage asks the API origin with the search id", async () => {
+test("fetchSearchPage asks the API origin with the search id", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {
     requested = url;
@@ -116,12 +118,13 @@ Deno.test("fetchSearchPage asks the API origin with the search id", async () => 
   assertEquals(page.results.length, 3);
 });
 
-Deno.test("fetchSearchPage retains rate-limit retry metadata", async () => {
-  const client = mockClient(() =>
-    new Response("slow down", {
-      status: 429,
-      headers: { "retry-after": "25" },
-    })
+test("fetchSearchPage retains rate-limit retry metadata", async () => {
+  const client = mockClient(
+    () =>
+      new Response("slow down", {
+        status: 429,
+        headers: { "retry-after": "25" },
+      }),
   );
   const error = await assertRejects(
     () => fetchSearchPage(client, "flatshares", { searchId: "123" }, 1, 50),
@@ -130,7 +133,7 @@ Deno.test("fetchSearchPage retains rate-limit retry metadata", async () => {
   assertEquals(typeof error.retryAfter, "string");
 });
 
-Deno.test("fetchSearchPage passes stateless parameters through", async () => {
+test("fetchSearchPage passes stateless parameters through", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {
     requested = url;
@@ -148,19 +151,17 @@ Deno.test("fetchSearchPage passes stateless parameters through", async () => {
   assertEquals(requested?.searchParams.get("search_id"), null);
 });
 
-Deno.test("the session cookie goes to both configured origins only", async () => {
+test("the session cookie goes to both configured origins only", async () => {
   const cookies: (string | undefined)[] = [];
   const client = mockClient((_url, init) => {
-    cookies.push(
-      (init?.headers as Record<string, string> | undefined)?.cookie,
-    );
+    cookies.push((init?.headers as Record<string, string> | undefined)?.cookie);
     return new Response(fixture("search_response.json"));
   });
   await fetchSearchPage(client, "flatshares", { searchId: "1" }, 1, 10);
   assertEquals(cookies, ["session_key=test-key; session_id=test-id"]);
 });
 
-Deno.test("fetchSearchPages stops at the last page", async () => {
+test("fetchSearchPages stops at the last page", async () => {
   let calls = 0;
   const client = mockClient(() => {
     calls++;
@@ -179,7 +180,7 @@ Deno.test("fetchSearchPages stops at the last page", async () => {
   assertEquals(pages.length, 1);
 });
 
-Deno.test("fetchAllSearchPages walks until the answer is complete", async () => {
+test("fetchAllSearchPages walks until the answer is complete", async () => {
   const requestedPages: string[] = [];
   const client = mockClient((url) => {
     const page = url.searchParams.get("page") ?? "1";
@@ -199,19 +200,19 @@ Deno.test("fetchAllSearchPages walks until the answer is complete", async () => 
     2,
   );
   assertEquals(requestedPages, ["1", "2"]);
-  assertEquals(mergeSearchResults(pages).map(({ advert_id }) => advert_id), [
-    "1",
-    "2",
-  ]);
+  assertEquals(
+    mergeSearchResults(pages).map(({ advert_id }) => advert_id),
+    ["1", "2"],
+  );
 });
 
-Deno.test("fetchAllSearchPages refuses pagination that stops advancing", async () => {
+test("fetchAllSearchPages refuses pagination that stops advancing", async () => {
   const client = mockClient(() =>
     Response.json({
       success: 1,
       page: 1,
       results: [{ advert_id: "1" }, { advert_id: "2" }],
-    })
+    }),
   );
   await assertRejects(
     () =>
@@ -226,9 +227,9 @@ Deno.test("fetchAllSearchPages refuses pagination that stops advancing", async (
   );
 });
 
-Deno.test("a search that matches nothing parses as an empty search", async () => {
-  const client = mockClient(() =>
-    new Response(fixture("search_no_results.json"))
+test("a search that matches nothing parses as an empty search", async () => {
+  const client = mockClient(
+    () => new Response(fixture("search_no_results.json")),
   );
   const page = await fetchSearchPage(
     client,
@@ -242,12 +243,12 @@ Deno.test("a search that matches nothing parses as an empty search", async () =>
   assertEquals(page.pages, 0);
 });
 
-Deno.test("a signed-out answer is reported as a rejected session", async () => {
+test("a signed-out answer is reported as a rejected session", async () => {
   const client = mockClient(() =>
     Response.json({
       error: "You must be logged in to view your messages",
       response_id: 600,
-    })
+    }),
   );
   const error = await assertRejects(
     () => fetchSearchPage(client, "flatshares", { searchId: "1" }, 1, 10),
@@ -257,7 +258,7 @@ Deno.test("a signed-out answer is reported as a rejected session", async () => {
   assertEquals(error.exitCode, 3);
 });
 
-Deno.test("mergeSearchResults de-duplicates by advert id", () => {
+test("mergeSearchResults de-duplicates by advert id", () => {
   const page = searchResponseSchema.parse(
     JSON.parse(fixture("search_response.json")),
   );
@@ -266,7 +267,7 @@ Deno.test("mergeSearchResults de-duplicates by advert id", () => {
   assertEquals(merged.length, page.results.length);
 });
 
-Deno.test("fetchAdvertDetail asks for the ad type and parses the summary", async () => {
+test("fetchAdvertDetail asks for the ad type and parses the summary", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {
     requested = url;
@@ -280,7 +281,7 @@ Deno.test("fetchAdvertDetail asks for the ad type and parses the summary", async
   assertEquals(detail.advertiser_name, "Odette");
 });
 
-Deno.test("fetchAdvertDetail maps 404 to a clear error", async () => {
+test("fetchAdvertDetail maps 404 to a clear error", async () => {
   const client = mockClient(() => new Response("gone", { status: 404 }));
   const error = await assertRejects(
     () => fetchAdvertDetail(client, "1", "offered"),
@@ -290,7 +291,7 @@ Deno.test("fetchAdvertDetail maps 404 to a clear error", async () => {
   assertEquals(error.exitCode, 4);
 });
 
-Deno.test("lookupLocations parses autocompleter matches", async () => {
+test("lookupLocations parses autocompleter matches", async () => {
   const client = mockClient((url) => {
     assertEquals(url.pathname, "/autocompleter.pl");
     assertEquals(url.searchParams.get("q"), "hackney");

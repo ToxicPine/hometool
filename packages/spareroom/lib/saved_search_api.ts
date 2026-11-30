@@ -40,12 +40,10 @@ export async function listSavedSearches(
   const all: SavedSearch[] = [];
   const seen = new Set<string>();
   for (const searchType of adTypes) {
-    for (
-      const savedSearch of await fetchSavedSearchesOfType(
-        client,
-        searchType,
-      )
-    ) {
+    for (const savedSearch of await fetchSavedSearchesOfType(
+      client,
+      searchType,
+    )) {
       // wanted and buddyup listings overlap, both being people searches
       if (!seen.has(savedSearch.search_id)) {
         seen.add(savedSearch.search_id);
@@ -61,8 +59,10 @@ export function findSavedSearch(
   savedSearches: readonly SavedSearch[],
   selector: string,
 ): SavedSearch {
-  const matches = savedSearches.filter((savedSearch) =>
-    savedSearch.search_id === selector || savedSearch.search_name === selector
+  const matches = savedSearches.filter(
+    (savedSearch) =>
+      savedSearch.search_id === selector ||
+      savedSearch.search_name === selector,
   );
   if (matches.length === 1) {
     return matches[0];

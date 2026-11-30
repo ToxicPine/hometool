@@ -7,9 +7,9 @@ export const envSchema = z.object({
   CRYSTALROOF_API_KEY: z.string({ error: NO_API_KEY }).min(1, {
     error: NO_API_KEY,
   }),
-  CRYSTALROOF_API_URL: z.url({ protocol: /^https?$/ }).default(
-    "https://crystalroof.co.uk/customer-api",
-  ),
+  CRYSTALROOF_API_URL: z
+    .url({ protocol: /^https?$/ })
+    .default("https://crystalroof.co.uk/customer-api"),
 });
 
 export type Env = z.output<typeof envSchema>;

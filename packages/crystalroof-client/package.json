@@ -1,0 +1,12 @@
+{
+  "name": "@hometool/crystalroof-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./main.ts",
+  "dependencies": {
+    "@hometool/cli": "workspace:*",
+    "@hometool/misc": "workspace:*",
+    "zod": "4.4.3"
+  }
+}

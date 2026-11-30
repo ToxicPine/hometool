@@ -1,4 +1,6 @@
-import { assert, assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { readFile } from "node:fs/promises";
+import { assert, assertEquals } from "../../../tests/assert.ts";
 import type { RawArgs } from "@hometool/cli/command";
 import { commands } from "../registry.ts";
 import { censusDatasets } from "../commands/census.ts";
@@ -13,11 +15,8 @@ import { raw, runCommand } from "./helpers.ts";
  * combination" validation can never drift from the schema.
  */
 
-const specUrl = new URL(
-  "../../../schemas/crystalroof.json",
-  import.meta.url,
-);
-const spec = JSON.parse(await Deno.readTextFile(specUrl)) as {
+const specUrl = new URL("../../../schemas/crystalroof.json", import.meta.url);
+const spec = JSON.parse(await readFile(specUrl, "utf8")) as {
   paths: Record<
     string,
     {
@@ -45,7 +44,7 @@ function templateFor(pathname: string): string | undefined {
           .map((part) =>
             part.startsWith("{")
               ? "[^/]+"
-              : part.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")
+              : part.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&"),
           )
           .join("") +
         "$",
@@ -164,7 +163,7 @@ const intentionallyOmitted: Partial<
   Record<keyof typeof commands, readonly string[]>
 > = {};
 
-Deno.test("every OpenAPI operation is reachable through the CLI", async () => {
+test("every OpenAPI operation is reachable through the CLI", async () => {
   const covered = new Map<string, string>();
 
   async function record(
@@ -203,14 +202,14 @@ Deno.test("every OpenAPI operation is reachable through the CLI", async () => {
   assertEquals(
     missing,
     [],
-    `OpenAPI paths not reachable through any CLI command: ${
-      missing.join(", ")
-    }`,
+    `OpenAPI paths not reachable through any CLI command: ${missing.join(
+      ", ",
+    )}`,
   );
   assertEquals(covered.size, templates.length);
 });
 
-Deno.test("every documented query parameter has an option behind it", async () => {
+test("every documented query parameter has an option behind it", async () => {
   for (const [commandName, rawArgs] of nonCensusInvocations) {
     const { requests } = await runCommand(commands[commandName], rawArgs);
     const url = requests[0].url;
@@ -218,8 +217,8 @@ Deno.test("every documented query parameter has an option behind it", async () =
     assert(template !== undefined, `${commandName} hit an unknown path`);
     const omitted = intentionallyOmitted[commandName] ?? [];
     const sent = new Set(url.searchParams.keys());
-    const unreachable = queryParametersOf(template).filter((parameter) =>
-      !sent.has(parameter) && !omitted.includes(parameter)
+    const unreachable = queryParametersOf(template).filter(
+      (parameter) => !sent.has(parameter) && !omitted.includes(parameter),
     );
     assertEquals(
       unreachable,
@@ -250,7 +249,7 @@ Deno.test("every documented query parameter has an option behind it", async () =
   }
 });
 
-Deno.test("census dataset table matches the OpenAPI area_type enums", async () => {
+test("census dataset table matches the OpenAPI area_type enums", async () => {
   for (const [name, dataset] of Object.entries(censusDatasets)) {
     const { requests } = await runCommand(
       commands["census"],
@@ -272,11 +271,13 @@ Deno.test("census dataset table matches the OpenAPI area_type enums", async () =
   }
 });
 
-Deno.test("census area-type reaches the request for every allowed value", async () => {
+test("census area-type reaches the request for every allowed value", async () => {
   // Spot-check one dataset per breadth tier with every allowed area type.
-  for (
-    const name of ["tenure", "industry", "main-language-detailed"] as const
-  ) {
+  for (const name of [
+    "tenure",
+    "industry",
+    "main-language-detailed",
+  ] as const) {
     for (const areaType of censusDatasets[name].areaTypes) {
       const { requests } = await runCommand(
         commands["census"],

@@ -1,4 +1,5 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals, assertRejects } from "../../../tests/assert.ts";
 import {
   fetchThread,
   listThreads,
@@ -8,10 +9,9 @@ import {
 import { SpareroomError } from "../lib/http.ts";
 import { fixture, mockClient } from "./helpers.ts";
 
-Deno.test("sendMessage posts the contact form", async () => {
+test("sendMessage posts the contact form", async () => {
   let posted:
-    | { url: URL; body: string; headers: Record<string, string> }
-    | undefined;
+    { url: URL; body: string; headers: Record<string, string> } | undefined;
   const client = mockClient((url, init) => {
     posted = {
       url,
@@ -41,7 +41,7 @@ Deno.test("sendMessage posts the contact form", async () => {
   assertEquals(posted?.headers.origin, "https://spareroom.invalid");
 });
 
-Deno.test("a re-rendered contact form is a refused send", async () => {
+test("a re-rendered contact form is a refused send", async () => {
   const client = mockClient(() => new Response("<html>form</html>"));
   await assertRejects(
     () => sendMessage(client, "1", "offered", "hello"),
@@ -50,7 +50,7 @@ Deno.test("a re-rendered contact form is a refused send", async () => {
   );
 });
 
-Deno.test("listThreads reads the chosen folder of the beta inbox", async () => {
+test("listThreads reads the chosen folder of the beta inbox", async () => {
   const folders: (string | null)[] = [];
   const client = mockClient((url) => {
     assertEquals(url.pathname, "/flatshare/mythreads_beta.pl");
@@ -68,19 +68,19 @@ Deno.test("listThreads reads the chosen folder of the beta inbox", async () => {
   assertEquals(folders, ["sent", null]);
 });
 
-Deno.test("an empty folder parses as no threads", async () => {
+test("an empty folder parses as no threads", async () => {
   const client = mockClient(() =>
     Response.json({
       success: 1,
       thread_count_total: 0,
       response_type: "warning",
       response: "No conversations found",
-    })
+    }),
   );
   assertEquals(await listThreads(client, "inbox"), []);
 });
 
-Deno.test("fetchThread parses the conversation", async () => {
+test("fetchThread parses the conversation", async () => {
   const client = mockClient((url) => {
     assertEquals(url.searchParams.get("thread_id"), "16481449_18406741");
     return new Response(fixture("thread_detail.json"));
@@ -95,7 +95,7 @@ Deno.test("fetchThread parses the conversation", async () => {
   );
 });
 
-Deno.test("replyToThread anchors the reply to the newest message", async () => {
+test("replyToThread anchors the reply to the newest message", async () => {
   let replied: string | undefined;
   const client = mockClient((url, init) => {
     if (url.pathname === "/flatshare/mythreads_beta.pl") {
@@ -119,9 +119,9 @@ Deno.test("replyToThread anchors the reply to the newest message", async () => {
   assertEquals(form.get("message"), "Thanks — when can I view?");
 });
 
-Deno.test("replyToThread refuses a thread with no messages", async () => {
+test("replyToThread refuses a thread with no messages", async () => {
   const client = mockClient(() =>
-    Response.json({ success: 1, conversation: [] })
+    Response.json({ success: 1, conversation: [] }),
   );
   await assertRejects(
     () => replyToThread(client, "1_2", "hello"),

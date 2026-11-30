@@ -1,8 +1,9 @@
-import { assertEquals, assertMatch } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals, assertMatch } from "../../../tests/assert.ts";
 import { envSchema } from "../lib/env.ts";
 import { testEnv } from "./helpers.ts";
 
-Deno.test("browser session values are required and URLs have safe defaults", () => {
+test("browser session values are required and URLs have safe defaults", () => {
   const missing = envSchema.safeParse({});
   assertEquals(missing.success, false);
   if (!missing.success) {

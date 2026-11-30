@@ -57,9 +57,8 @@ function featureOf(
 }
 
 function* positionsOf(geometry: Polygon | MultiPolygon): Iterable<Position> {
-  const polygons = geometry.type === "Polygon"
-    ? [geometry.coordinates]
-    : geometry.coordinates;
+  const polygons =
+    geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
   for (const polygon of polygons) {
     for (const ring of polygon) {
       yield* ring;
@@ -98,13 +97,15 @@ function polygonOf(rectangle: Rectangle): Feature<Polygon> {
     properties: {},
     geometry: {
       type: "Polygon",
-      coordinates: [[
-        [west, south],
-        [east, south],
-        [east, north],
-        [west, north],
-        [west, south],
-      ]],
+      coordinates: [
+        [
+          [west, south],
+          [east, south],
+          [east, north],
+          [west, north],
+          [west, south],
+        ],
+      ],
     },
   };
 }
@@ -114,12 +115,10 @@ function cellFor(
   clippingRectangle: Rectangle,
   depth: number,
 ): CoverCell | undefined {
-  const clipped = intersect(
-    {
-      type: "FeatureCollection",
-      features: [featureOf(fragment), polygonOf(clippingRectangle)],
-    } satisfies FeatureCollection<Polygon | MultiPolygon>,
-  );
+  const clipped = intersect({
+    type: "FeatureCollection",
+    features: [featureOf(fragment), polygonOf(clippingRectangle)],
+  } satisfies FeatureCollection<Polygon | MultiPolygon>);
   if (clipped === null) {
     return undefined;
   }
@@ -173,9 +172,10 @@ function splitCell(cell: CoverCell, axis: Axis): CellSplit | undefined {
     savedArea: Math.max(0, cell.rectangleArea - childrenArea),
     // If both axes shed the same area now, favour the one that isolates a
     // sparse child most clearly; it tends to make the next split productive.
-    imbalance: children.length === 1
-      ? cell.fragmentArea
-      : Math.abs(children[0].fragmentArea - children[1].fragmentArea),
+    imbalance:
+      children.length === 1
+        ? cell.fragmentArea
+        : Math.abs(children[0].fragmentArea - children[1].fragmentArea),
   };
 }
 
@@ -184,8 +184,8 @@ function preferredSplit(cell: CoverCell): CellSplit | undefined {
     splitCell(cell, "longitude"),
     splitCell(cell, "latitude"),
   ].filter((split): split is CellSplit => split !== undefined);
-  alternatives.sort((a, b) =>
-    b.savedArea - a.savedArea || b.imbalance - a.imbalance
+  alternatives.sort(
+    (a, b) => b.savedArea - a.savedArea || b.imbalance - a.imbalance,
   );
   return alternatives[0];
 }
@@ -195,10 +195,7 @@ function coverageOf(cells: readonly CoverCell[]): number {
     (sum, cell) => sum + cell.rectangleArea,
     0,
   );
-  const fragmentArea = cells.reduce(
-    (sum, cell) => sum + cell.fragmentArea,
-    0,
-  );
+  const fragmentArea = cells.reduce((sum, cell) => sum + cell.fragmentArea, 0);
   return fragmentArea / rectangleArea;
 }
 
@@ -226,9 +223,11 @@ function bestPermittedSplit(
       });
     }
   }
-  candidates.sort((a, b) =>
-    b.savedArea - a.savedArea || b.wastedArea - a.wastedArea ||
-    b.imbalance - a.imbalance
+  candidates.sort(
+    (a, b) =>
+      b.savedArea - a.savedArea ||
+      b.wastedArea - a.wastedArea ||
+      b.imbalance - a.imbalance,
   );
   return candidates[0];
 }
@@ -237,9 +236,9 @@ function polygonComponents(geometry: Polygon | MultiPolygon): Polygon[] {
   return geometry.type === "Polygon"
     ? [geometry]
     : geometry.coordinates.map((coordinates) => ({
-      type: "Polygon",
-      coordinates,
-    }));
+        type: "Polygon",
+        coordinates,
+      }));
 }
 
 function initialCells(

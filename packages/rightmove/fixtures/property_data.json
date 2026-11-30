@@ -160,17 +160,13 @@
   "nearestStations": [
     {
       "name": "Cambridge Station",
-      "types": [
-        "NATIONAL_TRAIN"
-      ],
+      "types": ["NATIONAL_TRAIN"],
       "distance": 1.143855324201599,
       "unit": "miles"
     },
     {
       "name": "Cambridge North",
-      "types": [
-        "NATIONAL_TRAIN"
-      ],
+      "types": ["NATIONAL_TRAIN"],
       "distance": 2.8309142418798428,
       "unit": "miles"
     }
@@ -320,143 +316,95 @@
     "targeting": [
       {
         "key": "SO",
-        "value": [
-          "FALSE"
-        ]
+        "value": ["FALSE"]
       },
       {
         "key": "R",
-        "value": [
-          "FALSE"
-        ]
+        "value": ["FALSE"]
       },
       {
         "key": "AUCP",
-        "value": [
-          "FALSE"
-        ]
+        "value": ["FALSE"]
       },
       {
         "key": "CCY",
-        "value": [
-          "GBP"
-        ]
+        "value": ["GBP"]
       },
       {
         "key": "UTo_A",
-        "value": [
-          "CB"
-        ]
+        "value": ["CB"]
       },
       {
         "key": "UTo_C",
-        "value": [
-          "GB"
-        ]
+        "value": ["GB"]
       },
       {
         "key": "CT",
-        "value": [
-          "property-for-sale"
-        ]
+        "value": ["property-for-sale"]
       },
       {
         "key": "TT",
-        "value": [
-          "buy"
-        ]
+        "value": ["buy"]
       },
       {
         "key": "BD",
-        "value": [
-          "2"
-        ]
+        "value": ["2"]
       },
       {
         "key": "PT",
-        "value": [
-          "houses"
-        ]
+        "value": ["houses"]
       },
       {
         "key": "PST",
-        "value": [
-          "end_of_terrace"
-        ]
+        "value": ["end_of_terrace"]
       },
       {
         "key": "RESALEPRICE",
-        "value": [
-          "880000"
-        ]
+        "value": ["880000"]
       },
       {
         "key": "B",
-        "value": [
-          "Band9"
-        ]
+        "value": ["Band9"]
       },
       {
         "key": "B_ID",
-        "value": [
-          "39560"
-        ]
+        "value": ["39560"]
       },
       {
         "key": "C_ID",
-        "value": [
-          "Pocock & Shaw"
-        ]
+        "value": ["Pocock & Shaw"]
       },
       {
         "key": "FP",
-        "value": [
-          "Y"
-        ]
+        "value": ["Y"]
       },
       {
         "key": "EPC",
-        "value": [
-          "Y"
-        ]
+        "value": ["Y"]
       },
       {
         "key": "P_ID",
-        "value": [
-          "92408700"
-        ]
+        "value": ["92408700"]
       },
       {
         "key": "OV",
-        "value": [
-          "N"
-        ]
+        "value": ["N"]
       },
       {
         "key": "UTo_D",
-        "value": [
-          "CB3"
-        ]
+        "value": ["CB3"]
       },
       {
         "key": "UTo_Inc",
-        "value": [
-          "9JF"
-        ]
+        "value": ["9JF"]
       },
       {
         "key": "F",
-        "value": [
-          "parking",
-          "accessibility",
-          "garden"
-        ]
+        "value": ["parking", "accessibility", "garden"]
       },
       {
         "key": "UTo_UKZ",
-        "value": [
-          "England"
-        ]
+        "value": ["England"]
       }
     ]
   },

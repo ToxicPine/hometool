@@ -55,8 +55,7 @@ export interface ViewportClusterProperties {
 }
 
 export type ViewportProperties =
-  | ViewportPointProperties
-  | ViewportClusterProperties;
+  ViewportPointProperties | ViewportClusterProperties;
 
 export interface PointDetail {
   id: string;
@@ -82,23 +81,25 @@ export const viewportFeatureCollectionSchema: z.ZodType<
   FeatureCollection<Point, ViewportProperties>
 > = z.object({
   type: z.literal("FeatureCollection"),
-  features: z.array(z.object({
-    type: z.literal("Feature"),
-    geometry: GeoJSONPointSchema,
-    properties: z.discriminatedUnion("cluster", [
-      z.object({
-        id: z.string(),
-        cluster: z.literal(false),
-        type: z.string(),
-        color: z.string(),
-      }),
-      z.object({
-        id: z.string(),
-        cluster: z.literal(true),
-        pointCount: z.number(),
-        expansionZoom: z.number(),
-        color: z.string(),
-      }),
-    ]),
-  })),
+  features: z.array(
+    z.object({
+      type: z.literal("Feature"),
+      geometry: GeoJSONPointSchema,
+      properties: z.discriminatedUnion("cluster", [
+        z.object({
+          id: z.string(),
+          cluster: z.literal(false),
+          type: z.string(),
+          color: z.string(),
+        }),
+        z.object({
+          id: z.string(),
+          cluster: z.literal(true),
+          pointCount: z.number(),
+          expansionZoom: z.number(),
+          color: z.string(),
+        }),
+      ]),
+    }),
+  ),
 });

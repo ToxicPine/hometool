@@ -142,17 +142,17 @@ export async function replyToThread(
   // The conversation arrives oldest-first, but the payload flags the newest
   // message explicitly, and the flag is what the site's own reply form is
   // anchored to — position is only the fallback.
-  const newest = thread.conversation.find(
-    (candidate) => Number(candidate.last_message_in_thread) === 1,
-  ) ?? thread.conversation.at(-1);
+  const newest =
+    thread.conversation.find(
+      (candidate) => Number(candidate.last_message_in_thread) === 1,
+    ) ?? thread.conversation.at(-1);
   if (newest === undefined) {
-    throw new SpareroomError(
-      `thread ${threadId} has no messages to reply to`,
-    );
+    throw new SpareroomError(`thread ${threadId} has no messages to reply to`);
   }
   const userId = ownUserId(newest);
   if (
-    newest.message_id === undefined || newest.advert_id === undefined ||
+    newest.message_id === undefined ||
+    newest.advert_id === undefined ||
     userId === undefined
   ) {
     throw new SpareroomError(

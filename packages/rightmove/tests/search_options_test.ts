@@ -1,4 +1,5 @@
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals } from "../../../tests/assert.ts";
 import {
   channelOptionsSchema,
   type FilterOptions,
@@ -36,7 +37,7 @@ const noOptions: FilterOptions = {
   keywords: [],
 };
 
-Deno.test("each channel accepts its own features", () => {
+test("each channel accepts its own features", () => {
   assertEquals(
     parse({ channel: "buy", mustHave: ["auction", "sharedOwnership"] }).success,
     true,
@@ -58,7 +59,7 @@ Deno.test("each channel accepts its own features", () => {
   assertEquals(parse({ channel: "rent", mustHave: ["garden"] }).success, true);
 });
 
-Deno.test("a wrong-channel feature is rejected, not silently matched", () => {
+test("a wrong-channel feature is rejected, not silently matched", () => {
   // Rightmove answers these with zero results and no error
   assertEquals(
     message({ channel: "rent", mustHave: ["auction"] }),
@@ -84,7 +85,7 @@ Deno.test("a wrong-channel feature is rejected, not silently matched", () => {
   );
 });
 
-Deno.test("availability flags belong to one channel each", () => {
+test("availability flags belong to one channel each", () => {
   assertEquals(parse({ channel: "buy", includeSSTC: true }).success, true);
   assertEquals(
     parse({ channel: "rent", includeLetAgreed: true }).success,
@@ -100,7 +101,7 @@ Deno.test("availability flags belong to one channel each", () => {
   );
 });
 
-Deno.test("turning the other channel's flag off is still asking for it", () => {
+test("turning the other channel's flag off is still asking for it", () => {
   assertEquals(
     message({ channel: "rent", includeSSTC: false }),
     "option --include-sstc only applies to --channel buy",
@@ -113,7 +114,7 @@ Deno.test("turning the other channel's flag off is still asking for it", () => {
   assertEquals(parse({ channel: "rent" }).success, true);
 });
 
-Deno.test("the channel and its own flag travel to the wire together", () => {
+test("the channel and its own flag travel to the wire together", () => {
   const buy = parse({ channel: "buy", includeSSTC: true });
   const rent = parse({ channel: "rent" });
   if (!buy.success || !rent.success) {
@@ -136,6 +137,6 @@ Deno.test("the channel and its own flag travel to the wire together", () => {
   );
 });
 
-Deno.test("an unknown channel has no branch at all", () => {
+test("an unknown channel has no branch at all", () => {
   assertEquals(parse({ channel: "commercial" }).success, false);
 });

@@ -35,5 +35,5 @@ const commands = {
 } satisfies Record<string, CommandDescriptor>;
 
 if (import.meta.main) {
-  await runCli("spareroom", commands, () => Deno.env.toObject());
+  await runCli("spareroom", commands, () => process.env);
 }

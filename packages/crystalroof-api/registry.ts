@@ -39,14 +39,14 @@ import {
 
 export const commands = {
   // Area statistics
-  "census": censusCommand,
-  "deprivation": deprivation,
-  "income": income,
+  census: censusCommand,
+  deprivation: deprivation,
+  income: income,
   "area-classification": areaClassification,
   // Property and location lookups
   "council-tax": councilTax,
   "postcode-details": postcodeDetails,
-  "broadband": broadband,
+  broadband: broadband,
   "flood-risk": floodRisk,
   // Crime
   "crime-rate": crimeRate,
@@ -54,17 +54,17 @@ export const commands = {
   "crime-monthly": crimeMonthly,
   "crime-nearby": crimeNearby,
   // What's nearby
-  "restaurants": restaurants,
-  "groceries": groceries,
-  "schools": schools,
+  restaurants: restaurants,
+  groceries: groceries,
+  schools: schools,
   "green-spaces": greenSpaces,
   "bus-stops": busStops,
   "rail-stations": railStations,
   "london-stations": londonStations,
-  "roads": roads,
+  roads: roads,
   "noise-sources": noiseSources,
   // Planning applications
-  "planning": planning,
+  planning: planning,
   "planning-details": planningDetails,
   "planning-tile": planningTile,
   // Map overlays

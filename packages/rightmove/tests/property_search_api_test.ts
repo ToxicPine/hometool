@@ -1,4 +1,5 @@
-import { assertEquals, assertRejects } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals, assertRejects } from "../../../tests/assert.ts";
 import { stringify } from "devalue";
 import {
   fetchPropertyDetails,
@@ -11,7 +12,7 @@ import { RightmoveError } from "../lib/http.ts";
 import { searchResponseSchema } from "../lib/schemas.ts";
 import { fixture, mockClient } from "./helpers.ts";
 
-Deno.test("searchListings builds the recorded query and parses results", async () => {
+test("searchListings builds the recorded query and parses results", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {
     requested = url;
@@ -45,7 +46,7 @@ Deno.test("searchListings builds the recorded query and parses results", async (
 
 // toFixed(1) would send the quarter mile as "0.3", which is not in
 // Rightmove's radius vocabulary; whole and half miles keep one decimal.
-Deno.test("every advertised radius survives serialization", async () => {
+test("every advertised radius survives serialization", async () => {
   const sent: (string | null)[] = [];
   const client = mockClient((url) => {
     sent.push(url.searchParams.get("radius"));
@@ -57,12 +58,10 @@ Deno.test("every advertised radius survives serialization", async () => {
   assertEquals(sent, ["0.0", "0.25", "0.5", "1.0", "3.0"]);
 });
 
-Deno.test("the session cookie stays on the main origin", async () => {
+test("the session cookie stays on the main origin", async () => {
   const cookies: (string | undefined)[] = [];
   const client = mockClient((url, init) => {
-    cookies.push(
-      (init?.headers as Record<string, string> | undefined)?.cookie,
-    );
+    cookies.push((init?.headers as Record<string, string> | undefined)?.cookie);
     return new Response(
       url.pathname === "/typeahead"
         ? fixture("typeahead.json")
@@ -74,7 +73,7 @@ Deno.test("the session cookie stays on the main origin", async () => {
   assertEquals(cookies, ["sso2=test-token", undefined]);
 });
 
-Deno.test("a rent search asks for let-agreed, never sold-STC", async () => {
+test("a rent search asks for let-agreed, never sold-STC", async () => {
   let requested: URL | undefined;
   const client = mockClient((url) => {
     requested = url;
@@ -89,9 +88,9 @@ Deno.test("a rent search asks for let-agreed, never sold-STC", async () => {
   assertEquals(requested?.searchParams.get("includeSSTC"), null);
 });
 
-Deno.test("searchListings surfaces the recorded 400 notFound error", async () => {
-  const client = mockClient(() =>
-    new Response('{"notFound":true}', { status: 400 })
+test("searchListings surfaces the recorded 400 notFound error", async () => {
+  const client = mockClient(
+    () => new Response('{"notFound":true}', { status: 400 }),
   );
   await assertRejects(
     () => searchListings(client, "NONSENSE", 0, { channel: "BUY" }),
@@ -100,12 +99,13 @@ Deno.test("searchListings surfaces the recorded 400 notFound error", async () =>
   );
 });
 
-Deno.test("searchListings retains rate-limit retry metadata", async () => {
-  const client = mockClient(() =>
-    new Response("slow down", {
-      status: 429,
-      headers: { "retry-after": "20" },
-    })
+test("searchListings retains rate-limit retry metadata", async () => {
+  const client = mockClient(
+    () =>
+      new Response("slow down", {
+        status: 429,
+        headers: { "retry-after": "20" },
+      }),
   );
   const error = await assertRejects(
     () => searchListings(client, "REGION^274", 0, { channel: "BUY" }),
@@ -114,7 +114,7 @@ Deno.test("searchListings retains rate-limit retry metadata", async () => {
   assertEquals(typeof error.retryAfter, "string");
 });
 
-Deno.test("searchListings rejects malformed response bodies", async () => {
+test("searchListings rejects malformed response bodies", async () => {
   const client = mockClient(() => new Response('{"unexpected":[]}'));
   await assertRejects(
     () => searchListings(client, "REGION^274", 0, { channel: "BUY" }),
@@ -125,9 +125,9 @@ Deno.test("searchListings rejects malformed response bodies", async () => {
 
 // A tight polygon plus a filter or two matches nothing all the time; the
 // schema used to call that shape unexpected.
-Deno.test("a search that matches nothing parses as an empty search", async () => {
-  const client = mockClient(() =>
-    new Response(fixture("search_no_results.json"))
+test("a search that matches nothing parses as an empty search", async () => {
+  const client = mockClient(
+    () => new Response(fixture("search_no_results.json")),
   );
   const page = await searchListings(client, "REGION^274", 0, {
     channel: "BUY",
@@ -137,7 +137,7 @@ Deno.test("a search that matches nothing parses as an empty search", async () =>
   assertEquals(page.pagination.total, 0);
 });
 
-Deno.test("searchAllAreas sums what each area reported holding", async () => {
+test("searchAllAreas sums what each area reported holding", async () => {
   const requested: (string | null)[] = [];
   const client = mockClient((url) => {
     requested.push(url.searchParams.get("locationIdentifier"));
@@ -155,7 +155,7 @@ Deno.test("searchAllAreas sums what each area reported holding", async () => {
   assertEquals(resultCount, 975 * 2);
 });
 
-Deno.test("lookupLocations parses typeahead matches", async () => {
+test("lookupLocations parses typeahead matches", async () => {
   const client = mockClient((url) => {
     assertEquals(url.origin, "https://los.invalid");
     assertEquals(url.searchParams.get("query"), "Cambridge");
@@ -165,7 +165,7 @@ Deno.test("lookupLocations parses typeahead matches", async () => {
   assertEquals(matches[0].locationIdentifier, "REGION^274");
 });
 
-Deno.test("fetchPropertyDetails decodes an embedded page model", async () => {
+test("fetchPropertyDetails decodes an embedded page model", async () => {
   const model = {
     data: stringify({
       propertyData: JSON.parse(fixture("property_data.json")),
@@ -175,9 +175,9 @@ Deno.test("fetchPropertyDetails decodes an embedded page model", async () => {
   const client = mockClient((url) => {
     assertEquals(url.pathname, "/properties/92408700");
     return new Response(
-      `<html><script>window.__PAGE_MODEL = ${
-        JSON.stringify(model)
-      };</script></html>`,
+      `<html><script>window.__PAGE_MODEL = ${JSON.stringify(
+        model,
+      )};</script></html>`,
     );
   });
   const property = await fetchPropertyDetails(client, 92408700);
@@ -185,7 +185,7 @@ Deno.test("fetchPropertyDetails decodes an embedded page model", async () => {
   assertEquals(property.prices?.primaryPrice, "£880,000");
 });
 
-Deno.test("fetchPropertyDetails maps 410 Gone to a clear error", async () => {
+test("fetchPropertyDetails maps 410 Gone to a clear error", async () => {
   const client = mockClient(() => new Response("gone", { status: 410 }));
   await assertRejects(
     () => fetchPropertyDetails(client, 1),
@@ -194,7 +194,7 @@ Deno.test("fetchPropertyDetails maps 410 Gone to a clear error", async () => {
   );
 });
 
-Deno.test("mergeSearchResults de-duplicates by listing id", () => {
+test("mergeSearchResults de-duplicates by listing id", () => {
   const page = searchResponseSchema.parse(
     JSON.parse(fixture("search_response.json")),
   );

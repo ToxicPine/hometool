@@ -1,7 +1,8 @@
-import { assert } from "@std/assert";
+import { test } from "bun:test";
+import { assert } from "../../../tests/assert.ts";
 import { commands } from "../registry.ts";
 
-Deno.test("every command documents its options", () => {
+test("every command documents its options", () => {
   for (const [name, command] of Object.entries(commands)) {
     assert(command.description.length > 0, `${name} has no description`);
     assert(command.help.length > 0, `${name} has no help text`);

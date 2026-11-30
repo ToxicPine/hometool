@@ -1,4 +1,5 @@
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals, assertStringIncludes } from "../../../tests/assert.ts";
 import { z } from "zod";
 import type { CommandDescriptor } from "../command.ts";
 import { CliError } from "../error.ts";
@@ -8,7 +9,8 @@ const argsSchema = z.object({
   options: z.strictObject({
     // Deliberately worded without the flag: the runner is what turns the
     // issue path `options.from.0` into the `--from` the user typed.
-    from: z.array(z.string().min(3, { error: "must be at least 3 characters" }))
+    from: z
+      .array(z.string().min(3, { error: "must be at least 3 characters" }))
       .optional(),
   }),
   positionals: z.tuple([], { error: "demo takes no arguments" }),
@@ -67,19 +69,16 @@ function errorDocument(stderr: string) {
   return JSON.parse(stderr) as Record<string, unknown>;
 }
 
-Deno.test("an unknown command says what was typed and where to look", async () => {
+test("an unknown command says what was typed and where to look", async () => {
   const { code, stderr } = await run(["dmeo"]);
   assertEquals(code, 2);
-  assertEquals(
-    errorDocument(stderr),
-    {
-      message: 'unknown command "dmeo"',
-      details: "run 'demo --help' to see the commands",
-    },
-  );
+  assertEquals(errorDocument(stderr), {
+    message: 'unknown command "dmeo"',
+    details: "run 'demo --help' to see the commands",
+  });
 });
 
-Deno.test("a command may provide an explicit usage suffix", async () => {
+test("a command may provide an explicit usage suffix", async () => {
   const explicit = { ...ok, usage: "[--from <lat,lng>] <place>" };
   const result = await run(["demo", "--help"], {
     commands: { demo: explicit },
@@ -90,7 +89,7 @@ Deno.test("a command may provide an explicit usage suffix", async () => {
   );
 });
 
-Deno.test("help goes to stdout, and no command at all is a usage error", async () => {
+test("help goes to stdout, and no command at all is a usage error", async () => {
   const bare = await run([]);
   assertEquals(bare.code, 2);
   assertEquals(bare.stdout, "");
@@ -124,7 +123,7 @@ Deno.test("help goes to stdout, and no command at all is a usage error", async (
 
 // A command claiming --help or -h could never be helped, so the registry is
 // wrong rather than the user.
-Deno.test("a command may not claim the runner's help flags", async () => {
+test("a command may not claim the runner's help flags", async () => {
   const claimsHelp = command(() => Promise.resolve(0), {
     hint: { aliases: ["h"], value: "<text>", description: "Hint" },
   });
@@ -132,47 +131,35 @@ Deno.test("a command may not claim the runner's help flags", async () => {
     commands: { demo: claimsHelp },
   });
   assertEquals(code, 1);
-  assertEquals(
-    errorDocument(stderr),
-    {
-      message: "command demo claims -h, which the runner reserves for help",
-    },
-  );
+  assertEquals(errorDocument(stderr), {
+    message: "command demo claims -h, which the runner reserves for help",
+  });
 });
 
-Deno.test("argument issues are reported in the user's vocabulary", async () => {
+test("argument issues are reported in the user's vocabulary", async () => {
   const short = await run(["demo", "--from", "ab"]);
   assertEquals(short.code, 2);
-  assertEquals(
-    errorDocument(short.stderr),
-    {
-      message: "invalid arguments",
-      details: "  --from: must be at least 3 characters",
-    },
-  );
+  assertEquals(errorDocument(short.stderr), {
+    message: "invalid arguments",
+    details: "  --from: must be at least 3 characters",
+  });
 
   const madeUp = await run(["demo", "--bogus", "--x=1"]);
   assertEquals(madeUp.code, 2);
-  assertEquals(
-    errorDocument(madeUp.stderr),
-    {
-      message: "invalid arguments",
-      details: "  unknown option --bogus\n  unknown option -x",
-    },
-  );
+  assertEquals(errorDocument(madeUp.stderr), {
+    message: "invalid arguments",
+    details: "  unknown option --bogus\n  unknown option -x",
+  });
 
   const extra = await run(["demo", "here"]);
   assertEquals(extra.code, 2);
-  assertEquals(
-    errorDocument(extra.stderr),
-    {
-      message: "invalid arguments",
-      details: "  positionals: demo takes no arguments",
-    },
-  );
+  assertEquals(errorDocument(extra.stderr), {
+    message: "invalid arguments",
+    details: "  positionals: demo takes no arguments",
+  });
 });
 
-Deno.test("a CliError uses its exit code without duplicating it in JSON", async () => {
+test("a CliError uses its exit code without duplicating it in JSON", async () => {
   const failing = command(() => {
     throw new CliError("could not save the region", {
       exitCode: 4,
@@ -187,15 +174,12 @@ Deno.test("a CliError uses its exit code without duplicating it in JSON", async 
   assertEquals(code, 4);
   // Causes remain internal. A runtime cause can carry a credentialled URL,
   // and a wrapper must deliberately promote useful context into details.
-  assertEquals(
-    errorDocument(stderr),
-    {
-      message: "could not save the region",
-    },
-  );
+  assertEquals(errorDocument(stderr), {
+    message: "could not save the region",
+  });
 });
 
-Deno.test("a foreign cause's own chain is never printed", async () => {
+test("a foreign cause's own chain is never printed", async () => {
   const failing = command(() => {
     throw new CliError("could not fetch listings", {
       cause: new TypeError("fetch failed", {
@@ -204,33 +188,27 @@ Deno.test("a foreign cause's own chain is never printed", async () => {
     });
   });
   const { stderr } = await run(["demo"], { commands: { demo: failing } });
-  assertEquals(
-    errorDocument(stderr),
-    {
-      message: "could not fetch listings",
-    },
-  );
+  assertEquals(errorDocument(stderr), {
+    message: "could not fetch listings",
+  });
 });
 
-Deno.test("details are bounded, and the message is not", async () => {
+test("details are bounded, and the message is not", async () => {
   const failing = command(() => {
     throw new CliError("the API rejected the request", {
       details: "y".repeat(450),
     });
   });
   const { stderr } = await run(["demo"], { commands: { demo: failing } });
-  assertEquals(
-    errorDocument(stderr),
-    {
-      message: "the API rejected the request",
-      details: `${"y".repeat(400)}…`,
-    },
-  );
+  assertEquals(errorDocument(stderr), {
+    message: "the API rejected the request",
+    details: `${"y".repeat(400)}…`,
+  });
 });
 
 // The asymmetry is deliberate: a plain Error's causes are whatever the
 // runtime threw, and those can carry credentialled URLs.
-Deno.test("a plain Error prints its message and nothing behind it", async () => {
+test("a plain Error prints its message and nothing behind it", async () => {
   const failing = command(() => {
     throw new Error("something broke", {
       cause: new Error("https://api.example/v1?key=secret failed"),
@@ -246,7 +224,7 @@ Deno.test("a plain Error prints its message and nothing behind it", async () => 
 });
 
 // An error racing the interrupt used to be swallowed with no output at all.
-Deno.test("an interrupted run still says so", async () => {
+test("an interrupted run still says so", async () => {
   const controller = new AbortController();
   const failing = command(() => {
     controller.abort();
@@ -262,7 +240,7 @@ Deno.test("an interrupted run still says so", async () => {
   });
 });
 
-Deno.test("a CliError still speaks even when the interrupt beat it", async () => {
+test("a CliError still speaks even when the interrupt beat it", async () => {
   const controller = new AbortController();
   const failing = command(() => {
     controller.abort();
@@ -278,7 +256,7 @@ Deno.test("a CliError still speaks even when the interrupt beat it", async () =>
   });
 });
 
-Deno.test("retry metadata is present in the JSON error document", async () => {
+test("retry metadata is present in the JSON error document", async () => {
   const failing = command(() => {
     throw new CliError("the API rate limit was reached", {
       retryAfter: "2026-09-01T00:00:30.000Z",
@@ -291,7 +269,7 @@ Deno.test("retry metadata is present in the JSON error document", async () => {
   });
 });
 
-Deno.test("an unscheduled retry is represented by null", async () => {
+test("an unscheduled retry is represented by null", async () => {
   const failing = command(() => {
     throw new CliError("the API rate limit was reached", {
       retryAfter: null,
@@ -304,7 +282,7 @@ Deno.test("an unscheduled retry is represented by null", async () => {
   });
 });
 
-Deno.test("wrapping a retryable CliError does not hide its metadata", async () => {
+test("wrapping a retryable CliError does not hide its metadata", async () => {
   const failing = command(() => {
     throw new CliError("could not finish the batch", {
       cause: new CliError("the API rate limit was reached", {

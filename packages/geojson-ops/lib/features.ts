@@ -7,15 +7,13 @@ import type {
 } from "geojson";
 import type { InputFeature } from "@hometool/geojson";
 
-export type PointFeature =
-  & Feature<Point | MultiPoint>
-  & { id: InputFeature["id"] }
-  & Record<string, unknown>;
+export type PointFeature = Feature<Point | MultiPoint> & {
+  id: InputFeature["id"];
+} & Record<string, unknown>;
 
-export type RegionFeature =
-  & Feature<Polygon | MultiPolygon>
-  & { id: InputFeature["id"] }
-  & Record<string, unknown>;
+export type RegionFeature = Feature<Polygon | MultiPolygon> & {
+  id: InputFeature["id"];
+} & Record<string, unknown>;
 
 export type SelectableFeature = PointFeature | RegionFeature;
 export type SelectableKind = "point" | "region";

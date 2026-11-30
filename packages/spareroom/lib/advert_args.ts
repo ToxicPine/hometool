@@ -18,7 +18,7 @@ export const threadIdSchema = z.string().regex(/^\d+_\d+$/, {
 export const adTypeOptionDescriptor: CommandOptionDescriptor = {
   aliases: ["t"],
   value: "<kind>",
-  description: `The ad's type: ${
-    adTypes.join(", ")
-  } (default: ${DEFAULT_AD_TYPE})`,
+  description: `The ad's type: ${adTypes.join(
+    ", ",
+  )} (default: ${DEFAULT_AD_TYPE})`,
 };

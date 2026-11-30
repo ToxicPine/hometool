@@ -33,9 +33,8 @@ describe("point type colours", () => {
   });
 
   it("generates valid colours without wrapping around a short palette", () => {
-    const colors = Array.from(
-      { length: 64 },
-      (_, index) => colorForPointType(`point type ${index}`),
+    const colors = Array.from({ length: 64 }, (_, index) =>
+      colorForPointType(`point type ${index}`),
     );
     expect(colors.every((color) => /^#[0-9a-f]{6}$/.test(color))).toBe(true);
     expect(new Set(colors).size).toBeGreaterThan(56);

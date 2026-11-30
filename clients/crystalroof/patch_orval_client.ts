@@ -1,10 +1,11 @@
-const [path] = Deno.args;
+import { readFile, writeFile } from "node:fs/promises";
+const [path] = process.argv.slice(2);
 
 if (path === undefined) {
   throw new Error("usage: patch_orval_client.ts <generated-client>");
 }
 
-const source = await Deno.readTextFile(path);
+const source = await readFile(path, "utf8");
 const originalImport = "import { crystalRoofFetch } from '../fetch.ts';";
 const typedImport =
   "import { crystalRoofFetch, type CrystalRoofRequestOptions } from '../fetch.ts';";
@@ -37,21 +38,16 @@ patched = patched
 // The source document uses example values as OpenAPI defaults. They make the
 // generated parameters optional, which is incompatible with the required
 // authenticated request options that follow them and is unsafe for callers.
-for (
-  const [withDefault, required] of [
-    [
-      "address: string = 'Flat 1 at GND FLR Charlotte Court, Invermead Close, London, W6 0WW'",
-      "address: string",
-    ],
-    [
-      "id: string = '412d4ea97ea12574b24706899f257ebc'",
-      "id: string",
-    ],
-    ["z: number = 17", "z: number"],
-    ["x: number = 65444", "x: number"],
-    ["y: number = 43587", "y: number"],
-  ] as const
-) {
+for (const [withDefault, required] of [
+  [
+    "address: string = 'Flat 1 at GND FLR Charlotte Court, Invermead Close, London, W6 0WW'",
+    "address: string",
+  ],
+  ["id: string = '412d4ea97ea12574b24706899f257ebc'", "id: string"],
+  ["z: number = 17", "z: number"],
+  ["x: number = 65444", "x: number"],
+  ["y: number = 43587", "y: number"],
+] as const) {
   patched = patched.replaceAll(withDefault, required);
 }
 
@@ -70,5 +66,5 @@ if (
 }
 
 if (patched !== source) {
-  await Deno.writeTextFile(path, patched);
+  await writeFile(path, patched);
 }

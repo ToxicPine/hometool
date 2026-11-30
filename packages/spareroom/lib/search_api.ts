@@ -72,9 +72,10 @@ export async function createSearch(
   }
   const response = await request(client, url);
   const location = response.headers.get("location");
-  const searchId = location === null
-    ? null
-    : new URL(location, client.baseUrl).searchParams.get("search_id");
+  const searchId =
+    location === null
+      ? null
+      : new URL(location, client.baseUrl).searchParams.get("search_id");
   // No redirect means the form re-rendered: SpareRoom could not resolve the
   // location (or wants it disambiguated), which lookup can settle.
   if (searchId === null || searchId === "") {
@@ -105,9 +106,10 @@ export async function copySearch(
   }
   const response = await request(client, url);
   const location = response.headers.get("location");
-  const searchId = location === null
-    ? null
-    : new URL(location, client.baseUrl).searchParams.get("search_id");
+  const searchId =
+    location === null
+      ? null
+      : new URL(location, client.baseUrl).searchParams.get("search_id");
   if (searchId === null || searchId === "") {
     throw await failResponse(
       response,
@@ -119,8 +121,7 @@ export async function copySearch(
 }
 
 export type SearchQuery =
-  | { searchId: string }
-  | { params: Record<string, string> };
+  { searchId: string } | { params: Record<string, string> };
 
 export async function fetchSearchPage(
   client: SpareroomClient,
@@ -190,7 +191,7 @@ export async function fetchAllSearchPages(
   maxPerPage: number,
 ): Promise<SearchResponse[]> {
   const pages: SearchResponse[] = [];
-  for (let page = 1;; page++) {
+  for (let page = 1; ; page++) {
     const response = await fetchSearchPage(
       client,
       resource,

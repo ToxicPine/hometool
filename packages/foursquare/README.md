@@ -5,7 +5,7 @@ Build and query a local index of Foursquare OS Places.
 ## Usage
 
 ```sh
-deno run --allow-env --allow-read --allow-write packages/foursquare/main.ts <command> [options] [arguments]
+bun run packages/foursquare/main.ts <command> [options] [arguments]
 ```
 
 Run with `--help` to list commands, or `<command> --help` for command usage.
@@ -13,11 +13,11 @@ Run with `--help` to list commands, or `<command> --help` for command usage.
 Download a country dataset, then build the index:
 
 ```sh
-deno run --env-file=.env \
-  --allow-env --allow-ffi --allow-read --allow-write \
+bun run --env-file=.env \
+  --allow-env --allow-ffi \
   packages/foursquare/main.ts download \
   --country GB dogfood-output/fsq-places-gb.parquet
-deno run --allow-env --allow-read --allow-write \
+bun run \
   packages/foursquare/main.ts build \
   --input dogfood-output/fsq-places-gb.parquet --country GB
 ```

@@ -1,4 +1,10 @@
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { test } from "bun:test";
+import { readFile } from "node:fs/promises";
+import {
+  assertEquals,
+  assertRejects,
+  assertStringIncludes,
+} from "../../../tests/assert.ts";
 import type { Feature } from "geojson";
 import { CliError, EXIT_USAGE } from "@hometool/cli/error";
 import { within } from "../commands/within.ts";
@@ -56,7 +62,7 @@ async function runWithin(
   return {
     notes: notes.join(""),
     stdout: output.join(""),
-    output: JSON.parse(await Deno.readTextFile(outputFile)),
+    output: JSON.parse(await readFile(outputFile, "utf8")),
   };
 }
 
@@ -66,7 +72,7 @@ function featureIds(collection: Record<string, unknown>): string[] {
     .sort();
 }
 
-Deno.test("a rerun refreshes the places it owns and leaves the rest alone", async () => {
+test("a rerun refreshes the places it owns and leaves the rest alone", async () => {
   await withTempDir(async (dir) => {
     const indexPath = await writeIndex(dir, places);
     const regionFile = await writeCollection(
@@ -118,7 +124,7 @@ Deno.test("a rerun refreshes the places it owns and leaves the rest alone", asyn
   });
 });
 
-Deno.test("a feature id used twice across the inputs is refused", async () => {
+test("a feature id used twice across the inputs is refused", async () => {
   await withTempDir(async (dir) => {
     const indexPath = await writeIndex(dir, places);
     const first = await writeCollection(dir, "one.json", [london]);
@@ -141,7 +147,7 @@ Deno.test("a feature id used twice across the inputs is refused", async () => {
   });
 });
 
-Deno.test("a place cannot take over a feature that is not a point", async () => {
+test("a place cannot take over a feature that is not a point", async () => {
   await withTempDir(async (dir) => {
     const indexPath = await writeIndex(dir, places);
     const regionFile = await writeCollection(dir, "region.json", [
@@ -161,7 +167,7 @@ Deno.test("a place cannot take over a feature that is not a point", async () => 
   });
 });
 
-Deno.test("a category the index has never heard of is a usage error", async () => {
+test("a category the index has never heard of is a usage error", async () => {
   await withTempDir(async (dir) => {
     const indexPath = await writeIndex(dir, places);
     const regionFile = await writeCollection(dir, "region.json", [london]);
@@ -183,14 +189,11 @@ Deno.test("a category the index has never heard of is a usage error", async () =
   });
 });
 
-Deno.test("a comma in a category name is not treated as a separator", () => {
+test("a comma in a category name is not treated as a separator", () => {
   const category = "Cafe, Coffee, and Tea House";
   const args = within.argsSchema.parse({
     options: { region: ["region.geojson#area"], category: [category] },
     positionals: ["out.geojson"],
   });
-  assertEquals(
-    args.categories,
-    [category],
-  );
+  assertEquals(args.categories, [category]);
 });

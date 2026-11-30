@@ -83,7 +83,10 @@ summary {
   border: 0;
   background: rgb(255 255 255 / 94%);
   color: #262626;
-  font: 400 1.45rem/2.25rem Lato, "Segoe UI", sans-serif;
+  font:
+    400 1.45rem/2.25rem Lato,
+    "Segoe UI",
+    sans-serif;
 }
 
 .leaflet-control-zoom a + a {
@@ -338,7 +341,11 @@ summary {
   border-radius: 0.35rem;
   background: #f3f3f3;
   color: #333;
-  font: 0.7rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    0.7rem/1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -433,7 +440,11 @@ summary {
 
 .point-dialog dd {
   margin: 0.1rem 0 0;
-  font: 0.78rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    0.78rem ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
 }
 
 .map-toast {
@@ -445,7 +456,10 @@ summary {
   background: #fff;
   color: #262626;
   box-shadow: none;
-  font: 400 0.8rem/1.35 Lato, "Segoe UI", sans-serif;
+  font:
+    400 0.8rem/1.35 Lato,
+    "Segoe UI",
+    sans-serif;
 }
 
 .map-toast__content {

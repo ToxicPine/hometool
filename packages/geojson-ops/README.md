@@ -5,7 +5,7 @@ Merge, combine, and filter hometool GeoJSON files.
 ## Usage
 
 ```sh
-deno run --allow-read --allow-write packages/geojson-ops/main.ts <command> [options] [arguments]
+bun run packages/geojson-ops/main.ts <command> [options] [arguments]
 ```
 
 Run with `--help` to list commands, or `<command> --help` for command usage.

@@ -4,15 +4,17 @@ import { downloadPlaces, placesEnvSchema } from "../lib/places_download.ts";
 import { exitCodesHelp } from "../lib/env.ts";
 import { countriesOption } from "../lib/options.ts";
 
-const argsSchema = z.object({
-  options: z.strictObject({ country: countriesOption }),
-  positionals: z.tuple([z.string().min(1)], {
-    error: "expected exactly one <output-file> argument",
-  }),
-}).transform(({ options, positionals }) => ({
-  countries: options.country,
-  outputFile: positionals[0],
-}));
+const argsSchema = z
+  .object({
+    options: z.strictObject({ country: countriesOption }),
+    positionals: z.tuple([z.string().min(1)], {
+      error: "expected exactly one <output-file> argument",
+    }),
+  })
+  .transform(({ options, positionals }) => ({
+    countries: options.country,
+    outputFile: positionals[0],
+  }));
 
 export const download = {
   description: "Download FSQ OS Places for one or more countries as Parquet",

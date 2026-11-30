@@ -12,16 +12,16 @@ const ENV_KEYS = [
 ] as const;
 
 const originalEnv = new Map(
-  ENV_KEYS.map((key) => [key, Deno.env.get(key)] as const),
+  ENV_KEYS.map((key) => [key, process.env[key]] as const),
 );
 let originNumber = 0;
 
 function configure(): string {
   const origin = `https://crystalroof-viewer-test-${originNumber++}.invalid`;
-  Deno.env.set("CRYSTALROOF_CLIENT_API_URL", `${origin}/data-api`);
-  Deno.env.set("CRYSTALROOF_CLIENT_SITE_URL", origin);
-  Deno.env.set("CRYSTALROOF_CLIENT_USER_AGENT", "viewer-test-agent");
-  Deno.env.set("CRYSTALROOF_CLIENT_AWS_WAF_TOKEN", "viewer-test-token");
+  process.env["CRYSTALROOF_CLIENT_API_URL"] = `${origin}/data-api`;
+  process.env["CRYSTALROOF_CLIENT_SITE_URL"] = origin;
+  process.env["CRYSTALROOF_CLIENT_USER_AGENT"] = "viewer-test-agent";
+  process.env["CRYSTALROOF_CLIENT_AWS_WAF_TOKEN"] = "viewer-test-token";
   return origin;
 }
 
@@ -39,14 +39,14 @@ describe.sequential("CrystalRoof tile proxy", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     for (const [key, value] of originalEnv) {
-      if (value === undefined) Deno.env.delete(key);
-      else Deno.env.set(key, value);
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
     }
   });
 
   it("enables the catalogue only when every explicit session value exists", () => {
     expect(configuredCrystalRoofDatasets()).toHaveLength(13);
-    Deno.env.delete("CRYSTALROOF_CLIENT_USER_AGENT");
+    delete process.env["CRYSTALROOF_CLIENT_USER_AGENT"];
     expect(configuredCrystalRoofDatasets()).toBeUndefined();
   });
 
@@ -57,18 +57,16 @@ describe.sequential("CrystalRoof tile proxy", () => {
     expect(
       (await createCrystalRoofTileResponse("not-a-layer", "1", "0", "0"))
         .status,
-    )
-      .toBe(404);
+    ).toBe(404);
     expect(
       (await createCrystalRoofTileResponse("base-grey", "1", "2", "0")).status,
-    )
-      .toBe(400);
+    ).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("forwards only the configured browser session to an allowlisted tile", async () => {
     const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) =>
-      Promise.resolve(imageResponse("image/jpeg"))
+      Promise.resolve(imageResponse("image/jpeg")),
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -83,9 +81,7 @@ describe.sequential("CrystalRoof tile proxy", () => {
     expect(response.headers.get("content-type")).toBe("image/jpeg");
     expect(response.headers.get("cache-control")).toBe("private, max-age=3600");
     const [input, init] = fetchMock.mock.calls[0] ?? [];
-    expect(String(input)).toMatch(
-      /\/layers\/osm_uk_grey\/v4\/1\/0\/1\.jpeg$/,
-    );
+    expect(String(input)).toMatch(/\/layers\/osm_uk_grey\/v4\/1\/0\/1\.jpeg$/);
     const headers = new Headers(init?.headers);
     expect(headers.get("cookie")).toBe("aws-waf-token=viewer-test-token");
     expect(headers.get("user-agent")).toBe("viewer-test-agent");
@@ -99,7 +95,7 @@ describe.sequential("CrystalRoof tile proxy", () => {
           new Response("not a tile", {
             headers: { "content-type": "text/html" },
           }),
-        )
+        ),
       ),
     );
 

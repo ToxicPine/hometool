@@ -1,8 +1,9 @@
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals } from "../../../tests/assert.ts";
 import { details } from "../commands/details.ts";
 import { propertyIdSchema } from "../lib/property_id.ts";
 
-Deno.test("a property id is the digits from its URL, nothing looser", () => {
+test("a property id is the digits from its URL, nothing looser", () => {
   assertEquals(propertyIdSchema.parse("92408700"), 92408700);
   // every one of these is a number to Number(), and none is a listing
   for (const value of ["1e3", " 12", "0x10", "12.5", "-3", "", "92408700 "]) {
@@ -11,7 +12,7 @@ Deno.test("a property id is the digits from its URL, nothing looser", () => {
   assertEquals(propertyIdSchema.safeParse("0").success, false);
 });
 
-Deno.test("details takes one property id and says so", () => {
+test("details takes one property id and says so", () => {
   const parsed = details.argsSchema.safeParse({
     options: {},
     positionals: ["1e3"],

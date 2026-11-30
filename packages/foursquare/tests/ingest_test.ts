@@ -1,4 +1,7 @@
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { assertEquals } from "../../../tests/assert.ts";
 import type { RowGroup } from "hyparquet";
 import { parquetWriteBuffer } from "hyparquet-writer";
 import type { PlaceRecord } from "../lib/index_format.ts";
@@ -10,24 +13,26 @@ function groupWithCountryBounds(
   exact: { min?: boolean; max?: boolean } = {},
 ): RowGroup {
   return {
-    columns: [{
-      file_offset: 0n,
-      meta_data: {
-        path_in_schema: ["country"],
-        statistics: {
-          min_value: minValue,
-          max_value: maxValue,
-          is_min_value_exact: exact.min,
-          is_max_value_exact: exact.max,
+    columns: [
+      {
+        file_offset: 0n,
+        meta_data: {
+          path_in_schema: ["country"],
+          statistics: {
+            min_value: minValue,
+            max_value: maxValue,
+            is_min_value_exact: exact.min,
+            is_max_value_exact: exact.max,
+          },
         },
       },
-    }],
+    ],
     num_rows: 1n,
     total_byte_size: 0n,
   } as RowGroup;
 }
 
-Deno.test("country bounds skip only provably disjoint row groups", () => {
+test("country bounds skip only provably disjoint row groups", () => {
   const gb = new Set(["GB"]);
   assertEquals(
     rowGroupMayMatchCountries(groupWithCountryBounds("GB", "GB"), gb),
@@ -74,7 +79,7 @@ Deno.test("country bounds skip only provably disjoint row groups", () => {
   );
 });
 
-Deno.test("row-group pruning reads exactly the selected countries", async () => {
+test("row-group pruning reads exactly the selected countries", async () => {
   const countries = ["US", "US", "GB", "GB", "FR", "FR"];
   const parquet = parquetWriteBuffer({
     codec: "UNCOMPRESSED",
@@ -98,9 +103,9 @@ Deno.test("row-group pruning reads exactly the selected countries", async () => 
       { name: "country", data: countries, type: "STRING" },
     ],
   });
-  const path = await Deno.makeTempFile({ suffix: ".parquet" });
+  const path = await tempParquetPath();
   try {
-    await Deno.writeFile(path, new Uint8Array(parquet));
+    await writeFile(path, new Uint8Array(parquet));
     const records = await readPlaces(path, {
       countries: new Set(["GB"]),
       includeClosed: false,
@@ -122,14 +127,14 @@ Deno.test("row-group pruning reads exactly the selected countries", async () => 
     }));
     assertEquals(records, expected);
   } finally {
-    await Deno.remove(path);
+    await rm(path);
   }
 });
 
 // The release files type date_closed as a parquet DATE column, which
 // hyparquet hands back as JS Date objects — a string-only read would treat
 // every closed place as open.
-Deno.test("date_closed filters closed places when typed as a DATE column", async () => {
+test("date_closed filters closed places when typed as a DATE column", async () => {
   // The writer's typed API has no DATE shorthand, so spell the schema out;
   // hyparquet reads INT32/DATE columns back as JS Date objects.
   const parquet = parquetWriteBuffer({
@@ -165,25 +170,32 @@ Deno.test("date_closed filters closed places when typed as a DATE column", async
       { name: "date_closed", data: [null, new Date("2019-05-01T00:00:00Z")] },
     ],
   });
-  const path = await Deno.makeTempFile({ suffix: ".parquet" });
+  const path = await tempParquetPath();
   try {
-    await Deno.writeFile(path, new Uint8Array(parquet));
+    await writeFile(path, new Uint8Array(parquet));
     const open = await readPlaces(path, {
       countries: new Set(["GB"]),
       includeClosed: false,
       signal: new AbortController().signal,
     });
-    assertEquals(open.map((record) => record.id), ["open"]);
+    assertEquals(
+      open.map((record) => record.id),
+      ["open"],
+    );
     const all = await readPlaces(path, {
       countries: new Set(["GB"]),
       includeClosed: true,
       signal: new AbortController().signal,
     });
-    assertEquals(all.map((record) => record.closed), [
-      undefined,
-      "2019-05-01",
-    ]);
+    assertEquals(
+      all.map((record) => record.closed),
+      [undefined, "2019-05-01"],
+    );
   } finally {
-    await Deno.remove(path);
+    await rm(path);
   }
 });
+
+async function tempParquetPath(): Promise<string> {
+  return `${tmpdir()}/hometool-${crypto.randomUUID()}.parquet`;
+}

@@ -9,6 +9,8 @@
   };
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.bun2nix.url = "github:nix-community/bun2nix";
+  inputs.bun2nix.inputs.nixpkgs.follows = "nixpkgs";
   inputs.llm-agents.url = "github:numtide/llm-agents.nix";
   inputs.jail-nix.url = "sourcehut:~alexdavid/jail.nix";
   inputs.agenix.url = "github:ryantm/agenix";
@@ -18,7 +20,9 @@
 
   outputs =
     {
+      self,
       nixpkgs,
+      bun2nix,
       llm-agents,
       jail-nix,
       agenix,
@@ -33,6 +37,19 @@
       forAllSystems = nixpkgs.lib.genAttrs systems;
     in
     {
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+          bunTools = bun2nix.packages.${system}.default;
+        in
+        {
+          default = pkgs.callPackage ./package.nix { inherit pkgs bunTools; };
+        }
+      );
+      checks = forAllSystems (system: {
+        hometool = self.packages.${system}.default;
+      });
       devShells = forAllSystems (
         system:
         let
@@ -67,7 +84,8 @@
             export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath nativeLibraries}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           '';
           devPackages = [
-            pkgs.deno
+            pkgs.bun
+            bun2nix.packages.${system}.default
             llm-agents.packages.${system}.agent-browser
             agenix.packages.${system}.default
           ] ++ nativeLibraries;

@@ -1,3 +1,4 @@
+import type { Fetch } from "@hometool/misc/fetch";
 import { z } from "zod";
 import {
   CliError,
@@ -19,7 +20,7 @@ export interface CrystalRoofWebClient {
   userAgent: string;
   wafToken: string;
   signal: AbortSignal;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: Fetch;
 }
 
 export class CrystalRoofClientError extends CliError {
@@ -74,10 +75,9 @@ async function request(
     if (client.signal.aborted) {
       throw client.signal.reason;
     }
-    throw new CrystalRoofClientError(
-      `request to ${url.host} failed`,
-      { cause: error },
-    );
+    throw new CrystalRoofClientError(`request to ${url.host} failed`, {
+      cause: error,
+    });
   }
 }
 
@@ -87,8 +87,10 @@ async function expectSuccess(
 ): Promise<void> {
   const wafAction = response.headers.get("x-amzn-waf-action")?.toLowerCase();
   if (
-    response.status === 401 || response.status === 403 ||
-    wafAction === "challenge" || wafAction === "captcha" ||
+    response.status === 401 ||
+    response.status === 403 ||
+    wafAction === "challenge" ||
+    wafAction === "captcha" ||
     wafAction === "block"
   ) {
     const metadata = retryMetadata(response);

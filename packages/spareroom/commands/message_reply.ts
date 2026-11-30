@@ -11,7 +11,8 @@ import { threadIdSchema } from "../lib/advert_args.ts";
 import { replyToThread } from "../lib/message_api.ts";
 
 const messageOption = stringOption("message").pipe(
-  z.string({ error: "expected a non-empty --message" })
+  z
+    .string({ error: "expected a non-empty --message" })
     .trim()
     .min(1, { error: "expected a non-empty --message" }),
 );

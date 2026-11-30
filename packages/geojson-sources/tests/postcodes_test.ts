@@ -1,4 +1,13 @@
-import { assertEquals, assertMatch, assertStringIncludes } from "@std/assert";
+import type { Fetch } from "@hometool/misc/fetch";
+import { test } from "bun:test";
+import { readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import {
+  assertEquals,
+  assertMatch,
+  assertStringIncludes,
+} from "../../../tests/assert.ts";
 import { executeCommandLine } from "@hometool/cli/main";
 import type { CommandDescriptor } from "@hometool/cli/command";
 import {
@@ -14,10 +23,7 @@ function collect(chunks: string[]) {
   }).getWriter();
 }
 
-async function run(
-  command: CommandDescriptor,
-  argv: string[],
-) {
+async function run(command: CommandDescriptor, argv: string[]) {
   const stdout: string[] = [];
   const stderr: string[] = [];
   const code = await executeCommandLine({
@@ -35,13 +41,15 @@ async function run(
 function polygon(offset: number) {
   return {
     type: "Polygon",
-    coordinates: [[
-      [offset, 0],
-      [offset + 1, 0],
-      [offset + 1, 1],
-      [offset, 1],
-      [offset, 0],
-    ]],
+    coordinates: [
+      [
+        [offset, 0],
+        [offset + 1, 0],
+        [offset + 1, 1],
+        [offset, 1],
+        [offset, 0],
+      ],
+    ],
   };
 }
 
@@ -60,7 +68,7 @@ function areaDocument(area: string, districts: string[]) {
 function source(
   documents: Record<string, unknown>,
   requests: { url: string; init?: RequestInit }[],
-): typeof fetch {
+): Fetch {
   return (input, init) => {
     const url = String(input);
     requests.push({ url, init });
@@ -77,20 +85,25 @@ function source(
 async function withTempDir(
   body: (dir: string) => Promise<void>,
 ): Promise<void> {
-  const dir = await Deno.makeTempDir();
+  const dir = await mkdtemp(`${tmpdir()}/${"hometool-"}`);
   try {
     await body(dir);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await rm(dir, { recursive: true });
   }
 }
 
-Deno.test("an area selector fetches the pinned file and writes one aggregate", async () => {
+test("an area selector fetches the pinned file and writes one aggregate", async () => {
   await withTempDir(async (dir) => {
     const requests: { url: string; init?: RequestInit }[] = [];
-    const command = createPostcodesCommand(source({
-      HA: areaDocument("HA", ["HA0", "HA1", "HA2"]),
-    }, requests));
+    const command = createPostcodesCommand(
+      source(
+        {
+          HA: areaDocument("HA", ["HA0", "HA1", "HA2"]),
+        },
+        requests,
+      ),
+    );
     const output = `${dir}/ha.geojson`;
     const result = await run(command, ["--postcode", "ha", output]);
 
@@ -100,7 +113,7 @@ Deno.test("an area selector fetches the pinned file and writes one aggregate", a
     assertMatch(requests[0].url, /\/geojson\/HA\.geojson$/);
     assertEquals(requests[0].init?.signal instanceof AbortSignal, true);
 
-    const collection = JSON.parse(await Deno.readTextFile(output));
+    const collection = JSON.parse(await readFile(output, "utf8"));
     assertEquals(collection.type, "FeatureCollection");
     assertEquals(collection.features.length, 1);
     assertEquals(collection.features[0].id, "HA");
@@ -115,13 +128,18 @@ Deno.test("an area selector fetches the pinned file and writes one aggregate", a
   });
 });
 
-Deno.test("district selectors stay separate and each area is fetched once", async () => {
+test("district selectors stay separate and each area is fetched once", async () => {
   await withTempDir(async (dir) => {
     const requests: { url: string; init?: RequestInit }[] = [];
-    const command = createPostcodesCommand(source({
-      HA: areaDocument("HA", ["HA1", "HA2", "HA3"]),
-      E: areaDocument("E", ["E1", "E2"]),
-    }, requests));
+    const command = createPostcodesCommand(
+      source(
+        {
+          HA: areaDocument("HA", ["HA1", "HA2", "HA3"]),
+          E: areaDocument("E", ["E1", "E2"]),
+        },
+        requests,
+      ),
+    );
     const output = `${dir}/districts.geojson`;
     const result = await run(command, [
       "-p",
@@ -138,7 +156,7 @@ Deno.test("district selectors stay separate and each area is fetched once", asyn
       requests.map(({ url }) => /\/([^/]+)\.geojson$/.exec(url)?.[1]),
       ["HA", "E"],
     );
-    const collection = JSON.parse(await Deno.readTextFile(output));
+    const collection = JSON.parse(await readFile(output, "utf8"));
     assertEquals(
       collection.features.map((feature: { id: string }) => feature.id),
       ["HA2", "E1", "HA1"],
@@ -151,7 +169,7 @@ Deno.test("district selectors stay separate and each area is fetched once", asyn
   });
 });
 
-Deno.test("postcode selector mistakes are usage errors and make no request", async () => {
+test("postcode selector mistakes are usage errors and make no request", async () => {
   const requests: { url: string; init?: RequestInit }[] = [];
   const command = createPostcodesCommand(source({}, requests));
   const cases = [
@@ -173,12 +191,17 @@ Deno.test("postcode selector mistakes are usage errors and make no request", asy
   assertEquals(requests, []);
 });
 
-Deno.test("missing areas and districts produce source-specific failures", async () => {
+test("missing areas and districts produce source-specific failures", async () => {
   await withTempDir(async (dir) => {
     const requests: { url: string; init?: RequestInit }[] = [];
-    const command = createPostcodesCommand(source({
-      HA: areaDocument("HA", ["HA1"]),
-    }, requests));
+    const command = createPostcodesCommand(
+      source(
+        {
+          HA: areaDocument("HA", ["HA1"]),
+        },
+        requests,
+      ),
+    );
     const missingDistrict = await run(command, [
       "-p",
       "HA9",
@@ -190,11 +213,7 @@ Deno.test("missing areas and districts produce source-specific failures", async 
       "postcode district HA9 is not present in the pinned source",
     );
 
-    const missingArea = await run(command, [
-      "-p",
-      "ZZ",
-      `${dir}/area.geojson`,
-    ]);
+    const missingArea = await run(command, ["-p", "ZZ", `${dir}/area.geojson`]);
     assertEquals(missingArea.code, 1);
     assertEquals(
       JSON.parse(missingArea.stderr).message,
@@ -203,19 +222,26 @@ Deno.test("missing areas and districts produce source-specific failures", async 
   });
 });
 
-Deno.test("malformed committed data is rejected before a file is written", async () => {
+test("malformed committed data is rejected before a file is written", async () => {
   await withTempDir(async (dir) => {
     const requests: { url: string; init?: RequestInit }[] = [];
-    const command = createPostcodesCommand(source({
-      HA: {
-        type: "FeatureCollection",
-        features: [{
-          type: "Feature",
-          properties: { name: "HA1" },
-          geometry: { type: "Point", coordinates: [0, 0] },
-        }],
-      },
-    }, requests));
+    const command = createPostcodesCommand(
+      source(
+        {
+          HA: {
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: { name: "HA1" },
+                geometry: { type: "Point", coordinates: [0, 0] },
+              },
+            ],
+          },
+        },
+        requests,
+      ),
+    );
     const output = `${dir}/bad.geojson`;
     const result = await run(command, ["-p", "HA1", output]);
     assertEquals(result.code, 1);
@@ -224,7 +250,7 @@ Deno.test("malformed committed data is rejected before a file is written", async
   });
 });
 
-Deno.test("postcodes help documents source granularity", async () => {
+test("postcodes help documents source granularity", async () => {
   const result = await run(createPostcodesCommand(), ["--help"]);
   assertEquals(result.code, 0);
   assertEquals(result.stderr, "");
@@ -235,10 +261,10 @@ Deno.test("postcodes help documents source granularity", async () => {
 
 async function exists(path: string): Promise<boolean> {
   try {
-    await Deno.stat(path);
+    await stat(path);
     return true;
   } catch (error) {
-    if (error instanceof Deno.errors.NotFound) return false;
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
     throw error;
   }
 }

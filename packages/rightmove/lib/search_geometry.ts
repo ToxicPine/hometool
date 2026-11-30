@@ -16,9 +16,10 @@ export function prepareSearchGeometry(perimeter: Polygon | MultiPolygon): {
   expandedPolygonCount: number;
   requiresFiltering: boolean;
 } {
-  const polygons = perimeter.type === "Polygon"
-    ? [perimeter.coordinates]
-    : perimeter.coordinates;
+  const polygons =
+    perimeter.type === "Polygon"
+      ? [perimeter.coordinates]
+      : perimeter.coordinates;
   let expandedPolygonCount = 0;
   const polylines = perimeterToPolylines(perimeter).map((polyline, index) => {
     if (!hasZeroEncodedArea(polyline)) return polyline;
@@ -43,8 +44,11 @@ function hasZeroEncodedArea(polyline: string): boolean {
   const [originX, originY] = points[0];
   const twiceSignedArea = points.reduce((sum, [x, y], index) => {
     const [nextX, nextY] = points[(index + 1) % points.length];
-    return sum + (x - originX) * (nextY - originY) -
-      (nextX - originX) * (y - originY);
+    return (
+      sum +
+      (x - originX) * (nextY - originY) -
+      (nextX - originX) * (y - originY)
+    );
   }, 0);
   return twiceSignedArea === 0;
 }

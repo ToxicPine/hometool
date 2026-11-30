@@ -77,8 +77,8 @@ class FakeLayer {
   off(event: string, handler: Handler): this {
     this.handlers.set(
       event,
-      (this.handlers.get(event) ?? []).filter((entry) =>
-        entry.handler !== handler
+      (this.handlers.get(event) ?? []).filter(
+        (entry) => entry.handler !== handler,
       ),
     );
     return this;
@@ -87,7 +87,10 @@ class FakeLayer {
   emit(event: string, ...arguments_: unknown[]): void {
     if (event === "load") this.#loading = false;
     const entries = [...(this.handlers.get(event) ?? [])];
-    this.handlers.set(event, entries.filter(({ once }) => !once));
+    this.handlers.set(
+      event,
+      entries.filter(({ once }) => !once),
+    );
     for (const { handler } of entries) handler(...arguments_);
   }
 
@@ -128,7 +131,7 @@ function fakeLeaflet(map: FakeMap) {
       tileLayer(url: string, options: Record<string, unknown>) {
         const name = url.includes("openstreetmap.org")
           ? "normal"
-          : /tiles\/([^/]+)\//.exec(url)?.[1] ?? url;
+          : (/tiles\/([^/]+)\//.exec(url)?.[1] ?? url);
         return makeLayer(name, options);
       },
       gridLayer(options: Record<string, unknown>) {
@@ -342,37 +345,37 @@ describe("CrystalRoof outside mask geometry", () => {
     properties: null,
     geometry: {
       type: "Polygon",
-      coordinates: [[
-        [2, 2],
-        [8, 2],
-        [8, 8],
-        [2, 8],
-        [2, 2],
-      ]],
+      coordinates: [
+        [
+          [2, 2],
+          [8, 2],
+          [8, 8],
+          [2, 8],
+          [2, 2],
+        ],
+      ],
     },
   };
 
   it("cuts an enabled polygon out as a hole", () => {
-    const geometry = outsideMaskGeometry(
-      [polygon],
-      new Set(),
-    );
+    const geometry = outsideMaskGeometry([polygon], new Set());
     expect(geometry.coordinates).toHaveLength(1);
     expect(geometry.coordinates[0]).toHaveLength(2);
   });
 
   it("covers the entire bound when every polygon is hidden", () => {
-    const geometry = outsideMaskGeometry(
-      [polygon],
-      new Set(["selected"]),
-    );
-    expect(geometry.coordinates).toEqual([[[
-      [-180, -85.0511287798066],
-      [180, -85.0511287798066],
-      [180, 85.0511287798066],
-      [-180, 85.0511287798066],
-      [-180, -85.0511287798066],
-    ]]]);
+    const geometry = outsideMaskGeometry([polygon], new Set(["selected"]));
+    expect(geometry.coordinates).toEqual([
+      [
+        [
+          [-180, -85.0511287798066],
+          [180, -85.0511287798066],
+          [180, 85.0511287798066],
+          [-180, 85.0511287798066],
+          [-180, -85.0511287798066],
+        ],
+      ],
+    ]);
   });
 
   it("updates one stable SVG renderer instead of accumulating map layers", () => {

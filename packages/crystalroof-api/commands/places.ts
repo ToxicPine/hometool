@@ -3,12 +3,12 @@ import type {
   CommandDescriptor,
   CommandOptionDescriptor,
 } from "@hometool/cli/command";
-import * as client from "@crystalroof-api-client/generated/client.ts";
-import { AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams } from "@crystalroof-api-client/generated/schemas/amenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams.zod.ts";
-import { AmenitiesClosestGroceryStoresV1GetParams } from "@crystalroof-api-client/generated/schemas/amenitiesClosestGroceryStoresV1GetParams.zod.ts";
-import { EducationClosestSchoolsV1GetParams } from "@crystalroof-api-client/generated/schemas/educationClosestSchoolsV1GetParams.zod.ts";
-import { EnvironmentClosestGreenSpacesV1GetParams } from "@crystalroof-api-client/generated/schemas/environmentClosestGreenSpacesV1GetParams.zod.ts";
-import { TransportClosestLondonTransportStationsV1GetParams } from "@crystalroof-api-client/generated/schemas/transportClosestLondonTransportStationsV1GetParams.zod.ts";
+import * as client from "@hometool/crystalroof-api-client/generated/client.ts";
+import { AmenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/amenitiesClosestEatingAndDrinkingEstablishmentsV1GetParams.zod.ts";
+import { AmenitiesClosestGroceryStoresV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/amenitiesClosestGroceryStoresV1GetParams.zod.ts";
+import { EducationClosestSchoolsV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/educationClosestSchoolsV1GetParams.zod.ts";
+import { EnvironmentClosestGreenSpacesV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/environmentClosestGreenSpacesV1GetParams.zod.ts";
+import { TransportClosestLondonTransportStationsV1GetParams } from "@hometool/crystalroof-api-client/generated/schemas/transportClosestLondonTransportStationsV1GetParams.zod.ts";
 import {
   callAndEmit,
   type GeneratedOperation,
@@ -62,9 +62,9 @@ function closestCommand<Params extends QueryParams>(spec: ClosestSpec<Params>) {
     optionDescriptors[flag] = {
       ...(filter.aliases === undefined ? {} : { aliases: filter.aliases }),
       value: "<value[,value]>",
-      description: `${filter.description}: ${
-        filter.values.join(", ")
-      } (repeatable; default: all)`,
+      description: `${filter.description}: ${filter.values.join(
+        ", ",
+      )} (repeatable; default: all)`,
     };
   }
   if (spec.defaultLimit !== undefined) {
@@ -72,8 +72,7 @@ function closestCommand<Params extends QueryParams>(spec: ClosestSpec<Params>) {
     optionDescriptors.limit = {
       aliases: ["n"],
       value: "<count>",
-      description:
-        `Number of results, ${LIMIT_RANGE.min} to ${LIMIT_RANGE.max}; 0 returns metadata only (default: ${spec.defaultLimit})`,
+      description: `Number of results, ${LIMIT_RANGE.min} to ${LIMIT_RANGE.max}; 0 returns metadata only (default: ${spec.defaultLimit})`,
     };
   }
 
@@ -102,10 +101,8 @@ ${exitCodesHelp}`,
     envSchema,
     async run(context) {
       const { location, params } = context.args;
-      return await callAndEmit(
-        context,
-        (requestInit) =>
-          spec.operation(location, givenParams(params), requestInit),
+      return await callAndEmit(context, (requestInit) =>
+        spec.operation(location, givenParams(params), requestInit),
       );
     },
   } satisfies CommandDescriptor<typeof argsSchema, typeof envSchema>;

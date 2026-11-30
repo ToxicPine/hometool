@@ -48,7 +48,7 @@ export const TEXT_FIELDS = [
   "closed",
 ] as const satisfies readonly (keyof PlaceRecord)[];
 
-export type TextField = typeof TEXT_FIELDS[number];
+export type TextField = (typeof TEXT_FIELDS)[number];
 
 interface PackedText {
   offsets: Uint32Array;
@@ -158,7 +158,7 @@ export function buildIndex(
   categoryOffsets[ordered.length] = categoryValues.length;
   starts.push(ordered.length);
   const text = TEXT_FIELDS.map((field) =>
-    packStrings(ordered.map(({ record }) => record[field] ?? ""))
+    packStrings(ordered.map(({ record }) => record[field] ?? "")),
   );
   return {
     count: ordered.length,
@@ -229,17 +229,17 @@ export function encodeIndex(index: PlacesIndex): Uint8Array {
 // The preamble is the magic followed by the header's byte length, so the
 // header is found without trusting anything the header itself says. Every way
 // this can go wrong is a corrupt file, and says so.
-function readHeader(
-  bytes: Uint8Array,
-): { header: z.output<typeof headerSchema>; sectionsStart: number } {
+function readHeader(bytes: Uint8Array): {
+  header: z.output<typeof headerSchema>;
+  sectionsStart: number;
+} {
   const preamble = decoder.decode(bytes.subarray(0, 64));
   if (!preamble.startsWith(MAGIC)) {
     throw new CliError("not a foursquare index file");
   }
   const lengthEnd = preamble.indexOf("\n", MAGIC.length);
-  const headerLength = lengthEnd === -1
-    ? NaN
-    : Number(preamble.slice(MAGIC.length, lengthEnd));
+  const headerLength =
+    lengthEnd === -1 ? NaN : Number(preamble.slice(MAGIC.length, lengthEnd));
   if (!Number.isInteger(headerLength) || headerLength <= 0) {
     throw new CliError("foursquare index has no readable header length");
   }
@@ -294,9 +294,9 @@ export function decodeIndex(bytes: Uint8Array): PlacesIndex {
   // a section this build thinks is missing.
   if (header.textFields.join(",") !== TEXT_FIELDS.join(",")) {
     throw new CliError(
-      `foursquare index carries the fields ${
-        header.textFields.join(", ")
-      }, this build reads ${TEXT_FIELDS.join(", ")}`,
+      `foursquare index carries the fields ${header.textFields.join(
+        ", ",
+      )}, this build reads ${TEXT_FIELDS.join(", ")}`,
     );
   }
   // The typed arrays are mapped over the file's own bytes rather than copied,

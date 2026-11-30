@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { CliError, describeError } from "@hometool/cli/error";
 import { decodeIndex, type PlacesIndex } from "./index_format.ts";
 import { type Env, NO_INDEX_LOCATION } from "./env.ts";
@@ -29,7 +30,7 @@ export async function loadIndex(
   const indexPath = resolveIndexPath(explicit, env);
   let bytes: Uint8Array;
   try {
-    bytes = await Deno.readFile(indexPath);
+    bytes = await readFile(indexPath);
   } catch (error) {
     throw new CliError(
       `no index at ${indexPath} — run 'foursquare build' first`,
@@ -42,9 +43,9 @@ export async function loadIndex(
     // No cause: decodeIndex says what is wrong with the file, and that whole
     // message is right here in this one.
     throw new CliError(
-      `index at ${indexPath}: ${
-        describeError(error)
-      } — rebuild it with 'foursquare build'`,
+      `index at ${indexPath}: ${describeError(
+        error,
+      )} — rebuild it with 'foursquare build'`,
     );
   }
 }

@@ -1,3 +1,4 @@
+import type { Fetch } from "@hometool/misc/fetch";
 import { z } from "zod";
 import type { CrystalRoofWebClient } from "./http.ts";
 
@@ -7,16 +8,17 @@ const NO_USER_AGENT =
   "set CRYSTALROOF_CLIENT_USER_AGENT to the User-Agent from the same browser session as the WAF token";
 
 export const envSchema = z.object({
-  CRYSTALROOF_CLIENT_API_URL: z.url({ protocol: /^https?$/ }).default(
-    "https://crystalroof.co.uk/data-api",
-  ),
-  CRYSTALROOF_CLIENT_SITE_URL: z.url({ protocol: /^https?$/ }).default(
-    "https://crystalroof.co.uk",
-  ),
+  CRYSTALROOF_CLIENT_API_URL: z
+    .url({ protocol: /^https?$/ })
+    .default("https://crystalroof.co.uk/data-api"),
+  CRYSTALROOF_CLIENT_SITE_URL: z
+    .url({ protocol: /^https?$/ })
+    .default("https://crystalroof.co.uk"),
   CRYSTALROOF_CLIENT_USER_AGENT: z.string({ error: NO_USER_AGENT }).min(1, {
     error: NO_USER_AGENT,
   }),
-  CRYSTALROOF_CLIENT_AWS_WAF_TOKEN: z.string({ error: NO_WAF_TOKEN })
+  CRYSTALROOF_CLIENT_AWS_WAF_TOKEN: z
+    .string({ error: NO_WAF_TOKEN })
     .min(1, { error: NO_WAF_TOKEN })
     .regex(/^[^;\s]+$/, {
       error:
@@ -29,7 +31,7 @@ export type Env = z.output<typeof envSchema>;
 export function clientFromEnv(
   env: Env,
   signal: AbortSignal,
-  fetchImpl?: typeof fetch,
+  fetchImpl?: Fetch,
 ): CrystalRoofWebClient {
   return {
     apiUrl: env.CRYSTALROOF_CLIENT_API_URL,

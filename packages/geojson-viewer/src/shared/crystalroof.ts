@@ -29,8 +29,10 @@ export interface CrystalRoofMetricDefinition extends CrystalRoofMetricSummary {
   pathTemplate: string;
 }
 
-export interface CrystalRoofDatasetDefinition
-  extends Omit<CrystalRoofDatasetSummary, "metrics"> {
+export interface CrystalRoofDatasetDefinition extends Omit<
+  CrystalRoofDatasetSummary,
+  "metrics"
+> {
   metrics: readonly CrystalRoofMetricDefinition[];
 }
 

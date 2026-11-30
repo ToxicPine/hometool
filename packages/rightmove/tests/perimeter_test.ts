@@ -1,4 +1,5 @@
-import { assertEquals } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals } from "../../../tests/assert.ts";
 import type { Polygon } from "geojson";
 import {
   perimeterHasHoles,
@@ -17,7 +18,7 @@ const ring = [
 
 const polygon: Polygon = { type: "Polygon", coordinates: [ring] };
 
-Deno.test("perimeterToPolylines encodes one polyline per polygon", () => {
+test("perimeterToPolylines encodes one polyline per polygon", () => {
   assertEquals(perimeterToPolylines(polygon), ["_fv}HoqP?_vJ~xFnzD_yFnzD"]);
   const multi = perimeterToPolylines({
     type: "MultiPolygon",
@@ -26,7 +27,7 @@ Deno.test("perimeterToPolylines encodes one polyline per polygon", () => {
   assertEquals(multi.length, 2);
 });
 
-Deno.test("perimeterToPolylines fills holes with the outer ring", () => {
+test("perimeterToPolylines fills holes with the outer ring", () => {
   const withHole: Polygon = {
     type: "Polygon",
     coordinates: [ring, ring],
@@ -36,17 +37,16 @@ Deno.test("perimeterToPolylines fills holes with the outer ring", () => {
   assertEquals(perimeterToPolylines(withHole), perimeterToPolylines(polygon));
 });
 
-Deno.test("polylinesToPerimeter round-trips and closes rings", () => {
+test("polylinesToPerimeter round-trips and closes rings", () => {
   const perimeter = polylinesToPerimeter(["_fv}HoqP?_vJ~xFnzD_yFnzD"]);
   assertEquals(perimeter, polygon);
   const open = polylinesToPerimeter(["_fv}HoqP?_vJ~xFnzD"]);
-  const [outerRing] = open.type === "Polygon"
-    ? open.coordinates
-    : open.coordinates[0];
+  const [outerRing] =
+    open.type === "Polygon" ? open.coordinates : open.coordinates[0];
   assertEquals(outerRing[0], outerRing[outerRing.length - 1]);
 });
 
-Deno.test("area identifiers match the recorded wire formats", () => {
+test("area identifiers match the recorded wire formats", () => {
   assertEquals(
     userDefinedAreaIdentifier("abc"),
     'USERDEFINEDAREA^{"polylines":"abc"}',

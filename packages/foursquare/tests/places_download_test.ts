@@ -1,4 +1,5 @@
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { test } from "bun:test";
+import { assertEquals, assertStringIncludes } from "../../../tests/assert.ts";
 import { executeCommandLine } from "@hometool/cli/main";
 import { download } from "../commands/download.ts";
 import { buildDownloadSql, placesEnvSchema } from "../lib/places_download.ts";
@@ -37,11 +38,10 @@ async function runDownload(
   return { code, stdout: stdout.join(""), stderr: stderr.join("") };
 }
 
-Deno.test("Places Portal token is required and must be current", () => {
-  assertEquals(
-    placesEnvSchema.parse({ FOURSQUARE_PLACES_TOKEN: token() }),
-    { token: token() },
-  );
+test("Places Portal token is required and must be current", () => {
+  assertEquals(placesEnvSchema.parse({ FOURSQUARE_PLACES_TOKEN: token() }), {
+    token: token(),
+  });
   assertEquals(placesEnvSchema.safeParse({}).success, false);
   assertEquals(
     placesEnvSchema.safeParse({ FOURSQUARE_PLACES_TOKEN: token(1) }).success,
@@ -49,7 +49,7 @@ Deno.test("Places Portal token is required and must be current", () => {
   );
 });
 
-Deno.test("Places download query filters countries and carries index fields", () => {
+test("Places download query filters countries and carries index fields", () => {
   const sql = buildDownloadSql("secret", ["GB", "IE"], "/tmp/out.parquet");
   assertStringIncludes(sql, "FROM places.datasets.places_os");
   assertStringIncludes(sql, "WHERE country IN ('GB', 'IE')");
@@ -57,7 +57,7 @@ Deno.test("Places download query filters countries and carries index fields", ()
   assertStringIncludes(sql, "TO '/tmp/out.parquet'");
 });
 
-Deno.test("download help uses stdout and errors use stderr", async () => {
+test("download help uses stdout and errors use stderr", async () => {
   const help = await runDownload(["download", "--help"]);
   assertEquals(help.code, 0);
   assertStringIncludes(help.stdout, "Usage: foursquare download");
@@ -66,10 +66,7 @@ Deno.test("download help uses stdout and errors use stderr", async () => {
   const invalidArgs = await runDownload(["download", "places.parquet"]);
   assertEquals(invalidArgs.code, 2);
   assertEquals(invalidArgs.stdout, "");
-  assertEquals(
-    JSON.parse(invalidArgs.stderr).message,
-    "invalid arguments",
-  );
+  assertEquals(JSON.parse(invalidArgs.stderr).message, "invalid arguments");
 
   const invalidEnv = await runDownload([
     "download",
@@ -79,8 +76,5 @@ Deno.test("download help uses stdout and errors use stderr", async () => {
   ]);
   assertEquals(invalidEnv.code, 2);
   assertEquals(invalidEnv.stdout, "");
-  assertEquals(
-    JSON.parse(invalidEnv.stderr).message,
-    "invalid environment",
-  );
+  assertEquals(JSON.parse(invalidEnv.stderr).message, "invalid environment");
 });

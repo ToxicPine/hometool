@@ -2,5 +2,5 @@ import { runCli } from "@hometool/cli/main";
 import { commands } from "./registry.ts";
 
 if (import.meta.main) {
-  await runCli("geojson-sources", commands, () => Deno.env.toObject());
+  await runCli("geojson-sources", commands, () => process.env);
 }

@@ -9,13 +9,15 @@ export const TEST_COLLECTION: KeyedFeatureCollection = {
       properties: { name: "Camden test area", borough: "Camden" },
       geometry: {
         type: "Polygon",
-        coordinates: [[
-          [-0.16, 51.53],
-          [-0.12, 51.53],
-          [-0.12, 51.56],
-          [-0.16, 51.56],
-          [-0.16, 51.53],
-        ]],
+        coordinates: [
+          [
+            [-0.16, 51.53],
+            [-0.12, 51.53],
+            [-0.12, 51.56],
+            [-0.16, 51.56],
+            [-0.16, 51.53],
+          ],
+        ],
       },
     },
     {

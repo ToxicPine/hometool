@@ -9,7 +9,7 @@ export const Route = createFileRoute("/api/points")({
     handlers: {
       GET: ({ request }) =>
         withFeatureStore((store) =>
-          createPointViewportResponse(store, request.url)
+          createPointViewportResponse(store, request.url),
         ),
     },
   },

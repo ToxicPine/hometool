@@ -19,13 +19,15 @@ export interface RefreshedPointLayer {
  * Every other feature passes through untouched, in the order it was read,
  * and `staleRemoved` counts the previous points this run did not bring back.
  */
-export function refreshKeyedPoints(
-  { collections, idPrefix, points }: {
-    collections: Iterable<InputFeatureCollection>;
-    idPrefix: string;
-    points: Iterable<KeyedPoint>;
-  },
-): RefreshedPointLayer {
+export function refreshKeyedPoints({
+  collections,
+  idPrefix,
+  points,
+}: {
+  collections: Iterable<InputFeatureCollection>;
+  idPrefix: string;
+  points: Iterable<KeyedPoint>;
+}): RefreshedPointLayer {
   const featuresById = new Map<string, InputFeature | KeyedPoint>();
   const previousRunIds = new Set<string>();
   for (const collection of collections) {
@@ -49,9 +51,9 @@ export function refreshKeyedPoints(
     const clash = featuresById.get(id);
     if (clash !== undefined && !writtenIds.has(id)) {
       throw new CliError(
-        `feature id ${
-          JSON.stringify(id)
-        } is already used by a ${clash.geometry.type} feature this run does not own`,
+        `feature id ${JSON.stringify(
+          id,
+        )} is already used by a ${clash.geometry.type} feature this run does not own`,
       );
     }
     writtenIds.add(id);
