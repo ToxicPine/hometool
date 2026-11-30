@@ -272,12 +272,8 @@ export const timeFilter = async (requestTimeFilter: RequestTimeFilter, options?:
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getTimeFilterUrl(),
   {
@@ -350,12 +346,8 @@ export const timeFilterFast = async (requestTimeFilterFast: RequestTimeFilterFas
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getTimeFilterFastUrl(),
   {
@@ -427,12 +419,8 @@ export const timeFilterPostcodes = async (requestTimeFilterPostcodes: RequestTim
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getTimeFilterPostcodesUrl(),
   {
@@ -504,12 +492,8 @@ export const timeFilterPostcodeDistricts = async (requestTimeFilterPostcodeDistr
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getTimeFilterPostcodeDistrictsUrl(),
   {
@@ -581,12 +565,8 @@ export const timeFilterPostcodeSectors = async (requestTimeFilterPostcodeSectors
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getTimeFilterPostcodeSectorsUrl(),
   {
@@ -730,12 +710,8 @@ export const routes = async (requestRoutes: RequestRoutes, options?: RequestInit
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getRoutesUrl(),
   {
@@ -884,12 +860,8 @@ export const timeMap = async (requestTimeMap: RequestTimeMap, options?: RequestI
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getTimeMapUrl(),
   {
@@ -966,12 +938,8 @@ export const timeMapFast = async (requestTimeMapFast: RequestTimeMapFast, option
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getTimeMapFastUrl(),
   {
@@ -1043,12 +1011,8 @@ export const distanceMap = async (requestDistanceMap: RequestDistanceMap, option
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getDistanceMapUrl(),
   {
@@ -1121,12 +1085,8 @@ export const h3 = async (requestH3: RequestH3, options?: RequestInit, fetchFn?: 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getH3Url(),
   {
@@ -1199,12 +1159,8 @@ export const h3Fast = async (requestH3Fast: RequestH3Fast, options?: RequestInit
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getH3FastUrl(),
   {
@@ -1277,12 +1233,8 @@ export const geohash = async (requestGeohash: RequestGeohash, options?: RequestI
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getGeohashUrl(),
   {
@@ -1355,12 +1307,8 @@ export const geohashFast = async (requestGeohashFast: RequestGeohashFast, option
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getGeohashFastUrl(),
   {
@@ -1635,12 +1583,8 @@ export const supportedLocations = async (requestSupportedLocations: RequestSuppo
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in Object(h)) {
-      return Object.fromEntries(
-        h as Iterable<readonly [string, string]>,
-      );
-    }
-    return h as Record<string, string | readonly string[]>;
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
   };
 const res = await (fetchFn ?? fetch)(getSupportedLocationsUrl(),
   {
