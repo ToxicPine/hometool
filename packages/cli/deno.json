@@ -1,0 +1,9 @@
+{
+  "name": "@hometool/cli",
+  "version": "0.1.0",
+  "exports": {
+    "./command": "./command.ts",
+    "./error": "./error.ts",
+    "./main": "./main.ts"
+  }
+}

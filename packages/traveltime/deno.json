@@ -1,0 +1,12 @@
+{
+  "name": "@hometool/traveltime",
+  "version": "0.1.0",
+  "exports": "./main.ts",
+  "imports": {
+    "@traveltime-client/": "../../clients/traveltime/"
+  },
+  "tasks": {
+    "codegen": "deno run --allow-read --allow-write --allow-env --allow-sys npm:orval@8.27.0 --config ../../clients/traveltime/orval.config.ts && deno run --allow-read --allow-write ../../clients/traveltime/patch_orval_deno.ts ../../clients/traveltime/generated/client.ts",
+    "test": "deno test --allow-read --allow-net=127.0.0.1 tests/"
+  }
+}

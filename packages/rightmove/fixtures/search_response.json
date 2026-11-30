@@ -1,0 +1,533 @@
+{
+  "resultCount": "975",
+  "pagination": {
+    "total": 41,
+    "page": "2",
+    "next": "48",
+    "first": "0",
+    "last": "960"
+  },
+  "properties": [
+    {
+      "id": 92408700,
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "numberOfImages": 17,
+      "numberOfFloorplans": 3,
+      "numberOfVirtualTours": 1,
+      "summary": "A most impressive and rather special bay fronted town house occupying an outstanding position right in the heart of Newnham with a delightful southerly facing enclosed courtyard style rear garden and private parking.",
+      "displayAddress": "Chedworth Street, Newnham",
+      "countryCode": "GB",
+      "location": {
+        "latitude": 52.195035,
+        "longitude": 0.111106
+      },
+      "images": [
+        {
+          "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/bf1cf7fb7/92408700/bf1cf7fb7f5889c6276f79cf06a002a4_max_476x317.jpeg",
+          "url": "property-photo/bf1cf7fb7/92408700/bf1cf7fb7f5889c6276f79cf06a002a4.jpeg",
+          "caption": "CAM03259G0-PR0329-STILL028"
+        }
+      ],
+      "propertySubType": "End of Terrace",
+      "tenure": {
+        "tenureType": "FREEHOLD"
+      },
+      "letAvailableDate": null,
+      "listingUpdate": {
+        "listingUpdateReason": "new",
+        "listingUpdateDate": "2026-08-26T12:20:06Z"
+      },
+      "price": {
+        "amount": 880000,
+        "frequency": "not specified",
+        "currencyCode": "GBP",
+        "displayPrices": [
+          {
+            "displayPrice": "£880,000",
+            "displayPriceQualifier": "Guide Price"
+          }
+        ]
+      },
+      "premiumListing": false,
+      "featuredProperty": true,
+      "commercialSearchProminenceSelected": false,
+      "customer": {
+        "branchId": 39560,
+        "brandPlusLogoURI": "/partner-logo/23783219-PRODUCTS_LOGO-1766059773.png",
+        "contactTelephone": "01223 972787",
+        "branchDisplayName": "Pocock & Shaw, Cambridge",
+        "branchName": "Cambridge",
+        "brandTradingName": "Pocock & Shaw",
+        "branchLandingPageUrl": "/estate-agents/agent/Pocock-and-Shaw/Cambridge-39560.html",
+        "development": false,
+        "mediaServerUrl": "https://media.rightmove.co.uk:443",
+        "showReducedProperties": true,
+        "hasBrandPlus": true,
+        "commercial": false,
+        "showOnMap": true,
+        "enhancedListing": false,
+        "buildToRentListing": false,
+        "developmentContent": null,
+        "buildToRent": false,
+        "buildToRentBenefits": [],
+        "updateDate": "2026-06-18T11:32:57Z",
+        "brandPlusLogoUrl": "https://media.rightmove.co.uk:443/partner-logo/23783219-PRODUCTS_LOGO-1766059773.png",
+        "primaryBrandColour": null
+      },
+      "distance": null,
+      "transactionType": "buy",
+      "commercial": false,
+      "development": false,
+      "residential": true,
+      "students": false,
+      "auction": false,
+      "feesApply": false,
+      "feesApplyText": null,
+      "displaySize": "",
+      "showOnMap": true,
+      "propertyUrl": "/properties/92408700#/?channel=RES_BUY",
+      "contactUrl": "/property-for-sale/contactBranch.html?propertyId=92408700",
+      "staticMapUrl": null,
+      "channel": "BUY",
+      "firstVisibleDate": "2026-08-26T12:15:02Z",
+      "keywords": [],
+      "tags": [],
+      "keywordMatchType": "no_keyword",
+      "saved": false,
+      "hidden": false,
+      "onlineViewingsAvailable": false,
+      "streetView": {
+        "showStreetView": true
+      },
+      "enquiredTimestamp": null,
+      "updateDate": "2026-08-26T12:21:05Z",
+      "enquiryAddedTimestamp": null,
+      "enquiryCalledTimestamp": null,
+      "reviews": null,
+      "keyFeatures": [
+        {
+          "order": 1,
+          "description": "Impressive end of terrace bay-fronted residence",
+          "htmlDescription": "Impressive end of terrace bay-fronted residence"
+        },
+        {
+          "order": 2,
+          "description": "Well Proportioned Accommodation",
+          "htmlDescription": "Well Proportioned Accommodation"
+        },
+        {
+          "order": 3,
+          "description": "2 double bedrooms both with En Suite Bathrooms",
+          "htmlDescription": "2 double bedrooms both with En Suite Bathrooms"
+        },
+        {
+          "order": 4,
+          "description": "Dressing room off Bedroom one",
+          "htmlDescription": "Dressing room off Bedroom one"
+        },
+        {
+          "order": 5,
+          "description": "Cloakroom",
+          "htmlDescription": "Cloakroom"
+        },
+        {
+          "order": 6,
+          "description": "Double glazing and gas central heating",
+          "htmlDescription": "Double glazing and gas central heating"
+        },
+        {
+          "order": 7,
+          "description": "Spacious Living Room",
+          "htmlDescription": "Spacious Living Room"
+        },
+        {
+          "order": 8,
+          "description": "Kitchen/Breakfast Room",
+          "htmlDescription": "Kitchen/Breakfast Room"
+        },
+        {
+          "order": 9,
+          "description": "Sunny rear courtyard garden",
+          "htmlDescription": "Sunny rear courtyard garden"
+        },
+        {
+          "order": 10,
+          "description": "Scope to extend into loft",
+          "htmlDescription": "Scope to extend into loft"
+        }
+      ],
+      "virtualTours": [
+        {
+          "url": "https://tour.giraffe360.com/5875b334e8fa443da3e03b3bac396aa7",
+          "provider": "OTHER"
+        }
+      ],
+      "enhancedListing": false,
+      "propertyImages": {
+        "images": [
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/bf1cf7fb7/92408700/bf1cf7fb7f5889c6276f79cf06a002a4_max_476x317.jpeg",
+            "url": "property-photo/bf1cf7fb7/92408700/bf1cf7fb7f5889c6276f79cf06a002a4.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL028"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/d437cce7c/92408700/d437cce7cde6ae7b32c8214fec4b1354_max_476x317.jpeg",
+            "url": "property-photo/d437cce7c/92408700/d437cce7cde6ae7b32c8214fec4b1354.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL007"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/308b4dcd1/92408700/308b4dcd1cae4d54a325536ef28f923e_max_476x317.jpeg",
+            "url": "property-photo/308b4dcd1/92408700/308b4dcd1cae4d54a325536ef28f923e.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL009"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/dfa5e9028/92408700/dfa5e9028d5e69f6923e487e825fe472_max_476x317.jpeg",
+            "url": "property-photo/dfa5e9028/92408700/dfa5e9028d5e69f6923e487e825fe472.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL001"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/2e73bf8e7/92408700/2e73bf8e7ae70b2a39df85560f524ff8_max_476x317.jpeg",
+            "url": "property-photo/2e73bf8e7/92408700/2e73bf8e7ae70b2a39df85560f524ff8.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL003"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/46b4d027f/92408700/46b4d027fa6fd68a2b86a3a5be117b58_max_476x317.jpeg",
+            "url": "property-photo/46b4d027f/92408700/46b4d027fa6fd68a2b86a3a5be117b58.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL006"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/e4be009e3/92408700/e4be009e365ca352528b5e519e8295c7_max_476x317.jpeg",
+            "url": "property-photo/e4be009e3/92408700/e4be009e365ca352528b5e519e8295c7.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL005"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/f6df318c7/92408700/f6df318c747fda3e3bc63aeacf9200f9_max_476x317.jpeg",
+            "url": "property-photo/f6df318c7/92408700/f6df318c747fda3e3bc63aeacf9200f9.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL011"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/0e99d6711/92408700/0e99d6711896f1781d4844059d67c0de_max_476x317.jpeg",
+            "url": "property-photo/0e99d6711/92408700/0e99d6711896f1781d4844059d67c0de.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL015"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/f519ac783/92408700/f519ac7836803acddb883821c3b06de4_max_476x317.jpeg",
+            "url": "property-photo/f519ac783/92408700/f519ac7836803acddb883821c3b06de4.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL016"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/f17cf9600/92408700/f17cf9600bcb04980ca81fc3ab3abd23_max_476x317.jpeg",
+            "url": "property-photo/f17cf9600/92408700/f17cf9600bcb04980ca81fc3ab3abd23.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL023"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/40aeee44f/92408700/40aeee44f6fbf74390e4161f8d71aef4_max_476x317.jpeg",
+            "url": "property-photo/40aeee44f/92408700/40aeee44f6fbf74390e4161f8d71aef4.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL020"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/cc0003cdc/92408700/cc0003cdc2a9ba366c590496f1efb14c_max_476x317.jpeg",
+            "url": "property-photo/cc0003cdc/92408700/cc0003cdc2a9ba366c590496f1efb14c.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL019"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/6f5cc9570/92408700/6f5cc95704cb6edda483988fde16f17d_max_476x317.jpeg",
+            "url": "property-photo/6f5cc9570/92408700/6f5cc95704cb6edda483988fde16f17d.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL031"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/8b247f92f/92408700/8b247f92f8eae04154060df211439878_max_476x317.jpeg",
+            "url": "property-photo/8b247f92f/92408700/8b247f92f8eae04154060df211439878.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL030"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/f78691c22/92408700/f78691c22dc1bec4654d9a75fdb9258c_max_476x317.jpeg",
+            "url": "property-photo/f78691c22/92408700/f78691c22dc1bec4654d9a75fdb9258c.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL026"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/33eeb8e12/92408700/33eeb8e12f0961ec761caa8d94438a71_max_476x317.jpeg",
+            "url": "property-photo/33eeb8e12/92408700/33eeb8e12f0961ec761caa8d94438a71.jpeg",
+            "caption": "CAM03259G0-PR0329-STILL027"
+          }
+        ],
+        "mainImageSrc": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/bf1cf7fb7/92408700/bf1cf7fb7f5889c6276f79cf06a002a4_max_476x317.jpeg",
+        "mainMapImageSrc": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/bf1cf7fb7/92408700/bf1cf7fb7f5889c6276f79cf06a002a4_max_296x197.jpeg"
+      },
+      "formattedBranchName": " by Pocock & Shaw, Cambridge",
+      "addedOrReduced": "Added on 26/08/2026",
+      "formattedDistance": "",
+      "heading": "Featured Property",
+      "propertyTypeFullDescription": "2 bedroom end of terrace house for sale",
+      "displayStatus": "",
+      "isRecent": false,
+      "hasBrandPlus": true
+    },
+    {
+      "id": 87623418,
+      "bedrooms": 5,
+      "bathrooms": 4,
+      "numberOfImages": 20,
+      "numberOfFloorplans": 1,
+      "numberOfVirtualTours": 0,
+      "summary": "A stunning, 5 bedroom city townhouse, situated in a prime central city location, constructed by award winning developer, Hill Residential.",
+      "displayAddress": "Harrison Drive, Cambridge, Cambridgeshire",
+      "countryCode": "GB",
+      "location": {
+        "latitude": 52.186004,
+        "longitude": 0.133602
+      },
+      "images": [
+        {
+          "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/d64cb6b91/87623418/d64cb6b91fb4ee11eb6963fb626d2a50_max_476x317.jpeg",
+          "url": "property-photo/d64cb6b91/87623418/d64cb6b91fb4ee11eb6963fb626d2a50.jpeg",
+          "caption": "Picture No. 31"
+        }
+      ],
+      "propertySubType": "Terraced",
+      "tenure": {
+        "tenureType": "LEASEHOLD"
+      },
+      "letAvailableDate": null,
+      "listingUpdate": {
+        "listingUpdateReason": "price_reduced",
+        "listingUpdateDate": "2026-08-12T13:42:53Z"
+      },
+      "price": {
+        "amount": 1595000,
+        "frequency": "not specified",
+        "currencyCode": "GBP",
+        "displayPrices": [
+          {
+            "displayPrice": "£1,595,000",
+            "displayPriceQualifier": "Guide Price"
+          }
+        ]
+      },
+      "premiumListing": true,
+      "featuredProperty": false,
+      "commercialSearchProminenceSelected": false,
+      "customer": {
+        "branchId": 34529,
+        "brandPlusLogoURI": "/partner-logo/10016-PRODUCTS_LOGO-1766065296.png",
+        "contactTelephone": "01223 972773",
+        "branchDisplayName": "Bidwells, Cambridge Sales",
+        "branchName": "Cambridge Sales",
+        "brandTradingName": "Bidwells",
+        "branchLandingPageUrl": "/estate-agents/agent/Bidwells/Cambridge-Sales-34529.html",
+        "development": false,
+        "mediaServerUrl": "https://media.rightmove.co.uk:443",
+        "showReducedProperties": true,
+        "hasBrandPlus": true,
+        "commercial": false,
+        "showOnMap": true,
+        "enhancedListing": false,
+        "buildToRentListing": false,
+        "developmentContent": null,
+        "buildToRent": false,
+        "buildToRentBenefits": [],
+        "updateDate": "2026-07-30T15:18:20Z",
+        "brandPlusLogoUrl": "https://media.rightmove.co.uk:443/partner-logo/10016-PRODUCTS_LOGO-1766065296.png",
+        "primaryBrandColour": null
+      },
+      "distance": null,
+      "transactionType": "buy",
+      "commercial": false,
+      "development": false,
+      "residential": true,
+      "students": false,
+      "auction": false,
+      "feesApply": false,
+      "feesApplyText": null,
+      "displaySize": "2,978 sq. ft.",
+      "showOnMap": true,
+      "propertyUrl": "/properties/87623418#/?channel=RES_BUY",
+      "contactUrl": "/property-for-sale/contactBranch.html?propertyId=87623418",
+      "staticMapUrl": null,
+      "channel": "BUY",
+      "firstVisibleDate": "2026-02-17T09:39:10Z",
+      "keywords": [],
+      "tags": [],
+      "keywordMatchType": "no_keyword",
+      "saved": false,
+      "hidden": false,
+      "onlineViewingsAvailable": false,
+      "streetView": {
+        "showStreetView": true
+      },
+      "enquiredTimestamp": null,
+      "updateDate": "2026-08-20T10:44:17Z",
+      "enquiryAddedTimestamp": null,
+      "enquiryCalledTimestamp": null,
+      "reviews": null,
+      "keyFeatures": [
+        {
+          "order": 1,
+          "description": "Immaculately presented accommodation extending to c. 3,000 sq ft",
+          "htmlDescription": "Immaculately presented accommodation extending to c. 3,000 sq ft"
+        },
+        {
+          "order": 2,
+          "description": "Spacious Entrance Hall with engineered light oak flooring and stylish oak and glass staircase",
+          "htmlDescription": "Spacious Entrance Hall with engineered light oak flooring and stylish oak and glass staircase"
+        },
+        {
+          "order": 3,
+          "description": "Kitchen/Dining Room with bi-fold doors to garden",
+          "htmlDescription": "Kitchen/Dining Room with bi-fold doors to garden"
+        },
+        {
+          "order": 4,
+          "description": "Superb Sitting Room with engineered oak flooring and French doors to balcony",
+          "htmlDescription": "Superb Sitting Room with engineered oak flooring and French doors to balcony"
+        },
+        {
+          "order": 5,
+          "description": "Fabulous Principal Bedroom Suite",
+          "htmlDescription": "Fabulous Principal Bedroom Suite"
+        },
+        {
+          "order": 6,
+          "description": "4 further Bedrooms and 3 Bath/Shower Rooms, (2 En Suite)",
+          "htmlDescription": "4 further Bedrooms and 3 Bath/Shower Rooms, (2 En Suite)"
+        },
+        {
+          "order": 7,
+          "description": "Photovoltaic solar panelling and underfloor heating throughout",
+          "htmlDescription": "Photovoltaic solar panelling and underfloor heating throughout"
+        },
+        {
+          "order": 8,
+          "description": "Off-street parking and integral garage",
+          "htmlDescription": "Off-street parking and integral garage"
+        },
+        {
+          "order": 9,
+          "description": "Enclosed courtyard garden",
+          "htmlDescription": "Enclosed courtyard garden"
+        },
+        {
+          "order": 10,
+          "description": "Energy rating B",
+          "htmlDescription": "Energy rating B"
+        }
+      ],
+      "enhancedListing": false,
+      "propertyImages": {
+        "images": [
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/d64cb6b91/87623418/d64cb6b91fb4ee11eb6963fb626d2a50_max_476x317.jpeg",
+            "url": "property-photo/d64cb6b91/87623418/d64cb6b91fb4ee11eb6963fb626d2a50.jpeg",
+            "caption": "Picture No. 31"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/e8363c918/87623418/e8363c918618008bdbc39610693c169f_max_476x317.jpeg",
+            "url": "property-photo/e8363c918/87623418/e8363c918618008bdbc39610693c169f.jpeg",
+            "caption": "Picture No. 13"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/e6674ec72/87623418/e6674ec7241e37c85e0778ebe7022deb_max_476x317.jpeg",
+            "url": "property-photo/e6674ec72/87623418/e6674ec7241e37c85e0778ebe7022deb.jpeg",
+            "caption": "Picture No. 08"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/6871f1f09/87623418/6871f1f09bb8e649a3a0b5af4a9b6995_max_476x317.jpeg",
+            "url": "property-photo/6871f1f09/87623418/6871f1f09bb8e649a3a0b5af4a9b6995.jpeg",
+            "caption": "Picture No. 07"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/6a74287f9/87623418/6a74287f9488006640485109f99cd9b4_max_476x317.jpeg",
+            "url": "property-photo/6a74287f9/87623418/6a74287f9488006640485109f99cd9b4.jpeg",
+            "caption": "Picture No. 05"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/d7d6263bf/87623418/d7d6263bffa5f89ae327cc7472b84095_max_476x317.jpeg",
+            "url": "property-photo/d7d6263bf/87623418/d7d6263bffa5f89ae327cc7472b84095.jpeg",
+            "caption": "Picture No. 06"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/b0457129e/87623418/b0457129e8f7da42c6abd5353c4a07e6_max_476x317.jpeg",
+            "url": "property-photo/b0457129e/87623418/b0457129e8f7da42c6abd5353c4a07e6.jpeg",
+            "caption": "Picture No. 28"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/052bb787c/87623418/052bb787c70f0df06bd14b019f1abbce_max_476x317.jpeg",
+            "url": "property-photo/052bb787c/87623418/052bb787c70f0df06bd14b019f1abbce.jpeg",
+            "caption": "Picture No. 26"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/828c0a0f2/87623418/828c0a0f2bcc312d82914fc31a68b678_max_476x317.jpeg",
+            "url": "property-photo/828c0a0f2/87623418/828c0a0f2bcc312d82914fc31a68b678.jpeg",
+            "caption": "Picture No. 10"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/33cc3b7c0/87623418/33cc3b7c0a3b2757431452fef463d222_max_476x317.jpeg",
+            "url": "property-photo/33cc3b7c0/87623418/33cc3b7c0a3b2757431452fef463d222.jpeg",
+            "caption": "Picture No. 11"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/82021b81c/87623418/82021b81c93712a7c5d48c8693fd15a6_max_476x317.jpeg",
+            "url": "property-photo/82021b81c/87623418/82021b81c93712a7c5d48c8693fd15a6.jpeg",
+            "caption": "Picture No. 22"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/7700214f8/87623418/7700214f8f90912c7a123c967de7ad95_max_476x317.jpeg",
+            "url": "property-photo/7700214f8/87623418/7700214f8f90912c7a123c967de7ad95.jpeg",
+            "caption": "Picture No. 02"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/7e16b33bc/87623418/7e16b33bc47426e9a38032a0211088d0_max_476x317.jpeg",
+            "url": "property-photo/7e16b33bc/87623418/7e16b33bc47426e9a38032a0211088d0.jpeg",
+            "caption": "Picture No. 27"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/216111212/87623418/216111212afbab89d865673458b91a24_max_476x317.jpeg",
+            "url": "property-photo/216111212/87623418/216111212afbab89d865673458b91a24.jpeg",
+            "caption": "Picture No. 24"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/2d09c9731/87623418/2d09c9731d50d4a8c8a0da0ce61ced4c_max_476x317.jpeg",
+            "url": "property-photo/2d09c9731/87623418/2d09c9731d50d4a8c8a0da0ce61ced4c.jpeg",
+            "caption": "Picture No. 23"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/3ef7571b8/87623418/3ef7571b8610f1b29ad8fcb0e6dc4638_max_476x317.jpeg",
+            "url": "property-photo/3ef7571b8/87623418/3ef7571b8610f1b29ad8fcb0e6dc4638.jpeg",
+            "caption": "Picture No. 25"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/2ca5d0257/87623418/2ca5d0257a2d3cb2c40cc23e7209c51d_max_476x317.jpeg",
+            "url": "property-photo/2ca5d0257/87623418/2ca5d0257a2d3cb2c40cc23e7209c51d.jpeg",
+            "caption": "Picture No. 18"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/dcd1fa343/87623418/dcd1fa3437c96f580d6ee82769eedc78_max_476x317.jpeg",
+            "url": "property-photo/dcd1fa343/87623418/dcd1fa3437c96f580d6ee82769eedc78.jpeg",
+            "caption": "Picture No. 17"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/a3c46995f/87623418/a3c46995fffe14185c8fe64759544cd5_max_476x317.jpeg",
+            "url": "property-photo/a3c46995f/87623418/a3c46995fffe14185c8fe64759544cd5.jpeg",
+            "caption": "Picture No. 21"
+          },
+          {
+            "srcUrl": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/767a3fe8c/87623418/767a3fe8ca051542c02751c251da8833_max_476x317.jpeg",
+            "url": "property-photo/767a3fe8c/87623418/767a3fe8ca051542c02751c251da8833.jpeg",
+            "caption": "Picture No. 15"
+          }
+        ],
+        "mainImageSrc": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/d64cb6b91/87623418/d64cb6b91fb4ee11eb6963fb626d2a50_max_476x317.jpeg",
+        "mainMapImageSrc": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/d64cb6b91/87623418/d64cb6b91fb4ee11eb6963fb626d2a50_max_296x197.jpeg"
+      },
+      "formattedBranchName": " by Bidwells, Cambridge Sales",
+      "addedOrReduced": "Reduced on 12/08/2026",
+      "formattedDistance": "",
+      "heading": "",
+      "propertyTypeFullDescription": "5 bedroom terraced house for sale",
+      "displayStatus": "",
+      "isRecent": false,
+      "hasBrandPlus": true
+    }
+  ]
+}

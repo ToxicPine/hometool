@@ -1,0 +1,11 @@
+{
+  "name": "@hometool/geojson-ops",
+  "version": "0.1.0",
+  "exports": "./main.ts",
+  "imports": {
+    "@turf/boolean-point-in-polygon": "npm:@turf/boolean-point-in-polygon@^7.4.0",
+    "@turf/boolean-within": "npm:@turf/boolean-within@^7.4.0",
+    "@turf/intersect": "npm:@turf/intersect@^7.4.0",
+    "@turf/union": "npm:@turf/union@^7.4.0"
+  }
+}

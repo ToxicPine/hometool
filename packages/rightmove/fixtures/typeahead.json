@@ -1,0 +1,16 @@
+{
+  "matches": [
+    {
+      "id": "274",
+      "type": "REGION",
+      "displayName": "Cambridge, Cambridgeshire",
+      "highlighting": "<span class='highlightLetter'>Cambridge</span>, <span class='highlightLetter'>Cambridgeshire</span>"
+    },
+    {
+      "id": "1703",
+      "type": "STATION",
+      "displayName": "Cambridge Station",
+      "highlighting": "<span class='highlightLetter'>Cambridge</span> Station"
+    }
+  ]
+}

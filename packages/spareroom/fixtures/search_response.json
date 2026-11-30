@@ -1,0 +1,51 @@
+{
+  "success": 1,
+  "count": 3,
+  "pages": 1,
+  "page": 1,
+  "no_displayed": 3,
+  "total_rooms_available": 4,
+  "results": [
+    {
+      "advert_id": "18170073",
+      "ad_type": "offered",
+      "ad_title": "Sunny Double Room",
+      "ad_text_255": "A bright double room near the park.",
+      "latitude": "51.546898",
+      "longitude": "-0.043677",
+      "postcode": "E9",
+      "neighbourhood_name": "Hackney",
+      "min_rent": "875",
+      "per": "pcm",
+      "accom_type": "Double room",
+      "property_type": "Flat",
+      "available_from": "2026-09-23",
+      "advertiser_id": "24891940",
+      "advertiser_name": "Odette",
+      "advertiser_type": "current flatmate",
+      "status": "Available",
+      "rooms_in_property": "2",
+      "bold_ad": "Y"
+    },
+    {
+      "advert_id": "18399123",
+      "ad_type": "offered",
+      "ad_title": "Studio by the canal",
+      "latitude": "51.539000",
+      "longitude": "-0.060000",
+      "postcode": "E8",
+      "min_rent": "1250",
+      "per": "pcm",
+      "accom_type": "Studio flat",
+      "status": "Available"
+    },
+    {
+      "advert_id": "18400001",
+      "ad_type": "offered",
+      "ad_title": "Room, location on enquiry",
+      "min_rent": "700",
+      "per": "pcm",
+      "status": "Available"
+    }
+  ]
+}

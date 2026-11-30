@@ -1,0 +1,25 @@
+{
+  "success": 1,
+  "advert_summary": {
+    "advert_id": "18170073",
+    "ad_type": "offered",
+    "ad_title": "Sunny Double Room",
+    "ad_text": "A bright double room near the park.\r\n\r\nBills included.",
+    "latitude": "51.546898",
+    "longitude": "-0.043677",
+    "postcode": "E9",
+    "min_rent": "875",
+    "per": "pcm",
+    "advertiser_id": "24891940",
+    "advertiser_name": "Odette",
+    "thread_id": null,
+    "rooms": [
+      {
+        "room_type": "double",
+        "room_per": "pcm",
+        "room_status": "available",
+        "room_price": "875"
+      }
+    ]
+  }
+}

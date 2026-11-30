@@ -1,0 +1,6 @@
+import { runCli } from "@hometool/cli/main";
+import { commands } from "./registry.ts";
+
+if (import.meta.main) {
+  await runCli("traveltime", commands, () => Deno.env.toObject());
+}

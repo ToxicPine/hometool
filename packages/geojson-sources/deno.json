@@ -1,0 +1,10 @@
+{
+  "name": "@hometool/geojson-sources",
+  "version": "0.1.0",
+  "exports": "./main.ts",
+  "imports": {
+    "@std/async": "jsr:@std/async@^1",
+    "@turf/union": "npm:@turf/union@^7.4.0",
+    "osmtogeojson": "npm:osmtogeojson@^3.0.0-beta.5"
+  }
+}
