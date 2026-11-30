@@ -10,7 +10,9 @@
     "./fetch": "./fetch.ts"
   },
   "dependencies": {
-    "@hometool/cli": "workspace:*",
     "zod": "4.4.3"
+  },
+  "scripts": {
+    "test": "bun test ./tests"
   }
 }

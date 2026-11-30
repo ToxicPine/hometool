@@ -50,7 +50,7 @@ function defaultTitleCase(label: string): string {
   }
   return label
     .toLocaleLowerCase()
-    .replace(/(^|[\s/&(+\-])\p{L}/gu, (match) => match.toLocaleUpperCase());
+    .replace(/(^|[\s/&(+-])\p{L}/gu, (match) => match.toLocaleUpperCase());
 }
 
 /**

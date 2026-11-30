@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { CommandContext } from "@hometool/cli/command";
 import {
   CliError,
+  describeError,
   exciseSecret,
   renderIssues,
   retryMetadata,
@@ -102,12 +103,7 @@ export async function callAndEmit(
 }
 
 function transportDetail(error: TypeError): string {
-  const cause =
-    error.cause === undefined
-      ? ""
-      : error.cause instanceof Error
-        ? error.cause.message
-        : String(error.cause);
+  const cause = error.cause === undefined ? "" : describeError(error.cause);
   return cause === "" ? error.message : `${error.message}: ${cause}`;
 }
 

@@ -90,11 +90,13 @@ export async function callApi<Data>(
         `the TravelTime API response did not match its documented schema\n${renderIssues(
           error,
         )}`,
+        { cause: error },
       );
     }
     if (error instanceof SyntaxError) {
       throw new Error(
         "the TravelTime API returned a response that is not valid JSON",
+        { cause: error },
       );
     }
     // The generated client reports an error status by hanging a numeric

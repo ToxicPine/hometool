@@ -5,7 +5,8 @@
   "type": "module",
   "exports": "./main.ts",
   "scripts": {
-    "codegen": "bun --bun orval --config ../../clients/crystalroof/orval.config.ts && bun ../../clients/crystalroof/patch_orval_client.ts ../../clients/crystalroof/generated/client.ts"
+    "codegen": "bun --bun orval --config ../../clients/crystalroof/orval.config.ts && bun ../../clients/crystalroof/patch_orval_client.ts ../../clients/crystalroof/generated/client.ts",
+    "test": "bun test ./tests"
   },
   "devDependencies": {
     "orval": "8.27.0"
@@ -15,5 +16,9 @@
     "@hometool/crystalroof-api-client": "workspace:*",
     "@hometool/misc": "workspace:*",
     "zod": "4.4.3"
+  },
+  "module": "./main.ts",
+  "bin": {
+    "crystalroof-api": "./main.ts"
   }
 }

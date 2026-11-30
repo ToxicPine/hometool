@@ -12,5 +12,15 @@
     "@turf/boolean-point-in-polygon": "7.4.0",
     "@turf/intersect": "7.4.0",
     "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/geojson": "7946.0.16"
+  },
+  "module": "./main.ts",
+  "bin": {
+    "spareroom": "./main.ts"
+  },
+  "scripts": {
+    "test": "bun test ./tests"
   }
 }

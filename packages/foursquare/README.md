@@ -14,7 +14,6 @@ Download a country dataset, then build the index:
 
 ```sh
 bun run --env-file=.env \
-  --allow-env --allow-ffi \
   packages/foursquare/main.ts download \
   --country GB dogfood-output/fsq-places-gb.parquet
 bun run \

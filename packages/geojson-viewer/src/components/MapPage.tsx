@@ -425,7 +425,7 @@ export function MapPage({ bootstrap }: MapPageProps) {
       maskLayerRef.current = null;
       if (created !== undefined) dispatchMap({ type: "dispose", map: created });
     };
-  }, [bootstrap]);
+  }, [bootstrap, crystalRoofDatasets]);
 
   const isCrystalRoofView = crystalRoofDatasets.some((dataset) =>
     dataset.metrics.some((metric) => metric.id === selectedViewId),
@@ -585,12 +585,12 @@ export function MapPage({ bootstrap }: MapPageProps) {
         aria-label="Interactive map of London"
       />
       <ToastRegion />
-      <p className="sr-only" role="status" aria-live="polite">
+      <output className="sr-only" aria-live="polite">
         {mapStatus}
-      </p>
+      </output>
       <PointDialog
         point={selectedPoint}
-        returnFocus={selectedMarker ?? mapContainerRef.current}
+        returnFocus={() => selectedMarker ?? mapContainerRef.current}
         onClose={() => {
           setSelectedPointId(null);
           setSelectedPoint(null);

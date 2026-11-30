@@ -35,25 +35,26 @@
         "aarch64-darwin"
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
+      pkgsFor = system: import nixpkgs {
+        inherit system;
+        overlays = [
+          (_final: previous: {
+            bun = import ./nix-support/bun.nix { pkgs = previous; inherit system systems; };
+          })
+          bun2nix.overlays.default
+        ];
+      };
     in
     {
-      packages = forAllSystems (
-        system:
-        let
-          pkgs = import nixpkgs { inherit system; };
-          bunTools = bun2nix.packages.${system}.default;
-        in
-        {
-          default = pkgs.callPackage ./package.nix { inherit pkgs bunTools; };
-        }
-      );
+      packages = forAllSystems (system: import ./nix-support/packages.nix { pkgs = pkgsFor system; });
       checks = forAllSystems (system: {
-        hometool = self.packages.${system}.default;
+        workspace = self.packages.${system}.workspace-checks;
+        packages = self.packages.${system}.default;
       });
       devShells = forAllSystems (
         system:
         let
-          pkgs = import nixpkgs { inherit system; };
+          pkgs = pkgsFor system;
           secretsHook = ''
             (
               umask 077
@@ -85,7 +86,7 @@
           '';
           devPackages = [
             pkgs.bun
-            bun2nix.packages.${system}.default
+            pkgs.bun2nix
             llm-agents.packages.${system}.agent-browser
             agenix.packages.${system}.default
           ] ++ nativeLibraries;

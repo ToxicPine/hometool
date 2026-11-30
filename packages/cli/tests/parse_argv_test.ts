@@ -101,14 +101,8 @@ const cases: [name: string, argv: string[], expected: RawArgs][] = [
   ],
 ];
 
-test("parseArgv splits tokens into occurrences and positionals", async () => {
-  for (const [name, argv, expected] of cases) {
-    {
-      // name
-
-      assertEquals(parseArgv(argv, descriptors), expected);
-    }
-  }
+test.each(cases)("parseArgv: %s", (_name, argv, expected) => {
+  assertEquals(parseArgv(argv, descriptors), expected);
 });
 
 test("help is spotted before aliases and before the terminator", () => {

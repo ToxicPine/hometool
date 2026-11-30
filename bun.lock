@@ -5,12 +5,19 @@
     "": {
       "name": "hometool",
       "devDependencies": {
-        "@types/bun": "1.3.13",
+        "@hometool/crystalroof-api": "workspace:*",
+        "@hometool/crystalroof-client": "workspace:*",
+        "@hometool/foursquare": "workspace:*",
+        "@hometool/geojson-ops": "workspace:*",
+        "@hometool/geojson-sources": "workspace:*",
+        "@hometool/rightmove": "workspace:*",
+        "@hometool/spareroom": "workspace:*",
+        "@hometool/traveltime": "workspace:*",
+        "@types/bun": "1.4.5",
         "@types/geojson": "7946.0.16",
         "@types/node": "26.4.0",
         "@types/osmtogeojson": "2.2.34",
         "orval": "8.27.0",
-        "prettier": "3.9.6",
         "typescript": "6.0.3",
       },
     },
@@ -39,6 +46,9 @@
     "packages/crystalroof-api": {
       "name": "@hometool/crystalroof-api",
       "version": "0.1.0",
+      "bin": {
+        "crystalroof-api": "./main.ts",
+      },
       "dependencies": {
         "@hometool/cli": "workspace:*",
         "@hometool/crystalroof-api-client": "workspace:*",
@@ -52,6 +62,9 @@
     "packages/crystalroof-client": {
       "name": "@hometool/crystalroof-client",
       "version": "0.1.0",
+      "bin": {
+        "crystalroof-client": "./main.ts",
+      },
       "dependencies": {
         "@hometool/cli": "workspace:*",
         "@hometool/misc": "workspace:*",
@@ -61,6 +74,9 @@
     "packages/foursquare": {
       "name": "@hometool/foursquare",
       "version": "0.1.0",
+      "bin": {
+        "foursquare": "./main.ts",
+      },
       "dependencies": {
         "@duckdb/node-api": "1.5.5-r.4",
         "@hometool/cli": "workspace:*",
@@ -70,6 +86,9 @@
         "hyparquet-compressors": "1.1.1",
         "hyparquet-writer": "0.16.8",
         "zod": "4.4.3",
+      },
+      "devDependencies": {
+        "@types/geojson": "7946.0.16",
       },
     },
     "packages/geojson": {
@@ -81,10 +100,16 @@
         "zod": "4.4.3",
         "zod-geojson": "1.7.1",
       },
+      "devDependencies": {
+        "@types/geojson": "7946.0.16",
+      },
     },
     "packages/geojson-ops": {
       "name": "@hometool/geojson-ops",
       "version": "0.1.0",
+      "bin": {
+        "geojson-ops": "./main.ts",
+      },
       "dependencies": {
         "@hometool/cli": "workspace:*",
         "@hometool/geojson": "workspace:*",
@@ -95,10 +120,16 @@
         "@turf/union": "7.4.0",
         "zod": "4.4.3",
       },
+      "devDependencies": {
+        "@types/geojson": "7946.0.16",
+      },
     },
     "packages/geojson-sources": {
       "name": "@hometool/geojson-sources",
       "version": "0.1.0",
+      "bin": {
+        "geojson-sources": "./main.ts",
+      },
       "dependencies": {
         "@hometool/cli": "workspace:*",
         "@hometool/geojson": "workspace:*",
@@ -106,6 +137,9 @@
         "@turf/union": "7.4.0",
         "osmtogeojson": "3.0.0-beta.5",
         "zod": "4.4.3",
+      },
+      "devDependencies": {
+        "@types/geojson": "7946.0.16",
       },
     },
     "packages/geojson-viewer": {
@@ -115,6 +149,17 @@
         "@ariakit/react": "0.4.38",
         "@tanstack/react-router": "1.170.32",
         "@tanstack/react-start": "1.168.49",
+        "leaflet": "1.9.4",
+        "polygon-clipping": "0.15.7",
+        "react": "19.2.0",
+        "react-dom": "19.2.0",
+        "react-feather": "2.0.10",
+        "sonner": "2.0.8",
+        "supercluster": "8.0.1",
+        "zod": "4.4.3",
+        "zod-geojson": "1.7.1",
+      },
+      "devDependencies": {
         "@testing-library/dom": "10.4.1",
         "@testing-library/react": "16.3.0",
         "@testing-library/user-event": "14.6.1",
@@ -126,31 +171,24 @@
         "@types/supercluster": "7.1.3",
         "@vitejs/plugin-react": "6.0.1",
         "jsdom": "27.0.0",
-        "leaflet": "1.9.4",
         "nitro": "3.0.260610-beta",
-        "polygon-clipping": "0.15.7",
-        "react": "19.2.0",
-        "react-dom": "19.2.0",
-        "react-feather": "2.0.10",
-        "sonner": "2.0.8",
-        "supercluster": "8.0.1",
         "vite": "8.2.2",
         "vitest": "4.1.11",
-        "zod": "4.4.3",
-        "zod-geojson": "1.7.1",
       },
     },
     "packages/misc": {
       "name": "@hometool/misc",
       "version": "0.1.0",
       "dependencies": {
-        "@hometool/cli": "workspace:*",
         "zod": "4.4.3",
       },
     },
     "packages/rightmove": {
       "name": "@hometool/rightmove",
       "version": "0.1.0",
+      "bin": {
+        "rightmove": "./main.ts",
+      },
       "dependencies": {
         "@hometool/cli": "workspace:*",
         "@hometool/geojson": "workspace:*",
@@ -159,10 +197,16 @@
         "devalue": "5.9.2",
         "zod": "4.4.3",
       },
+      "devDependencies": {
+        "@types/geojson": "7946.0.16",
+      },
     },
     "packages/spareroom": {
       "name": "@hometool/spareroom",
       "version": "0.1.0",
+      "bin": {
+        "spareroom": "./main.ts",
+      },
       "dependencies": {
         "@hometool/cli": "workspace:*",
         "@hometool/geojson": "workspace:*",
@@ -172,10 +216,16 @@
         "@turf/intersect": "7.4.0",
         "zod": "4.4.3",
       },
+      "devDependencies": {
+        "@types/geojson": "7946.0.16",
+      },
     },
     "packages/traveltime": {
       "name": "@hometool/traveltime",
       "version": "0.1.0",
+      "bin": {
+        "traveltime": "./main.ts",
+      },
       "dependencies": {
         "@hometool/cli": "workspace:*",
         "@hometool/geojson": "workspace:*",
@@ -187,6 +237,10 @@
         "orval": "8.27.0",
       },
     },
+  },
+  "patchedDependencies": {
+    "nitro@3.0.260610-beta": "patches/nitro@3.0.260610-beta.patch",
+    "@tanstack/start-plugin-core@1.171.39": "patches/@tanstack%2Fstart-plugin-core@1.171.39.patch",
   },
   "packages": {
     "@ariakit/components": ["@ariakit/components@0.1.11", "", { "dependencies": { "@ariakit/store": "0.1.9", "@ariakit/utils": "0.2.0" } }, "sha512-hFmfWKkK8jpATf39kNZSMDlG3o+tftfQwyooRhbPl/YCpFur+IGz5ZPA+PGIIfFjfdkAURLNDJPSeWtXO3xssQ=="],
@@ -561,7 +615,7 @@
 
     "@types/aria-query": ["@types/aria-query@5.0.4", "", {}, "sha512-rfT93uj5s0PRL7EzccGMs3brplhcrghnDoV26NqKhCAS1hVo+WdNsPvE/yb6ilfr5hi2MEk6d5EWJTKdxg8jVw=="],
 
-    "@types/bun": ["@types/bun@1.3.13", "", { "dependencies": { "bun-types": "1.3.13" } }, "sha512-9fqXWk5YIHGGnUau9TEi+qdlTYDAnOj+xLCmSTwXfAIqXr2x4tytJb43E9uCvt09zJURKXwAtkoH4nLQfzeTXw=="],
+    "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
     "@types/chai": ["@types/chai@5.2.3", "", { "dependencies": { "@types/deep-eql": "*", "assertion-error": "^2.0.1" } }, "sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA=="],
 
@@ -645,7 +699,7 @@
 
     "buffer-from": ["buffer-from@1.1.2", "", {}, "sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ=="],
 
-    "bun-types": ["bun-types@1.3.13", "", { "dependencies": { "@types/node": "*" } }, "sha512-QXKeHLlOLqQX9LgYaHJfzdBaV21T63HhFJnvuRCcjZiaUDpbs5ED1MgxbMra71CsryN/1dAoXuJJJwIv/2drVA=="],
+    "bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
     "caniuse-lite": ["caniuse-lite@1.0.30001829", "", {}, "sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg=="],
 

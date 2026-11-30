@@ -403,7 +403,7 @@ const argsSchema = z
       [
         z.enum(datasetNames, {
           error: (issue) =>
-            `unknown dataset "${issue.input}"; run 'crystalroof-api census --help' for the catalogue`,
+            `unknown dataset "${String(issue.input)}"; run 'crystalroof-api census --help' for the catalogue`,
         }),
         locationSchema,
       ],

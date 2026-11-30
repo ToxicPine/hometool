@@ -5,20 +5,6 @@ It can turn commute/travel requirements into candidate areas, filter for
 low-noise neighbourhoods, find suitable homes inside those areas, and display
 the resulting shortlist on a map.
 
-Enter the pinned development environment and install the workspace dependencies:
-
-```sh
-./nix develop
-bun install --frozen-lockfile
-bun run typecheck
-bun run test
-```
-
-The shell provides Bun from unstable nixpkgs and bun2nix. `bun.lock` pins the
-JavaScript dependencies; the install hook regenerates `bun.nix` for Nix builds.
-Commit both files after changing dependencies. `nix build` builds the viewer,
-runs the checks, and packages the CLIs and production viewer.
-
 `traveltime time-map` creates a GeoJSON polygon covering the area reachable
 within a chosen time. `--from` shows where you can get to from a location;
 `--to` shows where you could live and still reach it. Other TravelTime commands

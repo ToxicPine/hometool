@@ -3,7 +3,7 @@ import type { PointDetail } from "../shared/types.ts";
 
 interface PointDialogProps {
   point: PointDetail | null;
-  returnFocus: HTMLElement | null;
+  returnFocus: HTMLElement | null | (() => HTMLElement | null);
   onClose: () => void;
 }
 
@@ -19,8 +19,10 @@ export function PointDialog({ point, returnFocus, onClose }: PointDialogProps) {
   }, [point]);
 
   function close() {
+    const target =
+      typeof returnFocus === "function" ? returnFocus() : returnFocus;
     onClose();
-    queueMicrotask(() => returnFocus?.focus());
+    queueMicrotask(() => target?.focus());
   }
 
   return (

@@ -1,3 +1,4 @@
+#!/usr/bin/env bun
 import type { CommandDescriptor } from "@hometool/cli/command";
 import { runCli } from "@hometool/cli/main";
 import { mergeCommand } from "./commands/merge.ts";

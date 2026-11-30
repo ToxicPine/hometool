@@ -9,5 +9,11 @@
     "@hometool/misc": "workspace:*",
     "zod": "4.4.3",
     "zod-geojson": "1.7.1"
+  },
+  "devDependencies": {
+    "@types/geojson": "7946.0.16"
+  },
+  "scripts": {
+    "test": "bun test ./tests"
   }
 }

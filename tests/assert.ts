@@ -67,7 +67,7 @@ export function assertStringIncludes(
   );
 }
 
-type ErrorType<T extends Error> = new (...args: any[]) => T;
+type ErrorType<T extends Error> = new (...args: never[]) => T;
 function checkError<T extends Error>(
   error: unknown,
   type?: ErrorType<T>,

@@ -11,5 +11,15 @@
     "@turf/boolean-point-in-polygon": "7.4.0",
     "devalue": "5.9.2",
     "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/geojson": "7946.0.16"
+  },
+  "module": "./main.ts",
+  "bin": {
+    "rightmove": "./main.ts"
+  },
+  "scripts": {
+    "test": "bun test ./tests"
   }
 }

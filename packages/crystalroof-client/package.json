@@ -8,5 +8,12 @@
     "@hometool/cli": "workspace:*",
     "@hometool/misc": "workspace:*",
     "zod": "4.4.3"
+  },
+  "module": "./main.ts",
+  "bin": {
+    "crystalroof-client": "./main.ts"
+  },
+  "scripts": {
+    "test": "bun test ./tests"
   }
 }

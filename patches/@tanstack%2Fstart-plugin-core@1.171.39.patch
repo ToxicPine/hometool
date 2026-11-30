@@ -1,0 +1,14 @@
+diff --git a/dist/esm/start-manifest-plugin/manifestBuilder.js b/dist/esm/start-manifest-plugin/manifestBuilder.js
+index 997896d916ba5db3fed4e92449165ae149cdffbe..7d1266abfbb8a36a77d17ed25d83a35a3b090423 100644
+--- a/dist/esm/start-manifest-plugin/manifestBuilder.js
++++ b/dist/esm/start-manifest-plugin/manifestBuilder.js
+@@ -120,7 +120,8 @@ function buildStartManifest(options) {
+ 	return result;
+ }
+ function serializeStartManifest(startManifest) {
+-	return serialize(startManifest);
++	// Source paths are needed to match build chunks, not by the production server.
++	return serialize({ ...startManifest, routes: Object.fromEntries(Object.entries(startManifest.routes).map(([id, { filePath, ...route }]) => [id, route])) });
+ }
+ function scanClientChunks(clientBuild) {
+ 	const entryChunk = clientBuild.chunksByFileName.get(clientBuild.entryChunkFileName);

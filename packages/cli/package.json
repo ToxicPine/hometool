@@ -11,5 +11,8 @@
   "dependencies": {
     "@hometool/misc": "workspace:*",
     "zod": "4.4.3"
+  },
+  "scripts": {
+    "test": "bun test ./tests"
   }
 }

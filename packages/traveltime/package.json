@@ -5,7 +5,8 @@
   "type": "module",
   "exports": "./main.ts",
   "scripts": {
-    "codegen": "bun --bun orval --config ../../clients/traveltime/orval.config.ts"
+    "codegen": "bun --bun orval --config ../../clients/traveltime/orval.config.ts",
+    "test": "bun test ./tests"
   },
   "devDependencies": {
     "orval": "8.27.0"
@@ -16,5 +17,9 @@
     "@hometool/misc": "workspace:*",
     "@hometool/traveltime-client": "workspace:*",
     "zod": "4.4.3"
+  },
+  "module": "./main.ts",
+  "bin": {
+    "traveltime": "./main.ts"
   }
 }

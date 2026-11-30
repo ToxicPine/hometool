@@ -11,5 +11,15 @@
     "@turf/union": "7.4.0",
     "osmtogeojson": "3.0.0-beta.5",
     "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/geojson": "7946.0.16"
+  },
+  "module": "./main.ts",
+  "bin": {
+    "geojson-sources": "./main.ts"
+  },
+  "scripts": {
+    "test": "bun test ./tests"
   }
 }

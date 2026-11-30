@@ -1,0 +1,77 @@
+diff --git a/dist/_build/common.mjs b/dist/_build/common.mjs
+index 76694ff062bae1ef5f6d548ae80b53dcfd8362ef..de48161ba2b3178e7c516af92c6296188a66a02e 100644
+--- a/dist/_build/common.mjs
++++ b/dist/_build/common.mjs
+@@ -20970,7 +20970,7 @@ async function writeBuildInfo(nitro, output) {
+ 	const serverEntryName = output?.output?.find((o) => o.type === "chunk" && o.isEntry)?.fileName;
+ 	const buildInfoPath = resolve$3(nitro.options.output.dir, "nitro.json");
+ 	const buildInfo = {
+-		date: (/* @__PURE__ */ new Date()).toJSON(),
++		date: new Date(process.env.SOURCE_DATE_EPOCH ? Number(process.env.SOURCE_DATE_EPOCH) * 1000 : Date.now()).toJSON(),
+ 		preset: nitro.options.preset,
+ 		framework: nitro.options.framework,
+ 		versions: { nitro: version },
+@@ -20991,7 +20991,7 @@ async function writeBuildInfo(nitro, output) {
+ async function writeDevBuildInfo(nitro, addr) {
+ 	const buildInfoPath = join$2(nitro.options.rootDir, NITRO_WELLKNOWN_DIR, "nitro.dev.json");
+ 	const buildInfo = {
+-		date: (/* @__PURE__ */ new Date()).toJSON(),
++		date: new Date(process.env.SOURCE_DATE_EPOCH ? Number(process.env.SOURCE_DATE_EPOCH) * 1000 : Date.now()).toJSON(),
+ 		preset: nitro.options.preset,
+ 		framework: nitro.options.framework,
+ 		versions: { nitro: version },
+@@ -21358,14 +21358,14 @@ function publicAssets(nitro) {
+ 						type: nitro._prerenderMeta?.[assetId]?.contentType || mimeType,
+ 						encoding,
+ 						etag,
+-						mtime: stat.mtime.toJSON(),
++						mtime: process.env.SOURCE_DATE_EPOCH ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toJSON() : stat.mtime.toJSON(),
+ 						size: stat.size,
+ 						path: relative$2(nitro.options.output.serverDir, fullPath),
+ 						data: nitro.options.serveStatic === "inline" ? assetData.toString("base64") : void 0
+ 					};
+ 				}, { concurrency: 25 });
+ 				if (errors.length > 0) throw new Error(`Failed to process public assets:\n${errors.join("\n")}`, { cause: errors });
+-				return `export default ${JSON.stringify(assets, null, 2)};`;
++				return `export default ${JSON.stringify(Object.fromEntries(Object.entries(assets).sort(([a], [b]) => a.localeCompare(b, "en"))), null, 2)};`;
+ 			}
+ 		},
+ 		{
+diff --git a/dist/_chunks/nitro.mjs b/dist/_chunks/nitro.mjs
+index 6729fe35539d20c1bc01e9b6dc706aceaf8fd4d6..cf1dfa3e436a7db7b88ac0cb3b4f3474d42f1bcf 100644
+--- a/dist/_chunks/nitro.mjs
++++ b/dist/_chunks/nitro.mjs
+@@ -781,7 +781,7 @@ function initNitroRouting(nitro) {
+ 		routes._update(_routes.map((h) => ({
+ 			...h,
+ 			method: h.method || "",
+-			data: handlerWithImportHash(h)
++			data: handlerWithImportHash(h, nitro.options.rootDir)
+ 		})), { merge: true });
+ 		const _middleware = [...nitro.scannedHandlers, ...nitro.options.handlers].filter((h) => h && h.middleware && matchesEnv(h));
+ 		if (nitro.options.serveStatic) _middleware.unshift({
+@@ -789,11 +789,11 @@ function initNitroRouting(nitro) {
+ 			middleware: true,
+ 			handler: join(runtimeDir, "internal/static")
+ 		});
+-		globalMiddleware.splice(0, globalMiddleware.length, ..._middleware.filter((h) => isGlobalMiddleware(h)).map((m) => handlerWithImportHash(m)));
++		globalMiddleware.splice(0, globalMiddleware.length, ..._middleware.filter((h) => isGlobalMiddleware(h)).map((m) => handlerWithImportHash(m, nitro.options.rootDir)));
+ 		routedMiddleware._update(_middleware.filter((h) => !isGlobalMiddleware(h)).map((h) => ({
+ 			...h,
+ 			method: h.method || "",
+-			data: handlerWithImportHash(h)
++			data: handlerWithImportHash(h, nitro.options.rootDir)
+ 		})));
+ 	};
+ 	nitro.routing = Object.freeze({
+@@ -804,8 +804,8 @@ function initNitroRouting(nitro) {
+ 		routedMiddleware
+ 	});
+ }
+-function handlerWithImportHash(h) {
+-	const id = (h.lazy ? "_lazy_" : "_") + hash(h.handler).replace(/-/g, "").slice(0, 6);
++function handlerWithImportHash(h, rootDir) {
++	const id = (h.lazy ? "_lazy_" : "_") + hash(relative(rootDir, h.handler)).replace(/-/g, "").slice(0, 6);
+ 	return {
+ 		...h,
+ 		_importHash: id

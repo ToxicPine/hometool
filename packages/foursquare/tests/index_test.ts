@@ -208,54 +208,58 @@ test("an index header requires an ISO build timestamp", () => {
   assertThrows(() => decodeIndex(bytes), CliError, "header is malformed");
 });
 
-test("sections that disagree with each other are rejected", async () => {
-  // Every query indexes across sections — cellStarts one past a cellIds hit,
-  // categoryValues into the vocabulary, offsets one past a position — so a
-  // file whose sections disagree must fail on decode, not answer garbage.
-  const built = () => buildIndex(places, ["GB"], "2026-08-30T00:00:00.000Z");
+test.each([
+  "a count the sections cannot honour",
+  "a category outside the vocabulary",
+  "cell ids out of order",
+  "text offsets running backwards",
+])(
+  "sections that disagree with each other are rejected: %s",
+  async (caseName) => {
+    // Every query indexes across sections — cellStarts one past a cellIds hit,
+    // categoryValues into the vocabulary, offsets one past a position — so a
+    // file whose sections disagree must fail on decode, not answer garbage.
+    const built = () => buildIndex(places, ["GB"], "2026-08-30T00:00:00.000Z");
 
-  {
-    // "a count the sections cannot honour"
+    if (caseName === "a count the sections cannot honour") {
+      const bytes = withEditedHeader(encodeIndex(built()), (header) =>
+        header.replace('"count":3', '"count":9'),
+      );
+      assertThrows(() => decodeIndex(bytes), CliError, "for 9 places");
+    }
 
-    const bytes = withEditedHeader(encodeIndex(built()), (header) =>
-      header.replace('"count":3', '"count":9'),
-    );
-    assertThrows(() => decodeIndex(bytes), CliError, "for 9 places");
-  }
+    if (caseName === "a category outside the vocabulary") {
+      const index = built();
+      index.categoryValues[0] = 60000;
+      assertThrows(
+        () => decodeIndex(encodeIndex(index)),
+        CliError,
+        "vocabulary",
+      );
+    }
 
-  {
-    // "a category outside the vocabulary"
+    if (caseName === "cell ids out of order") {
+      const index = built();
+      index.cellIds.reverse();
+      assertThrows(
+        () => decodeIndex(encodeIndex(index)),
+        CliError,
+        "cell ids are not sorted",
+      );
+    }
 
-    const index = built();
-    index.categoryValues[0] = 60000;
-    assertThrows(() => decodeIndex(encodeIndex(index)), CliError, "vocabulary");
-  }
-
-  {
-    // "cell ids out of order"
-
-    const index = built();
-    index.cellIds.reverse();
-    assertThrows(
-      () => decodeIndex(encodeIndex(index)),
-      CliError,
-      "cell ids are not sorted",
-    );
-  }
-
-  {
-    // "text offsets running backwards"
-
-    const index = built();
-    const offsets = index.text[1].offsets;
-    offsets[1] = offsets[offsets.length - 1];
-    assertThrows(
-      () => decodeIndex(encodeIndex(index)),
-      CliError,
-      "runs backwards",
-    );
-  }
-});
+    if (caseName === "text offsets running backwards") {
+      const index = built();
+      const offsets = index.text[1].offsets;
+      offsets[1] = offsets[offsets.length - 1];
+      assertThrows(
+        () => decodeIndex(encodeIndex(index)),
+        CliError,
+        "runs backwards",
+      );
+    }
+  },
+);
 
 test("an unreadable index names the file and the fix", async () => {
   await withTempDir(async (dir) => {

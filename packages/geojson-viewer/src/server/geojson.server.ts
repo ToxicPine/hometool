@@ -139,6 +139,7 @@ export async function readFeatureCollectionFile(
       `could not read ${filePath}: ${
         error instanceof Error ? error.message : String(error)
       }`,
+      { cause: error },
     );
   }
   let document: unknown;
@@ -149,6 +150,7 @@ export async function readFeatureCollectionFile(
       `invalid GeoJSON in ${filePath}: ${
         error instanceof Error ? error.message : String(error)
       }`,
+      { cause: error },
     );
   }
   return parseFeatureCollection(document, filePath);
@@ -282,7 +284,7 @@ function pointIndexForHiddenTypes(
       ({ properties }) => !hidden.has(properties.type),
     ),
   );
-  for (const evictable of [...store.pointIndexes.keys()]) {
+  for (const evictable of store.pointIndexes.keys()) {
     if (store.pointIndexes.size < MAX_CACHED_POINT_INDEXES) break;
     if (evictable !== UNFILTERED_KEY) store.pointIndexes.delete(evictable);
   }

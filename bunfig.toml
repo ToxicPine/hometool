@@ -1,0 +1,43 @@
+[install]
+linker = "isolated"
+
+[fmt]
+ignorePatterns = [
+  ".agents/",
+  "schemas/",
+  "patches/",
+  "bun.lock",
+  "bun.nix",
+  "clients/*/generated/",
+  "packages/geojson-viewer/src/routeTree.gen.ts",
+  "packages/geojson-viewer/.output/",
+  "packages/geojson-viewer/.tanstack/",
+]
+
+[lint]
+ignorePatterns = [
+  ".agents/",
+  "clients/*/generated/",
+  "packages/geojson-viewer/src/routeTree.gen.ts",
+  "packages/geojson-viewer/.output/",
+  "packages/geojson-viewer/.tanstack/",
+]
+
+[lint.categories]
+correctness = "error"
+
+[lint.rules]
+"react/jsx-key" = "error"
+"react/jsx-no-target-blank" = "error"
+"react/no-danger-with-children" = "error"
+"react-hooks/rules-of-hooks" = "error"
+"react-hooks/exhaustive-deps" = "error"
+
+[[lint.overrides]]
+files = ["**/tests/**", "tests/**"]
+rules = { "vitest/require-mock-type-parameters" = "off", "vitest/no-conditional-expect" = "off", "@typescript-eslint/unbound-method" = "off", "@typescript-eslint/no-base-to-string" = "off" }
+
+[[lint.overrides]]
+files = ["packages/geojson-viewer/src/components/MapPage.tsx"]
+# The Leaflet application is keyboard focusable; effects expose request status.
+rules = { "jsx-a11y/no-noninteractive-tabindex" = "off", "react-hooks/set-state-in-effect" = "off" }

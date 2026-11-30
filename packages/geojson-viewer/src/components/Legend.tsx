@@ -70,7 +70,7 @@ export function Legend({
                     </div>
                     <DisclosureContent
                       className="legend__content"
-                      role="region"
+                      render={<section />}
                       aria-label={`${polygon.label} properties`}
                     >
                       <pre>{JSON.stringify(polygon.properties, null, 2)}</pre>
