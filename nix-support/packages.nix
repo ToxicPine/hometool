@@ -2,13 +2,7 @@
 let
   inherit (pkgs) lib bun bun2nix;
   manifest = lib.importJSON ../package.json;
-  src = lib.cleanSourceWith {
-    src = ../.;
-    filter = path: type:
-      lib.cleanSourceFilter path type
-      && !(builtins.elem (baseNameOf path) [ "node_modules" ".agents" ".output" ".tanstack" ".nixie" "result" ])
-      && !(lib.hasPrefix ".env" (baseNameOf path));
-  };
+  src = pkgs.nix-gitignore.gitignoreSource [] ../.;
   bunDeps = bun2nix.fetchBunDeps {
     bunNix = ../bun.nix;
     overrides = bun2nix.patchedDependenciesToOverrides {

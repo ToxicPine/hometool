@@ -2,3 +2,8 @@
 .env*
 node_modules
 .nixie
+.output/
+.tanstack/
+dist/
+/result
+/result-*
