@@ -1,179 +1,33 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
-    "agent-email-patterns": {
-      "source": "agentmail-to/agentmail-skills",
-      "sourceType": "github",
-      "skillPath": "agent-email-patterns/SKILL.md",
-      "computedHash": "a4266e820701f4081c5f113d69b7a3c47034400fef87df5033e3dc0fd6e4c033"
-    },
-    "agentmail-cli": {
-      "source": "agentmail-to/agentmail-skills",
-      "sourceType": "github",
-      "skillPath": "agentmail-cli/SKILL.md",
-      "computedHash": "1596cd0b56d1ec376069c70b94eb758ea81d11bc4f6a09f3d2c18888b519d981"
-    },
-    "agentphone": {
-      "source": "AgentPhone-AI/skills",
-      "sourceType": "github",
-      "skillPath": "SKILL.md",
-      "computedHash": "4bbac11464026d67cb6e681d4efe1ac1bedeed21c0bce198b10871cd22188475"
-    },
     "core": {
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
       "skillPath": "skill-data/core/SKILL.md",
-      "computedHash": "98b81c6882dd310a40b453e09b84d4fa8f2801a68107e5e1384b9333b81c0ee4"
+      "computedHash": "33e2ff5af47c5c47e11329c49eb5f8b10b6b8798645108a25fbd4349b0b36f4b",
+      "commit": "f70fe8d918b364ad735d5535c853893d15d32cdb"
     },
     "derive-client": {
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
       "skillPath": "skill-data/derive-client/SKILL.md",
-      "computedHash": "f68e00e378f284f42b665ea54720580cb574e539fc7cbf25a6002de37fde3c41"
+      "computedHash": "5f861033b5dc9e7f7665877214b5a73e1ec5f978f0151dd9c17e05a266cee9b2",
+      "commit": "f70fe8d918b364ad735d5535c853893d15d32cdb"
     },
     "dogfood": {
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
       "skillPath": "skill-data/dogfood/SKILL.md",
-      "computedHash": "055e73cddeec68e7eb75eab0c3f8490415384f72e98ac05405821427ed0e74b1"
-    },
-    "gws-calendar": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-calendar/SKILL.md",
-      "computedHash": "0c5956e1069552444b00bf45381f08ffa9a7bca9810fefb1801866216008bcfc"
-    },
-    "gws-calendar-agenda": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-calendar-agenda/SKILL.md",
-      "computedHash": "794bca1f324fa3a29dd1b98be990c690bcf9e36807fba8634042a36439d26c3e"
-    },
-    "gws-calendar-insert": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-calendar-insert/SKILL.md",
-      "computedHash": "6cfef1caf4117b716e73a5ee4c3ab017bcf72617e9291c2812c052a77281bfbb"
-    },
-    "gws-drive": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-drive/SKILL.md",
-      "computedHash": "d637ff849b82a9fc195bcfedea260cffe94eaa31b843b28cd04313b1720bb153"
-    },
-    "gws-drive-upload": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-drive-upload/SKILL.md",
-      "computedHash": "0a5cb1978c1eb483bb223363a316dc6a73998b4158c0f4ebcf18882155a57bc8"
-    },
-    "gws-gmail": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-gmail/SKILL.md",
-      "computedHash": "5e5b5fdb4b4f347310d929657ed773abcaf528b5ac0a68deee12d3d38d307642"
-    },
-    "gws-gmail-forward": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-gmail-forward/SKILL.md",
-      "computedHash": "53790c38df818d91e3e214d80c016b50c67489a57d0e1764f1bcc2c31e754db8"
-    },
-    "gws-gmail-read": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-gmail-read/SKILL.md",
-      "computedHash": "fb90ad1652e456d953e8d2094bffa955df171e362c7d31590797ec9ca84b3727"
-    },
-    "gws-gmail-reply": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-gmail-reply/SKILL.md",
-      "computedHash": "908f72d3f5a7e9e53f4ecb3cfad6e146a0798aa55ba684629796baddbe5e766a"
-    },
-    "gws-gmail-reply-all": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-gmail-reply-all/SKILL.md",
-      "computedHash": "2d848bf4503a1eaeca2051c51e107cc5a1c3ce2e7b772bddc86e3600c69084ab"
-    },
-    "gws-gmail-send": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-gmail-send/SKILL.md",
-      "computedHash": "87f48e0c57b05e143b9e206e9fd17585bcc7bfc3cf16e2bdd889c250e5eb8d34"
-    },
-    "gws-gmail-triage": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-gmail-triage/SKILL.md",
-      "computedHash": "404d060677fd09d2ddb4c4008817b430114a60a97e99cd94cf1308ec9b26db97"
-    },
-    "gws-gmail-watch": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-gmail-watch/SKILL.md",
-      "computedHash": "ecba93f87ac43d64f154e337c3a6be2139fc4a2e78263b880169ce220398f4c7"
-    },
-    "gws-people": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-people/SKILL.md",
-      "computedHash": "6f6c4e5cd4cd20d57a8e912d3d1ec483a4d3f2de88ed168eaf20e04dafa01e79"
-    },
-    "gws-shared": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-shared/SKILL.md",
-      "computedHash": "b197590681ce3d5a52e9c15a68652b5445d111dbfc0dc453f68fb0785aac443c"
-    },
-    "gws-sheets": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-sheets/SKILL.md",
-      "computedHash": "21c951f8bf399bb941740ab8b048157b43088ad96b743976e88abb0046d263d2"
-    },
-    "gws-sheets-append": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-sheets-append/SKILL.md",
-      "computedHash": "00c79cd5e3f621474220a90f2c9baf5aa5732ef3c0354cdba6b8ff5921bccd36"
-    },
-    "gws-sheets-read": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/gws-sheets-read/SKILL.md",
-      "computedHash": "082f6b6ee503a7438b12338024471f772f90193326cca3b6428e2450879785ff"
-    },
-    "recipe-create-gmail-filter": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/recipe-create-gmail-filter/SKILL.md",
-      "computedHash": "47d450f0e3796b03422f5d864ad36d8c93c9a17a189f5a480bed5b204612f0f3"
-    },
-    "recipe-label-and-archive-emails": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/recipe-label-and-archive-emails/SKILL.md",
-      "computedHash": "5f60b75c0a0a5c93abd437ca742ed9155495d19b716e9ca07fe6fc0a850c360d"
-    },
-    "recipe-reschedule-meeting": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/recipe-reschedule-meeting/SKILL.md",
-      "computedHash": "bf13cf982fe02c33fdc5eef43041f0b704884bd1e016f9ba4a59334ad239d792"
-    },
-    "recipe-save-email-attachments": {
-      "source": "googleworkspace/cli",
-      "sourceType": "github",
-      "skillPath": "skills/recipe-save-email-attachments/SKILL.md",
-      "computedHash": "da0db4fdfe3fc215a777110aa3c4cc05f575388217a9688ae0292ee03dda6762"
+      "computedHash": "098f814c7985901a6aaa8ee3863d9dc8dca5b28d4f83612e8d24f644cb2227b0",
+      "commit": "f70fe8d918b364ad735d5535c853893d15d32cdb"
     },
     "stripe-projects": {
       "source": "stripe/ai",
       "sourceType": "github",
       "skillPath": "skills/stripe-projects/SKILL.md",
-      "computedHash": "d5b674901c9eb8b1c21e9d3a22728f9a4e0a8a6e22737ce7c284ff8daa51a765"
+      "computedHash": "772c9b9eab4d76e4d6f5b617c63caae9981abee0cb4fc53ce92d2f2d0d542fc9",
+      "commit": "f29220c4b217abfb77cfcb491540e628538a8438"
     }
   }
 }
